@@ -11,16 +11,16 @@
 
   <script>
     // =========================================================================
-    // STEP 1 (REQUIRED): PASTE YOUR 6 FIREBASE CONFIG KEYS BELOW
+    // STEP 1 (REQUIRED): YOUR 6 FIREBASE CONFIG KEYS (RESTORED FROM BACKUP)
     // =========================================================================
     window.FAMCALL_FIREBASE_CONFIG = {
-     apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
-  authDomain: "miv-reservation-system.firebaseapp.com",
-  projectId: "miv-reservation-system",
-  storageBucket: "miv-reservation-system.firebasestorage.app",
-  messagingSenderId: "7639802660",
-  appId: "1:7639802660:web:d651f66699ee18466d89b1",
-  measurementId: "G-Q8JP66CF9G"
+      apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
+      authDomain: "miv-reservation-system.firebaseapp.com",
+      projectId: "miv-reservation-system",
+      storageBucket: "miv-reservation-system.firebasestorage.app",
+      messagingSenderId: "7639802660",
+      appId: "1:7639802660:web:d651f66699ee18466d89b1",
+      measurementId: "G-Q8JP66CF9G"
     };
 
     // =========================================================================
@@ -28,7 +28,7 @@
     // =========================================================================
     window.FAMCALL_SUPABASE_CONFIG = {
       url: "https://jlrrgtaorinvctvuzntl.supabase.co",
-      anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvE",
+      anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
       bucket: "famcall-media"
     };
 
@@ -1149,15 +1149,15 @@
     } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
     /* ---------- 1. CONSTANTS & HELPERS ---------- */
-    const APP_NAMESPACE = 'famcall-hud-v1';
-    const LS_PROFILE_KEY = 'famcall_remembered_profile_v2';
-    const LS_RING_KEY = 'famcall_ringtone_v1';
+    const APP_NAMESPACE = 'famcall-hud';
+    const LS_PROFILE_KEY = 'famcall_remembered_profile_v4';
+    const LS_RING_KEY = 'famcall_ringtone_v4';
     const LS_OVERRIDES_KEY = 'famcall_contact_overrides_v1';
     const IDLE_LOCK_MS = 5 * 60 * 1000;
 
     const $ = (id) => document.getElementById(id);
     const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
-    const cleanId = (v) => String(v || '').trim().toUpperCase();
+    const cleanId = (v) => String(v || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     const initials = (name) => {
       const p = String(name || 'FC').trim().split(/\s+/);
@@ -1171,7 +1171,7 @@
     };
     const fmtBytes = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
 
-    function hashStr(str) {
+    function fnv1aHex(str) {
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) {
         h ^= str.charCodeAt(i);
@@ -1179,8 +1179,52 @@
       }
       return (h >>> 0).toString(16);
     }
-    const hashPin = (pin) => 'p_' + hashStr('famcall_pin::' + String(pin).trim());
-    const hashRecovery = (w) => 'r_' + hashStr('famcall_rec::' + String(w || '').trim().toLowerCase());
+    function simpleHash32(str, unsigned = false, radix = 16) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return (unsigned ? (h >>> 0) : h).toString(radix);
+    }
+    async function sha256Hex(str) {
+      if (!(window.crypto && window.crypto.subtle)) return '';
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    const hashPin = (pin) => fnv1aHex('famcall-salt::' + String(pin).trim());
+    const hashRecovery = (w) => {
+      const clean = String(w || '').trim().toLowerCase();
+      return clean ? fnv1aHex('famcall-rec::' + clean) : '';
+    };
+    async function verifyPin(pin, prof) {
+      if (!prof) return { ok: false, migrated: false };
+      const p = String(pin).trim();
+      const stored = String(prof.pinHash || '');
+      if (stored && stored === hashPin(p)) return { ok: true, migrated: false };
+      if (prof.pin && String(prof.pin) === p) return { ok: true, migrated: true };
+      const candidates = new Set([p, 'p_' + fnv1aHex('famcall_pin::' + p)]);
+      const salts = ['', 'famcall:', 'famcall-hud:', 'famcall_v1:', 'famcall-v1:', 'famcall-v2:', 'famcall-v3:', 'famcall-salt:', 'famcall_pin:', (prof.id || '') + ':'];
+      salts.forEach((salt) => {
+        const s = salt + p;
+        candidates.add(fnv1aHex(s));
+        candidates.add(simpleHash32(s, false, 16));
+        candidates.add(simpleHash32(s, true, 16));
+        candidates.add(simpleHash32(s, false, 36));
+        candidates.add(simpleHash32(s, true, 36));
+        candidates.add(simpleHash32(s, false, 10));
+        try { candidates.add(btoa(s)); } catch (e) {}
+      });
+      if (stored && candidates.has(stored)) return { ok: true, migrated: true };
+      if (stored.length === 64) {
+        const shaSalts = ['', 'famcall:', 'famcall-hud:', 'famcall-salt::', 'famcall_pin:', (prof.id || '') + ':'];
+        for (const salt of shaSalts) {
+          if (await sha256Hex(salt + p) === stored) return { ok: true, migrated: true };
+          if (await sha256Hex(p + ':' + (prof.id || '')) === stored) return { ok: true, migrated: true };
+        }
+      }
+      return { ok: false, migrated: false };
+    }
 
     function toast(msg, type = 'info') {
       const wrap = $('toast-wrap');
@@ -1233,7 +1277,7 @@
         pc: null, localStream: null, muted: false, speakerOn: false,
         btDeviceName: '', wiredDeviceName: '', facingMode: 'user',
         lastRenegSeq: 0, pendingRenegSeq: 0, startTs: 0, timerId: null,
-        ringTimeoutId: null, wakeLock: null, unsubs: []
+        ringTimeoutId: null, wakeLock: null, pendingIce: [], unsubs: []
       },
       groupCall: {
         active: false, groupId: null, localStream: null, localVideoOn: false,
@@ -1539,7 +1583,7 @@
     /* ---------- 7. FIRESTORE REALTIME SYNC ---------- */
     function isPeerOnline(pid) {
       const p = state.profilesMap[cleanId(pid)];
-      return !!(p && p.lastSeen && (Date.now() - p.lastSeen < 75000));
+      return !!(p && p.online && p.lastSeen && (Date.now() - p.lastSeen < 95000));
     }
     function getContactView(pid) {
       const id = cleanId(pid);
@@ -1602,7 +1646,7 @@
       if (!db || !state.fbUser || !state.myProfile) return;
       const myId = state.myProfile.id;
 
-      const ping = () => updateDoc(pubDoc('profiles', myId), { lastSeen: Date.now() }).catch(() => {});
+      const ping = () => updateDoc(pubDoc('profiles', myId), { online: true, lastSeen: Date.now() }).catch(() => {});
       ping();
       state.presenceTimer = setInterval(ping, 30000);
 
@@ -1622,16 +1666,36 @@
         scheduleContactsRender();
       }));
 
-      // Friendships
-      state.unsubs.push(onSnapshot(pubCol('friends'), (snap) => {
+      // Friendships (original 'friendships' collection with members array)
+      state.unsubs.push(onSnapshot(pubCol('friendships'), (snap) => {
         const set = new Set();
         snap.forEach((d) => {
-          const f = d.data();
-          if (cleanId(f.a) === myId) set.add(cleanId(f.b));
-          else if (cleanId(f.b) === myId) set.add(cleanId(f.a));
+          const f = d.data() || {};
+          const mem = Array.isArray(f.members) ? f.members.map(cleanId) : [];
+          if (mem.includes(myId)) {
+            const other = mem.find((m) => m !== myId);
+            if (other) set.add(other);
+          } else if (cleanId(f.a) === myId && f.b) {
+            set.add(cleanId(f.b));
+          } else if (cleanId(f.b) === myId && f.a) {
+            set.add(cleanId(f.a));
+          }
         });
         state.friendIds = set;
         renderProfile();
+        scheduleContactsRender();
+      }));
+
+      // Contact Meta (custom nicknames & photos synced across devices)
+      state.unsubs.push(onSnapshot(pubCol('contactMeta'), (snap) => {
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data && cleanId(data.ownerId) === myId && data.contactId) {
+            state.overrides[cleanId(data.contactId)] = { nickname: data.nickname || '', avatar: data.avatar || '' };
+          }
+        });
+        saveOverrides(state.overrides);
+        state.lastContactsSig = '';
         scheduleContactsRender();
       }));
 
@@ -2362,6 +2426,14 @@
       };
     }
 
+    async function flushPendingIce(c) {
+      if (!c.pc || !c.pc.remoteDescription || !c.pendingIce.length) return;
+      const queued = c.pendingIce.splice(0, c.pendingIce.length);
+      for (const cand of queued) {
+        await c.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+      }
+    }
+
     function listenToCallDoc(callId, isCaller) {
       const c = state.call;
       const docRef = pubDoc('calls', callId);
@@ -2374,6 +2446,7 @@
         if (isCaller && data.answer && c.pc && !c.pc.currentRemoteDescription) {
           stopRing();
           await c.pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
+          await flushPendingIce(c);
           c.status = 'CONNECTED';
           c.startTs = Date.now();
           c.timerId = setInterval(() => { $('call-timer').textContent = fmtDur((Date.now() - c.startTs) / 1000); }, 1000);
@@ -2385,7 +2458,11 @@
 
       c.unsubs.push(onSnapshot(remoteCandCol, (snap) => {
         snap.docChanges().forEach((chg) => {
-          if (chg.type === 'added' && c.pc) c.pc.addIceCandidate(new RTCIceCandidate(chg.doc.data())).catch(() => {});
+          if (chg.type === 'added') {
+            const cand = chg.doc.data();
+            if (c.pc && c.pc.remoteDescription) c.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+            else c.pendingIce.push(cand);
+          }
         });
       }));
     }
@@ -2405,7 +2482,7 @@
         state.call = {
           ...state.call, status: 'CALLING', callId, remoteId: targetId, isVideo: !!isVideo,
           localVideoOn: !!isVideo, remoteVideoOn: false, isCaller: true, pc, localStream: stream,
-          muted: false, speakerOn: defaultSpk, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0, unsubs: []
+          muted: false, speakerOn: defaultSpk, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0, pendingIce: [], unsubs: []
         };
         if (isVideo) $('local-video').srcObject = stream;
         attachPcListeners(pc, callId, 'callerCandidates');
@@ -2427,7 +2504,7 @@
       state.call = {
         ...state.call, status: 'RINGING', callId: docData._docId, remoteId: cleanId(docData.callerId),
         isVideo: !!docData.isVideo, localVideoOn: !!docData.isVideo, remoteVideoOn: false,
-        isCaller: false, speakerOn: defaultSpk, lastRenegSeq: 0, pendingRenegSeq: 0, unsubs: []
+        isCaller: false, speakerOn: defaultSpk, lastRenegSeq: 0, pendingRenegSeq: 0, pendingIce: [], unsubs: []
       };
       updateCallUI();
       startRing(true);
@@ -2448,6 +2525,7 @@
         if (c.isVideo) $('local-video').srcObject = stream;
         attachPcListeners(pc, c.callId, 'calleeCandidates');
         await pc.setRemoteDescription(new RTCSessionDescription(snap.data().offer));
+        await flushPendingIce(c);
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
         await updateDoc(pubDoc('calls', c.callId), { status: 'connected', answer: { type: answer.type, sdp: answer.sdp } });
@@ -2506,7 +2584,6 @@
       if (reneg.seq <= c.lastRenegSeq || !reneg.offer) return;
       c.lastRenegSeq = reneg.seq;
       try {
-        // Only update remoteVideoOn — NEVER force local camera ON or OFF!
         const remoteHasVid = typeof reneg.senderVideoOn === 'boolean' ? reneg.senderVideoOn : !!reneg.isVideo;
         c.remoteVideoOn = remoteHasVid;
         if (!remoteHasVid) $('remote-video').srcObject = null;
@@ -2539,7 +2616,7 @@
         status: 'IDLE', callId: null, remoteId: null, isVideo: false, localVideoOn: false, remoteVideoOn: false,
         isCaller: false, pc: null, localStream: null, muted: false, speakerOn: false,
         btDeviceName: c.btDeviceName || '', wiredDeviceName: c.wiredDeviceName || '', facingMode: 'user',
-        lastRenegSeq: 0, pendingRenegSeq: 0, startTs: 0, timerId: null, ringTimeoutId: null, wakeLock: null, unsubs: []
+        lastRenegSeq: 0, pendingRenegSeq: 0, startTs: 0, timerId: null, ringTimeoutId: null, wakeLock: null, pendingIce: [], unsubs: []
       };
       updateCallUI();
     }
@@ -2850,18 +2927,24 @@
         if (!(await waitForFirebase())) { toast('Firebase not connected yet', 'error'); return; }
         const snap = await getDoc(pubDoc('profiles', id)).catch(() => null);
         if (!snap || !snap.exists()) { toast('Family ID not found', 'error'); return; }
-        const prof = snap.data();
-        if (prof.pinHash !== hashPin(pin)) { toast('Incorrect PIN', 'error'); return; }
-        state.myProfile = { ...prof, id };
+        const prof = { ...snap.data(), id };
+        const check = await verifyPin(pin, prof);
+        if (!check.ok) { toast('Incorrect PIN', 'error'); return; }
+        if (check.migrated) {
+          prof.pinHash = hashPin(pin);
+          await updateDoc(pubDoc('profiles', id), { pinHash: prof.pinHash }).catch(() => {});
+        }
+        state.myProfile = prof;
         saveRememberedProfile(state.myProfile);
         unlockAndEnterApp();
       });
 
       // Lock Screen
-      on('form-unlock', 'submit', (e) => {
+      on('form-unlock', 'submit', async (e) => {
         e.preventDefault();
         const pin = $('lock-pin-input').value.trim();
-        if (state.myProfile && state.myProfile.pinHash === hashPin(pin)) unlockAndEnterApp();
+        const check = await verifyPin(pin, state.myProfile);
+        if (state.myProfile && check.ok) unlockAndEnterApp();
         else toast('Incorrect PIN', 'error');
       });
       on('btn-quick-lock', 'click', showLockScreen);
@@ -2988,7 +3071,11 @@
         e.preventDefault();
         const toId = cleanId($('input-req-id').value);
         if (!toId || toId === state.myProfile?.id || !(await waitForFirebase())) { toast('Enter a valid Family ID', 'error'); return; }
-        await setDoc(pubDoc('requests', makePairId(state.myProfile.id, toId)), { fromId: state.myProfile.id, toId, status: 'pending', ts: Date.now() });
+        const targetSnap = await getDoc(pubDoc('profiles', toId)).catch(() => null);
+        if (!targetSnap || !targetSnap.exists()) { toast('Family ID not found', 'error'); return; }
+        await setDoc(pubDoc('requests', state.myProfile.id + '__' + toId), {
+          fromId: state.myProfile.id, fromName: state.myProfile.name, toId, status: 'pending', ts: Date.now()
+        });
         $('input-req-id').value = '';
         toast('Request sent to ' + toId, 'success');
       });
@@ -2996,7 +3083,7 @@
         const acc = e.target.closest('[data-accept-req]');
         if (acc) {
           const fromId = cleanId(acc.dataset.from);
-          await setDoc(pubDoc('friends', makePairId(state.myProfile.id, fromId)), { a: state.myProfile.id, b: fromId, ts: Date.now() });
+          await setDoc(pubDoc('friendships', makePairId(state.myProfile.id, fromId)), { members: [state.myProfile.id, fromId], ts: Date.now() });
           await deleteDoc(pubDoc('requests', acc.dataset.acceptReq)).catch(() => {});
           toast('Family contact added!', 'success');
         }
@@ -3162,14 +3249,21 @@
       on('menu-edit-contact', 'click', openEditContact);
       on('chat-peer-avatar', 'click', openEditContact);
       on('chat-peer-title-wrap', 'click', openEditContact);
+      on('btn-edit-contact-cancel', 'click', () => $('edit-contact-modal').classList.add('hidden'));
       on('btn-edit-contact-photo', 'click', () => openPhotoPicker('contact'));
       on('edit-contact-avatar', 'click', () => openPhotoPicker('contact'));
-      on('btn-edit-contact-cancel', 'click', () => $('edit-contact-modal').classList.add('hidden'));
-      on('form-edit-contact', 'submit', (e) => {
+      on('form-edit-contact', 'submit', async (e) => {
         e.preventDefault();
         if (!state.editContactTargetId) return;
-        state.overrides[state.editContactTargetId] = { nickname: $('input-contact-nickname').value.trim(), avatar: state.editContactPhotoData };
+        const nickname = $('input-contact-nickname').value.trim();
+        const avatar = state.editContactPhotoData || '';
+        state.overrides[state.editContactTargetId] = { nickname, avatar };
         saveOverrides(state.overrides);
+        if (state.myProfile && db && state.fbUser) {
+          await setDoc(pubDoc('contactMeta', state.myProfile.id + '__' + state.editContactTargetId), {
+            ownerId: state.myProfile.id, contactId: state.editContactTargetId, nickname, avatar
+          }).catch(() => {});
+        }
         $('edit-contact-modal').classList.add('hidden');
         const cv = getContactView(state.editContactTargetId);
         setAvatar($('chat-peer-avatar'), cv.avatar, cv.name); $('chat-peer-name').textContent = cv.name;
@@ -3334,11 +3428,11 @@
     async function boot() {
       wireEvents();
       initDraggableLocalVideo();
-      initFirebase();
+      await initFirebase();
       const saved = loadRememberedProfile();
       if (saved && saved.id && saved.pinHash) {
         state.myProfile = saved;
-        showLockScreen();
+        unlockAndEnterApp();
       } else {
         $('auth-screen').classList.remove('hidden');
       }
