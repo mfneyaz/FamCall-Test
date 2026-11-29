@@ -6,12 +6,14 @@
   <meta name="theme-color" content="#040814" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>FamCall HUD — Private Family E2EE</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23bae6fd'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%23071429' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpath d='M22 18c-2 0-4 2-4 4 0 13.3 10.7 24 24 24 2 0 4-2 4-4v-5c0-1.5-1-2.6-2.4-3l-5.2-1.3c-1.2-.3-2.5.1-3.3 1l-2.3 2.5a18.5 18.5 0 0 1-8.5-8.5l2.5-2.3c.9-.8 1.3-2.1 1-3.3L26.5 19c-.4-1.4-1.5-2.4-3-2.4H22z' fill='url(%23g)'/%3E%3Cpath d='M36 22a8 8 0 0 1 8 8' fill='none' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' opacity='.85'/%3E%3Ccircle cx='47' cy='17' r='3.6' fill='%2334d399'/%3E%3C/svg%3E" />
+  <meta name="apple-mobile-web-app-title" content="FamCall HUD" />
+  <title>FamCall HUD — Family Connect</title>
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
 
   <script>
     // =========================================================================
-    // STEP 1 (REQUIRED): YOUR 6 FIREBASE CONFIG KEYS (RESTORED FROM BACKUP)
+    // STEP 1 (REQUIRED): YOUR 6 FIREBASE CONFIG KEYS
     // =========================================================================
     window.FAMCALL_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
@@ -34,6 +36,7 @@
 
     // =========================================================================
     // STEP 3 (OPTIONAL — FOR RECOVERY EMAIL 6-DIGIT OTP via EmailJS):
+    // Paste your 3 EmailJS values below
     // =========================================================================
     window.FAMCALL_EMAILJS_CONFIG = {
       serviceId: "service_60hkgti",
@@ -44,458 +47,1050 @@
 
   <style>
     :root {
-      --bg-0: #040814;
-      --bg-1: #091326;
-      --bg-2: #0f1e3a;
-      --glass: rgba(13, 24, 46, 0.72);
-      --glass-strong: rgba(10, 19, 38, 0.92);
-      --border: rgba(148, 163, 184, 0.18);
-      --border-cyan: rgba(56, 189, 248, 0.42);
+      --bg-deep: #040814;
+      --bg-mid: #081226;
+      --surface-glass: rgba(11, 20, 38, 0.78);
+      --surface-strong: rgba(7, 15, 30, 0.90);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-cyan: rgba(56, 189, 248, 0.44);
       --cyan: #38bdf8;
-      --emerald: #34d399;
-      --rose: #fb7185;
+      --cyan-bright: #7dd3fc;
+      --emerald: #10b981;
+      --rose: #f43f5e;
       --amber: #fbbf24;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; height: 100%; width: 100%;
-      background: radial-gradient(circle at 20% 0%, #0e2448 0%, #050a18 52%, #03060f 100%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      overflow: hidden;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
-    input, textarea, select { user-select: text; font-family: inherit; }
-    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-    .hidden { display: none !important; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-    /* Glass Surfaces */
-    .glass {
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-    .glass-strong {
-      background: var(--glass-strong);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      font-family: inherit;
     }
 
-    /* Inputs & Buttons */
-    .field {
+    html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 14px;
-      background: rgba(5, 11, 24, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      color: #f8fafc;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.18s;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 84% 86%, rgba(16, 185, 129, 0.10) 0%, transparent 40%),
+        linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
     }
-    .field:focus { border-color: var(--cyan); }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Spatial Glass Surfaces */
+    .glass {
+      background: var(--surface-glass);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 20px rgba(0, 0, 0, 0.34);
+    }
+
+    .glass-strong {
+      background: var(--surface-strong);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 32px rgba(0, 0, 0, 0.52);
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      outline: none;
+    }
+
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 15px; border-radius: 14px;
-      font-size: 13px; font-weight: 800;
-      transition: transform 0.12s, opacity 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
     }
     .btn:active { transform: scale(0.96); }
+
     .btn-cyan {
-      background: linear-gradient(180deg, rgba(14, 58, 98, 0.92), rgba(7, 29, 54, 0.96));
-      border: 1px solid rgba(56, 189, 248, 0.65);
-      color: #f0f9ff;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(186, 230, 253, 0.22);
+      background: linear-gradient(180deg, rgba(14, 58, 98, 0.92) 0%, rgba(7, 29, 54, 0.96) 100%);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.62);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.32), 0 0 18px rgba(56, 189, 248, 0.24), 0 6px 16px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
     }
     .btn-cyan:hover {
-      background: linear-gradient(180deg, rgba(18, 74, 122, 0.96), rgba(9, 36, 66, 0.98));
+      background: linear-gradient(180deg, rgba(19, 76, 126, 0.96) 0%, rgba(10, 39, 72, 0.98) 100%);
       border-color: rgba(125, 211, 252, 0.85);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.28);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.42), 0 0 24px rgba(56, 189, 248, 0.36);
     }
-    .btn-emerald {
-      background: linear-gradient(180deg, rgba(6, 78, 59, 0.92), rgba(4, 47, 46, 0.96));
-      border: 1px solid rgba(52, 211, 153, 0.65);
-      color: #ecfdf5;
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.2);
-    }
-    .btn-danger {
-      background: linear-gradient(180deg, rgba(136, 19, 55, 0.9), rgba(76, 5, 25, 0.96));
-      border: 1px solid rgba(251, 113, 133, 0.62);
-      color: #fff1f2;
-      box-shadow: 0 0 16px rgba(244, 63, 94, 0.2), inset 0 1px 0 rgba(254, 205, 211, 0.18);
-    }
+
     .btn-ghost {
-      background: rgba(15, 26, 48, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
       color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
     }
-    .btn-ghost:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(20, 35, 64, 0.88);
+    .btn-ghost:hover { border-color: rgba(56, 189, 248, 0.45); color: #fff; }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, rgba(6, 95, 70, 0.94), rgba(4, 58, 44, 0.96));
+      color: #ecfdf5;
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.28);
     }
-    .app-logo-tile {
-      width: 58px; height: 58px; border-radius: 17px; margin: 0 auto 4px;
-      display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(180deg, rgba(12, 34, 64, 0.96), rgba(6, 17, 36, 0.98));
-      border: 1.5px solid rgba(56, 189, 248, 0.72);
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(186, 230, 253, 0.25);
+
+    .btn-danger {
+      background: linear-gradient(180deg, rgba(136, 19, 55, 0.92), rgba(76, 5, 25, 0.96));
+      color: #ffe4e6;
+      border: 1px solid rgba(251, 113, 133, 0.58);
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.24);
     }
-    .field-label {
-      display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em;
-      color: #94a3b8; margin-bottom: 5px; text-transform: uppercase;
-    }
+
     .icon-btn {
-      width: 38px; height: 38px; border-radius: 50%;
-      display: inline-flex; align-items: center; justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       background: rgba(15, 23, 42, 0.78);
       border: 1px solid rgba(148, 163, 184, 0.22);
-      color: #e2e8f0; flex-shrink: 0;
+      color: #e2e8f0;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn:hover { border-color: var(--border-cyan); color: var(--cyan-bright); }
 
-    /* Avatars */
-    .avatar-wrap { position: relative; flex-shrink: 0; }
+    /* Inputs */
+    .field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(5, 11, 24, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    .field::placeholder { color: #64748b; }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .author-credit {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      letter-spacing: 0.03em;
+    }
+    .author-name {
+      color: #fbbf24;
+      font-weight: 800;
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+    }
+
+    /* Avatar */
     .avatar {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: linear-gradient(135deg, #0c4a6e, #1e3a8a);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #bae6fd;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.65), rgba(30, 58, 138, 0.72));
       border: 1.5px solid rgba(56, 189, 248, 0.45);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 15px; color: #bae6fd;
-      overflow: hidden; flex-shrink: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
     }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .presence-dot {
-      position: absolute; right: 1px; bottom: 1px;
-      width: 11px; height: 11px; border-radius: 50%;
-      background: #475569; border: 2px solid #060d1f;
+    .avatar-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
     }
-    .presence-dot.online { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Status Pill (Header ● Online) */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    .status-pill.online { border-color: rgba(16, 185, 129, 0.48); color: #a7f3d0; }
+    .status-pill.online .status-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .status-pill.error { border-color: rgba(244, 63, 94, 0.52); color: #fecdd3; }
+    .status-pill.error .status-dot { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; }
+    .status-pill.connecting .status-dot { background: #f59e0b; animation: pulseDot 1.2s infinite; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
 
     /* Toast */
     #toast-wrap {
-      position: fixed; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%);
-      z-index: 999; display: flex; flex-direction: column; gap: 8px;
-      width: min(92vw, 380px); pointer-events: none;
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 380px);
+      align-items: center;
     }
     .toast {
-      padding: 11px 16px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 800; text-align: center;
-      background: rgba(8, 18, 36, 0.95);
-      border: 1px solid rgba(56, 189, 248, 0.48);
-      color: #f8fafc; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(8, 17, 34, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
       animation: toastIn 0.2s ease;
+      text-align: center;
     }
-    .toast.success { border-color: rgba(52, 211, 153, 0.65); color: #d1fae5; }
-    .toast.error { border-color: rgba(251, 113, 133, 0.7); color: #ffe4e6; }
-    @keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .toast.success { border-color: rgba(16, 185, 129, 0.65); color: #a7f3d0; }
+    .toast.error { border-color: rgba(244, 63, 94, 0.7); color: #fecdd3; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     /* Connection Banner */
     #fb-banner {
-      position: fixed; top: calc(8px + var(--safe-top)); left: 50%; transform: translateX(-50%);
-      z-index: 920; width: min(94vw, 440px);
-      padding: 10px 14px; border-radius: 16px;
-      background: rgba(127, 29, 29, 0.94); border: 1px solid rgba(251, 113, 133, 0.6);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      font-size: 12px; font-weight: 700; color: #ffe4e6;
+      position: fixed;
+      top: calc(10px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9990;
+      width: min(94vw, 450px);
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: rgba(127, 29, 29, 0.94);
+      border: 1px solid rgba(251, 113, 133, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffe4e6;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
     }
 
-    /* Fullscreen Auth & Lock Screens */
-    .screen-overlay {
-      position: fixed; inset: 0; z-index: 500;
-      display: flex; align-items: center; justify-content: center;
+    /* Fullscreen Overlays (Auth & Lock) */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
-      background: radial-gradient(circle at 50% 10%, #0d2345 0%, #040814 70%);
       overflow-y: auto;
+      background: rgba(4, 8, 20, 0.92);
     }
+
     .auth-card {
-      width: 100%; max-width: 400px; border-radius: 26px;
-      padding: 22px 20px; display: flex; flex-direction: column; gap: 14px;
+      width: min(100%, 420px);
+      border-radius: 26px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
+
     .seg-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      padding: 4px; border-radius: 14px;
-      background: rgba(4, 9, 22, 0.85); border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(5, 11, 24, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
     }
     .seg-tab {
-      padding: 9px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 800; color: #94a3b8;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      transition: all 0.16s ease;
     }
     .seg-tab.active {
-      background: linear-gradient(180deg, rgba(14, 58, 98, 0.95), rgba(7, 29, 54, 0.95));
-      color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5);
+      background: linear-gradient(180deg, rgba(14, 58, 98, 0.92), rgba(7, 29, 54, 0.96));
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.52);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+    }
+
+    /* Tactile Keypad Lock Screen */
+    .lock-card {
+      width: min(100%, 380px);
+      max-height: 94dvh;
+      border-radius: 28px;
+      padding: clamp(16px, 3vh, 26px) 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 2vh, 18px);
+    }
+    .pin-dots {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin: 4px 0;
+    }
+    .pin-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      background: transparent;
+      transition: all 0.14s ease;
+    }
+    .pin-dot.filled {
+      background: #38bdf8;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+      transform: scale(1.1);
+    }
+    .pin-dots.shake { animation: shake 0.34s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(64px, 78px));
+      gap: clamp(8px, 1.8vh, 14px);
+      justify-content: center;
+    }
+    .key-btn {
+      height: clamp(52px, 7.6vh, 66px);
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #f8fafc;
+      font-size: clamp(20px, 3vh, 24px);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+    .key-btn:active {
+      transform: scale(0.93);
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.65);
     }
 
     /* Main App Shell */
     #app-shell {
-      height: 100dvh; max-width: 540px; margin: 0 auto;
-      display: flex; flex-direction: column; position: relative;
-    }
-    .app-header {
-      padding: calc(12px + var(--safe-top)) 16px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(6, 12, 26, 0.78); backdrop-filter: blur(16px);
-      flex-shrink: 0;
-    }
-    .app-main {
-      flex: 1; min-height: 0; overflow-y: auto;
-      padding: 14px 14px 90px;
-    }
-    .tab-pane { display: flex; flex-direction: column; gap: 12px; }
-    .bottom-nav {
-      position: fixed; left: 50%; transform: translateX(-50%);
-      bottom: 0; width: 100%; max-width: 540px;
-      padding: 8px 12px calc(10px + var(--safe-bottom));
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background: rgba(6, 12, 26, 0.92); backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border); z-index: 200;
-    }
-    .nav-btn {
-      position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 7px 4px; border-radius: 14px; color: #94a3b8; font-size: 10.5px; font-weight: 800;
-    }
-    .nav-btn.active {
-      color: #7dd3fc; background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-    }
-    .nav-badge {
-      position: absolute; top: 3px; right: 16%;
-      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-      background: #38bdf8; color: #040814; font-size: 10px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center;
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      max-width: 560px;
+      margin: 0 auto;
+      width: 100%;
     }
 
-    /* Contact / Group Cards */
-    .contact-card {
-      display: flex; align-items: center; gap: 12px;
-      padding: 12px 13px; border-radius: 20px;
-      background: rgba(13, 24, 46, 0.68);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    .app-header {
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      z-index: 30;
+      flex-shrink: 0;
     }
-    .contact-card:active { background: rgba(18, 36, 68, 0.85); border-color: rgba(56, 189, 248, 0.45); }
+
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 14px 20px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-pane { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Bottom Navigation with Active Neon Top-Bar Glow */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 8px 12px calc(10px + var(--safe-bottom));
+      border-top: 1px solid rgba(56, 189, 248, 0.18);
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 14px;
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      overflow: visible;
+      transition: transform 0.12s ease, color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .nav-btn:active { transform: scale(0.95); }
+    .nav-btn.active {
+      background: radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.28) 0%, rgba(7, 25, 48, 0.86) 74%);
+      border-color: rgba(56, 189, 248, 0.56);
+      color: #38bdf8;
+      box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.30), 0 0 18px rgba(56, 189, 248, 0.24);
+    }
+    .nav-btn.active::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 46%;
+      height: 3px;
+      border-radius: 999px;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.92), 0 2px 12px rgba(56, 189, 248, 0.68);
+    }
+    .nav-btn.active svg {
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.78));
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 16%;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #f43f5e;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
+    }
+
+    /* Contact & Group Cards */
+    .contact-card {
+      border-radius: 18px;
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      background: rgba(12, 20, 38, 0.84);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.15s ease;
+    }
+    .contact-card:hover { border-color: var(--border-cyan); }
+
+    .presence-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid #081226;
+      background: #64748b;
+      z-index: 2;
+    }
+    .presence-dot.online { background: #10b981; box-shadow: 0 0 10px #10b981, 0 0 4px #34d399; }
     .empty-state {
-      border-radius: 20px; padding: 28px 18px; text-align: center;
-      color: #94a3b8; font-size: 13px; line-height: 1.5;
+      border-radius: 18px;
+      padding: 26px 18px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      line-height: 1.55;
     }
     .group-badge {
-      display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px;
-      font-size: 9px; font-weight: 800; letter-spacing: 0.05em;
-      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.42);
-      color: #7dd3fc; flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+      flex-shrink: 0;
+    }
+
+    /* Call Log Theme Icon Badges (Matches Screenshot) */
+    .call-log-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: linear-gradient(145deg, rgba(14, 58, 98, 0.55), rgba(7, 20, 42, 0.92));
+      color: #7dd3fc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .call-log-badge.video {
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .call-log-badge.audio {
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.42);
+      background: linear-gradient(145deg, rgba(6, 95, 70, 0.42), rgba(5, 36, 28, 0.92));
+    }
+    .call-log-badge.missed {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.45);
+      background: linear-gradient(145deg, rgba(136, 19, 55, 0.45), rgba(52, 8, 22, 0.92));
     }
 
     /* Chat View */
     #chat-view {
-      position: fixed; top: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 540px; height: 100dvh; z-index: 400;
-      display: flex; flex-direction: column;
-      background: radial-gradient(circle at 50% 0%, #0b1c38 0%, #040814 68%);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 100dvh;
+      z-index: 200;
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overscroll-behavior: none;
+      background: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.11) 0%, transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 34px 34px, 34px 34px;
     }
+
     .chat-header {
-      position: relative;
       padding: calc(10px + var(--safe-top)) 12px 10px;
-      display: flex; align-items: center; gap: 10px;
-      background: rgba(6, 12, 26, 0.92); backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border); flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
     }
+
     .chat-menu-dropdown {
-      position: absolute; top: calc(58px + var(--safe-top)); right: 12px;
-      width: 210px; border-radius: 16px; padding: 6px; z-index: 450;
-      display: flex; flex-direction: column; gap: 2px;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 12px;
+      width: 210px;
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 50;
     }
     .chat-menu-item {
-      width: 100%; text-align: left; padding: 10px 12px; border-radius: 11px;
-      font-size: 13px; font-weight: 700; color: #e2e8f0;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      text-align: left;
     }
-    .chat-menu-item:hover { background: rgba(56, 189, 248, 0.14); }
+    .chat-menu-item:hover { background: rgba(56, 189, 248, 0.14); color: #fff; }
     .chat-menu-item.danger { color: #fda4af; }
+    .chat-menu-item.danger:hover { background: rgba(244, 63, 94, 0.18); }
+
     .group-call-banner {
-      padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       background: linear-gradient(90deg, rgba(6, 95, 70, 0.92), rgba(14, 58, 98, 0.92));
-      border-bottom: 1px solid rgba(52, 211, 153, 0.55); flex-shrink: 0;
-    }
-    #chat-select-bar {
-      padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(14, 42, 78, 0.95); border-bottom: 1px solid rgba(56, 189, 248, 0.4);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.55);
       flex-shrink: 0;
     }
+
+    .select-bar {
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(14, 58, 98, 0.92);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.45);
+      flex-shrink: 0;
+    }
+
     #chat-messages {
-      flex: 1; min-height: 0; overflow-y: auto;
-      padding: 14px 12px; display: flex; flex-direction: column; gap: 8px;
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      -webkit-overflow-scrolling: touch;
     }
-    .msg-row { display: flex; align-items: flex-end; gap: 8px; }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      width: 100%;
+    }
     .msg-row.me { justify-content: flex-end; }
-    .msg-row.selected .msg-bubble { outline: 2px solid #38bdf8; }
-    .msg-check {
-      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
-      border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 900; color: #040814; background: rgba(56, 189, 248, 0.15);
+    .msg-row.them { justify-content: flex-start; }
+    .msg-row.selected .msg-bubble {
+      outline: 2px solid #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
     }
-    .msg-row.selected .msg-check { background: #38bdf8; }
+
+    .msg-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #040814;
+      flex-shrink: 0;
+      margin-bottom: 6px;
+    }
+    .msg-row.selected .msg-check {
+      background: #38bdf8;
+      border-color: #7dd3fc;
+    }
+
     .msg-bubble {
-      max-width: 80%; padding: 9px 12px 7px; border-radius: 18px;
-      font-size: 14px; line-height: 1.42; word-break: break-word;
-      display: flex; flex-direction: column; gap: 5px;
+      max-width: 80%;
+      padding: 10px 13px;
+      border-radius: 18px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      word-break: break-word;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     .msg-bubble.me {
-      background: linear-gradient(135deg, rgba(14, 74, 128, 0.92), rgba(12, 48, 92, 0.95));
-      border: 1px solid rgba(56, 189, 248, 0.35); border-bottom-right-radius: 5px;
+      background: linear-gradient(155deg, rgba(14, 65, 110, 0.92), rgba(9, 34, 66, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-bottom-right-radius: 5px;
+      color: #f0f9ff;
     }
     .msg-bubble.them {
-      background: rgba(15, 26, 48, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.2); border-bottom-left-radius: 5px;
+      background: rgba(15, 25, 46, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-bottom-left-radius: 5px;
+      color: #f1f5f9;
     }
     .msg-meta {
-      display: flex; align-items: center; justify-content: flex-end; gap: 5px;
-      font-size: 10px; color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      font-size: 10px;
+      color: #94a3b8;
     }
     .msg-photo {
-      max-width: 240px; max-height: 280px; border-radius: 12px; cursor: pointer;
-      display: block; object-fit: cover;
+      max-width: 240px;
+      max-height: 280px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: block;
+      object-fit: cover;
     }
-    .msg-video { max-width: 250px; max-height: 260px; border-radius: 12px; background: #000; }
+    .msg-video {
+      max-width: 250px;
+      max-height: 260px;
+      border-radius: 12px;
+      background: #000;
+    }
     .msg-doc-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 10px; border-radius: 12px; background: rgba(4, 10, 22, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(4, 10, 22, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.2);
     }
 
-    /* Composer & Attach Tray */
+    /* Composer & Attachment Tray */
     .chat-composer-wrap {
-      padding: 8px 10px calc(10px + var(--safe-bottom));
-      background: rgba(6, 12, 26, 0.94); border-top: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+      padding: 10px 10px calc(10px + var(--safe-bottom));
+      border-top: 1px solid rgba(56, 189, 248, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
     }
     .attach-tray {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      padding: 8px; border-radius: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px;
+      border-radius: 16px;
     }
-    .chat-composer { display: flex; align-items: center; gap: 7px; }
-    #voice-hud {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 12px; border-radius: 14px;
-      background: rgba(127, 29, 29, 0.85); border: 1px solid rgba(251, 113, 133, 0.55);
+    .attach-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .attach-opt:hover { border-color: var(--border-cyan); color: #7dd3fc; }
+    .voice-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(136, 19, 55, 0.32);
+      border: 1px solid rgba(251, 113, 133, 0.55);
     }
 
     /* 1-on-1 Call Overlay */
     #call-overlay {
-      position: fixed; inset: 0; z-index: 600;
-      background: radial-gradient(circle at 50% 18%, #0d2547 0%, #040814 75%);
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: calc(28px + var(--safe-top)) 16px calc(26px + var(--safe-bottom));
+      position: fixed;
+      inset: 0;
+      z-index: 600;
+      background: radial-gradient(circle at 50% 25%, #0c2340 0%, #040814 75%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(18px + var(--safe-top)) 14px calc(22px + var(--safe-bottom));
       overflow: hidden;
     }
     #remote-video {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; background: #000; z-index: 1;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+      z-index: 1;
     }
     #call-video-vignette {
-      position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      background: linear-gradient(180deg, rgba(4,8,20,0.65) 0%, transparent 32%, transparent 65%, rgba(4,8,20,0.82) 100%);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(4, 8, 20, 0.62) 0%, rgba(4, 8, 20, 0) 26%, rgba(4, 8, 20, 0) 70%, rgba(4, 8, 20, 0.78) 100%);
     }
     #local-video {
-      position: fixed; top: calc(18px + var(--safe-top)); right: 14px;
-      width: 108px; height: 152px; border-radius: 16px; object-fit: cover;
-      border: 2px solid rgba(56, 189, 248, 0.65); background: #000;
-      z-index: 20; touch-action: none; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      position: absolute;
+      top: calc(18px + var(--safe-top));
+      right: 14px;
+      width: 100px;
+      height: 140px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1.5px solid rgba(56, 189, 248, 0.68);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.68);
+      z-index: 8;
+      background: #091326;
+      touch-action: none;
     }
     .call-hud-layer {
-      position: relative; z-index: 5;
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      margin-top: 24px; text-align: center;
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      margin-top: 22px;
+      pointer-events: none;
     }
-    #call-overlay.video-connected .call-hud-layer { margin-top: 4px; }
-    #call-overlay.video-connected #call-peer-avatar { display: none; }
+    #call-overlay.video-connected .call-hud-layer { margin-top: 6px; gap: 4px; }
+    #call-overlay.video-connected #call-peer-avatar { display: none !important; }
     .call-controls {
-      position: relative; z-index: 10;
-      display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
-      padding: 12px 14px; border-radius: 28px;
-      background: rgba(6, 13, 28, 0.72); backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 10px;
+      border-radius: 24px;
+      background: rgba(7, 15, 30, 0.78);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.55);
+      width: min(100%, 440px);
+      margin: 0 auto;
     }
-    .call-ctrl-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .call-ctrl-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 54px;
+    }
+    .call-ctrl-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
     .call-btn {
-      width: 54px; height: 54px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #f8fafc; transition: transform 0.12s, background 0.15s;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: linear-gradient(180deg, rgba(15, 28, 52, 0.92), rgba(7, 15, 30, 0.96));
+      color: #e2e8f0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px rgba(0, 0, 0, 0.45);
     }
     .call-btn:active { transform: scale(0.92); }
-    .call-btn.active { background: rgba(56, 189, 248, 0.24); border-color: #38bdf8; color: #7dd3fc; }
-    .call-btn.accept { background: #10b981; border-color: #34d399; color: #fff; box-shadow: 0 0 20px rgba(16, 185, 129, 0.5); }
-    .call-btn.hangup { background: #e11d48; border-color: #fb7185; color: #fff; box-shadow: 0 0 20px rgba(225, 29, 72, 0.5); }
-    .call-ctrl-label { font-size: 11px; font-weight: 700; color: #cbd5e1; }
+    .call-btn.active {
+      background: linear-gradient(180deg, rgba(14, 74, 120, 0.95), rgba(7, 36, 68, 0.98));
+      border-color: rgba(56, 189, 248, 0.8);
+      color: #7dd3fc;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+    }
+    .call-btn.accept {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.95), rgba(5, 122, 85, 0.98));
+      border-color: rgba(110, 231, 183, 0.85);
+      color: #ecfdf5;
+      width: 56px;
+      height: 56px;
+    }
+    .call-btn.hangup {
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.95), rgba(159, 18, 57, 0.98));
+      border-color: rgba(253, 164, 175, 0.8);
+      color: #fff1f2;
+      width: 56px;
+      height: 56px;
+    }
 
     /* Group Call Mesh Overlay */
     #group-call-overlay {
-      position: fixed; inset: 0; z-index: 610;
+      position: fixed;
+      inset: 0;
+      z-index: 610;
       background: radial-gradient(circle at 50% 20%, #0c2340 0%, #040814 78%);
-      display: flex; flex-direction: column; justify-content: space-between;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       padding: calc(14px + var(--safe-top)) 12px calc(18px + var(--safe-bottom));
-      gap: 12px; overflow: hidden;
+      gap: 12px;
+      overflow: hidden;
     }
     .group-call-grid {
-      flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr);
-      gap: 10px; align-content: center; overflow-y: auto; padding: 4px;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      align-content: center;
+      overflow-y: auto;
+      padding: 4px;
     }
     .group-call-grid.single { grid-template-columns: 1fr; }
     .group-tile {
-      position: relative; border-radius: 18px; overflow: hidden;
-      min-height: 165px; aspect-ratio: 3 / 4;
-      background: rgba(11, 20, 38, 0.88); border: 1px solid rgba(56, 189, 248, 0.28);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 165px;
+      aspect-ratio: 3 / 4;
+      background: rgba(11, 20, 38, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
     .group-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
     .group-tile-label {
-      position: absolute; bottom: 8px; left: 8px; right: 8px; padding: 4px 9px;
-      border-radius: 999px; background: rgba(4, 8, 20, 0.75);
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(4, 8, 20, 0.75);
       border: 1px solid rgba(148, 163, 184, 0.22);
-      font-size: 11px; font-weight: 700; color: #f8fafc;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; z-index: 2;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      z-index: 2;
     }
 
     /* Modals & Lightbox */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 750;
-      background: rgba(2, 6, 18, 0.78); backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      z-index: 750;
+      background: rgba(2, 6, 18, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
     .modal-card {
-      width: 100%; max-width: 390px; border-radius: 24px;
-      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      width: min(100%, 390px);
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
     .rec-tabs {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
-      padding: 4px; border-radius: 14px;
-      background: rgba(5, 11, 24, 0.85); border: 1px solid rgba(148, 163, 184, 0.16);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(5, 11, 24, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
     }
     .rec-tab { padding: 7px 6px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #94a3b8; }
     .rec-tab.active {
       background: linear-gradient(180deg, rgba(14, 58, 98, 0.92), rgba(7, 29, 54, 0.96));
-      color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.52);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.52);
     }
     .member-check-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 11px; border-radius: 13px;
-      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18); cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      cursor: pointer;
     }
     .crop-stage {
-      position: relative; width: 220px; height: 220px; margin: 0 auto;
-      border-radius: 18px; overflow: hidden; background: #020612; touch-action: none;
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #020612;
+      touch-action: none;
     }
     .crop-circle-mask {
-      position: absolute; inset: 0; pointer-events: none; border-radius: 50%;
-      box-shadow: 0 0 0 999px rgba(2, 6, 18, 0.62); border: 2px solid rgba(56, 189, 248, 0.85);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      box-shadow: 0 0 0 999px rgba(2, 6, 18, 0.62);
+      border: 2px solid rgba(56, 189, 248, 0.85);
     }
   </style>
 </head>
@@ -513,40 +1108,40 @@
   <input id="chat-doc-picker" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,application/*" class="hidden" />
 
   <!-- ==================== 1. AUTH / ONBOARDING SCREEN ==================== -->
-  <section id="auth-screen" class="screen-overlay">
+  <section id="auth-screen" class="overlay-screen hidden">
     <div class="glass-strong auth-card">
-      <div style="text-align:center;">
-        <div class="app-logo-tile" aria-hidden="true">
-          <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="famcall-phone-grad" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#bae6fd" />
-                <stop offset="55%" stop-color="#38bdf8" />
-                <stop offset="100%" stop-color="#0284c7" />
-              </linearGradient>
-            </defs>
-            <path d="M19 14c-2.6 0-5 2.4-5 5 0 16.6 13.4 30 30 30 2.6 0 5-2.4 5-5v-6.2c0-1.9-1.3-3.4-3.1-3.8l-6.4-1.6c-1.5-.4-3.1.1-4.1 1.2l-2.8 3.1a23 23 0 0 1-10.5-10.5l3.1-2.8c1.1-1 1.6-2.6 1.2-4.1l-1.6-6.4C24.4 15.3 22.9 14 21 14h-2z" fill="url(#famcall-phone-grad)" />
-            <path d="M37 19a11 11 0 0 1 11 11" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" opacity="0.85" />
-            <path d="M37 25a5 5 0 0 1 5 5" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" opacity="0.65" />
-            <circle cx="51" cy="13" r="4.2" fill="#34d399" />
-          </svg>
-        </div>
-        <div style="font-size:23px;font-weight:900;letter-spacing:-0.02em;color:#f8fafc;margin-top:6px;">FamCall HUD</div>
-        <div style="font-size:12px;color:#94a3b8;margin-top:3px;">Private Encrypted Family Calls &amp; Chat</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;">
+        <div id="auth-brand-icon" style="width:54px;height:54px;"></div>
+        <div style="font-size:21px;font-weight:900;letter-spacing:-0.01em;">FamCall HUD</div>
+        <div style="font-size:12px;color:#94a3b8;">Private Encrypted Family Calls &amp; Chat</div>
       </div>
 
       <div class="seg-tabs">
-        <button id="tab-auth-signin" type="button" class="seg-tab">Sign In</button>
-        <button id="tab-auth-create" type="button" class="seg-tab active">Create Profile</button>
+        <button id="tab-auth-signin" type="button" class="seg-tab active">Sign In</button>
+        <button id="tab-auth-create" type="button" class="seg-tab">Create Profile</button>
       </div>
 
+      <!-- Sign In Form -->
+      <form id="form-signin" style="display:flex;flex-direction:column;gap:11px;">
+        <div>
+          <label class="field-label" for="signin-id">FAMILY ID</label>
+          <input id="signin-id" type="text" class="field mono" placeholder="FAM-4821" autocomplete="username" required />
+        </div>
+        <div>
+          <label class="field-label" for="signin-pin">4-DIGIT PIN</label>
+          <input id="signin-pin" type="password" inputmode="numeric" maxlength="4" class="field mono" placeholder="••••" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-cyan" style="width:100%;margin-top:4px;">Sign In &amp; Enter</button>
+        <button id="btn-signin-forgot-pin" type="button" style="font-size:12px;font-weight:700;color:#7dd3fc;padding:4px 0;text-align:center;">Forgot PIN? Recover Account</button>
+      </form>
+
       <!-- Create Profile Form -->
-      <form id="form-create-profile" style="display:flex;flex-direction:column;gap:11px;">
-        <div style="display:flex;align-items:center;gap:14px;">
-          <div id="setup-avatar" class="avatar" style="width:56px;height:56px;font-size:18px;cursor:pointer;">FC</div>
-          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px;">
-            <span style="font-size:12px;font-weight:800;color:#e2e8f0;">Profile Photo (Optional)</span>
-            <button id="btn-setup-photo" type="button" class="btn btn-ghost" style="font-size:12px;padding:7px 14px;border-radius:999px;">Choose Photo</button>
+      <form id="form-create-profile" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="setup-avatar" class="avatar" style="width:54px;height:54px;font-size:18px;cursor:pointer;" title="Tap to pick photo">FC</div>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:700;color:#e2e8f0;">Profile Photo (Optional)</div>
+            <button id="btn-setup-photo" type="button" class="btn btn-ghost" style="padding:6px 12px;font-size:11px;margin-top:4px;">Choose Photo</button>
           </div>
         </div>
         <div>
@@ -556,8 +1151,8 @@
         <div>
           <label class="field-label" for="setup-id">FAMILY ID</label>
           <div style="display:flex;gap:8px;">
-            <input id="setup-id" type="text" class="field mono" placeholder="FAM-4229" required />
-            <button id="btn-auto-id" type="button" class="btn btn-ghost" style="flex-shrink:0;padding:10px 15px;">Auto</button>
+            <input id="setup-id" type="text" class="field mono" placeholder="FAM-4821" required />
+            <button id="btn-auto-id" type="button" class="btn btn-ghost" style="flex-shrink:0;padding:0 12px;font-size:11.5px;">Auto</button>
           </div>
         </div>
         <div>
@@ -568,59 +1163,77 @@
           <label class="field-label" for="setup-recovery">RECOVERY SECRET WORD (FOR FORGOT PIN)</label>
           <input id="setup-recovery" type="text" class="field" placeholder="e.g. Childhood city or pet name" autocomplete="off" />
         </div>
-        <button type="submit" class="btn btn-cyan" style="width:100%;padding:12px;margin-top:2px;">Create Profile &amp; Enter</button>
+        <button type="submit" class="btn btn-cyan" style="width:100%;margin-top:4px;">Create Profile &amp; Enter</button>
       </form>
 
-      <!-- Sign In Form -->
-      <form id="form-signin" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
-        <div>
-          <label class="field-label" for="signin-id">FAMILY ID</label>
-          <input id="signin-id" type="text" class="field mono" placeholder="e.g. FAM-4821" required />
-        </div>
-        <div>
-          <label class="field-label" for="signin-pin">4-DIGIT PIN</label>
-          <input id="signin-pin" type="password" inputmode="numeric" maxlength="4" class="field mono" placeholder="••••" required />
-        </div>
-        <button type="submit" class="btn btn-cyan" style="width:100%;padding:12px;margin-top:2px;">Sign In &amp; Enter</button>
-        <button id="btn-signin-forgot-pin" type="button" style="font-size:12px;font-weight:700;color:#7dd3fc;padding:4px;">Forgot PIN? Recover Account</button>
-      </form>
-
-      <div style="text-align:center;font-size:11.5px;color:#64748b;margin-top:2px;">
-        Designed by <strong style="color:#fbbf24;">Mohammad Firoz Alam</strong>
-      </div>
+      <div class="author-credit">Designed by <span class="author-name">Mohammad Firoz Alam</span></div>
     </div>
   </section>
 
-  <!-- ==================== 2. PIN LOCK SCREEN ==================== -->
-  <section id="lock-screen" class="screen-overlay hidden">
-    <form id="form-unlock" class="glass-strong auth-card" style="text-align:center;">
-      <div id="lock-avatar" class="avatar" style="width:68px;height:68px;font-size:24px;margin:0 auto;">FC</div>
-      <div>
-        <div id="lock-name" style="font-size:18px;font-weight:900;">Family Member</div>
+  <!-- ==================== 2. TACTILE KEYPAD PIN LOCK SCREEN ==================== -->
+  <section id="lock-screen" class="overlay-screen hidden">
+    <div class="glass-strong lock-card">
+      <div id="lock-avatar" class="avatar" style="width:62px;height:62px;font-size:22px;">FC</div>
+      <div style="text-align:center;">
+        <div id="lock-name" style="font-size:18px;font-weight:800;">Family Member</div>
         <div id="lock-id" class="mono" style="font-size:12px;color:#38bdf8;margin-top:2px;">FAM-0000</div>
       </div>
-      <input id="lock-pin-input" type="password" inputmode="numeric" maxlength="4" class="field mono" style="text-align:center;font-size:22px;letter-spacing:0.35em;" placeholder="••••" required />
-      <button type="submit" class="btn btn-cyan" style="width:100%;padding:12px;">Unlock FamCall HUD</button>
-      <div style="display:flex;justify-content:space-between;padding:0 4px;">
-        <button id="btn-lock-forgot-pin" type="button" style="font-size:12px;font-weight:700;color:#7dd3fc;">Forgot PIN?</button>
-        <button id="btn-lock-switch" type="button" style="font-size:12px;font-weight:700;color:#fda4af;">Switch Account</button>
+      <div id="pin-msg" style="font-size:12px;color:#94a3b8;min-height:16px;">Enter your 4-digit personal PIN</div>
+      <div id="pin-dots" class="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
       </div>
-    </form>
+
+      <div class="keypad" id="pin-keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn" data-key="clear" style="font-size:13px;color:#94a3b8;">CLR</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn" data-key="back" style="font-size:18px;color:#94a3b8;">⌫</button>
+      </div>
+
+      <button id="btn-lock-signout" type="button" class="btn btn-ghost" style="width:100%;font-size:12px;padding:9px;">Switch Account / Sign Out</button>
+      <button id="btn-lock-forgot-pin" type="button" style="font-size:11.5px;font-weight:700;color:#7dd3fc;padding:2px 0;">Forgot PIN? Reset here</button>
+      <div class="author-credit">Designed by <span class="author-name">Mohammad Firoz Alam</span></div>
+    </div>
   </section>
 
   <!-- ==================== 3. MAIN APP SHELL ==================== -->
   <div id="app-shell" class="hidden">
-    <header class="app-header">
+    <!-- Top Header (Matches Screenshot 1) -->
+    <header class="glass-strong app-header">
       <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-        <div id="hdr-avatar" class="avatar" style="width:36px;height:36px;font-size:13px;">FC</div>
+        <div id="header-brand-icon" style="width:36px;height:36px;flex-shrink:0;"></div>
         <div style="min-width:0;">
-          <div style="font-size:16px;font-weight:900;letter-spacing:-0.01em;">FamCall <span style="color:#38bdf8;">HUD</span></div>
-          <div id="hdr-sub" class="mono" style="font-size:10.5px;color:#7dd3fc;">FAM-0000 • 🔒 E2EE</div>
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span style="font-size:15px;font-weight:900;white-space:nowrap;">FamCall HUD</span>
+            <button id="status-pill" type="button" class="status-pill connecting" title="Connection status">
+              <span class="status-dot"></span>
+              <span id="status-pill-text">Connecting...</span>
+            </button>
+          </div>
+          <div id="header-my-id" class="mono" style="font-size:11px;color:#38bdf8;margin-top:1px;">FAM-0000</div>
         </div>
       </div>
-      <button id="btn-quick-lock" type="button" class="icon-btn" title="Lock App">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      </button>
+
+      <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
+        <button id="header-avatar-btn" type="button" class="avatar" style="width:34px;height:34px;font-size:12px;" title="Profile">FC</button>
+        <button id="btn-header-lock" type="button" class="icon-btn" style="width:34px;height:34px;" title="Lock App">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+        <button id="btn-header-signout" type="button" class="icon-btn" style="width:34px;height:34px;color:#fda4af;" title="Sign Out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
     </header>
 
     <main class="app-main">
@@ -628,7 +1241,7 @@
       <section id="pane-chats" class="tab-pane">
         <div style="display:flex;align-items:center;gap:8px;">
           <div style="position:relative;flex:1;">
-            <input id="search-contacts" type="text" class="field" placeholder="Search family, groups or ID..." style="padding-left:38px;" />
+            <input id="search-contacts" type="text" class="field" placeholder="Search family name or FAM-ID..." style="padding-left:38px;" />
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </div>
           <button id="btn-open-create-group" type="button" class="btn btn-cyan" style="padding:11px 13px;flex-shrink:0;" title="Create Family Group">+ Group</button>
@@ -636,10 +1249,21 @@
         <div id="contacts-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
 
-      <!-- TAB 2: REQUESTS & GUARDIAN CODES -->
+      <!-- TAB 2: REQUESTS (Restored YOUR FAMILY ID + Share Invite Link Card from Screenshot 2) -->
       <section id="pane-requests" class="tab-pane hidden">
+        <div class="glass" style="border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:0.06em;">YOUR FAMILY ID</div>
+              <div id="req-my-id" class="mono" style="font-size:22px;font-weight:900;color:#38bdf8;margin-top:2px;">FAM-0000</div>
+            </div>
+            <button id="btn-copy-id" type="button" class="btn btn-ghost" style="padding:8px 13px;font-size:12px;">Copy ID</button>
+          </div>
+          <button id="btn-share-invite" type="button" class="btn btn-cyan" style="width:100%;">Share Invite Link</button>
+        </div>
+
         <form id="form-send-request" class="glass" style="border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-          <div style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:0.06em;">SEND FAMILY REQUEST</div>
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:0.06em;">SEND FRIEND REQUEST</div>
           <div style="display:flex;gap:8px;">
             <input id="input-req-id" type="text" class="field mono" placeholder="ENTER FAMILY ID (FAM-4821)" required />
             <button type="submit" class="btn btn-cyan" style="flex-shrink:0;">Send</button>
@@ -653,37 +1277,41 @@
 
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
           <span style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;">INCOMING REQUESTS</span>
-          <span id="incoming-count-pill" class="group-badge">0</span>
+          <span id="incoming-count-pill" class="mono" style="padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.45);">0</span>
         </div>
         <div id="incoming-requests-list" style="display:flex;flex-direction:column;gap:8px;"></div>
 
-        <div style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;margin-top:6px;">SENT REQUESTS</div>
+        <div style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;margin-top:4px;">OUTGOING PENDING REQUESTS</div>
         <div id="outgoing-requests-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
 
-      <!-- TAB 3: CALL HISTORY -->
+      <!-- TAB 3: CALLS (Restored RECENT CALLS + Clear Button & Badges from Screenshot 3) -->
       <section id="pane-calls" class="tab-pane hidden">
-        <div style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;">RECENT CALLS</div>
-        <div id="calls-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;">RECENT CALLS</span>
+          <button id="btn-clear-call-history" type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:11px;">Clear</button>
+        </div>
+        <div id="calls-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
 
-      <!-- TAB 4: PROFILE & SECURITY -->
+      <!-- TAB 4: PROFILE & SETTINGS -->
       <section id="pane-profile" class="tab-pane hidden">
-        <div class="glass" style="border-radius:22px;padding:18px;display:flex;align-items:center;gap:14px;">
-          <div id="profile-avatar" class="avatar" style="width:64px;height:64px;font-size:22px;cursor:pointer;" title="Change photo">FC</div>
+        <div class="glass" style="border-radius:20px;padding:16px;display:flex;align-items:center;gap:14px;">
+          <div id="profile-avatar" class="avatar" style="width:62px;height:62px;font-size:22px;cursor:pointer;" title="Change photo">FC</div>
           <div style="flex:1;min-width:0;">
-            <div id="profile-name-disp" style="font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Member</div>
-            <div style="display:flex;align-items:center;gap:8px;margin-top:3px;">
-              <span id="profile-id-disp" class="mono" style="font-size:13px;font-weight:800;color:#38bdf8;">FAM-0000</span>
-              <button id="btn-copy-id" type="button" class="btn btn-ghost" style="padding:3px 9px;font-size:11px;">Copy</button>
-            </div>
-            <div id="profile-e2ee-status" style="font-size:11px;font-weight:700;color:#34d399;margin-top:4px;">🔒 AES-256 E2EE Active</div>
+            <div id="profile-name-disp" style="font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Family Member</div>
+            <div id="profile-id-disp" class="mono" style="font-size:12px;color:#38bdf8;margin-top:2px;">FAM-0000</div>
+            <div id="profile-e2ee-status" style="font-size:11px;color:#34d399;margin-top:3px;">🔒 AES-256 End-to-End Encrypted</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+            <button id="btn-change-my-photo" type="button" class="btn btn-ghost" style="padding:6px 11px;font-size:11px;">Photo</button>
+            <button id="btn-remove-my-photo" type="button" class="btn btn-danger hidden" style="padding:6px 11px;font-size:11px;">Remove</button>
           </div>
         </div>
 
         <!-- Edit Display Name -->
         <form id="form-edit-name" class="glass" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
-          <span style="font-size:11px;font-weight:700;color:#94a3b8;">DISPLAY NAME</span>
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;">DISPLAY NAME</div>
           <div style="display:flex;gap:8px;">
             <input id="input-edit-name" type="text" class="field" placeholder="Your name" required />
             <button type="submit" class="btn btn-cyan" style="flex-shrink:0;">Save</button>
@@ -692,7 +1320,7 @@
 
         <!-- Change 4-Digit PIN -->
         <form id="form-edit-pin" class="glass" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
-          <span style="font-size:11px;font-weight:700;color:#94a3b8;">CHANGE 4-DIGIT PIN</span>
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;">CHANGE 4-DIGIT PIN</div>
           <div style="display:flex;gap:8px;">
             <input id="input-edit-pin" type="password" inputmode="numeric" maxlength="4" class="field mono" placeholder="New 4-digit PIN" required />
             <button type="submit" class="btn btn-cyan" style="flex-shrink:0;">Update</button>
@@ -752,37 +1380,50 @@
           </div>
         </div>
 
-        <!-- Ringtone & Sign Out -->
+        <!-- Ringtone Controls -->
         <div class="glass" style="border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
-            <div style="font-size:13px;font-weight:800;">Call Ringtone</div>
-            <div style="font-size:11px;color:#94a3b8;">Play melodic chime for incoming calls</div>
+            <div style="font-size:13px;font-weight:700;">Call Ringtone</div>
+            <div style="font-size:11px;color:#94a3b8;">Loud melodic chime for incoming calls</div>
           </div>
-          <button id="btn-toggle-ringtone" type="button" class="btn btn-ghost" style="font-size:12px;">ON</button>
+          <div style="display:flex;gap:8px;">
+            <button id="btn-test-ring" type="button" class="btn btn-ghost" style="padding:7px 11px;font-size:11.5px;">Test</button>
+            <button id="btn-toggle-ringtone" type="button" class="btn btn-cyan" style="padding:7px 12px;font-size:11.5px;">ON</button>
+          </div>
         </div>
 
-        <button id="btn-signout" type="button" class="btn btn-danger" style="width:100%;padding:12px;">Sign Out of This Device</button>
+        <!-- App Icon Download & Sign Out -->
+        <div class="glass" style="border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">App Icon (PNG)</div>
+            <div style="font-size:11px;color:#94a3b8;">Download 512×512 Spatial Glass icon</div>
+          </div>
+          <button id="btn-dl-icon" type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:11.5px;">Download</button>
+        </div>
+
+        <button id="btn-signout" type="button" class="btn btn-danger" style="width:100%;">Sign Out / Switch Account</button>
+        <div class="author-credit" style="padding:6px 0 10px;">Designed by <span class="author-name">Mohammad Firoz Alam</span></div>
       </section>
     </main>
 
     <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
+    <nav class="glass-strong bottom-nav">
       <button type="button" class="nav-btn active" data-tab="chats">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         <span>Chats</span>
         <span id="badge-chats" class="nav-badge hidden">0</span>
       </button>
       <button type="button" class="nav-btn" data-tab="requests">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
         <span>Requests</span>
         <span id="badge-requests" class="nav-badge hidden">0</span>
       </button>
       <button type="button" class="nav-btn" data-tab="calls">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         <span>Calls</span>
       </button>
       <button type="button" class="nav-btn" data-tab="profile">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span>Profile</span>
       </button>
     </nav>
@@ -790,26 +1431,31 @@
 
   <!-- ==================== 4. CHAT VIEW (1-ON-1 & GROUP) ==================== -->
   <section id="chat-view" class="hidden">
-    <header class="chat-header">
-      <button id="btn-chat-back" type="button" class="icon-btn" title="Back">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-      <div id="chat-peer-avatar" class="avatar" style="width:40px;height:40px;font-size:14px;cursor:pointer;">FC</div>
-      <div id="chat-peer-title-wrap" style="flex:1;min-width:0;cursor:pointer;">
-        <div id="chat-peer-name" style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Contact</div>
-        <div id="chat-peer-status" style="font-size:11px;color:#94a3b8;">Offline • 🔒 E2EE</div>
+    <header class="glass-strong chat-header">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+        <button id="btn-chat-back" type="button" class="icon-btn" style="width:34px;height:34px;" title="Back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div id="chat-peer-avatar" class="avatar" style="width:38px;height:38px;font-size:14px;cursor:pointer;" title="Edit contact">FC</div>
+        <div id="chat-peer-title-wrap" style="min-width:0;flex:1;cursor:pointer;">
+          <div id="chat-peer-name" style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Contact</div>
+          <div id="chat-peer-status" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">• Offline • 🔒 E2EE</div>
+        </div>
       </div>
-      <button id="btn-chat-audio" type="button" class="icon-btn" style="color:#34d399;" title="Audio Call">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-      </button>
-      <button id="btn-chat-video" type="button" class="icon-btn" style="color:#38bdf8;" title="Video Call">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2.5"/></svg>
-      </button>
-      <button id="btn-chat-menu" type="button" class="icon-btn" title="More">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
-      </button>
 
-      <!-- 3-Dot Menu -->
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button id="btn-chat-audio" type="button" class="icon-btn" style="width:35px;height:35px;color:#6ee7b7;" title="Audio Call">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+        <button id="btn-chat-video" type="button" class="icon-btn" style="width:35px;height:35px;color:#7dd3fc;" title="Video Call">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </button>
+        <button id="btn-chat-menu" type="button" class="icon-btn" style="width:35px;height:35px;" title="Chat Options">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      </div>
+
+      <!-- 3-Dot Dropdown -->
       <div id="chat-menu-dropdown" class="glass-strong chat-menu-dropdown hidden">
         <button id="menu-edit-contact" type="button" class="chat-menu-item">✏️ Edit Contact</button>
         <button id="menu-group-info" type="button" class="chat-menu-item hidden">👥 Group Info &amp; Members</button>
@@ -827,47 +1473,49 @@
       <button id="btn-join-active-group-call" type="button" class="btn btn-emerald" style="padding:6px 12px;font-size:11.5px;flex-shrink:0;">Join Call</button>
     </div>
 
-    <!-- Selection Bar -->
-    <div id="chat-select-bar" class="hidden">
-      <span id="select-count-lbl" style="font-size:12.5px;font-weight:800;color:#bae6fd;">0 selected</span>
-      <div style="display:flex;gap:8px;">
-        <button id="btn-select-all" type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:11.5px;">All</button>
-        <button id="btn-select-delete" type="button" class="btn btn-danger" style="padding:6px 10px;font-size:11.5px;">Delete</button>
-        <button id="btn-select-cancel" type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:11.5px;">Done</button>
+    <!-- Selection Mode Bar -->
+    <div id="chat-select-bar" class="select-bar hidden">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="btn-select-cancel" type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:11.5px;">Cancel</button>
+        <span id="select-count-lbl" style="font-size:12.5px;font-weight:800;">0 selected</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="btn-select-all" type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:11.5px;">All</button>
+        <button id="btn-select-delete" type="button" class="btn btn-danger" style="padding:5px 11px;font-size:11.5px;">Delete</button>
       </div>
     </div>
 
     <div id="chat-messages"></div>
 
-    <div class="chat-composer-wrap">
-      <div id="attach-tray" class="glass attach-tray hidden">
-        <button id="btn-attach-photo" type="button" class="btn btn-ghost" style="font-size:12px;padding:9px 6px;">📷 Photo</button>
-        <button id="btn-attach-video" type="button" class="btn btn-ghost" style="font-size:12px;padding:9px 6px;">🎬 Video</button>
-        <button id="btn-attach-doc" type="button" class="btn btn-ghost" style="font-size:12px;padding:9px 6px;">📄 Document</button>
+    <!-- Composer -->
+    <div class="glass-strong chat-composer-wrap">
+      <div id="attach-tray" class="glass-strong attach-tray hidden">
+        <button id="btn-attach-photo" type="button" class="attach-opt">📷 Photo</button>
+        <button id="btn-attach-video" type="button" class="attach-opt">🎬 Video Clip</button>
+        <button id="btn-attach-doc" type="button" class="attach-opt">📄 Document</button>
       </div>
 
-      <div id="voice-hud" class="hidden">
+      <div id="voice-hud" class="voice-hud hidden">
         <div style="display:flex;align-items:center;gap:8px;">
-          <span style="width:10px;height:10px;border-radius:50%;background:#fb7185;"></span>
-          <span id="voice-timer" class="mono" style="font-size:13px;font-weight:800;">0:00</span>
+          <span style="width:10px;height:10px;border-radius:50%;background:#f43f5e;animation:pulseDot 1s infinite;"></span>
+          <span style="font-size:12.5px;font-weight:800;color:#ffe4e6;">Recording</span>
+          <span id="voice-timer" class="mono" style="font-size:12.5px;color:#fda4af;">0:00</span>
         </div>
         <div style="display:flex;gap:8px;">
-          <button id="btn-voice-cancel" type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:11.5px;">Cancel</button>
-          <button id="btn-voice-send" type="button" class="btn btn-emerald" style="padding:6px 12px;font-size:11.5px;">Send Voice</button>
+          <button id="btn-voice-cancel" type="button" class="btn btn-ghost" style="padding:6px 11px;font-size:11.5px;">Cancel</button>
+          <button id="btn-voice-send" type="button" class="btn btn-emerald" style="padding:6px 12px;font-size:11.5px;">Send</button>
         </div>
       </div>
 
-      <form id="form-chat-send" class="chat-composer">
+      <form id="form-chat-send" style="display:flex;align-items:center;gap:7px;">
         <button id="btn-toggle-attach" type="button" class="icon-btn" title="Attach">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
         </button>
-        <input id="input-chat-msg" type="text" class="field" placeholder="Encrypted message..." autocomplete="off" style="padding:10px 14px;border-radius:999px;" />
+        <input id="input-chat-msg" type="text" class="field" placeholder="Type encrypted message..." autocomplete="off" style="padding:10px 13px;border-radius:999px;" />
         <button id="btn-voice-rec" type="button" class="icon-btn" title="Record Voice Note">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         </button>
-        <button type="submit" class="icon-btn" style="background:#0ea5e9;border-color:#38bdf8;color:#fff;" title="Send">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </button>
+        <button type="submit" class="btn btn-cyan" style="padding:10px 15px;border-radius:999px;flex-shrink:0;">Send</button>
       </form>
     </div>
   </section>
@@ -1006,12 +1654,12 @@
         <button type="button" class="rec-tab" data-rec="backup">🔑 Backup Code</button>
       </div>
       <div>
-        <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">FAMILY ID</label>
+        <label class="field-label">FAMILY ID</label>
         <input id="forgot-id" type="text" class="field mono" placeholder="FAM-4821" required />
       </div>
 
       <div id="rec-panel-word">
-        <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">RECOVERY SECRET WORD</label>
+        <label class="field-label">RECOVERY SECRET WORD</label>
         <input id="forgot-word" type="text" class="field" placeholder="Your saved secret word" autocomplete="off" />
       </div>
 
@@ -1028,12 +1676,12 @@
       </div>
 
       <div id="rec-panel-backup" class="hidden">
-        <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">1-TIME BACKUP RECOVERY CODE</label>
+        <label class="field-label">1-TIME BACKUP RECOVERY CODE</label>
         <input id="forgot-backup-code" type="text" class="field mono" placeholder="FC-XXXX-XXXX" autocomplete="off" />
       </div>
 
       <div>
-        <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">NEW 4-DIGIT PIN</label>
+        <label class="field-label">NEW 4-DIGIT PIN</label>
         <input id="forgot-new-pin" type="password" inputmode="numeric" maxlength="4" class="field mono" placeholder="••••" required />
       </div>
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:2px;">
@@ -1089,10 +1737,13 @@
   <!-- Edit Contact Modal -->
   <div id="edit-contact-modal" class="modal-backdrop hidden" style="z-index:760;">
     <form id="form-edit-contact" class="glass-strong modal-card">
-      <div style="font-size:16px;font-weight:800;">Edit Contact</div>
+      <div style="font-size:16px;font-weight:800;">Edit Family Contact</div>
       <div style="display:flex;align-items:center;gap:12px;">
         <div id="edit-contact-avatar" class="avatar" style="width:54px;height:54px;cursor:pointer;">FC</div>
-        <button id="btn-edit-contact-photo" type="button" class="btn btn-ghost" style="font-size:12px;">Custom Photo</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-edit-contact-photo" type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:12px;">Change Photo</button>
+          <button id="btn-edit-contact-photo-remove" type="button" class="btn btn-danger" style="padding:7px 10px;font-size:12px;">Remove</button>
+        </div>
       </div>
       <input id="input-contact-nickname" type="text" class="field" placeholder="Custom Nickname (optional)" />
       <div style="display:flex;gap:10px;justify-content:flex-end;">
@@ -1148,7 +1799,36 @@
       onSnapshot, writeBatch
     } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
-    /* ---------- 1. CONSTANTS & HELPERS ---------- */
+    /* ---------- 1. SPATIAL GLASS APP ICON & CONSTANTS ---------- */
+    const APP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+      <defs>
+        <linearGradient id="fcBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0d2b4e"/>
+          <stop offset="100%" stop-color="#040814"/>
+        </linearGradient>
+        <linearGradient id="fcHandset" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#e0f2fe"/>
+          <stop offset="55%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#0284c7"/>
+        </linearGradient>
+      </defs>
+      <rect x="14" y="14" width="484" height="484" rx="116" fill="url(#fcBg)" stroke="#38bdf8" stroke-width="16"/>
+      <circle cx="256" cy="256" r="168" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="10"/>
+      <path d="M294 156c28 12 50 34 62 62" fill="none" stroke="#7dd3fc" stroke-opacity="0.72" stroke-width="16" stroke-linecap="round"/>
+      <path d="M294 106c56 16 96 56 112 112" fill="none" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="14" stroke-linecap="round"/>
+      <path d="M366 322l-46-32c-12-8-28-6-38 4l-18 18c-34-18-62-46-80-80l18-18c10-10 12-26 4-38l-32-46c-10-14-30-16-42-4l-20 20c-18 18-24 46-14 78 24 82 96 154 178 178 32 10 60 4 78-14l20-20c12-12 10-32-8-46z" fill="url(#fcHandset)"/>
+      <circle cx="380" cy="132" r="24" fill="#10b981" stroke="#040814" stroke-width="8"/>
+    </svg>`;
+
+    function initBrandIcons() {
+      const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_ICON_SVG);
+      const imgHtml = `<img src="${svgUrl}" alt="FamCall HUD" style="width:100%;height:100%;display:block;border-radius:10px;" />`;
+      if ($('dynamic-favicon')) $('dynamic-favicon').href = svgUrl;
+      if ($('apple-touch-icon')) $('apple-touch-icon').href = svgUrl;
+      if ($('auth-brand-icon')) $('auth-brand-icon').innerHTML = imgHtml;
+      if ($('header-brand-icon')) $('header-brand-icon').innerHTML = imgHtml;
+    }
+
     const APP_NAMESPACE = 'famcall-hud';
     const LS_PROFILE_KEY = 'famcall_remembered_profile_v4';
     const LS_RING_KEY = 'famcall_ringtone_v4';
@@ -1242,6 +1922,16 @@
       else el.textContent = initials(name);
     }
 
+    function setP2PStatus(kind, label) {
+      const pill = $('status-pill');
+      const txt = $('status-pill-text');
+      if (pill) {
+        pill.classList.remove('online', 'error', 'connecting');
+        pill.classList.add(kind);
+      }
+      if (txt) txt.textContent = label;
+    }
+
     function loadOverrides() { try { return JSON.parse(localStorage.getItem(LS_OVERRIDES_KEY) || '{}'); } catch (e) { return {}; } }
     function saveOverrides(map) { try { localStorage.setItem(LS_OVERRIDES_KEY, JSON.stringify(map)); } catch (e) {} }
     function loadRememberedProfile() { try { return JSON.parse(localStorage.getItem(LS_PROFILE_KEY) || 'null'); } catch (e) { return null; } }
@@ -1250,7 +1940,7 @@
     /* ---------- 2. STATE ---------- */
     const state = {
       fbReady: false, fbUser: null,
-      myProfile: null, locked: false, lastActivityTs: Date.now(),
+      myProfile: null, locked: false, enteredPin: '', lastActivityTs: Date.now(),
       profilesMap: {}, friendIds: new Set(),
       incomingRequests: [], sentRequests: [], guardianRequests: [],
       overrides: loadOverrides(),
@@ -1316,9 +2006,11 @@
     function initFirebase() {
       const cfg = window.FAMCALL_FIREBASE_CONFIG || {};
       if (!cfg.apiKey || String(cfg.apiKey).startsWith('PASTE_')) {
+        setP2PStatus('error', 'Setup Required');
         showFbBanner('Paste your 6 Firebase keys at the top of index.html to connect.');
         return Promise.resolve(false);
       }
+      setP2PStatus('connecting', 'Connecting...');
       fbInitPromise = (async () => {
         try {
           const app = initializeApp(cfg);
@@ -1336,10 +2028,12 @@
           state.fbUser = user;
           state.fbReady = true;
           hideFbBanner();
+          setP2PStatus('online', 'Online');
           return true;
         } catch (err) {
           console.warn('Firebase connection note:', err?.code || err?.message);
           const code = err?.code || '';
+          setP2PStatus('error', code === 'auth/network-request-failed' ? 'Offline' : 'Auth Error');
           if (code === 'auth/network-request-failed') showFbBanner('Offline or preview sandbox blocked Firebase Auth. Deploy to GitHub Pages or tap Retry.');
           else if (code === 'auth/operation-not-allowed') showFbBanner('Enable Anonymous Auth in Firebase Console → Authentication.');
           else showFbBanner('Firebase connection failed (' + (code || 'check keys') + ').');
@@ -1505,29 +2199,29 @@
     }
 
     /* ---------- 5. RINGTONE & IMAGE HELPERS ---------- */
+    function playRingToneBurst(incoming = true) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!state.ringCtx) state.ringCtx = new Ctx();
+        const ctx = state.ringCtx;
+        if (ctx.state === 'suspended') ctx.resume();
+        const notes = incoming ? [659.25, 880.00, 1174.66, 1318.51] : [440, 480];
+        notes.forEach((f, idx) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = f;
+          g.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+          g.gain.exponentialRampToValueAtTime(incoming ? 0.16 : 0.06, ctx.currentTime + idx * 0.14 + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.32);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14); osc.stop(ctx.currentTime + idx * 0.14 + 0.35);
+        });
+      } catch (e) {}
+    }
     function startRing(incoming) {
       stopRing();
       if (!state.ringtoneEnabled) return;
-      const playTone = () => {
-        try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!state.ringCtx) state.ringCtx = new Ctx();
-          const ctx = state.ringCtx;
-          if (ctx.state === 'suspended') ctx.resume();
-          const notes = incoming ? [523.25, 659.25, 783.99] : [440, 480];
-          notes.forEach((f, idx) => {
-            const osc = ctx.createOscillator(), g = ctx.createGain();
-            osc.type = 'sine'; osc.frequency.value = f;
-            g.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
-            g.gain.exponentialRampToValueAtTime(incoming ? 0.14 : 0.06, ctx.currentTime + idx * 0.14 + 0.04);
-            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.32);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(ctx.currentTime + idx * 0.14); osc.stop(ctx.currentTime + idx * 0.14 + 0.35);
-          });
-        } catch (e) {}
-      };
-      playTone();
-      state.ringTimer = setInterval(playTone, incoming ? 1800 : 2800);
+      playRingToneBurst(incoming);
+      state.ringTimer = setInterval(() => playRingToneBurst(incoming), incoming ? 1900 : 2800);
     }
     function stopRing() { if (state.ringTimer) { clearInterval(state.ringTimer); state.ringTimer = null; } }
 
@@ -1660,13 +2354,13 @@
         }
         if (state.activeChatId && !state.activeGroupId) {
           const cv = getContactView(state.activeChatId);
-          $('chat-peer-status').textContent = (cv.online ? '● Online' : 'Offline') + ' • 🔒 E2EE';
-          $('chat-peer-status').style.color = cv.online ? '#34d399' : '#94a3b8';
+          $('chat-peer-status').textContent = (cv.online ? '• Online' : '• Offline') + ' • 🔒 E2EE';
+          $('chat-peer-status').style.color = cv.online ? '#10b981' : '#94a3b8';
         }
         scheduleContactsRender();
       }));
 
-      // Friendships (original 'friendships' collection with members array)
+      // Friendships
       state.unsubs.push(onSnapshot(pubCol('friendships'), (snap) => {
         const set = new Set();
         snap.forEach((d) => {
@@ -1686,7 +2380,7 @@
         scheduleContactsRender();
       }));
 
-      // Contact Meta (custom nicknames & photos synced across devices)
+      // Contact Meta
       state.unsubs.push(onSnapshot(pubCol('contactMeta'), (snap) => {
         snap.forEach((d) => {
           const data = d.data();
@@ -1826,7 +2520,7 @@
         let preview = 'Tap to start encrypted chat';
         if (last) {
           if (last.mediaKind === 'photo') preview = '📷 Photo';
-          else if (last.mediaKind === 'video') preview = '🎬 Video';
+          else if (last.mediaKind === 'video') preview = '🎬 Video Clip';
           else if (last.mediaKind === 'voice') preview = '🎤 Voice Note';
           else if (last.mediaKind === 'doc') preview = '📄 ' + (last.mediaName || 'Document');
           else preview = last.text || '';
@@ -1867,7 +2561,7 @@
 
       list.innerHTML = '';
       if (!items.length) {
-        list.innerHTML = `<div class="glass empty-state">No family contacts or groups yet.<br/>Open <strong>Requests</strong> to add family or tap <strong>+ Group</strong>!</div>`;
+        list.innerHTML = `<div class="glass empty-state">No family contacts yet.<br/>Open the <strong>Requests</strong> tab to share your Family ID or add someone!</div>`;
         return;
       }
       items.forEach((c) => {
@@ -1918,65 +2612,94 @@
           </div>`;
       }).join('');
 
-      $('incoming-requests-list').innerHTML = inc.length ? inc.map((r) => {
-        const cv = getContactView(r.fromId);
-        return `
-          <div class="glass" style="border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <div>
-              <div style="font-size:14px;font-weight:800;">${esc(cv.name)}</div>
-              <div class="mono" style="font-size:11px;color:#38bdf8;">${esc(r.fromId)}</div>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" data-accept-req="${esc(r._docId)}" data-from="${esc(r.fromId)}" class="btn btn-emerald" style="padding:7px 11px;font-size:11.5px;">Accept</button>
-              <button type="button" data-decline-req="${esc(r._docId)}" class="btn btn-ghost" style="padding:7px 10px;font-size:11.5px;">✕</button>
-            </div>
-          </div>`;
-      }).join('') : `<div class="glass empty-state" style="padding:18px;">No incoming requests.</div>`;
+      $('incoming-requests-list').innerHTML = inc.length ? inc.map((r) => `
+        <div class="glass" style="border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="min-width:0;">
+            <div style="font-size:14px;font-weight:800;">${esc(r.fromName || r.fromId)}</div>
+            <div class="mono" style="font-size:11px;color:#38bdf8;">${esc(r.fromId)}</div>
+          </div>
+          <div style="display:flex;gap:7px;flex-shrink:0;">
+            <button type="button" data-accept-req="${esc(r._docId)}" data-from="${esc(r.fromId)}" class="btn btn-emerald" style="padding:7px 12px;font-size:11.5px;">Accept</button>
+            <button type="button" data-decline-req="${esc(r._docId)}" class="btn btn-danger" style="padding:7px 10px;font-size:11.5px;">Decline</button>
+          </div>
+        </div>`).join('') : `<div class="glass empty-state" style="padding:16px;">No incoming requests</div>`;
 
       $('outgoing-requests-list').innerHTML = out.length ? out.map((r) => `
-        <div class="glass" style="border-radius:16px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;">
-          <span class="mono" style="font-size:13px;font-weight:700;">${esc(r.toId)}</span>
-          <span style="font-size:11px;color:#fbbf24;font-weight:700;">Pending...</span>
-        </div>`).join('') : `<div class="glass empty-state" style="padding:16px;">No pending sent requests.</div>`;
+        <div class="glass" style="border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div class="mono" style="font-size:13.5px;font-weight:800;color:#e2e8f0;">${esc(r.toId)}</div>
+            <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">PENDING</div>
+          </div>
+          <button type="button" data-cancel-req="${esc(r._docId)}" class="btn btn-danger" style="padding:6px 11px;font-size:11.5px;">Cancel</button>
+        </div>`).join('') : `<div class="glass empty-state" style="padding:16px;">No outgoing pending requests</div>`;
     }
 
+    // Restored Call History Renderer (Matches Screenshot 3 pixel-for-pixel)
     function renderCalls() {
-      const box = $('calls-list');
-      if (!box || !state.myProfile) return;
-      const myId = state.myProfile.id;
+      const list = $('calls-list');
+      if (!list || !state.myProfile) return;
+      list.innerHTML = '';
       if (!state.callHistory.length) {
-        box.innerHTML = `<div class="glass empty-state">No recent calls yet.</div>`;
+        list.innerHTML = `<div class="glass empty-state">No recent calls yet.</div>`;
         return;
       }
-      box.innerHTML = state.callHistory.map((c) => {
-        const out = cleanId(c.callerId) === myId;
-        const pid = out ? cleanId(c.calleeId) : cleanId(c.callerId);
-        const cv = getContactView(pid);
-        return `
-          <div class="contact-card" data-callback-id="${esc(pid)}" data-callback-vid="${c.isVideo ? '1' : '0'}">
-            <div class="avatar">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : esc(initials(cv.name))}</div>
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:14px;font-weight:800;">${esc(cv.name)}</div>
-              <div style="font-size:11.5px;color:#94a3b8;">${out ? '↗ Outgoing' : '↙ Incoming'} • ${c.isVideo ? 'Video' : 'Audio'} • ${esc(fmtTime(c.ts))}</div>
+      const myId = state.myProfile.id;
+      state.callHistory.forEach((c) => {
+        const isOut = cleanId(c.callerId) === myId;
+        const peerId = isOut ? cleanId(c.calleeId) : cleanId(c.callerId);
+        const cv = getContactView(peerId);
+        const isMissed = ['missed', 'declined', 'cancelled', 'rejected'].includes(c.status);
+        const dirText = isOut ? 'Outgoing' : 'Incoming';
+        const dirColor = isMissed ? '#fda4af' : (isOut ? '#38bdf8' : '#34d399');
+        const arrowSvg = isOut
+          ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${dirColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>`
+          : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${dirColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></svg>`;
+        const typeSvg = c.isVideo
+          ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2.5"/></svg>`
+          : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+        const badgeCls = isMissed ? 'missed' : (c.isVideo ? 'video' : 'audio');
+
+        const row = document.createElement('div');
+        row.className = 'glass';
+        row.style.cssText = 'border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;';
+        row.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <div class="avatar" style="width:42px;height:42px;font-size:13px;">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : esc(initials(cv.name))}</div>
+            <div style="min-width:0;">
+              <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cv.name)}</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;margin-top:2px;">
+                ${arrowSvg}
+                <span style="color:${dirColor};font-weight:700;">${dirText}</span>
+                <span>•</span>
+                <span>${esc(c.status || 'ended')}</span>
+                <span>•</span>
+                <span>${esc(fmtTime(c.ts))}</span>
+              </div>
             </div>
-            <span style="font-size:12px;font-weight:800;color:#38bdf8;">Call</span>
-          </div>`;
-      }).join('');
+          </div>
+          <button type="button" data-callback-id="${esc(peerId)}" data-callback-vid="${c.isVideo ? '1' : '0'}" class="call-log-badge ${badgeCls}" title="${c.isVideo ? 'Video Call' : 'Audio Call'}">
+            ${typeSvg}
+          </button>
+        `;
+        list.appendChild(row);
+      });
     }
 
     function renderProfile() {
       const p = state.myProfile;
       if (!p) return;
-      setAvatar($('hdr-avatar'), p.avatar, p.name);
-      $('hdr-sub').textContent = `${p.id} • 🔒 E2EE`;
+      if ($('header-my-id')) $('header-my-id').textContent = p.id;
+      if ($('req-my-id')) $('req-my-id').textContent = p.id;
+      setAvatar($('header-avatar-btn'), p.avatar, p.name);
       setAvatar($('profile-avatar'), p.avatar, p.name);
+      if ($('btn-remove-my-photo')) $('btn-remove-my-photo').classList.toggle('hidden', !p.avatar);
       $('profile-name-disp').textContent = p.name;
       $('profile-id-disp').textContent = p.id;
       if (document.activeElement !== $('input-edit-name')) $('input-edit-name').value = p.name;
 
       $('profile-e2ee-status').textContent = isSupabaseConfigured()
         ? '🔒 AES-256 E2EE • Cloud Media (25 MB)'
-        : '🔒 AES-256 E2EE • Spark Mode (520 KB)';
+        : '🔒 AES-256 End-to-End Encrypted';
 
       $('recovery-status-pill').textContent = p.recoveryHash ? 'Active ✓' : 'Not Set';
       $('recovery-status-pill').style.color = p.recoveryHash ? '#34d399' : '#fbbf24';
@@ -2033,8 +2756,8 @@
       const cv = getContactView(state.activeChatId);
       setAvatar($('chat-peer-avatar'), cv.avatar, cv.name);
       $('chat-peer-name').textContent = cv.name;
-      $('chat-peer-status').textContent = (cv.online ? '● Online' : 'Offline') + ' • 🔒 E2EE';
-      $('chat-peer-status').style.color = cv.online ? '#34d399' : '#94a3b8';
+      $('chat-peer-status').textContent = (cv.online ? '• Online' : '• Offline') + ' • 🔒 E2EE';
+      $('chat-peer-status').style.color = cv.online ? '#10b981' : '#94a3b8';
 
       markChatAsRead(state.activeChatId);
       $('chat-view').classList.remove('hidden');
@@ -2316,7 +3039,7 @@
       if ($(lblId)) $(lblId).textContent = mode === 'speaker' ? 'Speaker' : mode === 'bluetooth' ? 'Bluetooth' : mode === 'wired' ? 'Headset' : 'Earpiece';
     }
 
-    async function applyAudioOutput(userTriggered = false) {
+    async function applyAudioOutput() {
       const targets = [];
       if ($('remote-audio')) targets.push($('remote-audio'));
       document.querySelectorAll('#group-audio-sink audio').forEach((a) => targets.push(a));
@@ -2442,7 +3165,7 @@
       c.unsubs.push(onSnapshot(docRef, async (snap) => {
         if (!snap.exists()) { cleanupCall(); return; }
         const data = snap.data();
-        if (data.status === 'ended' || data.status === 'rejected') { cleanupCall(); return; }
+        if (['ended', 'rejected', 'declined', 'missed', 'cancelled'].includes(data.status)) { cleanupCall(); return; }
         if (isCaller && data.answer && c.pc && !c.pc.currentRemoteDescription) {
           stopRing();
           await c.pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
@@ -2536,7 +3259,6 @@
       } catch (e) { toast('Could not accept call', 'error'); cleanupCall(); }
     }
 
-    // Independent Video Toggle: ONLY toggles MY camera without forcing the other person's camera
     async function switchCallMode(enableMyVideo) {
       const c = state.call;
       if (c.status !== 'CONNECTED' || !c.pc || !c.callId || !state.myProfile) return;
@@ -2599,9 +3321,11 @@
     }
 
     async function hangupCall() {
-      const cid = state.call.callId;
-      if (cid && db && state.fbUser) await updateDoc(pubDoc('calls', cid), { status: 'ended' }).catch(() => {});
+      const c = state.call;
+      const cid = c.callId;
+      const st = c.status === 'RINGING' ? 'declined' : c.status === 'CALLING' ? 'cancelled' : 'ended';
       cleanupCall();
+      if (cid && db && state.fbUser) await updateDoc(pubDoc('calls', cid), { status: st }).catch(() => {});
     }
 
     function cleanupCall() {
@@ -2832,7 +3556,7 @@
       }
     }
 
-    /* ---------- 12. AUTH, LOCK & NAVIGATION ---------- */
+    /* ---------- 12. AUTH, KEYPAD LOCK & NAVIGATION ---------- */
     function showConfirm(title, body, cb) {
       $('confirm-title').textContent = title;
       $('confirm-body').textContent = body;
@@ -2840,15 +3564,53 @@
       $('confirm-modal').classList.remove('hidden');
     }
 
-    function showLockScreen() {
+    function updatePinDots() {
+      document.querySelectorAll('#pin-dots .pin-dot').forEach((d, idx) => d.classList.toggle('filled', idx < state.enteredPin.length));
+    }
+
+    async function pushPinDigit(digit) {
+      if (!state.locked || !state.myProfile || state.enteredPin.length >= 4) return;
+      state.enteredPin += String(digit);
+      updatePinDots();
+      if (state.enteredPin.length === 4) {
+        const pin = state.enteredPin;
+        const check = await verifyPin(pin, state.myProfile);
+        if (check.ok) {
+          if (check.migrated && db && state.fbUser) {
+            state.myProfile.pinHash = hashPin(pin);
+            await updateDoc(pubDoc('profiles', state.myProfile.id), { pinHash: state.myProfile.pinHash }).catch(() => {});
+            saveRememberedProfile(state.myProfile);
+          }
+          unlockAndEnterApp();
+        } else {
+          $('pin-msg').textContent = 'Incorrect PIN — try again';
+          $('pin-msg').style.color = '#f87171';
+          const wrap = $('pin-dots');
+          wrap.classList.remove('shake');
+          void wrap.offsetWidth;
+          wrap.classList.add('shake');
+          setTimeout(() => {
+            state.enteredPin = '';
+            updatePinDots();
+            $('pin-msg').style.color = '';
+          }, 380);
+        }
+      }
+    }
+
+    function showLockScreen(msg) {
       if (!state.myProfile) return;
       state.locked = true;
+      state.enteredPin = '';
+      updatePinDots();
       setAvatar($('lock-avatar'), state.myProfile.avatar, state.myProfile.name);
       $('lock-name').textContent = state.myProfile.name;
       $('lock-id').textContent = state.myProfile.id;
-      $('lock-pin-input').value = '';
+      $('pin-msg').textContent = msg || 'Enter your 4-digit personal PIN';
+      $('pin-msg').style.color = '';
       $('auth-screen').classList.add('hidden');
       $('app-shell').classList.add('hidden');
+      $('chat-view').classList.add('hidden');
       $('lock-screen').classList.remove('hidden');
     }
 
@@ -2862,6 +3624,32 @@
       startFirestoreListeners();
     }
 
+    function signOutToAuth(msg) {
+      if (state.call.status !== 'IDLE') hangupCall();
+      if (state.groupCall.active) leaveGroupCall();
+      stopVoiceRecording(true);
+      if (state.myProfile && db && state.fbUser) {
+        updateDoc(pubDoc('profiles', state.myProfile.id), { online: false, lastSeen: Date.now() }).catch(() => {});
+      }
+      stopFirestoreListeners();
+      localStorage.removeItem(LS_PROFILE_KEY);
+      state.myProfile = null;
+      state.friendIds = new Set();
+      state.groupsMap = {};
+      state.messagesByPeer = {};
+      state.messagesByGroup = {};
+      state.rawMsgById.clear();
+      state.decryptedCache.clear();
+      state.lastContactsSig = '';
+      state.activeChatId = null;
+      state.activeGroupId = null;
+      $('app-shell').classList.add('hidden');
+      $('lock-screen').classList.add('hidden');
+      $('chat-view').classList.add('hidden');
+      $('auth-screen').classList.remove('hidden');
+      if (msg) toast(msg, 'info');
+    }
+
     function switchTab(tab) {
       ['chats', 'requests', 'calls', 'profile'].forEach((t) => {
         $('pane-' + t).classList.toggle('hidden', t !== tab);
@@ -2872,6 +3660,10 @@
     /* ---------- 13. WIRE ALL EVENTS ---------- */
     function wireEvents() {
       on('btn-fb-retry', 'click', () => { initFirebase(); });
+      on('status-pill', 'click', () => {
+        if (!state.fbReady) initFirebase();
+        else toast('Connected to Firebase Cloud + E2EE', 'success');
+      });
       window.addEventListener('online', () => { if (!state.fbReady) initFirebase(); });
       window.visualViewport?.addEventListener('resize', syncChatViewport);
       navigator.mediaDevices?.addEventListener?.('devicechange', detectBluetoothAudio);
@@ -2882,6 +3674,11 @@
           if (Date.now() - state.lastActivityTs > IDLE_LOCK_MS) showLockScreen();
         }
       }, 15000);
+
+      // Header Actions (Avatar -> Profile, Lock -> Keypad Lock, Exit -> Sign Out)
+      on('header-avatar-btn', 'click', () => switchTab('profile'));
+      on('btn-header-lock', 'click', () => showLockScreen('App locked'));
+      on('btn-header-signout', 'click', () => showConfirm('Sign Out?', 'You can sign back in anytime with your Family ID and PIN.', () => signOutToAuth('Signed out')));
 
       // Auth Tabs
       on('tab-auth-create', 'click', () => {
@@ -2939,19 +3736,16 @@
         unlockAndEnterApp();
       });
 
-      // Lock Screen
-      on('form-unlock', 'submit', async (e) => {
-        e.preventDefault();
-        const pin = $('lock-pin-input').value.trim();
-        const check = await verifyPin(pin, state.myProfile);
-        if (state.myProfile && check.ok) unlockAndEnterApp();
-        else toast('Incorrect PIN', 'error');
+      // Tactile Lock Keypad
+      on('pin-keypad', 'click', (e) => {
+        const btn = e.target.closest('.key-btn');
+        if (!btn) return;
+        const k = btn.dataset.key;
+        if (k === 'clear') { state.enteredPin = ''; updatePinDots(); }
+        else if (k === 'back') { state.enteredPin = state.enteredPin.slice(0, -1); updatePinDots(); }
+        else pushPinDigit(k);
       });
-      on('btn-quick-lock', 'click', showLockScreen);
-      on('btn-lock-switch', 'click', () => {
-        stopFirestoreListeners(); localStorage.removeItem(LS_PROFILE_KEY); state.myProfile = null;
-        $('lock-screen').classList.add('hidden'); $('auth-screen').classList.remove('hidden');
-      });
+      on('btn-lock-signout', 'click', () => signOutToAuth('Signed out'));
 
       // Forgot PIN (4 Methods)
       const setForgotMethod = (m) => {
@@ -3066,18 +3860,43 @@
         toast('Group "' + name + '" created!', 'success');
       });
 
-      // Requests
+      // Requests Tab (Copy ID, Share Invite Link, Send Request, Accept/Decline/Cancel)
+      on('btn-copy-id', 'click', async () => {
+        if (!state.myProfile) return;
+        await navigator.clipboard?.writeText(state.myProfile.id).catch(() => {});
+        toast('Copied ' + state.myProfile.id, 'success');
+      });
+      on('btn-share-invite', 'click', async () => {
+        if (!state.myProfile) return;
+        const url = location.origin + location.pathname + '?add=' + encodeURIComponent(state.myProfile.id);
+        if (navigator.share) {
+          navigator.share({ title: 'Join me on FamCall HUD', text: `Add my Family ID: ${state.myProfile.id}`, url }).catch(() => {});
+        } else {
+          await navigator.clipboard?.writeText(url).catch(() => {});
+          toast('Invite link copied!', 'success');
+        }
+      });
+
       on('form-send-request', 'submit', async (e) => {
         e.preventDefault();
         const toId = cleanId($('input-req-id').value);
         if (!toId || toId === state.myProfile?.id || !(await waitForFirebase())) { toast('Enter a valid Family ID', 'error'); return; }
+        if (state.friendIds.has(toId)) { toast('Already connected!', 'info'); return; }
         const targetSnap = await getDoc(pubDoc('profiles', toId)).catch(() => null);
         if (!targetSnap || !targetSnap.exists()) { toast('Family ID not found', 'error'); return; }
+        const mutual = state.incomingRequests.find((r) => cleanId(r.fromId) === toId);
+        if (mutual) {
+          await setDoc(pubDoc('friendships', makePairId(state.myProfile.id, toId)), { members: [state.myProfile.id, toId], ts: Date.now() });
+          await deleteDoc(pubDoc('requests', mutual._docId)).catch(() => {});
+          $('input-req-id').value = '';
+          toast('Connected with ' + toId + '!', 'success');
+          return;
+        }
         await setDoc(pubDoc('requests', state.myProfile.id + '__' + toId), {
           fromId: state.myProfile.id, fromName: state.myProfile.name, toId, status: 'pending', ts: Date.now()
         });
         $('input-req-id').value = '';
-        toast('Request sent to ' + toId, 'success');
+        toast('Friend request sent to ' + toId, 'success');
       });
       on('incoming-requests-list', 'click', async (e) => {
         const acc = e.target.closest('[data-accept-req]');
@@ -3085,25 +3904,44 @@
           const fromId = cleanId(acc.dataset.from);
           await setDoc(pubDoc('friendships', makePairId(state.myProfile.id, fromId)), { members: [state.myProfile.id, fromId], ts: Date.now() });
           await deleteDoc(pubDoc('requests', acc.dataset.acceptReq)).catch(() => {});
-          toast('Family contact added!', 'success');
+          toast('Connected with ' + fromId + '!', 'success');
         }
         const dec = e.target.closest('[data-decline-req]');
-        if (dec) await deleteDoc(pubDoc('requests', dec.dataset.declineReq)).catch(() => {});
+        if (dec) { await deleteDoc(pubDoc('requests', dec.dataset.declineReq)).catch(() => {}); toast('Request declined', 'info'); }
+      });
+      on('outgoing-requests-list', 'click', async (e) => {
+        const c = e.target.closest('[data-cancel-req]');
+        if (c) { await deleteDoc(pubDoc('requests', c.dataset.cancelReq)).catch(() => {}); toast('Request cancelled', 'info'); }
       });
       on('guardian-requests-list', 'click', async (e) => {
         const b = e.target.closest('[data-dismiss-guardian]');
         if (b) await deleteDoc(pubDoc('pinRecoveryRequests', b.dataset.dismissGuardian)).catch(() => {});
       });
 
-      // Calls Tab Callback
+      // Calls Tab Callback & Clear
       on('calls-list', 'click', (e) => {
-        const row = e.target.closest('[data-callback-id]');
-        if (row) startCall(row.dataset.callbackId, row.dataset.callbackVid === '1');
+        const btn = e.target.closest('[data-callback-id]');
+        if (btn) startCall(btn.dataset.callbackId, btn.dataset.callbackVid === '1');
+      });
+      on('btn-clear-call-history', 'click', () => {
+        if (!state.callHistory.length) return;
+        showConfirm('Clear Call History?', 'This removes your recent call logs from Firebase.', async () => {
+          const batch = writeBatch(db);
+          state.callHistory.forEach((c) => batch.delete(pubDoc('calls', c._docId)));
+          await batch.commit().catch(() => {});
+          toast('Call history cleared', 'success');
+        });
       });
 
       // Profile Settings
       on('profile-avatar', 'click', () => openPhotoPicker('profile'));
-      on('btn-copy-id', 'click', async () => { await navigator.clipboard?.writeText(state.myProfile?.id || '').catch(() => {}); toast('Family ID copied!', 'success'); });
+      on('btn-change-my-photo', 'click', () => openPhotoPicker('profile'));
+      on('btn-remove-my-photo', 'click', async () => {
+        if (!state.myProfile || !(await waitForFirebase())) return;
+        state.myProfile.avatar = ''; saveRememberedProfile(state.myProfile);
+        await updateDoc(pubDoc('profiles', state.myProfile.id), { avatar: '' }).catch(() => {});
+        renderProfile(); toast('Profile photo removed', 'info');
+      });
       on('form-edit-name', 'submit', async (e) => {
         e.preventDefault();
         const name = $('input-edit-name').value.trim();
@@ -3158,17 +3996,22 @@
         renderProfile(); toast('Backup code generated — save it offline!', 'success');
       });
       on('btn-copy-backup-code', 'click', async () => { await navigator.clipboard?.writeText($('backup-code-val').textContent).catch(() => {}); toast('Backup code copied!', 'success'); });
+      on('btn-test-ring', 'click', () => { playRingToneBurst(true); toast('Playing ringtone preview', 'info'); });
       on('btn-toggle-ringtone', 'click', () => {
         state.ringtoneEnabled = !state.ringtoneEnabled;
         localStorage.setItem(LS_RING_KEY, state.ringtoneEnabled ? 'on' : 'off');
         renderProfile();
       });
-      on('btn-signout', 'click', () => {
-        showConfirm('Sign Out?', 'Sign out of FamCall HUD on this device?', () => {
-          stopFirestoreListeners(); localStorage.removeItem(LS_PROFILE_KEY); state.myProfile = null;
-          $('app-shell').classList.add('hidden'); $('auth-screen').classList.remove('hidden');
-        });
+      on('btn-dl-icon', 'click', () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+          c.getContext('2d').drawImage(img, 0, 0, 512, 512);
+          triggerDownload(c.toDataURL('image/png'), 'famcall-hud-icon-512.png');
+        };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_ICON_SVG);
       });
+      on('btn-signout', 'click', () => showConfirm('Sign Out?', 'Switch to another Family ID or create a new profile.', () => signOutToAuth('Signed out')));
 
       // Photo Cropper
       on('photo-crop-picker', 'change', (e) => {
@@ -3251,6 +4094,10 @@
       on('chat-peer-title-wrap', 'click', openEditContact);
       on('btn-edit-contact-cancel', 'click', () => $('edit-contact-modal').classList.add('hidden'));
       on('btn-edit-contact-photo', 'click', () => openPhotoPicker('contact'));
+      on('btn-edit-contact-photo-remove', 'click', () => {
+        state.editContactPhotoData = '';
+        setAvatar($('edit-contact-avatar'), '', $('input-contact-nickname').value || 'FC');
+      });
       on('edit-contact-avatar', 'click', () => openPhotoPicker('contact'));
       on('form-edit-contact', 'submit', async (e) => {
         e.preventDefault();
@@ -3379,7 +4226,7 @@
       });
       on('btn-call-speaker', 'click', async () => {
         const c = state.call; c.speakerOn = !c.speakerOn;
-        await applyAudioOutput(true); updateCallUI();
+        await applyAudioOutput(); updateCallUI();
       });
       on('btn-call-switch-mode', 'click', () => { if (state.call.status === 'CONNECTED') switchCallMode(!state.call.localVideoOn); });
       on('btn-call-flip', 'click', async () => {
@@ -3402,7 +4249,7 @@
       });
       on('btn-grp-speaker', 'click', async () => {
         state.groupCall.speakerOn = !state.groupCall.speakerOn;
-        await applyAudioOutput(true); updateGroupCallUI();
+        await applyAudioOutput(); updateGroupCallUI();
       });
       on('btn-grp-video', 'click', toggleGroupLocalVideo);
       on('btn-grp-flip', 'click', async () => {
@@ -3426,13 +4273,19 @@
 
     /* ---------- 14. BOOT ---------- */
     async function boot() {
+      initBrandIcons();
       wireEvents();
       initDraggableLocalVideo();
+
+      const addParam = new URLSearchParams(location.search).get('add');
+      if (addParam && $('input-req-id')) $('input-req-id').value = cleanId(addParam);
+
       await initFirebase();
       const saved = loadRememberedProfile();
       if (saved && saved.id && saved.pinHash) {
         state.myProfile = saved;
         unlockAndEnterApp();
+        if (addParam) switchTab('requests');
       } else {
         $('auth-screen').classList.remove('hidden');
       }
