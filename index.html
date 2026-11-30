@@ -859,6 +859,118 @@
       border: 1px solid rgba(251, 113, 133, 0.55);
     }
 
+    
+    /* Group Chats & Mesh Group Call Grid */
+    .group-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+      flex-shrink: 0;
+    }
+    .msg-sender-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 1px;
+    }
+    .member-pick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      cursor: pointer;
+    }
+    .member-pick-row.selected {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(14, 58, 98, 0.48);
+    }
+    .member-pick-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #040814;
+      flex-shrink: 0;
+    }
+    .member-pick-row.selected .member-pick-check {
+      background: #38bdf8;
+      border-color: #7dd3fc;
+    }
+
+    /* Mesh Group Call Tile Grid */
+    #group-call-grid {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      padding: calc(74px + var(--safe-top)) 12px calc(116px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      align-content: center;
+    }
+    #group-call-grid.single-peer {
+      grid-template-columns: 1fr;
+    }
+    .mesh-tile {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(11, 20, 38, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(0, 0, 0, 0.45);
+      min-height: 155px;
+      height: 100%;
+      max-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .mesh-tile video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+    .mesh-tile-label {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      padding: 4px 9px;
+      border-radius: 10px;
+      background: rgba(4, 8, 20, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 11px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 2;
+    }
+
     /* Call Overlay */
     #call-overlay {
       position: fixed;
@@ -1351,9 +1463,15 @@
     <main class="app-main">
       <!-- TAB 1: CHATS -->
       <section id="pane-chats" class="tab-pane">
-        <div style="position:relative;">
-          <input id="search-contacts" type="text" class="field" placeholder="Search family name or FAM-ID..." style="padding-left:38px;" />
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="position:relative;flex:1;">
+            <input id="search-contacts" type="text" class="field" placeholder="Search family, group or ID..." style="padding-left:38px;" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <button id="btn-open-new-group" type="button" class="btn btn-cyan" style="padding:11px 13px;flex-shrink:0;" title="Create Family Group">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>+ Group</span>
+          </button>
         </div>
         <div id="contacts-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
@@ -1683,9 +1801,11 @@
   <!-- ==================== 5. CALL OVERLAY ==================== -->
   <section id="call-overlay" class="hidden">
     <video id="remote-video" autoplay playsinline muted class="hidden"></video>
+    <div id="group-call-grid" class="hidden"></div>
     <div id="call-video-vignette" class="call-video-vignette hidden"></div>
     <video id="local-video" autoplay playsinline muted class="hidden" title="Drag to move"></video>
     <audio id="remote-audio" autoplay playsinline></audio>
+    <div id="mesh-audio-sink" class="hidden"></div>
 
     <div class="call-hud-layer">
       <div id="call-peer-avatar" class="avatar" style="width:92px;height:92px;font-size:32px;">FC</div>
@@ -1780,6 +1900,58 @@
       <div style="display:flex;gap:10px;justify-content:flex-end;">
         <button id="btn-edit-contact-cancel" type="button" class="btn btn-ghost">Cancel</button>
         <button id="btn-edit-contact-save" type="button" class="btn btn-cyan">Save</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Create Family Group Modal -->
+  <div id="create-group-modal" class="modal-backdrop hidden">
+    <div class="glass-strong modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:16px;font-weight:800;">New Family Group</div>
+        <span class="mono" style="font-size:10.5px;color:#38bdf8;">GRP-XXXX</span>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">GROUP NAME</label>
+        <input id="input-group-name" type="text" class="field" placeholder="e.g. Alam Family Lounge" maxlength="40" />
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:11px;font-weight:700;color:#94a3b8;">SELECT FAMILY MEMBERS</span>
+          <span id="group-pick-count" class="mono" style="font-size:11px;color:#38bdf8;">0 selected</span>
+        </div>
+        <div id="group-member-picker-list" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="btn-create-group-cancel" type="button" class="btn btn-ghost">Cancel</button>
+        <button id="btn-create-group-submit" type="button" class="btn btn-cyan">Create Group</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group Info & Members Modal -->
+  <div id="group-info-modal" class="modal-backdrop hidden">
+    <div class="glass-strong modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:16px;font-weight:800;">Group Info &amp; Members</div>
+        <span id="group-info-id" class="mono" style="font-size:11px;color:#38bdf8;">GRP-0000</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input id="input-edit-group-name" type="text" class="field" placeholder="Group name" />
+        <button id="btn-save-group-name" type="button" class="btn btn-cyan" style="flex-shrink:0;">Rename</button>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:#94a3b8;">MEMBERS (<span id="group-info-member-count">0</span>)</div>
+      <div id="group-info-members-list" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
+      <div id="group-add-member-row" class="hidden" style="display:flex;gap:8px;">
+        <select id="select-group-add-member" class="field" style="padding:9px 11px;">
+          <option value="">Add connected family member...</option>
+        </select>
+        <button id="btn-group-add-member" type="button" class="btn btn-ghost" style="flex-shrink:0;">Add</button>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:space-between;margin-top:2px;">
+        <button id="btn-group-leave" type="button" class="btn btn-danger" style="font-size:12px;">Leave Group</button>
+        <button id="btn-group-info-close" type="button" class="btn btn-ghost">Close</button>
       </div>
     </div>
   </div>
@@ -1910,7 +2082,8 @@
       photo: (c = '#38bdf8', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`,
       video: (c = '#34d399', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="2.5"/><path d="M16 10l6-3v10l-6-3z"/></svg>`,
       voice: (c = '#7dd3fc', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>`,
-      doc: (c = '#fbbf24', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`
+      doc: (c = '#fbbf24', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+      group: (c = '#38bdf8', s = 14) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
     };
 
     function cleanId(raw) {
@@ -1918,6 +2091,12 @@
     }
     function generateFamilyId() {
       return 'FAM-' + Math.floor(1000 + Math.random() * 9000);
+    }
+    function generateGroupId() {
+      return 'GRP-' + Math.floor(1000 + Math.random() * 9000);
+    }
+    function isGroupId(id) {
+      return cleanId(id).startsWith('GRP-');
     }
     function hashPin(pin) {
       let h = 2166136261;
@@ -1987,7 +2166,10 @@
       return { ok: false, migrated: false };
     }
     function makePairId(a, b) {
-      return [cleanId(a), cleanId(b)].sort().join('__');
+      const ca = cleanId(a), cb = cleanId(b);
+      if (isGroupId(ca)) return ca;
+      if (isGroupId(cb)) return cb;
+      return [ca, cb].sort().join('__');
     }
     function esc(str) {
       return String(str || '')
@@ -2166,6 +2348,8 @@
       search: '',
       profilesMap: {},
       friendIds: new Set(),
+      groupsMap: {},
+      selectedNewGroupMembers: new Set(),
       contactMeta: {},
       incomingRequests: [],
       sentRequests: [],
@@ -2200,8 +2384,10 @@
       e2ee: { ready: false, privateKey: null, privateKeyJwk: null, sharedKeys: new Map(), pairKeys: new Map() },
       voice: { recorder: null, chunks: [], stream: null, startTs: 0, timerId: null },
       call: {
-        status: 'IDLE', callId: null, remoteId: null, isVideo: false, remoteVideoOn: false, isCaller: false,
-        pc: null, localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece',
+        status: 'IDLE', callId: null, remoteId: null, isGroup: false, groupId: null,
+        isVideo: false, remoteVideoOn: false, isCaller: false,
+        pc: null, meshPeers: {}, handledGroupSignals: new Set(),
+        localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece',
         camOff: false, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0,
         startTs: 0, timerId: null, ringTimeoutId: null, wakeLock: null, keepAliveCtx: null, unsubs: []
       }
@@ -2332,7 +2518,7 @@
       }
 
       const myId = state.myProfile?.id;
-      const peerId = cleanId(raw.fromId) === myId ? raw.toId : raw.fromId;
+      const peerId = isGroupId(raw.toId) ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? raw.toId : raw.fromId);
       const keysToTry = raw.e2eeVer === 2
         ? [await getEcdhAesKey(peerId), await getPairAesKey(peerId)]
         : [await getPairAesKey(peerId), await getEcdhAesKey(peerId)];
@@ -2583,7 +2769,7 @@
       if (!msg || msg.mediaStorage !== 'supabase' || !msg.mediaPath || !state.myProfile) return;
       if (state.mediaBlobUrlCache.has(msg.mediaPath) || state.mediaFetchInFlight.has(msg.mediaPath)) return;
       const myId = state.myProfile.id;
-      const peerId = cleanId(msg.fromId) === myId ? msg.toId : msg.fromId;
+      const peerId = isGroupId(msg.toId) ? cleanId(msg.toId) : (cleanId(msg.fromId) === myId ? msg.toId : msg.fromId);
       downloadAndDecryptSupabaseMedia(peerId, msg.mediaPath, msg.mediaIv, msg.mediaMime)
         .then(() => {
           if (state.activeChatId === cleanId(peerId)) renderMessages(state.activeChatId);
@@ -2795,10 +2981,28 @@
     }
     function getContactView(fid) {
       const id = cleanId(fid);
+      if (isGroupId(id)) {
+        const grp = state.groupsMap[id] || {};
+        const members = Array.isArray(grp.members) ? grp.members.map(cleanId) : [];
+        const myId = state.myProfile?.id;
+        const onlineCount = members.filter((m) => m === myId || isPeerOnline(m)).length;
+        return {
+          id,
+          isGroup: true,
+          name: grp.name || id,
+          avatar: grp.avatar || '',
+          members,
+          createdBy: cleanId(grp.createdBy || ''),
+          online: onlineCount > 1,
+          onlineCount,
+          lastSeen: grp.updatedAt || grp.ts || 0
+        };
+      }
       const prof = state.profilesMap[id] || {};
       const meta = state.contactMeta[id] || {};
       return {
         id,
+        isGroup: false,
         name: meta.nickname || prof.name || id,
         avatar: meta.avatar || prof.avatar || '',
         online: isPeerOnline(id),
@@ -2806,12 +3010,34 @@
       };
     }
 
+    function isMessageReadByMe(m, myId) {
+      if (!m || cleanId(m.fromId) === myId) return true;
+      if (isGroupId(m.toId)) {
+        return Array.isArray(m.readBy) && m.readBy.map(cleanId).includes(myId);
+      }
+      return !!m.read;
+    }
+
     async function markChatAsRead(peerId) {
       if (!peerId || !state.myProfile || !db || !state.fbUser) return;
+      const pid = cleanId(peerId);
       const myId = state.myProfile.id;
-      const list = state.messagesByPeer[cleanId(peerId)] || [];
-      const unreadIds = list.filter((m) => m.fromId !== myId && !m.read && m._docId).map((m) => m._docId);
-      if (!unreadIds.length) return;
+      const list = state.messagesByPeer[pid] || [];
+      const unreadMsgs = list.filter((m) => !isMessageReadByMe(m, myId) && m._docId);
+      if (!unreadMsgs.length) return;
+
+      if (isGroupId(pid)) {
+        for (const m of unreadMsgs) {
+          const raw = state.rawMsgById.get(m._docId);
+          const cur = Array.isArray(raw?.readBy) ? raw.readBy.map(cleanId) : [];
+          if (!cur.includes(myId)) cur.push(myId);
+          if (raw) { raw.readBy = cur; raw.delivered = true; }
+          updateDoc(pubDoc('messages', m._docId), { readBy: cur, delivered: true }).catch(() => {});
+        }
+        return;
+      }
+
+      const unreadIds = unreadMsgs.map((m) => m._docId);
       unreadIds.forEach((id) => {
         const raw = state.rawMsgById.get(id);
         if (raw) { raw.read = true; raw.delivered = true; }
@@ -2832,8 +3058,8 @@
       for (const pid of touched) {
         const docs = [];
         state.rawMsgById.forEach((raw, docId) => {
-          const p = raw.fromId === myId ? raw.toId : raw.fromId;
-          if (cleanId(p) === pid) docs.push([docId, raw]);
+          const p = isGroupId(raw.toId) ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? cleanId(raw.toId) : cleanId(raw.fromId));
+          if (p === pid) docs.push([docId, raw]);
         });
         docs.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
         const resolved = await Promise.all(docs.map(([id, raw]) => decryptMessageDoc(id, raw)));
@@ -2898,6 +3124,35 @@
         renderProfile();
       }));
 
+      // 2B. Family Groups (GRP-XXXX)
+      state.unsubs.push(onSnapshot(pubCol('groups'), (snap) => {
+        const nextGroups = {};
+        const groupPeersToRebuild = [];
+        snap.forEach((d) => {
+          const data = d.data();
+          const gid = cleanId(data?.id || d.id);
+          const members = Array.isArray(data?.members) ? data.members.map(cleanId) : [];
+          if (isGroupId(gid) && members.includes(myId)) {
+            const wasMember = !!state.groupsMap[gid];
+            nextGroups[gid] = { ...data, id: gid, members };
+            if (!wasMember) groupPeersToRebuild.push(gid);
+          }
+        });
+        state.groupsMap = nextGroups;
+        if (groupPeersToRebuild.length) rebuildMessagesForPeers(groupPeersToRebuild);
+        scheduleContactsRender();
+        if (state.activeChatId && isGroupId(state.activeChatId)) {
+          if (!state.groupsMap[state.activeChatId]) {
+            closeChat();
+          } else {
+            const gv = getContactView(state.activeChatId);
+            setAvatar($('chat-peer-avatar'), gv.avatar, gv.name);
+            $('chat-peer-name').textContent = gv.name;
+            updateChatHeaderStatus(gv);
+          }
+        }
+      }));
+
       // 3. Contact Meta
       state.unsubs.push(onSnapshot(pubCol('contactMeta'), (snap) => {
         const nextMeta = {};
@@ -2944,33 +3199,42 @@
         renderRequests();
       }));
 
-      // 5. Typing Indicators
+      // 5. Typing Indicators (1-to-1 + Group Chats)
       state.unsubs.push(onSnapshot(pubCol('typing'), (snap) => {
         snap.forEach((d) => {
           const data = d.data();
-          if (data && cleanId(data.toId) === myId && data.fromId) {
-            state.typingMap[cleanId(data.fromId)] = data.ts || 0;
+          if (!data || !data.fromId) return;
+          const tid = cleanId(data.toId);
+          const fid = cleanId(data.fromId);
+          if (tid === myId) {
+            state.typingMap[fid] = data.ts || 0;
+          } else if (isGroupId(tid) && state.groupsMap[tid] && fid !== myId) {
+            state.typingMap[tid + '__' + fid] = { ts: data.ts || 0, fromId: fid };
           }
         });
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
       }));
 
-      // 6. Messages
+      // 6. Messages (1-to-1 + Group Chats)
       state.unsubs.push(onSnapshot(pubCol('messages'), (snap) => {
         const touchedPeers = new Set();
         const toDeliver = [];
         snap.docChanges().forEach((chg) => {
           const d = chg.doc;
           const data = d.data();
-          if (!data || (cleanId(data.fromId) !== myId && cleanId(data.toId) !== myId)) return;
-          const peerId = cleanId(data.fromId) === myId ? cleanId(data.toId) : cleanId(data.fromId);
+          if (!data) return;
+          const fromId = cleanId(data.fromId);
+          const toId = cleanId(data.toId);
+          const isMyGroup = isGroupId(toId) && !!state.groupsMap[toId];
+          if (!isMyGroup && fromId !== myId && toId !== myId) return;
+          const peerId = isMyGroup ? toId : (fromId === myId ? toId : fromId);
           touchedPeers.add(peerId);
           if (chg.type === 'removed') {
             state.rawMsgById.delete(d.id);
             state.decryptedCache.delete(d.id);
           } else {
             state.rawMsgById.set(d.id, data);
-            if (cleanId(data.toId) === myId && !data.delivered) toDeliver.push(d.id);
+            if (!isMyGroup && toId === myId && !data.delivered) toDeliver.push(d.id);
           }
         });
         if (toDeliver.length) {
@@ -2981,7 +3245,16 @@
         if (touchedPeers.size) rebuildMessagesForPeers(touchedPeers);
       }));
 
-      // 7. Calls & Incoming Ringing (65s ring window for locked-screen wake-ups)
+      // 7. Calls & Incoming Ringing (1-to-1 + Group Mesh Calls, 65s ring window)
+      let directCallHist = [];
+      let groupCallHist = [];
+      const mergeAndRenderCalls = () => {
+        state.callHistory = [...directCallHist, ...groupCallHist]
+          .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+          .slice(0, 40);
+        renderCalls();
+      };
+
       state.unsubs.push(onSnapshot(pubCol('calls'), (snap) => {
         const hist = [];
         const now = Date.now();
@@ -2998,17 +3271,39 @@
             handleIncomingCallDoc(c);
           }
         });
-        state.callHistory = hist.sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40);
-        renderCalls();
+        directCallHist = hist;
+        mergeAndRenderCalls();
       }));
 
-      // Handle ?chat=FAM-XXXX deep link from push notification
-      const chatParam = cleanId(new URLSearchParams(location.search).get('chat') || '');
-      if (chatParam) {
-        setTimeout(() => {
-          if (state.friendIds.has(chatParam)) openChat(chatParam);
-        }, 650);
-      }
+      state.unsubs.push(onSnapshot(pubCol('groupCalls'), (snap) => {
+        const hist = [];
+        const now = Date.now();
+        snap.forEach((d) => {
+          const gc = { ...d.data(), _docId: d.id, isGroupCall: true };
+          const gid = cleanId(gc.groupId);
+          const invited = Array.isArray(gc.invitedMembers) ? gc.invitedMembers.map(cleanId) : [];
+          if (!invited.includes(myId) && !state.groupsMap[gid]) return;
+          hist.push(gc);
+          const declined = Array.isArray(gc.declinedBy) ? gc.declinedBy.map(cleanId) : [];
+          const active = Array.isArray(gc.activeParticipants) ? gc.activeParticipants.map(cleanId) : [];
+          if (
+            cleanId(gc.callerId) !== myId &&
+            invited.includes(myId) &&
+            !declined.includes(myId) &&
+            !active.includes(myId) &&
+            gc.status === 'ringing' &&
+            (now - (gc.ts || 0) < 65000) &&
+            state.call.status === 'IDLE'
+          ) {
+            handleIncomingGroupCallDoc(gc);
+          }
+        });
+        groupCallHist = hist;
+        mergeAndRenderCalls();
+      }));
+
+      // Handle ?incomingCall= & ?chat= deep links from Native Web Push
+      handlePushDeepLinks();
     }
 
     /* ---------- 8. UI RENDERERS (WITH THEMED SVG ICONS) ---------- */
@@ -3028,33 +3323,39 @@
       const q = state.search.trim().toLowerCase();
 
       let totalUnread = 0;
-      const items = Array.from(state.friendIds).map((fid) => {
+      const allChatIds = [...Array.from(state.friendIds), ...Object.keys(state.groupsMap)];
+      const items = allChatIds.map((fid) => {
         const cv = getContactView(fid);
         const msgs = state.messagesByPeer[fid] || [];
         const last = msgs[msgs.length - 1];
-        const unread = msgs.filter((m) => m.fromId !== myId && !m.read).length;
+        const unread = msgs.filter((m) => !isMessageReadByMe(m, myId)).length;
         totalUnread += unread;
-        let previewHtml = 'Tap to start encrypted chat';
-        let previewSig = 'empty';
+        const senderPrefix = (cv.isGroup && last && cleanId(last.fromId) !== myId)
+          ? `<strong style="color:#7dd3fc;">${esc(getContactView(last.fromId).name.split(' ')[0])}:</strong> `
+          : '';
+        let previewHtml = cv.isGroup
+          ? `${SVG.group('#38bdf8', 13)} <span>${(cv.members || []).length} members • Tap to chat</span>`
+          : 'Tap to start encrypted chat';
+        let previewSig = cv.isGroup ? 'grp:' + (cv.members || []).length : 'empty';
         if (last) {
           if (last.mediaKind === 'photo') {
-            previewHtml = `${SVG.photo()} <span>Photo</span>`;
-            previewSig = 'photo';
+            previewHtml = `${senderPrefix}${SVG.photo()} <span>Photo</span>`;
+            previewSig = 'photo:' + (last.ts || 0);
           } else if (last.mediaKind === 'video') {
-            previewHtml = `${SVG.video()} <span>Video Clip</span>`;
-            previewSig = 'video';
+            previewHtml = `${senderPrefix}${SVG.video()} <span>Video Clip</span>`;
+            previewSig = 'video:' + (last.ts || 0);
           } else if (last.mediaKind === 'voice') {
-            previewHtml = `${SVG.voice()} <span>Voice Note</span>`;
-            previewSig = 'voice';
+            previewHtml = `${senderPrefix}${SVG.voice()} <span>Voice Note</span>`;
+            previewSig = 'voice:' + (last.ts || 0);
           } else if (last.mediaKind === 'doc') {
-            previewHtml = `${SVG.doc()} <span>${esc(last.mediaName || 'Document')}</span>`;
+            previewHtml = `${senderPrefix}${SVG.doc()} <span>${esc(last.mediaName || 'Document')}</span>`;
             previewSig = 'doc:' + (last.mediaName || '');
           } else {
-            previewHtml = esc(last.text || '');
-            previewSig = last.text || '';
+            previewHtml = `${senderPrefix}${esc(last.text || '')}`;
+            previewSig = (last.fromId || '') + ':' + (last.text || '');
           }
         }
-        return { ...cv, lastTs: last?.ts || 0, previewHtml, previewSig, unread };
+        return { ...cv, lastTs: last?.ts || (cv.isGroup ? (cv.lastSeen || 0) : 0), previewHtml, previewSig, unread };
       }).filter((item) => !q || item.name.toLowerCase().includes(q) || item.id.toLowerCase().includes(q))
         .sort((a, b) => (b.lastTs - a.lastTs) || a.name.localeCompare(b.name));
 
@@ -3078,16 +3379,25 @@
         const card = document.createElement('div');
         card.className = 'contact-card';
         card.dataset.openChat = c.id;
+        const avatarInner = c.avatar
+          ? `<img src="${c.avatar}" alt="" />`
+          : (c.isGroup ? SVG.group('#bae6fd', 20) : esc(initials(c.name)));
+        const groupPill = c.isGroup
+          ? `<span class="group-badge">${SVG.group('#7dd3fc', 10)} ${(c.members || []).length}</span>`
+          : '';
         card.innerHTML = `
           <div class="avatar-wrap">
             <div class="avatar" style="width:46px;height:46px;">
-              ${c.avatar ? `<img src="${c.avatar}" alt="" />` : esc(initials(c.name))}
+              ${avatarInner}
             </div>
             <span class="presence-dot ${c.online ? 'online' : ''}"></span>
           </div>
           <div style="flex:1;min-width:0;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</span>
+              <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                <span style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</span>
+                ${groupPill}
+              </div>
               <span class="mono" style="font-size:10.5px;color:#64748b;flex-shrink:0;">${c.lastTs ? esc(fmtTime(c.lastTs)) : ''}</span>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px;">
@@ -3192,11 +3502,11 @@
       }
       const myId = state.myProfile.id;
       state.callHistory.forEach((c) => {
-        const isOut = c.callerId === myId;
-        const peerId = isOut ? c.calleeId : c.callerId;
+        const isOut = cleanId(c.callerId) === myId;
+        const peerId = c.isGroupCall ? cleanId(c.groupId) : (isOut ? c.calleeId : c.callerId);
         const cv = getContactView(peerId);
         const isMissed = ['missed', 'declined', 'cancelled'].includes(c.status);
-        const dirText = isOut ? 'Outgoing' : 'Incoming';
+        const dirText = c.isGroupCall ? (isOut ? 'Group Out' : 'Group Call') : (isOut ? 'Outgoing' : 'Incoming');
         const dirColor = isMissed ? '#fda4af' : (isOut ? '#38bdf8' : '#34d399');
         const arrowSvg = isOut
           ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${dirColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>`
@@ -3211,7 +3521,7 @@
         row.style.cssText = 'border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;';
         row.innerHTML = `
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <div class="avatar" style="width:42px;height:42px;font-size:13px;">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : esc(initials(cv.name))}</div>
+            <div class="avatar" style="width:42px;height:42px;font-size:13px;">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : (cv.isGroup ? SVG.group('#bae6fd', 18) : esc(initials(cv.name)))}</div>
             <div style="min-width:0;">
               <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cv.name)}</div>
               <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;margin-top:2px;">
@@ -3293,8 +3603,30 @@
     function updateChatHeaderStatus(cv) {
       const el = $('chat-peer-status');
       if (!el) return;
-      const typingTs = state.typingMap[cv.id] || 0;
       const e2eeHtml = hasWebCrypto ? ` • ${SVG.lock('#34d399', 11)} E2EE` : '';
+      if (cv.isGroup) {
+        const now = Date.now();
+        let typingName = '';
+        Object.keys(state.typingMap).forEach((k) => {
+          if (k.startsWith(cv.id + '__')) {
+            const entry = state.typingMap[k];
+            if (entry && (now - (entry.ts || 0) < 3000)) {
+              typingName = getContactView(entry.fromId).name.split(' ')[0];
+            }
+          }
+        });
+        if (typingName) {
+          el.innerHTML = `• ${esc(typingName)} typing...${e2eeHtml}`;
+          el.style.color = '#38bdf8';
+        } else {
+          const totalM = (cv.members || []).length;
+          const onM = cv.onlineCount || 1;
+          el.innerHTML = `• ${totalM} members (${onM} online)${e2eeHtml}`;
+          el.style.color = onM > 1 ? '#10b981' : '#94a3b8';
+        }
+        return;
+      }
+      const typingTs = state.typingMap[cv.id] || 0;
       if (Date.now() - typingTs < 3000) {
         el.innerHTML = `• typing...${e2eeHtml}`;
         el.style.color = '#38bdf8';
@@ -3315,8 +3647,14 @@
       $('attach-tray').classList.add('hidden');
 
       const cv = getContactView(state.activeChatId);
-      setAvatar($('chat-peer-avatar'), cv.avatar, cv.name);
+      if (cv.isGroup && !cv.avatar) {
+        $('chat-peer-avatar').innerHTML = SVG.group('#bae6fd', 18);
+      } else {
+        setAvatar($('chat-peer-avatar'), cv.avatar, cv.name);
+      }
       $('chat-peer-name').textContent = cv.name;
+      const menuEditLabel = $('menu-edit-contact')?.querySelector('span');
+      if (menuEditLabel) menuEditLabel.textContent = cv.isGroup ? 'Group Info & Members' : 'Edit Contact';
       updateChatHeaderStatus(cv);
 
       markChatAsRead(state.activeChatId);
@@ -3376,9 +3714,15 @@
     }
 
     function buildMessageRowEl(m, myId) {
-      const fromMe = m.fromId === myId;
+      const fromMe = cleanId(m.fromId) === myId;
+      const isGroupMsg = isGroupId(m.toId);
       const isSel = state.chatSelectMode && state.selectedMsgIds.has(m._docId);
-      const tickState = m.read ? 'r' : m.delivered ? 'd' : 's';
+      const groupReadCount = isGroupMsg && Array.isArray(m.readBy)
+        ? m.readBy.map(cleanId).filter((id) => id !== myId).length
+        : 0;
+      const tickState = isGroupMsg
+        ? (groupReadCount > 0 ? 'r' : 's')
+        : (m.read ? 'r' : m.delivered ? 'd' : 's');
       const isCloud = m.mediaStorage === 'supabase' && !!m.mediaPath;
       const mediaSrc = isCloud ? (state.mediaBlobUrlCache.get(m.mediaPath) || '') : (m.mediaData || '');
       const row = document.createElement('div');
@@ -3463,6 +3807,7 @@
       row.innerHTML = `
         ${!fromMe ? checkHtml : ''}
         <div class="msg-bubble ${fromMe ? 'me' : 'them'}">
+          ${(!fromMe && isGroupMsg) ? `<div class="msg-sender-tag">${esc(getContactView(m.fromId).name)}</div>` : ''}
           ${bodyHtml}
           <div class="msg-meta">
             <span>${esc(fmtTime(m.ts))}</span>
@@ -3526,8 +3871,29 @@
     }
 
     function notifyOfflinePeerMessage(targetId) {
-      if (!isPeerOnline(targetId) && state.myProfile) {
-        sendWebPushToUsers([targetId], {
+      if (!state.myProfile) return;
+      const tid = cleanId(targetId);
+      if (isGroupId(tid)) {
+        const grp = state.groupsMap[tid];
+        if (!grp) return;
+        const offlineRecipients = (grp.members || [])
+          .map(cleanId)
+          .filter((mid) => mid !== state.myProfile.id && !isPeerOnline(mid));
+        if (offlineRecipients.length) {
+          sendWebPushToUsers(offlineRecipients, {
+            title: `${grp.name || tid} • ${state.myProfile.name}`,
+            body: 'New group message — tap to open FamCall HUD',
+            type: 'msg',
+            urgent: false,
+            tag: 'chat-' + tid,
+            peerId: tid,
+            url: location.pathname + '?chat=' + encodeURIComponent(tid)
+          });
+        }
+        return;
+      }
+      if (!isPeerOnline(tid)) {
+        sendWebPushToUsers([tid], {
           title: state.myProfile.name,
           body: 'New encrypted message — tap to open FamCall HUD',
           type: 'msg',
@@ -3895,24 +4261,40 @@
       if (c.status === 'IDLE') {
         ov.classList.add('hidden');
         ov.classList.remove('video-connected');
+        if ($('group-call-grid')) $('group-call-grid').classList.add('hidden');
         return;
       }
       ov.classList.remove('hidden');
-      const cv = getContactView(c.remoteId);
-      setAvatar($('call-peer-avatar'), cv.avatar, cv.name);
+      const targetId = c.isGroup ? c.groupId : c.remoteId;
+      const cv = getContactView(targetId);
+      if (cv.isGroup && !cv.avatar) {
+        $('call-peer-avatar').innerHTML = SVG.group('#bae6fd', 36);
+      } else {
+        setAvatar($('call-peer-avatar'), cv.avatar, cv.name);
+      }
       $('call-peer-name').textContent = cv.name;
 
       const isConn = c.status === 'CONNECTED';
-      const hasRemoteVideo = isConn && c.remoteVideoOn;
-      ov.classList.toggle('video-connected', hasRemoteVideo);
-      $('call-video-vignette').classList.toggle('hidden', !hasRemoteVideo);
+      const showGroupGrid = !!(c.isGroup && isConn);
+      const hasRemoteVideo = !c.isGroup && isConn && c.remoteVideoOn;
+      ov.classList.toggle('video-connected', hasRemoteVideo || showGroupGrid);
+      $('call-video-vignette').classList.toggle('hidden', !(hasRemoteVideo || showGroupGrid));
       $('remote-video').classList.toggle('hidden', !hasRemoteVideo);
+      if ($('group-call-grid')) $('group-call-grid').classList.toggle('hidden', !showGroupGrid);
       $('local-video').classList.toggle('hidden', !(c.isVideo && c.localStream));
 
-      $('call-status-text').textContent =
-        c.status === 'CALLING' ? (c.isVideo ? 'Calling (Video)...' : 'Calling (Audio)...')
-        : c.status === 'RINGING' ? (c.isVideo ? 'Incoming Video Call...' : 'Incoming Audio Call...')
-        : 'Connected';
+      if (c.isGroup) {
+        const activeCount = Object.keys(c.meshPeers || {}).length + 1;
+        $('call-status-text').textContent =
+          c.status === 'CALLING' ? (c.isVideo ? 'Starting Group Video...' : 'Starting Group Audio...')
+          : c.status === 'RINGING' ? (c.isVideo ? 'Incoming Group Video Call...' : 'Incoming Group Audio Call...')
+          : `Group Mesh • ${activeCount} Connected`;
+      } else {
+        $('call-status-text').textContent =
+          c.status === 'CALLING' ? (c.isVideo ? 'Calling (Video)...' : 'Calling (Audio)...')
+          : c.status === 'RINGING' ? (c.isVideo ? 'Incoming Video Call...' : 'Incoming Audio Call...')
+          : 'Connected';
+      }
       $('call-timer').classList.toggle('hidden', !isConn);
 
       // Controls visibility
@@ -3950,6 +4332,9 @@
       if (state.call.status !== 'IDLE') { toast('Already in a call', 'info'); return; }
       if (!(await waitForFirebase()) || !state.myProfile) return;
       const targetId = cleanId(peerId);
+      if (isGroupId(targetId)) {
+        return await startGroupMeshCall(targetId, isVideo);
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -4030,6 +4415,9 @@
     async function acceptIncomingCall() {
       const c = state.call;
       if (c.status !== 'RINGING' || !c.callId || !(await waitForFirebase())) return;
+      if (c.isGroup) {
+        return await acceptIncomingGroupCall();
+      }
       stopRing();
       try {
         const snap = await getDoc(pubDoc('calls', c.callId));
@@ -4074,6 +4462,9 @@
     /* Independent Video Switching: toggles ONLY local user's camera without forcing peer's camera */
     async function toggleMyCallCamera(turnOn) {
       const c = state.call;
+      if (c.isGroup) {
+        return await toggleMyGroupCallCamera(turnOn);
+      }
       if (c.status !== 'CONNECTED' || !c.pc || !c.callId || !state.myProfile) return;
       try {
         if (turnOn) {
@@ -4215,6 +4606,9 @@
 
     async function endCall(finalStatus) {
       const c = state.call;
+      if (c.isGroup) {
+        return await endGroupMeshCall(finalStatus);
+      }
       const cid = c.callId;
       const st = finalStatus || (c.status === 'RINGING' ? 'declined' : c.status === 'CALLING' ? 'cancelled' : 'ended');
       cleanupCall();
@@ -4231,6 +4625,17 @@
       if (c.ringTimeoutId) clearTimeout(c.ringTimeoutId);
       c.unsubs.forEach((u) => { try { u(); } catch (e) {} });
       if (c.pc) { try { c.pc.close(); } catch (e) {} }
+      if (c.meshPeers) {
+        Object.values(c.meshPeers).forEach((mp) => {
+          try { if (mp.pc) mp.pc.close(); } catch (e) {}
+          try { if (mp.audioEl) mp.audioEl.remove(); } catch (e) {}
+        });
+      }
+      if ($('group-call-grid')) {
+        $('group-call-grid').innerHTML = '';
+        $('group-call-grid').classList.add('hidden');
+      }
+      if ($('mesh-audio-sink')) $('mesh-audio-sink').innerHTML = '';
       if (c.localStream) c.localStream.getTracks().forEach((t) => t.stop());
       $('remote-video').srcObject = null;
       $('remote-video').classList.add('hidden');
@@ -4240,12 +4645,519 @@
       resetLocalVideoPos();
       $('remote-audio').srcObject = null;
       state.call = {
-        status: 'IDLE', callId: null, remoteId: null, isVideo: false, remoteVideoOn: false, isCaller: false,
-        pc: null, localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece',
+        status: 'IDLE', callId: null, remoteId: null, isGroup: false, groupId: null,
+        isVideo: false, remoteVideoOn: false, isCaller: false,
+        pc: null, meshPeers: {}, handledGroupSignals: new Set(),
+        localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece',
         camOff: false, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0,
         startTs: 0, timerId: null, ringTimeoutId: null, wakeLock: null, keepAliveCtx: null, unsubs: []
       };
       updateCallUI();
+    }
+
+    /* ---------- 11B. MESH GROUP CALL ENGINE & PUSH DEEP-LINKS ---------- */
+    function renderMeshGrid() {
+      const grid = $('group-call-grid');
+      if (!grid) return;
+      const c = state.call;
+      if (!c.isGroup || c.status !== 'CONNECTED') {
+        grid.classList.add('hidden');
+        return;
+      }
+      grid.classList.remove('hidden');
+      const peerIds = Object.keys(c.meshPeers || {});
+      grid.classList.toggle('single-peer', peerIds.length <= 1);
+
+      const activeSet = new Set(peerIds);
+      Array.from(grid.children).forEach((tile) => {
+        if (!activeSet.has(tile.dataset.peerId)) tile.remove();
+      });
+
+      if (!peerIds.length) {
+        if (!grid.querySelector('.mesh-waiting-note')) {
+          grid.innerHTML = `<div class="mesh-tile mesh-waiting-note" style="grid-column:1/-1;"><div style="font-size:13px;font-weight:800;color:#7dd3fc;">Waiting for family members to join...</div><div style="font-size:11px;color:#94a3b8;">Ringing group members</div></div>`;
+        }
+        return;
+      } else {
+        const waitEl = grid.querySelector('.mesh-waiting-note');
+        if (waitEl) waitEl.remove();
+      }
+
+      peerIds.forEach((pid) => {
+        const mp = c.meshPeers[pid];
+        const cv = getContactView(pid);
+        let tile = grid.querySelector(`[data-peer-id="${pid}"]`);
+        if (!tile) {
+          tile = document.createElement('div');
+          tile.className = 'mesh-tile';
+          tile.dataset.peerId = pid;
+          tile.innerHTML = `
+            <video autoplay playsinline muted class="hidden"></video>
+            <div class="avatar mesh-tile-avatar" style="width:66px;height:66px;font-size:22px;"></div>
+            <div class="mesh-tile-label">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cv.name)}</span>
+              <span style="color:#34d399;font-size:10px;">LIVE</span>
+            </div>
+          `;
+          setAvatar(tile.querySelector('.mesh-tile-avatar'), cv.avatar, cv.name);
+          grid.appendChild(tile);
+        }
+        const vid = tile.querySelector('video');
+        const av = tile.querySelector('.mesh-tile-avatar');
+        const hasVid = !!(mp.stream && mp.stream.getVideoTracks().some((t) => t.readyState === 'live'));
+        if (hasVid) {
+          if (vid.srcObject !== mp.stream) vid.srcObject = mp.stream;
+          vid.classList.remove('hidden');
+          vid.play().catch(() => {});
+          av.classList.add('hidden');
+        } else {
+          vid.srcObject = null;
+          vid.classList.add('hidden');
+          av.classList.remove('hidden');
+        }
+      });
+      updateCallUI();
+    }
+
+    function getOrCreateMeshPeer(callId, peerId) {
+      const c = state.call;
+      const pid = cleanId(peerId);
+      if (c.meshPeers[pid]) return c.meshPeers[pid];
+
+      const pc = new RTCPeerConnection({ iceServers: getIceServers() });
+      if (c.localStream) {
+        c.localStream.getTracks().forEach((t) => pc.addTrack(t, c.localStream));
+      }
+
+      const audioEl = document.createElement('audio');
+      audioEl.autoplay = true;
+      audioEl.playsInline = true;
+      if ($('mesh-audio-sink')) $('mesh-audio-sink').appendChild(audioEl);
+
+      const mp = { peerId: pid, pc, stream: null, audioEl, pendingCandidates: [] };
+      c.meshPeers[pid] = mp;
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate && db && state.fbUser && state.myProfile) {
+          addDoc(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'groupCalls', callId, 'signals'), {
+            type: 'ice',
+            fromId: state.myProfile.id,
+            toId: pid,
+            candidate: ev.candidate.toJSON(),
+            ts: Date.now()
+          }).catch(() => {});
+        }
+      };
+
+      pc.ontrack = (ev) => {
+        const stream = ev.streams[0] || new MediaStream([ev.track]);
+        mp.stream = stream;
+        if (audioEl.srcObject !== stream) {
+          audioEl.srcObject = stream;
+          audioEl.play().catch(() => {});
+        }
+        ev.track.onended = () => renderMeshGrid();
+        ev.track.onmute = () => renderMeshGrid();
+        ev.track.onunmute = () => renderMeshGrid();
+        renderMeshGrid();
+      };
+
+      pc.oniceconnectionstatechange = () => {
+        if ((pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed') && state.call.status === 'CONNECTED') {
+          try { if (typeof pc.restartIce === 'function') pc.restartIce(); } catch (e) {}
+        }
+      };
+
+      renderMeshGrid();
+      return mp;
+    }
+
+    async function sendMeshOfferToPeer(callId, peerId) {
+      if (!state.myProfile || !db || !state.fbUser) return;
+      const pid = cleanId(peerId);
+      const mp = getOrCreateMeshPeer(callId, pid);
+      if (mp.pc.signalingState !== 'stable') return;
+      const offer = await mp.pc.createOffer();
+      await mp.pc.setLocalDescription(offer);
+      await addDoc(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'groupCalls', callId, 'signals'), {
+        type: 'offer',
+        fromId: state.myProfile.id,
+        toId: pid,
+        sdp: { type: offer.type, sdp: offer.sdp },
+        ts: Date.now()
+      });
+    }
+
+    async function handleMeshSignalDoc(callId, sigId, sig) {
+      const c = state.call;
+      if (!c.isGroup || c.callId !== callId || !state.myProfile) return;
+      if (c.handledGroupSignals.has(sigId)) return;
+      c.handledGroupSignals.add(sigId);
+
+      const myId = state.myProfile.id;
+      if (cleanId(sig.toId) !== myId) return;
+      const fromId = cleanId(sig.fromId);
+      if (!fromId || fromId === myId) return;
+
+      const mp = getOrCreateMeshPeer(callId, fromId);
+      try {
+        if (sig.type === 'offer' && sig.sdp) {
+          if (mp.pc.signalingState !== 'stable') {
+            await Promise.all([
+              mp.pc.setLocalDescription({ type: 'rollback' }).catch(() => {}),
+              mp.pc.setRemoteDescription(new RTCSessionDescription(sig.sdp))
+            ]);
+          } else {
+            await mp.pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+          }
+          for (const cand of mp.pendingCandidates) {
+            await mp.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+          }
+          mp.pendingCandidates = [];
+          const ans = await mp.pc.createAnswer();
+          await mp.pc.setLocalDescription(ans);
+          await addDoc(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'groupCalls', callId, 'signals'), {
+            type: 'answer',
+            fromId: myId,
+            toId: fromId,
+            sdp: { type: ans.type, sdp: ans.sdp },
+            ts: Date.now()
+          });
+        } else if (sig.type === 'answer' && sig.sdp) {
+          if (mp.pc.signalingState === 'have-local-offer') {
+            await mp.pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+            for (const cand of mp.pendingCandidates) {
+              await mp.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+            }
+            mp.pendingCandidates = [];
+          }
+        } else if (sig.type === 'ice' && sig.candidate) {
+          if (mp.pc.remoteDescription && mp.pc.remoteDescription.type) {
+            await mp.pc.addIceCandidate(new RTCIceCandidate(sig.candidate)).catch(() => {});
+          } else {
+            mp.pendingCandidates.push(sig.candidate);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function listenToGroupCallRoom(callId) {
+      const c = state.call;
+      const myId = state.myProfile.id;
+
+      c.unsubs.push(onSnapshot(pubDoc('groupCalls', callId), (snap) => {
+        if (!snap.exists()) { cleanupCall(); return; }
+        const data = snap.data();
+        if (['ended', 'cancelled', 'missed'].includes(data.status)) {
+          toast('Group call ' + data.status, 'info');
+          cleanupCall();
+          return;
+        }
+        const active = Array.isArray(data.activeParticipants) ? data.activeParticipants.map(cleanId) : [];
+        // Remove peers who left the group call
+        Object.keys(state.call.meshPeers || {}).forEach((pid) => {
+          if (!active.includes(pid)) {
+            const mp = state.call.meshPeers[pid];
+            try { if (mp.pc) mp.pc.close(); } catch (e) {}
+            try { if (mp.audioEl) mp.audioEl.remove(); } catch (e) {}
+            delete state.call.meshPeers[pid];
+          }
+        });
+        // Deterministic offer initiation: lexicographically smaller ID sends offer to newly joined peer
+        if (state.call.status === 'CONNECTED') {
+          active.forEach((pid) => {
+            if (pid !== myId && !state.call.meshPeers[pid] && myId < pid) {
+              sendMeshOfferToPeer(callId, pid);
+            }
+          });
+          if (active.length > 1 && state.call.ringTimeoutId) {
+            clearTimeout(state.call.ringTimeoutId);
+            state.call.ringTimeoutId = null;
+            stopRing();
+          }
+        }
+        renderMeshGrid();
+      }));
+
+      c.unsubs.push(onSnapshot(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'groupCalls', callId, 'signals'), (snap) => {
+        snap.docChanges().forEach((chg) => {
+          if (chg.type === 'added') {
+            handleMeshSignalDoc(callId, chg.doc.id, chg.doc.data());
+          }
+        });
+      }));
+    }
+
+    async function startGroupMeshCall(groupId, isVideo = false) {
+      const gid = cleanId(groupId);
+      const grp = state.groupsMap[gid];
+      if (!grp || !state.myProfile) return;
+      const myId = state.myProfile.id;
+      const members = Array.from(new Set((grp.members || []).map(cleanId)));
+      const invitees = members.filter((m) => m !== myId);
+      if (!invitees.length) {
+        toast('Add at least one member to the group first', 'error');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: isVideo ? { facingMode: 'user' } : false
+        });
+        const callId = gid + '_' + Date.now();
+        state.call = {
+          ...state.call,
+          status: 'CONNECTED',
+          callId,
+          remoteId: gid,
+          isGroup: true,
+          groupId: gid,
+          isVideo: !!isVideo,
+          remoteVideoOn: !!isVideo,
+          isCaller: true,
+          pc: null,
+          meshPeers: {},
+          handledGroupSignals: new Set(),
+          localStream: stream,
+          muted: false,
+          speakerOn: true,
+          facingMode: 'user',
+          startTs: Date.now(),
+          unsubs: []
+        };
+        if (isVideo) $('local-video').srcObject = stream;
+        await detectAudioRoute();
+        acquireCallKeepAlive(grp.name || gid, isVideo);
+        updateCallUI();
+        renderMeshGrid();
+        startRing(false);
+
+        if (state.call.timerId) clearInterval(state.call.timerId);
+        state.call.timerId = setInterval(() => {
+          $('call-timer').textContent = fmtDur((Date.now() - state.call.startTs) / 1000);
+        }, 1000);
+
+        await setDoc(pubDoc('groupCalls', callId), {
+          groupId: gid,
+          groupName: grp.name || gid,
+          callerId: myId,
+          callerName: state.myProfile.name,
+          invitedMembers: members,
+          activeParticipants: [myId],
+          declinedBy: [],
+          isVideo: !!isVideo,
+          status: 'ringing',
+          ts: Date.now()
+        });
+
+        sendWebPushToUsers(invitees, {
+          title: isVideo ? `Group Video • ${grp.name || gid}` : `Group Call • ${grp.name || gid}`,
+          body: `${state.myProfile.name} started a group call — tap to join`,
+          type: 'call',
+          urgent: true,
+          tag: 'call-' + callId,
+          peerId: gid,
+          callId: callId,
+          url: location.pathname + '?incomingCall=' + encodeURIComponent(callId) + '&chat=' + encodeURIComponent(gid)
+        });
+
+        listenToGroupCallRoom(callId);
+        state.call.ringTimeoutId = setTimeout(() => {
+          if (state.call.isGroup && Object.keys(state.call.meshPeers || {}).length === 0) {
+            endGroupMeshCall('missed');
+          }
+        }, 60000);
+      } catch (e) {
+        console.error('Group call error:', e);
+        toast('Camera/Microphone permission denied', 'error');
+        cleanupCall();
+      }
+    }
+
+    function handleIncomingGroupCallDoc(gc) {
+      const gid = cleanId(gc.groupId);
+      state.call = {
+        ...state.call,
+        status: 'RINGING',
+        callId: gc._docId,
+        remoteId: gid,
+        isGroup: true,
+        groupId: gid,
+        isVideo: !!gc.isVideo,
+        remoteVideoOn: !!gc.isVideo,
+        isCaller: false,
+        meshPeers: {},
+        handledGroupSignals: new Set(),
+        speakerOn: true,
+        unsubs: []
+      };
+      detectAudioRoute();
+      updateCallUI();
+      startRing(true);
+      listenToGroupCallRoom(gc._docId);
+    }
+
+    async function acceptIncomingGroupCall() {
+      const c = state.call;
+      if (!c.isGroup || c.status !== 'RINGING' || !c.callId || !state.myProfile) return;
+      stopRing();
+      const myId = state.myProfile.id;
+      try {
+        const snap = await getDoc(pubDoc('groupCalls', c.callId));
+        if (!snap.exists()) { cleanupCall(); return; }
+        const data = snap.data();
+        if (['ended', 'cancelled', 'missed'].includes(data.status)) {
+          toast('Group call already ended', 'info');
+          cleanupCall();
+          return;
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: c.isVideo ? { facingMode: 'user' } : false
+        });
+        c.localStream = stream;
+        c.status = 'CONNECTED';
+        c.startTs = Date.now();
+        if (c.isVideo) $('local-video').srcObject = stream;
+
+        const curActive = Array.isArray(data.activeParticipants) ? data.activeParticipants.map(cleanId) : [];
+        if (!curActive.includes(myId)) curActive.push(myId);
+
+        await updateDoc(pubDoc('groupCalls', c.callId), {
+          status: 'connected',
+          activeParticipants: curActive
+        });
+
+        curActive.forEach((pid) => {
+          if (pid !== myId && myId < pid) {
+            sendMeshOfferToPeer(c.callId, pid);
+          }
+        });
+
+        const gv = getContactView(c.groupId);
+        acquireCallKeepAlive(gv.name, c.isVideo);
+        await applyAudioOutput();
+        updateCallUI();
+        renderMeshGrid();
+
+        if (c.timerId) clearInterval(c.timerId);
+        c.timerId = setInterval(() => {
+          $('call-timer').textContent = fmtDur((Date.now() - c.startTs) / 1000);
+        }, 1000);
+      } catch (e) {
+        console.error('Join group call error:', e);
+        toast('Could not join group call — check mic/camera permission', 'error');
+        cleanupCall();
+      }
+    }
+
+    async function toggleMyGroupCallCamera(turnOn) {
+      const c = state.call;
+      if (!c.isGroup || c.status !== 'CONNECTED' || !c.callId || !state.myProfile) return;
+      try {
+        if (turnOn) {
+          const vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: c.facingMode || 'user' } });
+          const vTrack = vs.getVideoTracks()[0];
+          c.localStream.addTrack(vTrack);
+          for (const pid of Object.keys(c.meshPeers)) {
+            const mp = c.meshPeers[pid];
+            const sender = mp.pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+            if (sender) await sender.replaceTrack(vTrack);
+            else mp.pc.addTrack(vTrack, c.localStream);
+            await sendMeshOfferToPeer(c.callId, pid);
+          }
+          $('local-video').srcObject = c.localStream;
+          c.isVideo = true;
+        } else {
+          c.localStream.getVideoTracks().forEach((t) => { t.stop(); c.localStream.removeTrack(t); });
+          for (const pid of Object.keys(c.meshPeers)) {
+            const mp = c.meshPeers[pid];
+            mp.pc.getSenders().forEach((s) => {
+              if (s.track && s.track.kind === 'video') { try { mp.pc.removeTrack(s); } catch (e) {} }
+            });
+            await sendMeshOfferToPeer(c.callId, pid);
+          }
+          $('local-video').srcObject = null;
+          c.isVideo = false;
+        }
+        updateCallUI();
+        toast(c.isVideo ? 'Your camera is ON' : 'Your camera is OFF', 'info');
+      } catch (e) {
+        toast('Could not toggle camera', 'error');
+      }
+    }
+
+    async function endGroupMeshCall(finalStatus) {
+      const c = state.call;
+      const cid = c.callId;
+      const wasRinging = c.status === 'RINGING';
+      const myId = state.myProfile?.id;
+      cleanupCall();
+      if (!cid || !db || !state.fbUser || !myId) return;
+      try {
+        const snap = await getDoc(pubDoc('groupCalls', cid));
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (wasRinging) {
+          const declined = Array.isArray(data.declinedBy) ? data.declinedBy.map(cleanId) : [];
+          if (!declined.includes(myId)) declined.push(myId);
+          await updateDoc(pubDoc('groupCalls', cid), { declinedBy: declined }).catch(() => {});
+          return;
+        }
+        const active = (Array.isArray(data.activeParticipants) ? data.activeParticipants.map(cleanId) : [])
+          .filter((id) => id !== myId);
+        if (active.length === 0) {
+          await updateDoc(pubDoc('groupCalls', cid), {
+            activeParticipants: [],
+            status: finalStatus || 'ended'
+          }).catch(() => {});
+        } else {
+          await updateDoc(pubDoc('groupCalls', cid), {
+            activeParticipants: active
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    async function handlePushDeepLinks() {
+      const params = new URLSearchParams(location.search);
+      const incomingCallParam = String(params.get('incomingCall') || '').trim();
+      const chatParam = cleanId(params.get('chat') || '');
+      if (!incomingCallParam && !chatParam) return;
+
+      // Clear query params so page refresh doesn't re-trigger
+      try { history.replaceState({}, '', location.pathname); } catch (e) {}
+
+      if (incomingCallParam && db && state.fbUser && state.myProfile && state.call.status === 'IDLE') {
+        const myId = state.myProfile.id;
+        // Check 1-to-1 calls first
+        const directSnap = await getDoc(pubDoc('calls', incomingCallParam)).catch(() => null);
+        if (directSnap && directSnap.exists()) {
+          const c = { ...directSnap.data(), _docId: directSnap.id };
+          if (cleanId(c.calleeId) === myId && c.status === 'ringing' && (Date.now() - (c.ts || 0) < 65000)) {
+            handleIncomingCallDoc(c);
+            return;
+          }
+        }
+        // Check group mesh calls
+        const grpSnap = await getDoc(pubDoc('groupCalls', incomingCallParam)).catch(() => null);
+        if (grpSnap && grpSnap.exists()) {
+          const gc = { ...grpSnap.data(), _docId: grpSnap.id, isGroupCall: true };
+          const invited = Array.isArray(gc.invitedMembers) ? gc.invitedMembers.map(cleanId) : [];
+          if (invited.includes(myId) && ['ringing', 'connected'].includes(gc.status) && (Date.now() - (gc.ts || 0) < 65000)) {
+            handleIncomingGroupCallDoc(gc);
+            return;
+          }
+        }
+      }
+
+      if (chatParam) {
+        setTimeout(() => {
+          if (state.friendIds.has(chatParam) || state.groupsMap[chatParam]) {
+            openChat(chatParam);
+          }
+        }, 650);
+      }
     }
 
     /* ---------- 12. AUTH, MANUAL LOCK SCREEN & 4-METHOD PIN RECOVERY ---------- */
@@ -4419,7 +5331,23 @@
         navigator.serviceWorker.addEventListener('message', (ev) => {
           if (ev.data?.type === 'PUSH_OPEN') {
             const p = ev.data.payload || {};
-            if (p.peerId && state.friendIds.has(cleanId(p.peerId))) openChat(p.peerId);
+            if (p.callId && state.call.status === 'IDLE' && db && state.fbUser && state.myProfile) {
+              const cid = String(p.callId).trim();
+              getDoc(pubDoc('calls', cid)).then((snap) => {
+                if (snap.exists() && snap.data().status === 'ringing' && state.call.status === 'IDLE') {
+                  handleIncomingCallDoc({ ...snap.data(), _docId: snap.id });
+                } else {
+                  getDoc(pubDoc('groupCalls', cid)).then((gsnap) => {
+                    if (gsnap.exists() && ['ringing', 'connected'].includes(gsnap.data().status) && state.call.status === 'IDLE') {
+                      handleIncomingGroupCallDoc({ ...gsnap.data(), _docId: gsnap.id, isGroupCall: true });
+                    }
+                  }).catch(() => {});
+                }
+              }).catch(() => {});
+              return;
+            }
+            const pid = cleanId(p.peerId || '');
+            if (pid && (state.friendIds.has(pid) || state.groupsMap[pid])) openChat(pid);
           }
         });
       }
@@ -5099,15 +6027,179 @@
         }
       });
 
-      // Edit Contact Modal
+      // Create Group Modal & Group Info/Members Modal
+      function renderCreateGroupPicker() {
+        const list = $('group-member-picker-list');
+        if (!list) return;
+        list.innerHTML = '';
+        const friends = Array.from(state.friendIds);
+        if (!friends.length) {
+          list.innerHTML = `<div style="font-size:12px;color:#94a3b8;padding:12px;text-align:center;">Add family contacts first in the Requests tab.</div>`;
+        } else {
+          friends.forEach((fid) => {
+            const cv = getContactView(fid);
+            const isSel = state.selectedNewGroupMembers.has(fid);
+            const row = document.createElement('div');
+            row.className = 'member-pick-row' + (isSel ? ' selected' : '');
+            row.dataset.pickFid = fid;
+            row.innerHTML = `
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="avatar" style="width:34px;height:34px;font-size:12px;">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : esc(initials(cv.name))}</div>
+                <div style="min-width:0;">
+                  <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cv.name)}</div>
+                  <div class="mono" style="font-size:10.5px;color:#38bdf8;">${esc(fid)}</div>
+                </div>
+              </div>
+              <div class="member-pick-check">${isSel ? '✓' : ''}</div>
+            `;
+            list.appendChild(row);
+          });
+        }
+        if ($('group-pick-count')) $('group-pick-count').textContent = state.selectedNewGroupMembers.size + ' selected';
+      }
+
+      on('btn-open-new-group', 'click', () => {
+        state.selectedNewGroupMembers.clear();
+        $('input-group-name').value = '';
+        renderCreateGroupPicker();
+        $('create-group-modal').classList.remove('hidden');
+      });
+      on('btn-create-group-cancel', 'click', () => $('create-group-modal').classList.add('hidden'));
+      on('group-member-picker-list', 'click', (e) => {
+        const row = e.target.closest('[data-pick-fid]');
+        if (!row) return;
+        const fid = cleanId(row.dataset.pickFid);
+        if (state.selectedNewGroupMembers.has(fid)) state.selectedNewGroupMembers.delete(fid);
+        else state.selectedNewGroupMembers.add(fid);
+        renderCreateGroupPicker();
+      });
+      on('btn-create-group-submit', 'click', async () => {
+        const name = $('input-group-name').value.trim();
+        if (!name || !state.myProfile || !(await waitForFirebase())) {
+          toast('Enter a group name', 'error');
+          return;
+        }
+        const members = Array.from(new Set([state.myProfile.id, ...Array.from(state.selectedNewGroupMembers)]));
+        if (members.length < 2) {
+          toast('Select at least 1 family member', 'error');
+          return;
+        }
+        const gid = generateGroupId();
+        await setDoc(pubDoc('groups', gid), {
+          id: gid,
+          name,
+          members,
+          createdBy: state.myProfile.id,
+          ts: Date.now(),
+          updatedAt: Date.now()
+        });
+        $('create-group-modal').classList.add('hidden');
+        toast(`Group "${name}" (${gid}) created!`, 'success');
+        openChat(gid);
+      });
+
+      function renderGroupInfoModal(gid) {
+        const gv = getContactView(gid);
+        if (!gv || !gv.isGroup || !state.myProfile) return;
+        $('group-info-id').textContent = gid;
+        $('input-edit-group-name').value = gv.name;
+        $('group-info-member-count').textContent = String(gv.members.length);
+
+        const list = $('group-info-members-list');
+        list.innerHTML = '';
+        const isCreator = gv.createdBy === state.myProfile.id;
+        gv.members.forEach((mid) => {
+          const mv = mid === state.myProfile.id ? { ...state.myProfile, online: true } : getContactView(mid);
+          const row = document.createElement('div');
+          row.className = 'member-pick-row';
+          row.style.cursor = 'default';
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <div class="avatar" style="width:34px;height:34px;font-size:12px;">${mv.avatar ? `<img src="${mv.avatar}" alt="" />` : esc(initials(mv.name))}</div>
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;">${esc(mv.name)} ${mid === state.myProfile.id ? '(You)' : ''}</div>
+                <div class="mono" style="font-size:10.5px;color:${mv.online ? '#34d399' : '#94a3b8'};">${esc(mid)} • ${mv.online ? 'Online' : 'Offline'}</div>
+              </div>
+            </div>
+            ${(isCreator && mid !== state.myProfile.id) ? `<button type="button" data-remove-grp-member="${esc(mid)}" class="btn btn-danger" style="padding:5px 9px;font-size:10.5px;">Remove</button>` : ''}
+          `;
+          list.appendChild(row);
+        });
+
+        const addRow = $('group-add-member-row');
+        const sel = $('select-group-add-member');
+        const available = Array.from(state.friendIds).filter((fid) => !gv.members.includes(fid));
+        addRow.classList.toggle('hidden', available.length === 0);
+        sel.innerHTML = `<option value="">Add connected family member...</option>`;
+        available.forEach((fid) => {
+          const cv = getContactView(fid);
+          const opt = document.createElement('option');
+          opt.value = fid;
+          opt.textContent = `${cv.name} (${fid})`;
+          sel.appendChild(opt);
+        });
+      }
+
+      on('btn-group-info-close', 'click', () => $('group-info-modal').classList.add('hidden'));
+      on('btn-save-group-name', 'click', async () => {
+        const gid = state.activeChatId;
+        const name = $('input-edit-group-name').value.trim();
+        if (!gid || !isGroupId(gid) || !name || !(await waitForFirebase())) return;
+        await updateDoc(pubDoc('groups', gid), { name, updatedAt: Date.now() });
+        toast('Group renamed!', 'success');
+      });
+      on('btn-group-add-member', 'click', async () => {
+        const gid = state.activeChatId;
+        const newMid = cleanId($('select-group-add-member').value);
+        if (!gid || !isGroupId(gid) || !newMid || !(await waitForFirebase())) return;
+        const grp = state.groupsMap[gid];
+        if (!grp) return;
+        const next = Array.from(new Set([...grp.members, newMid]));
+        await updateDoc(pubDoc('groups', gid), { members: next, updatedAt: Date.now() });
+        renderGroupInfoModal(gid);
+        toast('Member added to group', 'success');
+      });
+      on('group-info-members-list', 'click', async (e) => {
+        const btn = e.target.closest('[data-remove-grp-member]');
+        const gid = state.activeChatId;
+        if (!btn || !gid || !isGroupId(gid) || !(await waitForFirebase())) return;
+        const remId = cleanId(btn.dataset.removeGrpMember);
+        const grp = state.groupsMap[gid];
+        if (!grp) return;
+        const next = grp.members.filter((m) => m !== remId);
+        await updateDoc(pubDoc('groups', gid), { members: next, updatedAt: Date.now() });
+        renderGroupInfoModal(gid);
+        toast('Member removed', 'info');
+      });
+      on('btn-group-leave', 'click', () => {
+        const gid = state.activeChatId;
+        if (!gid || !isGroupId(gid) || !state.myProfile) return;
+        showConfirm('Leave Group?', 'You will no longer receive messages or calls from this group.', async () => {
+          $('group-info-modal').classList.add('hidden');
+          const grp = state.groupsMap[gid];
+          if (!grp) return;
+          const next = grp.members.filter((m) => m !== state.myProfile.id);
+          if (next.length === 0) await deleteDoc(pubDoc('groups', gid)).catch(() => {});
+          else await updateDoc(pubDoc('groups', gid), { members: next, updatedAt: Date.now() }).catch(() => {});
+          closeChat();
+          toast('Left group', 'info');
+        });
+      });
+
+      // Edit Contact Modal (or Group Info Modal when activeChatId is GRP-XXXX)
       const openEditContact = () => {
         if (!state.activeChatId) return;
+        $('chat-menu-dropdown').classList.add('hidden');
+        if (isGroupId(state.activeChatId)) {
+          renderGroupInfoModal(state.activeChatId);
+          $('group-info-modal').classList.remove('hidden');
+          return;
+        }
         const cv = getContactView(state.activeChatId);
         state.editContactTargetId = state.activeChatId;
         state.editContactPhotoData = cv.avatar || '';
         $('input-contact-nickname').value = cv.name;
         setAvatar($('edit-contact-avatar'), cv.avatar, cv.name);
-        $('chat-menu-dropdown').classList.add('hidden');
         $('edit-contact-modal').classList.remove('hidden');
       };
       on('menu-edit-contact', 'click', openEditContact);
@@ -5332,13 +6424,20 @@
       });
       on('btn-call-flip', 'click', async () => {
         const c = state.call;
-        if (!c.localStream || !c.pc || !c.isVideo) return;
+        if (!c.localStream || !c.isVideo) return;
         c.facingMode = c.facingMode === 'user' ? 'environment' : 'user';
         try {
           const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: c.facingMode } });
           const newTrack = ns.getVideoTracks()[0];
-          const sender = c.pc.getSenders().find((s) => s.track && s.track.kind === 'video');
-          if (sender) await sender.replaceTrack(newTrack);
+          if (c.isGroup) {
+            for (const mp of Object.values(c.meshPeers || {})) {
+              const sender = mp.pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+              if (sender) await sender.replaceTrack(newTrack);
+            }
+          } else if (c.pc) {
+            const sender = c.pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+            if (sender) await sender.replaceTrack(newTrack);
+          }
           c.localStream.getVideoTracks().forEach((t) => { t.stop(); c.localStream.removeTrack(t); });
           c.localStream.addTrack(newTrack);
           $('local-video').srcObject = c.localStream;
