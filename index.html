@@ -24,12 +24,14 @@
       messagingSenderId: "7639802660",
       appId: "1:7639802660:web:d651f66699ee18466d89b1",
       measurementId: "G-Q8JP66CF9G"
+
     };
 
     window.FAMCALL_SUPABASE_CONFIG = {
-      url: "https://jlrrgtaorinvctvuzntl.supabase.co",
+       url: "https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
       bucket: "famcall-media"
+
     };
 
     // OPTIONAL — FOR BOUND RECOVERY EMAIL 6-DIGIT OTP (FREE AT EMAILJS.COM):
@@ -2076,6 +2078,7 @@
     const LS_E2EE_JWK_KEY = 'famcall_e2ee_jwk_v4';
     const LS_RING_KEY = 'famcall_ringtone_v4';
     const LS_TURN_KEY = 'famcall_custom_turn_v4';
+    const LS_FCM_TOKEN_KEY = 'famcall_fcm_token_v1';
 
     const SVG = {
       lock: (c = '#34d399', s = 12) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
@@ -2085,6 +2088,29 @@
       doc: (c = '#fbbf24', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
       group: (c = '#38bdf8', s = 14) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
     };
+
+    /* ---------- CAPACITOR NATIVE BRIDGE HELPERS (AUDIO ROUTE + ANDROID FCM/APP) ---------- */
+    function getCap() {
+      return (typeof window !== 'undefined' && window.Capacitor) ? window.Capacitor : null;
+    }
+    function isNativeAndroid() {
+      const cap = getCap();
+      if (!cap) return false;
+      if (typeof cap.isNativePlatform === 'function') return cap.isNativePlatform();
+      return !!(cap.Plugins && cap.Plugins.AudioRoute);
+    }
+    function getNativeAudioPlugin() {
+      const cap = getCap();
+      return (cap && cap.Plugins && cap.Plugins.AudioRoute) ? cap.Plugins.AudioRoute : null;
+    }
+    function getNativePushPlugin() {
+      const cap = getCap();
+      return (cap && cap.Plugins && cap.Plugins.PushNotifications) ? cap.Plugins.PushNotifications : null;
+    }
+    function getNativeAppPlugin() {
+      const cap = getCap();
+      return (cap && cap.Plugins && cap.Plugins.App) ? cap.Plugins.App : null;
+    }
 
     function cleanId(raw) {
       return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
@@ -2197,7 +2223,7 @@
     function formatLastSeen(ts) {
       if (!ts) return 'Last seen recently';
       const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-      if (diffSec < 95) return 'Last seen just now';
+      if (diffSec < 60) return 'Last seen just now';
       const mins = Math.floor(diffSec / 60);
       if (mins < 60) return `Last seen ${mins}m ago`;
       const d = new Date(ts);
@@ -2305,7 +2331,7 @@
       if ($('splash-brand-icon')) $('splash-brand-icon').innerHTML = imgHtml;
       if ($('auth-brand-icon')) $('auth-brand-icon').innerHTML = imgHtml;
       if ($('header-brand-icon')) $('header-brand-icon').innerHTML = imgHtml;
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !isNativeAndroid()) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     }
@@ -2560,7 +2586,7 @@
       return headers;
     }
 
-    /* Native Web Push Helpers (Option 1 via Supabase Edge Function + sw.js) */
+    /* Native Android FCM + Web Push Helpers */
     function urlBase64ToUint8Array(base64String) {
       const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
       const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -2573,11 +2599,14 @@
       const cfg = window.FAMCALL_PUSH_CONFIG || {};
       return !!(
         isSupabaseConfigured() &&
-        cfg.vapidPublicKey &&
-        !String(cfg.vapidPublicKey).includes('PASTE_')
+        (isNativeAndroid() || (cfg.vapidPublicKey && !String(cfg.vapidPublicKey).includes('PASTE_')))
       );
     }
     async function getActivePushSub() {
+      if (isNativeAndroid()) {
+        const tok = localStorage.getItem(LS_FCM_TOKEN_KEY);
+        return tok ? { endpoint: 'fcm://' + tok, fcmToken: tok } : null;
+      }
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
       try {
         const reg = await navigator.serviceWorker.ready;
@@ -2586,11 +2615,50 @@
         return null;
       }
     }
+    async function registerAndroidNativePush() {
+      const pushPlugin = getNativePushPlugin();
+      if (!pushPlugin || !state.myProfile || !db || !state.fbUser) return;
+      try {
+        let perm = await pushPlugin.checkPermissions();
+        if (perm.receive !== 'granted') {
+          perm = await pushPlugin.requestPermissions();
+        }
+        if (perm.receive !== 'granted') return;
+
+        await pushPlugin.addListener('registration', async (token) => {
+          if (!token || !token.value || !state.myProfile) return;
+          localStorage.setItem(LS_FCM_TOKEN_KEY, token.value);
+          const fcmTokens = Array.from(new Set([...(state.myProfile.fcmTokens || []), token.value]));
+          state.myProfile.fcmTokens = fcmTokens;
+          saveRememberedProfile(state.myProfile);
+          await updateDoc(pubDoc('profiles', state.myProfile.id), { fcmTokens }).catch(() => {});
+          renderPushUI();
+        });
+
+        await pushPlugin.addListener('pushNotificationActionPerformed', (notification) => {
+          const data = notification?.notification?.data || {};
+          handleIncomingIntentData(data);
+        });
+
+        await pushPlugin.register();
+      } catch (e) {
+        console.warn('Android FCM registration skipped:', e);
+      }
+    }
     async function renderPushUI() {
       const pill = $('push-status-pill');
       const btn = $('btn-push-toggle');
       const subTxt = $('push-help-sub');
       if (!pill || !btn) return;
+
+      if (isNativeAndroid()) {
+        const fcm = localStorage.getItem(LS_FCM_TOKEN_KEY);
+        pill.textContent = fcm ? 'Android FCM Active' : 'Native Ready';
+        pill.style.color = fcm ? '#34d399' : '#38bdf8';
+        if (subTxt) subTxt.textContent = 'Native Android lock-screen call & chat alerts active';
+        btn.textContent = fcm ? 'Refresh Android Push' : 'Enable Push Alerts';
+        return;
+      }
 
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -2611,6 +2679,11 @@
     }
     async function enableWebPush() {
       if (!state.myProfile || !(await waitForFirebase())) return;
+      if (isNativeAndroid()) {
+        await registerAndroidNativePush();
+        toast('Android Native Push enabled!', 'success');
+        return;
+      }
       if (!isPushConfigured()) {
         toast('Paste your VAPID Public Key in FAMCALL_PUSH_CONFIG first', 'error');
         return;
@@ -2653,7 +2726,7 @@
       try {
         const sub = await getActivePushSub();
         const endpoint = sub ? sub.endpoint : '';
-        if (sub) await sub.unsubscribe().catch(() => {});
+        if (sub && sub.unsubscribe) await sub.unsubscribe().catch(() => {});
         const existing = Array.isArray(state.myProfile.pushSubs) ? state.myProfile.pushSubs : [];
         const filtered = endpoint ? existing.filter((s) => s && s.endpoint !== endpoint) : [];
         state.myProfile.pushSubs = filtered;
@@ -2666,16 +2739,20 @@
       }
     }
     async function sendWebPushToUsers(userIds, payload) {
-      if (!isPushConfigured()) return;
+      if (!isSupabaseConfigured()) return;
       const ids = Array.from(new Set((userIds || []).map(cleanId).filter(Boolean)));
       const subs = [];
+      const fcmTokens = [];
       ids.forEach((uid) => {
         const prof = state.profilesMap[uid] || (state.myProfile?.id === uid ? state.myProfile : null);
         if (prof && Array.isArray(prof.pushSubs)) {
           prof.pushSubs.forEach((s) => { if (s && s.endpoint) subs.push(s); });
         }
+        if (prof && Array.isArray(prof.fcmTokens)) {
+          prof.fcmTokens.forEach((t) => { if (t) fcmTokens.push(t); });
+        }
       });
-      if (!subs.length) return;
+      if (!subs.length && !fcmTokens.length) return;
 
       const { url } = getSupabaseConfig();
       const fnName = (window.FAMCALL_PUSH_CONFIG?.edgeFunctionName || 'send-push').trim();
@@ -2683,7 +2760,7 @@
         const res = await fetch(`${url}/functions/v1/${encodeURIComponent(fnName)}`, {
           method: 'POST',
           headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ subscriptions: subs, payload })
+          body: JSON.stringify({ subscriptions: subs, fcmTokens, payload })
         });
         if (res.ok) {
           const data = await res.json().catch(() => ({}));
@@ -2963,11 +3040,13 @@
       if (db && state.fbUser) return true;
       return await initFirebase();
     }
+    /* Smart Presence: Never show 24/7 fake online when screen is off/locked or app is backgrounded */
     async function setPresence(online) {
       if (!db || !state.fbUser || !state.myProfile) return;
+      const effectiveOnline = !!(online && !document.hidden && !state.isLocked);
       try {
         await updateDoc(pubDoc('profiles', state.myProfile.id), {
-          online: !!online,
+          online: effectiveOnline,
           lastSeen: Date.now()
         });
       } catch (e) {}
@@ -2977,7 +3056,7 @@
     function isPeerOnline(fid) {
       const p = state.profilesMap[cleanId(fid)];
       if (!p) return false;
-      return !!(p.online && (Date.now() - (p.lastSeen || 0) < 95000));
+      return !!(p.online === true && (Date.now() - (p.lastSeen || 0) < 50000));
     }
     function getContactView(fid) {
       const id = cleanId(fid);
@@ -2985,7 +3064,7 @@
         const grp = state.groupsMap[id] || {};
         const members = Array.isArray(grp.members) ? grp.members.map(cleanId) : [];
         const myId = state.myProfile?.id;
-        const onlineCount = members.filter((m) => m === myId || isPeerOnline(m)).length;
+        const onlineCount = members.filter((m) => (m === myId && !document.hidden && !state.isLocked) || isPeerOnline(m)).length;
         return {
           id,
           isGroup: true,
@@ -3019,7 +3098,7 @@
     }
 
     async function markChatAsRead(peerId) {
-      if (!peerId || !state.myProfile || !db || !state.fbUser) return;
+      if (!peerId || !state.myProfile || !db || !state.fbUser || document.hidden || state.isLocked) return;
       const pid = cleanId(peerId);
       const myId = state.myProfile.id;
       const list = state.messagesByPeer[pid] || [];
@@ -3066,7 +3145,7 @@
         state.messagesByPeer[pid] = resolved;
         if (state.activeChatId === pid) {
           renderMessages(pid);
-          if (!document.hidden) markChatAsRead(pid);
+          if (!document.hidden && !state.isLocked) markChatAsRead(pid);
         }
       }
       scheduleContactsRender();
@@ -3084,10 +3163,14 @@
       state.listenersStarted = true;
       const myId = state.myProfile.id;
 
-      setPresence(true);
+      if (!document.hidden && !state.isLocked) setPresence(true);
       state.presenceTimer = setInterval(() => {
         if (!document.hidden && !state.isLocked) setPresence(true);
-      }, 30000);
+        scheduleContactsRender();
+        if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
+      }, 20000);
+
+      if (isNativeAndroid()) registerAndroidNativePush();
 
       // 1. Profiles
       state.unsubs.push(onSnapshot(pubCol('profiles'), (snap) => {
@@ -3234,7 +3317,10 @@
             state.decryptedCache.delete(d.id);
           } else {
             state.rawMsgById.set(d.id, data);
-            if (!isMyGroup && toId === myId && !data.delivered) toDeliver.push(d.id);
+            if (!isMyGroup && toId === myId && !data.delivered) {
+              data.delivered = true;
+              toDeliver.push(d.id);
+            }
           }
         });
         if (toDeliver.length) {
@@ -3335,8 +3421,8 @@
           : '';
         let previewHtml = cv.isGroup
           ? `${SVG.group('#38bdf8', 13)} <span>${(cv.members || []).length} members • Tap to chat</span>`
-          : 'Tap to start encrypted chat';
-        let previewSig = cv.isGroup ? 'grp:' + (cv.members || []).length : 'empty';
+          : (cv.online ? '<span style="color:#10b981;font-weight:700;">Online</span>' : esc(formatLastSeen(cv.lastSeen)));
+        let previewSig = cv.isGroup ? 'grp:' + (cv.members || []).length : (cv.online ? 'on' : 'off:' + cv.lastSeen);
         if (last) {
           if (last.mediaKind === 'photo') {
             previewHtml = `${senderPrefix}${SVG.photo()} <span>Photo</span>`;
@@ -3721,7 +3807,7 @@
         ? m.readBy.map(cleanId).filter((id) => id !== myId).length
         : 0;
       const tickState = isGroupMsg
-        ? (groupReadCount > 0 ? 'r' : 's')
+        ? (groupReadCount > 0 ? 'r' : m.delivered ? 'd' : 's')
         : (m.read ? 'r' : m.delivered ? 'd' : 's');
       const isCloud = m.mediaStorage === 'supabase' && !!m.mediaPath;
       const mediaSrc = isCloud ? (state.mediaBlobUrlCache.get(m.mediaPath) || '') : (m.mediaData || '');
@@ -3870,7 +3956,7 @@
       }
     }
 
-    function notifyOfflinePeerMessage(targetId) {
+    function notifyPeerMessage(targetId, msgDocId = '') {
       if (!state.myProfile) return;
       const tid = cleanId(targetId);
       if (isGroupId(tid)) {
@@ -3885,6 +3971,7 @@
             body: 'New group message — tap to open FamCall HUD',
             type: 'msg',
             urgent: false,
+            msgId: msgDocId,
             tag: 'chat-' + tid,
             peerId: tid,
             url: location.pathname + '?chat=' + encodeURIComponent(tid)
@@ -3898,6 +3985,7 @@
           body: 'New encrypted message — tap to open FamCall HUD',
           type: 'msg',
           urgent: false,
+          msgId: msgDocId,
           tag: 'chat-' + state.myProfile.id,
           peerId: state.myProfile.id,
           url: location.pathname + '?chat=' + encodeURIComponent(state.myProfile.id)
@@ -3914,8 +4002,8 @@
         const docBody = enc
           ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: false, ...enc }
           : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, text: clean, ts: Date.now(), delivered, read: false };
-        await addDoc(pubCol('messages'), docBody);
-        notifyOfflinePeerMessage(targetId);
+        const ref = await addDoc(pubCol('messages'), docBody);
+        notifyPeerMessage(targetId, ref.id);
       } catch (e) { toast('Message failed to send', 'error'); }
     }
 
@@ -3939,8 +4027,8 @@
         const docBody = enc
           ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: false, ...enc }
           : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: false, ...payload };
-        await addDoc(pubCol('messages'), docBody);
-        notifyOfflinePeerMessage(targetId);
+        const ref = await addDoc(pubCol('messages'), docBody);
+        notifyPeerMessage(targetId, ref.id);
         const lbl = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video' : kind === 'voice' ? 'Voice note' : 'Document';
         toast(lbl + ' sent (E2EE)!', 'success');
       } catch (e) {
@@ -3987,8 +4075,8 @@
           storagePath: path,
           ...(enc || payload)
         };
-        await addDoc(pubCol('messages'), docBody);
-        notifyOfflinePeerMessage(targetId);
+        const ref = await addDoc(pubCol('messages'), docBody);
+        notifyPeerMessage(targetId, ref.id);
         toast(lbl + ' sent (E2EE)!', 'success');
       } catch (e) {
         console.error('Cloud media upload error:', e);
@@ -4118,6 +4206,19 @@
     }
 
     async function detectAudioRoute() {
+      const nativeAudio = getNativeAudioPlugin();
+      if (nativeAudio && typeof nativeAudio.getRoute === 'function') {
+        try {
+          const res = await nativeAudio.getRoute();
+          if (res && res.route) {
+            state.call.audioRoute = res.route;
+            state.call.speakerOn = res.route === 'speaker';
+            updateCallUI();
+            return;
+          }
+        } catch (e) {}
+      }
+
       let extRoute = '';
       try {
         if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
@@ -4137,32 +4238,55 @@
 
     async function applyAudioOutput(userTriggered = false) {
       const audioEl = $('remote-audio');
-      if (!audioEl) return;
       const c = state.call;
-      try {
-        if (typeof audioEl.setSinkId === 'function' && navigator.mediaDevices?.enumerateDevices) {
-          const devs = await navigator.mediaDevices.enumerateDevices();
-          const outs = devs.filter((d) => d.kind === 'audiooutput');
-          if (c.speakerOn) {
-            const spk = outs.find((d) => /speaker/i.test(d.label) && !classifyAudioDevice(d.label))
-              || outs.find((d) => d.deviceId !== 'default' && d.deviceId !== 'communications' && !classifyAudioDevice(d.label));
-            if (spk) {
-              await audioEl.setSinkId(spk.deviceId).catch(() => {});
-            } else if (userTriggered && typeof navigator.mediaDevices.selectAudioOutput === 'function') {
-              const picked = await navigator.mediaDevices.selectAudioOutput().catch(() => null);
-              if (picked && picked.deviceId) await audioEl.setSinkId(picked.deviceId).catch(() => {});
-            }
-          } else {
-            const btOut = outs.find((d) => classifyAudioDevice(d.label) === 'bluetooth');
-            const hsOut = outs.find((d) => classifyAudioDevice(d.label) === 'headset');
-            const targetId = btOut ? btOut.deviceId : (hsOut ? hsOut.deviceId : 'default');
-            await audioEl.setSinkId(targetId).catch(() => {});
+
+      // 1. Native Android AudioManager routing (Earpiece default when speakerOn: false, BT/Wired auto-priority, or manual Speaker)
+      const nativeAudio = getNativeAudioPlugin();
+      if (nativeAudio && typeof nativeAudio.setRoute === 'function') {
+        try {
+          const res = await nativeAudio.setRoute({ speakerOn: !!c.speakerOn, manual: !!userTriggered });
+          if (res && res.route) {
+            c.audioRoute = res.route;
+            c.speakerOn = res.route === 'speaker';
+            updateCallUI();
           }
-        }
-      } catch (e) {}
-      await detectAudioRoute();
-      audioEl.volume = 1.0;
-      if (audioEl.srcObject) audioEl.play().catch(() => {});
+        } catch (e) {}
+      }
+
+      // 2. WebView sink fallback
+      if (audioEl) {
+        try {
+          if (typeof audioEl.setSinkId === 'function' && navigator.mediaDevices?.enumerateDevices) {
+            const devs = await navigator.mediaDevices.enumerateDevices();
+            const outs = devs.filter((d) => d.kind === 'audiooutput');
+            if (c.speakerOn) {
+              const spk = outs.find((d) => /speaker/i.test(d.label) && !classifyAudioDevice(d.label))
+                || outs.find((d) => d.deviceId !== 'default' && d.deviceId !== 'communications' && !classifyAudioDevice(d.label));
+              if (spk) {
+                await audioEl.setSinkId(spk.deviceId).catch(() => {});
+              } else if (userTriggered && typeof navigator.mediaDevices.selectAudioOutput === 'function') {
+                const picked = await navigator.mediaDevices.selectAudioOutput().catch(() => null);
+                if (picked && picked.deviceId) await audioEl.setSinkId(picked.deviceId).catch(() => {});
+              }
+            } else {
+              const btOut = outs.find((d) => classifyAudioDevice(d.label) === 'bluetooth');
+              const hsOut = outs.find((d) => classifyAudioDevice(d.label) === 'headset');
+              const targetId = btOut ? btOut.deviceId : (hsOut ? hsOut.deviceId : 'default');
+              await audioEl.setSinkId(targetId).catch(() => {});
+            }
+          }
+        } catch (e) {}
+        if (!nativeAudio) await detectAudioRoute();
+        audioEl.volume = 1.0;
+        if (audioEl.srcObject) audioEl.play().catch(() => {});
+      }
+    }
+
+    async function resetNativeAudioRouting() {
+      const nativeAudio = getNativeAudioPlugin();
+      if (nativeAudio && typeof nativeAudio.reset === 'function') {
+        try { await nativeAudio.reset(); } catch (e) {}
+      }
     }
 
     async function acquireCallKeepAlive(peerName, isVideo) {
@@ -4344,14 +4468,15 @@
         const pc = new RTCPeerConnection({ iceServers: getIceServers() });
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
 
+        // Default audio output is ALWAYS Earpiece (speakerOn: false) unless BT/Headset is connected
         state.call = {
           ...state.call,
           status: 'CALLING', callId, remoteId: targetId, isVideo: !!isVideo, remoteVideoOn: !!isVideo, isCaller: true,
-          pc, localStream: stream, muted: false, speakerOn: !!isVideo, facingMode: 'user',
+          pc, localStream: stream, muted: false, speakerOn: false, audioRoute: 'earpiece', facingMode: 'user',
           lastRenegSeq: 0, pendingRenegSeq: 0, unsubs: []
         };
         if (isVideo) $('local-video').srcObject = stream;
-        await detectAudioRoute();
+        await applyAudioOutput(false);
         updateCallUI();
         startRing(false);
 
@@ -4370,15 +4495,18 @@
           ts: Date.now()
         });
 
-        // Wake locked phone immediately via Native Web Push
+        // Wake locked phone immediately via Native Android FCM + Web Push
         sendWebPushToUsers([targetId], {
           title: isVideo ? 'Incoming Video Call' : 'Incoming Audio Call',
           body: `${state.myProfile.name} is calling you — tap to answer`,
           type: 'call',
           urgent: true,
+          callId: callId,
+          callerName: state.myProfile.name,
+          isVideo: isVideo ? '1' : '0',
           tag: 'call-' + callId,
           peerId: state.myProfile.id,
-          url: location.pathname + '?chat=' + encodeURIComponent(state.myProfile.id)
+          url: location.pathname + '?incomingCall=' + encodeURIComponent(callId) + '&chat=' + encodeURIComponent(state.myProfile.id)
         });
 
         listenToCallDoc(callId, true);
@@ -4401,7 +4529,8 @@
         isVideo: !!c.isVideo,
         remoteVideoOn: !!c.isVideo,
         isCaller: false,
-        speakerOn: !!c.isVideo,
+        speakerOn: false,
+        audioRoute: 'earpiece',
         lastRenegSeq: 0,
         pendingRenegSeq: 0,
         unsubs: []
@@ -4431,6 +4560,7 @@
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
         c.pc = pc;
         c.localStream = stream;
+        c.speakerOn = false;
         if (c.isVideo) $('local-video').srcObject = stream;
 
         attachPcListeners(pc, c.callId, 'calleeCandidates');
@@ -4476,7 +4606,6 @@
           else c.pc.addTrack(vTrack, c.localStream);
           $('local-video').srcObject = c.localStream;
           c.isVideo = true;
-          if (c.audioRoute === 'earpiece') c.speakerOn = true;
         } else {
           c.localStream.getVideoTracks().forEach((t) => { t.stop(); c.localStream.removeTrack(t); });
           c.pc.getSenders().forEach((s) => {
@@ -4620,6 +4749,7 @@
     function cleanupCall() {
       stopRing();
       releaseCallKeepAlive();
+      resetNativeAudioRouting();
       const c = state.call;
       if (c.timerId) clearInterval(c.timerId);
       if (c.ringTimeoutId) clearTimeout(c.ringTimeoutId);
@@ -4920,13 +5050,14 @@
           handledGroupSignals: new Set(),
           localStream: stream,
           muted: false,
-          speakerOn: true,
+          speakerOn: false,
+          audioRoute: 'earpiece',
           facingMode: 'user',
           startTs: Date.now(),
           unsubs: []
         };
         if (isVideo) $('local-video').srcObject = stream;
-        await detectAudioRoute();
+        await applyAudioOutput(false);
         acquireCallKeepAlive(grp.name || gid, isVideo);
         updateCallUI();
         renderMeshGrid();
@@ -4988,7 +5119,8 @@
         isCaller: false,
         meshPeers: {},
         handledGroupSignals: new Set(),
-        speakerOn: true,
+        speakerOn: false,
+        audioRoute: 'earpiece',
         unsubs: []
       };
       detectAudioRoute();
@@ -5017,6 +5149,7 @@
         });
         c.localStream = stream;
         c.status = 'CONNECTED';
+        c.speakerOn = false;
         c.startTs = Date.now();
         if (c.isVideo) $('local-video').srcObject = stream;
 
@@ -5119,44 +5252,68 @@
       } catch (e) {}
     }
 
-    async function handlePushDeepLinks() {
-      const params = new URLSearchParams(location.search);
-      const incomingCallParam = String(params.get('incomingCall') || '').trim();
-      const chatParam = cleanId(params.get('chat') || '');
-      if (!incomingCallParam && !chatParam) return;
+    /* Handles incoming call/chat from Web Push URL params OR Android Native Lock-Screen Notification Intent */
+    async function handleIncomingIntentData(data) {
+      if (!data || !db || !state.fbUser || !state.myProfile) return;
+      const callId = String(data.callId || data.incomingCall || '').trim();
+      const action = String(data.callAction || '').trim();
+      const peerId = cleanId(data.peerId || data.chat || '');
+      const msgId = String(data.msgId || '').trim();
+      const myId = state.myProfile.id;
 
-      // Clear query params so page refresh doesn't re-trigger
-      try { history.replaceState({}, '', location.pathname); } catch (e) {}
+      if (msgId && !isGroupId(peerId)) {
+        updateDoc(pubDoc('messages', msgId), { delivered: true }).catch(() => {});
+      }
 
-      if (incomingCallParam && db && state.fbUser && state.myProfile && state.call.status === 'IDLE') {
-        const myId = state.myProfile.id;
-        // Check 1-to-1 calls first
-        const directSnap = await getDoc(pubDoc('calls', incomingCallParam)).catch(() => null);
-        if (directSnap && directSnap.exists()) {
-          const c = { ...directSnap.data(), _docId: directSnap.id };
-          if (cleanId(c.calleeId) === myId && c.status === 'ringing' && (Date.now() - (c.ts || 0) < 65000)) {
-            handleIncomingCallDoc(c);
-            return;
-          }
+      if (callId) {
+        if (action === 'reject') {
+          await updateDoc(pubDoc('calls', callId), { status: 'declined' }).catch(() => {});
+          return;
         }
-        // Check group mesh calls
-        const grpSnap = await getDoc(pubDoc('groupCalls', incomingCallParam)).catch(() => null);
-        if (grpSnap && grpSnap.exists()) {
-          const gc = { ...grpSnap.data(), _docId: grpSnap.id, isGroupCall: true };
-          const invited = Array.isArray(gc.invitedMembers) ? gc.invitedMembers.map(cleanId) : [];
-          if (invited.includes(myId) && ['ringing', 'connected'].includes(gc.status) && (Date.now() - (gc.ts || 0) < 65000)) {
-            handleIncomingGroupCallDoc(gc);
-            return;
+        if (state.call.status === 'IDLE') {
+          const directSnap = await getDoc(pubDoc('calls', callId)).catch(() => null);
+          if (directSnap && directSnap.exists()) {
+            const c = { ...directSnap.data(), _docId: directSnap.id };
+            if (cleanId(c.calleeId) === myId && c.status === 'ringing' && (Date.now() - (c.ts || 0) < 65000)) {
+              handleIncomingCallDoc(c);
+              if (action === 'accept') setTimeout(() => acceptIncomingCall(), 350);
+              return;
+            }
+          }
+          const grpSnap = await getDoc(pubDoc('groupCalls', callId)).catch(() => null);
+          if (grpSnap && grpSnap.exists()) {
+            const gc = { ...grpSnap.data(), _docId: grpSnap.id, isGroupCall: true };
+            const invited = Array.isArray(gc.invitedMembers) ? gc.invitedMembers.map(cleanId) : [];
+            if (invited.includes(myId) && ['ringing', 'connected'].includes(gc.status) && (Date.now() - (gc.ts || 0) < 65000)) {
+              handleIncomingGroupCallDoc(gc);
+              if (action === 'accept') setTimeout(() => acceptIncomingGroupCall(), 350);
+              return;
+            }
           }
         }
       }
 
-      if (chatParam) {
+      if (peerId) {
         setTimeout(() => {
-          if (state.friendIds.has(chatParam) || state.groupsMap[chatParam]) {
-            openChat(chatParam);
+          if (state.friendIds.has(peerId) || state.groupsMap[peerId]) {
+            openChat(peerId);
           }
-        }, 650);
+        }, 550);
+      }
+    }
+
+    async function handlePushDeepLinks() {
+      const params = new URLSearchParams(location.search);
+      const incomingCallParam = String(params.get('incomingCall') || '').trim();
+      const callActionParam = String(params.get('callAction') || '').trim();
+      const chatParam = cleanId(params.get('chat') || '');
+      if (incomingCallParam || chatParam) {
+        try { history.replaceState({}, '', location.pathname); } catch (e) {}
+        await handleIncomingIntentData({
+          callId: incomingCallParam,
+          callAction: callActionParam,
+          chat: chatParam
+        });
       }
     }
 
@@ -5172,6 +5329,7 @@
     function showLockScreen(msg) {
       if (!state.myProfile) { showAuthScreen(); return; }
       state.isLocked = true;
+      setPresence(false);
       state.enteredPin = '';
       updatePinDots();
       setAvatar($('lock-avatar'), state.myProfile.avatar, state.myProfile.name);
@@ -5298,9 +5456,12 @@
     }
 
     function wireEvents() {
-      // Presence refresh on wake/focus & clean lastSeen timestamp on leave (no auto-lock)
+      // WhatsApp-like Lifecycle Presence: Never 24/7 fake online when locked/screen-off/backgrounded
       window.addEventListener('beforeunload', () => { setPresence(false); });
       window.addEventListener('pagehide', () => { setPresence(false); });
+      window.addEventListener('blur', () => {
+        if (document.hidden) setPresence(false);
+      });
       window.addEventListener('online', () => { if (!state.fbUser) initFirebase(); });
       ['focus', 'pageshow'].forEach((evt) => {
         window.addEventListener(evt, () => {
@@ -5311,7 +5472,9 @@
         });
       });
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && !state.isLocked && state.myProfile && db && state.fbUser) {
+        if (document.hidden) {
+          setPresence(false);
+        } else if (!state.isLocked && state.myProfile && db && state.fbUser) {
           setPresence(true);
           if (state.activeChatId) markChatAsRead(state.activeChatId);
         }
@@ -5321,33 +5484,44 @@
           if (!document.hidden) {
             const cv = getContactView(state.call.remoteId);
             acquireCallKeepAlive(cv.name, state.call.isVideo);
-            detectAudioRoute();
+            applyAudioOutput(false);
           }
         }
       });
 
-      // Handle notification click while app is already open
+      // Capacitor Native Android App Lifecycle & Incoming Call/Chat Intent Listener
+      const nativeApp = getNativeAppPlugin();
+      if (nativeApp && typeof nativeApp.addListener === 'function') {
+        nativeApp.addListener('appStateChange', ({ isActive }) => {
+          if (!isActive) {
+            setPresence(false);
+          } else if (!state.isLocked && state.myProfile && db && state.fbUser) {
+            setPresence(true);
+            if (state.activeChatId) markChatAsRead(state.activeChatId);
+          }
+        });
+      }
+      window.addEventListener('famcallNativeIntent', (ev) => {
+        if (ev && ev.detail) handleIncomingIntentData(ev.detail);
+      });
+
+      // Native AudioRoutePlugin Bluetooth/Headset plug/unplug live listener
+      const nativeAudio = getNativeAudioPlugin();
+      if (nativeAudio && typeof nativeAudio.addListener === 'function') {
+        nativeAudio.addListener('audioRouteChanged', (info) => {
+          if (info && info.route && state.call.status !== 'IDLE') {
+            state.call.audioRoute = info.route;
+            state.call.speakerOn = info.route === 'speaker';
+            updateCallUI();
+          }
+        });
+      }
+
+      // Handle notification click while PWA is already open
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.addEventListener('message', (ev) => {
           if (ev.data?.type === 'PUSH_OPEN') {
-            const p = ev.data.payload || {};
-            if (p.callId && state.call.status === 'IDLE' && db && state.fbUser && state.myProfile) {
-              const cid = String(p.callId).trim();
-              getDoc(pubDoc('calls', cid)).then((snap) => {
-                if (snap.exists() && snap.data().status === 'ringing' && state.call.status === 'IDLE') {
-                  handleIncomingCallDoc({ ...snap.data(), _docId: snap.id });
-                } else {
-                  getDoc(pubDoc('groupCalls', cid)).then((gsnap) => {
-                    if (gsnap.exists() && ['ringing', 'connected'].includes(gsnap.data().status) && state.call.status === 'IDLE') {
-                      handleIncomingGroupCallDoc({ ...gsnap.data(), _docId: gsnap.id, isGroupCall: true });
-                    }
-                  }).catch(() => {});
-                }
-              }).catch(() => {});
-              return;
-            }
-            const pid = cleanId(p.peerId || '');
-            if (pid && (state.friendIds.has(pid) || state.groupsMap[pid])) openChat(pid);
+            handleIncomingIntentData(ev.data.payload || {});
           }
         });
       }
@@ -5381,7 +5555,7 @@
       // Lock-Screen Push Alerts Buttons
       on('btn-push-toggle', 'click', async () => {
         const sub = await getActivePushSub();
-        if (sub && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        if (!isNativeAndroid() && sub && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
           await disableWebPush();
         } else {
           await enableWebPush();
@@ -5389,7 +5563,7 @@
       });
       on('btn-push-test', 'click', async () => {
         const sub = await getActivePushSub();
-        if (!sub || typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+        if (!sub) {
           toast('Tap Enable Push Alerts first', 'error');
           return;
         }
@@ -6393,7 +6567,7 @@
       // Call Controls
       initDraggableLocalVideo();
       if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
-        navigator.mediaDevices.addEventListener('devicechange', detectAudioRoute);
+        navigator.mediaDevices.addEventListener('devicechange', () => { if (state.call.status !== 'IDLE') applyAudioOutput(false); });
       }
       on('btn-call-accept', 'click', acceptIncomingCall);
       on('btn-call-hangup', 'click', () => endCall());
