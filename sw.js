@@ -1,5 +1,4 @@
-/* FamCall HUD Service Worker — Native Web Push & Offline Shell Cache */
-const CACHE_NAME = 'famcall-hud-v5';
+const CACHE_NAME = 'famcall-hud-v6';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -47,30 +46,32 @@ self.addEventListener('push', (event) => {
 
   const isCall = data.type === 'call' || !!data.callId || !!data.urgent;
   const title = data.title || 'FamCall HUD';
+  const callId = data.callId || '';
+  const peerId = data.peerId || '';
   const targetUrl =
     data.url ||
-    (data.callId
-      ? `./index.html?incomingCall=${encodeURIComponent(data.callId)}&chat=${encodeURIComponent(data.peerId || '')}`
-      : data.peerId
-        ? `./index.html?chat=${encodeURIComponent(data.peerId)}`
+    (callId
+      ? `./index.html?incomingCall=${encodeURIComponent(callId)}&chat=${encodeURIComponent(peerId)}`
+      : peerId
+        ? `./index.html?chat=${encodeURIComponent(peerId)}`
         : './index.html');
 
   const options = {
     body: data.body || (isCall ? 'Incoming family call — tap to answer' : 'New encrypted message'),
-    tag: data.tag || (data.callId ? `call-${data.callId}` : `chat-${data.peerId || 'general'}`),
+    tag: data.tag || (callId ? `call-${callId}` : `chat-${peerId || 'general'}`),
     renotify: true,
     requireInteraction: isCall,
     vibrate: isCall ? [400, 150, 400, 150, 450, 150, 450] : [180, 90, 180],
     data: {
       url: targetUrl,
-      callId: data.callId || '',
-      peerId: data.peerId || '',
+      callId,
+      peerId,
       type: data.type || 'msg'
     },
     actions: isCall
       ? [
           { action: 'answer', title: 'Answer' },
-          { action: 'dismiss', title: 'Dismiss' }
+          { action: 'decline', title: 'Decline' }
         ]
       : [{ action: 'open', title: 'Open Chat' }]
   };
@@ -81,19 +82,25 @@ self.addEventListener('push', (event) => {
 /* Notification Tap / Action Handler */
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  if (event.action === 'dismiss') return;
-
-  const payload = event.notification.data || {};
-  const targetUrl = new URL(payload.url || './index.html', self.location.origin).href;
+  const action = event.action || '';
+  const payload = { ...(event.notification.data || {}), action };
+  let rawTarget = payload.url || './index.html';
+  if (payload.callId && action) {
+    const sep = rawTarget.includes('?') ? '&' : '?';
+    rawTarget = `${rawTarget}${sep}callAction=${encodeURIComponent(action)}`;
+  }
+  const targetUrl = new URL(rawTarget, self.location.origin).href;
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
       for (const client of clientsList) {
         if (client.url.startsWith(self.location.origin) && 'focus' in client) {
           client.postMessage({ type: 'PUSH_OPEN', payload });
+          if (action === 'decline') return;
           return client.focus();
         }
       }
+      if (action === 'decline' && !payload.callId) return;
       if (self.clients.openWindow) {
         return self.clients.openWindow(targetUrl);
       }
