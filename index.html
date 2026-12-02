@@ -28,15 +28,14 @@
     };
 
     window.FAMCALL_SUPABASE_CONFIG = {
-       url: "https://jlrrgtaorinvctvuzntl.supabase.co",
+      url: "https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
-
       bucket: "famcall-media"
     };
 
     // OPTIONAL — FOR BOUND RECOVERY EMAIL 6-DIGIT OTP (FREE AT EMAILJS.COM):
     window.FAMCALL_EMAILJS_CONFIG = {
-      serviceId: "service_60hkgti",
+     serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
 
@@ -2916,11 +2915,26 @@
     function startRing(isIncoming = true) {
       stopRing();
       if (!state.ringtoneEnabled) return;
+
+      // On native Android, use OS Ringtone stream (RingtoneManager.TYPE_RINGTONE) so incoming call obeys Ringtone volume instead of Media volume
+      const nativeAudio = getNativeAudioPlugin();
+      if (isIncoming && nativeAudio && typeof nativeAudio.startRingtone === 'function') {
+        nativeAudio.startRingtone().catch(() => {
+          playRingToneBurst(true);
+          state.ringTimer = setInterval(() => playRingToneBurst(true), 2100);
+        });
+        return;
+      }
+
       playRingToneBurst(isIncoming);
       state.ringTimer = setInterval(() => playRingToneBurst(isIncoming), isIncoming ? 2100 : 2800);
     }
     function stopRing() {
       if (state.ringTimer) { clearInterval(state.ringTimer); state.ringTimer = null; }
+      const nativeAudio = getNativeAudioPlugin();
+      if (nativeAudio && typeof nativeAudio.stopRingtone === 'function') {
+        nativeAudio.stopRingtone().catch(() => {});
+      }
       try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
     }
 
