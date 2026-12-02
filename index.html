@@ -30,8 +30,8 @@
     window.FAMCALL_SUPABASE_CONFIG = {
        url: "https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
-      bucket: "famcall-media"
 
+      bucket: "famcall-media"
     };
 
     // OPTIONAL — FOR BOUND RECOVERY EMAIL 6-DIGIT OTP (FREE AT EMAILJS.COM):
@@ -39,6 +39,7 @@
       serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
+
     };
 
     // NATIVE WEB PUSH (SUPABASE EDGE FUNCTION "send-push" + sw.js):
@@ -2363,6 +2364,7 @@
     const state = {
       fbUser: null,
       fbReady: false,
+      networkOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
       listenersStarted: false,
       unsubs: [],
       presenceTimer: null,
@@ -2934,11 +2936,14 @@
     function setP2PStatus(kind, label) {
       const pill = $('status-pill');
       const txt = $('status-pill-text');
+      const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false) || state.networkOnline === false;
+      const finalKind = isOffline ? 'error' : kind;
+      const finalLabel = isOffline ? 'Offline' : label;
       if (pill) {
         pill.classList.remove('online', 'error', 'connecting');
-        pill.classList.add(kind);
+        pill.classList.add(finalKind);
       }
-      if (txt) txt.textContent = label;
+      if (txt) txt.textContent = finalLabel;
     }
     function showConfigBanner(html) {
       const b = $('config-warning-banner');
@@ -3040,10 +3045,16 @@
       if (db && state.fbUser) return true;
       return await initFirebase();
     }
-    /* Smart Presence: Never show 24/7 fake online when screen is off/locked or app is backgrounded */
+    function hasRealNetwork() {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+      if (state.networkOnline === false) return false;
+      return !!(db && state.fbUser && state.listenersStarted);
+    }
+
+    /* Smart Presence: Never show 24/7 fake online when offline, screen is off/locked, or app is backgrounded */
     async function setPresence(online) {
       if (!db || !state.fbUser || !state.myProfile) return;
-      const effectiveOnline = !!(online && !document.hidden && !state.isLocked);
+      const effectiveOnline = !!(online && hasRealNetwork() && !document.hidden && !state.isLocked);
       try {
         await updateDoc(pubDoc('profiles', state.myProfile.id), {
           online: effectiveOnline,
@@ -3160,20 +3171,37 @@
 
     function startFirestoreListeners() {
       if (state.listenersStarted || !db || !state.fbUser || !state.myProfile) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        state.networkOnline = false;
+        setP2PStatus('error', 'Offline');
+        return;
+      }
       state.listenersStarted = true;
+      state.networkOnline = true;
       const myId = state.myProfile.id;
 
       if (!document.hidden && !state.isLocked) setPresence(true);
       state.presenceTimer = setInterval(() => {
-        if (!document.hidden && !state.isLocked) setPresence(true);
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          state.networkOnline = false;
+          setP2PStatus('error', 'Offline');
+          scheduleContactsRender();
+          if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
+          return;
+        }
+        if (!document.hidden && !state.isLocked && state.networkOnline) setPresence(true);
         scheduleContactsRender();
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
-      }, 20000);
+      }, 15000);
 
       if (isNativeAndroid()) registerAndroidNativePush();
 
       // 1. Profiles
       state.unsubs.push(onSnapshot(pubCol('profiles'), (snap) => {
+        if (snap.metadata && !snap.metadata.fromCache) {
+          state.networkOnline = true;
+          if (!document.hidden && !state.isLocked) setP2PStatus('online', 'Online');
+        }
         const keyChangedPeers = [];
         snap.forEach((d) => {
           const prev = state.profilesMap[d.id];
@@ -3188,6 +3216,11 @@
           }
         });
         if (keyChangedPeers.length) rebuildMessagesForPeers(keyChangedPeers);
+        scheduleContactsRender();
+        if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
+      }, () => {
+        state.networkOnline = false;
+        setP2PStatus('error', 'Offline');
         scheduleContactsRender();
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
       }));
@@ -4196,6 +4229,10 @@
     function classifyAudioDevice(label) {
       const l = String(label || '').toLowerCase();
       if (!l) return '';
+      // Ignore built-in Android WebView earpiece/receiver labels ("Headset earpiece" / "Phone earpiece")
+      if (/\b(earpiece|receiver|handset|built-in|builtin|internal|phone)\b/.test(l)) {
+        return '';
+      }
       if (/\b(bluetooth|airpods|buds|earbuds|galaxy buds|freebuds|jbl|bose|sony|wh-|wf-|anker|soundcore|beats|oneplus|nothing ear|boat|noise|realme|redmi|bt|hands-free|a2dp)\b/.test(l)) {
         return 'bluetooth';
       }
@@ -5462,7 +5499,24 @@
       window.addEventListener('blur', () => {
         if (document.hidden) setPresence(false);
       });
-      window.addEventListener('online', () => { if (!state.fbUser) initFirebase(); });
+      window.addEventListener('offline', () => {
+        state.networkOnline = false;
+        setP2PStatus('error', 'Offline');
+        scheduleContactsRender();
+        if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
+      });
+      window.addEventListener('online', () => {
+        state.networkOnline = true;
+        setP2PStatus('connecting', 'Connecting...');
+        if (!state.fbUser || !db) {
+          initFirebase();
+        } else {
+          if (!state.listenersStarted && state.myProfile && !state.isLocked) startFirestoreListeners();
+          if (!document.hidden && !state.isLocked) setPresence(true);
+        }
+        scheduleContactsRender();
+        if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
+      });
       ['focus', 'pageshow'].forEach((evt) => {
         window.addEventListener(evt, () => {
           if (!document.hidden && !state.isLocked && state.myProfile && db && state.fbUser) {
