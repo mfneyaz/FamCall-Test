@@ -30,13 +30,12 @@
     window.FAMCALL_SUPABASE_CONFIG = {
       url: "https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
-
       bucket: "famcall-media"
     };
 
     // OPTIONAL — FOR BOUND RECOVERY EMAIL 6-DIGIT OTP (FREE AT EMAILJS.COM):
     window.FAMCALL_EMAILJS_CONFIG = {
-      serviceId: "service_60hkgti",
+     serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
 
@@ -2080,6 +2079,7 @@
     const LS_RING_KEY = 'famcall_ringtone_v4';
     const LS_TURN_KEY = 'famcall_custom_turn_v4';
     const LS_FCM_TOKEN_KEY = 'famcall_fcm_token_v1';
+    const LS_WEB_RING_TIP_KEY = 'famcall_web_ring_tip_v1';
 
     const SVG = {
       lock: (c = '#34d399', s = 12) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
@@ -2406,6 +2406,7 @@
       selectedMsgIds: new Set(),
       callHistory: [],
       ringtoneEnabled: localStorage.getItem(LS_RING_KEY) !== 'off',
+      webRingTipShown: sessionStorage.getItem(LS_WEB_RING_TIP_KEY) === '1',
       ringTimer: null,
       ringCtx: null,
       customTurn: loadCustomTurn(),
@@ -2925,6 +2926,14 @@
         if (isIncoming && navigator.vibrate) navigator.vibrate([320, 140, 320, 140, 400]);
       } catch (e) {}
     }
+    function showWebMediaVolumeTip(force = false) {
+      if (isNativeAndroid() || !state.ringtoneEnabled) return;
+      if (!force && state.webRingTipShown) return;
+      state.webRingTipShown = true;
+      try { sessionStorage.setItem(LS_WEB_RING_TIP_KEY, '1'); } catch (e) {}
+      toast('Browser mode: keep Media volume up to hear call ringtones', 'info');
+    }
+
     function startRing(isIncoming = true) {
       stopRing();
       if (!state.ringtoneEnabled) return;
@@ -2939,11 +2948,28 @@
         return;
       }
 
+      // Browser/PWA fallback: alert user to keep Media volume up + strong vibration & visual pulse
+      if (isIncoming && !isNativeAndroid()) {
+        showWebMediaVolumeTip(true);
+        const ov = $('call-overlay');
+        if (ov) ov.style.boxShadow = 'inset 0 0 48px rgba(56, 189, 248, 0.55)';
+      }
+
       playRingToneBurst(isIncoming);
-      state.ringTimer = setInterval(() => playRingToneBurst(isIncoming), isIncoming ? 2100 : 2800);
+      state.ringTimer = setInterval(() => {
+        playRingToneBurst(isIncoming);
+        if (isIncoming && !isNativeAndroid()) {
+          const ov = $('call-overlay');
+          if (ov) {
+            ov.style.boxShadow = ov.style.boxShadow ? '' : 'inset 0 0 48px rgba(56, 189, 248, 0.55)';
+          }
+        }
+      }, isIncoming ? 2100 : 2800);
     }
     function stopRing() {
       if (state.ringTimer) { clearInterval(state.ringTimer); state.ringTimer = null; }
+      const ov = $('call-overlay');
+      if (ov) ov.style.boxShadow = '';
       const nativeAudio = getNativeAudioPlugin();
       if (nativeAudio && typeof nativeAudio.stopRingtone === 'function') {
         nativeAudio.stopRingtone().catch(() => {});
@@ -3738,7 +3764,15 @@
           isSupabaseConfigured() ? 'AES-256 E2EE • Cloud Media (25 MB)' : 'AES-256 End-to-End Encrypted'
         }</span>`;
       }
-      if ($('btn-toggle-ring')) $('btn-toggle-ring').textContent = state.ringtoneEnabled ? 'ON' : 'OFF';
+      if ($('btn-toggle-ring')) {
+        $('btn-toggle-ring').textContent = state.ringtoneEnabled ? 'ON' : 'OFF';
+        const sub = $('btn-toggle-ring').closest('.glass')?.querySelector('div > div:nth-child(2)');
+        if (sub) {
+          sub.textContent = isNativeAndroid()
+            ? 'Uses phone Ring volume (works even when Media is muted)'
+            : 'Browser mode: uses Media volume (turn Media up for ringtone)';
+        }
+      }
       if ($('turn-url')) $('turn-url').value = state.customTurn.url || '';
       if ($('turn-user')) $('turn-user').value = state.customTurn.username || '';
       if ($('turn-cred')) $('turn-cred').value = state.customTurn.credential || '';
@@ -5418,6 +5452,9 @@
       } else {
         setP2PStatus('connecting', 'Connecting...');
         initFirebase();
+      }
+      if (!isNativeAndroid()) {
+        setTimeout(() => showWebMediaVolumeTip(false), 1800);
       }
     }
 
