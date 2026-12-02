@@ -30,12 +30,13 @@
     window.FAMCALL_SUPABASE_CONFIG = {
       url: "https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
+
       bucket: "famcall-media"
     };
 
     // OPTIONAL — FOR BOUND RECOVERY EMAIL 6-DIGIT OTP (FREE AT EMAILJS.COM):
     window.FAMCALL_EMAILJS_CONFIG = {
-     serviceId: "service_60hkgti",
+      serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
 
@@ -2101,7 +2102,19 @@
     }
     function getNativeAudioPlugin() {
       const cap = getCap();
-      return (cap && cap.Plugins && cap.Plugins.AudioRoute) ? cap.Plugins.AudioRoute : null;
+      if (!cap) return null;
+      if (cap.Plugins && cap.Plugins.AudioRoute) return cap.Plugins.AudioRoute;
+      if (typeof cap.registerPlugin === 'function') {
+        try {
+          const p = cap.registerPlugin('AudioRoute');
+          if (p) {
+            cap.Plugins = cap.Plugins || {};
+            cap.Plugins.AudioRoute = p;
+            return p;
+          }
+        } catch (e) {}
+      }
+      return null;
     }
     function getNativePushPlugin() {
       const cap = getCap();
@@ -6095,7 +6108,17 @@
         toast('Backup code generated & copied: ' + code, 'success');
       });
 
-      on('btn-test-ring', 'click', () => { playRingToneBurst(); toast('Playing ringtone preview', 'info'); });
+      on('btn-test-ring', 'click', () => {
+        const nativeAudio = getNativeAudioPlugin();
+        if (nativeAudio && typeof nativeAudio.startRingtone === 'function') {
+          nativeAudio.startRingtone().catch(() => playRingToneBurst(true));
+          toast('Playing native ringtone (Ring volume)', 'info');
+          setTimeout(() => { nativeAudio.stopRingtone().catch(() => {}); }, 3500);
+        } else {
+          playRingToneBurst(true);
+          toast('Playing ringtone preview', 'info');
+        }
+      });
       on('btn-toggle-ring', 'click', () => {
         state.ringtoneEnabled = !state.ringtoneEnabled;
         localStorage.setItem(LS_RING_KEY, state.ringtoneEnabled ? 'on' : 'off');
