@@ -30,6 +30,7 @@
     window.FAMCALL_SUPABASE_CONFIG = {
       url: "https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
+
       bucket: "famcall-media"
     };
 
@@ -2434,6 +2435,54 @@
       }
     };
 
+    /* ---------- 3B. NATIVE ANDROID FCM TOKEN SYNC & LOCK-SCREEN CALL INTENT BRIDGE ---------- */
+    window.syncNativeFcmToken = async function(token) {
+      const cleanTok = String(token || '').trim();
+      if (!cleanTok) return;
+      window.__NATIVE_FCM_TOKEN__ = cleanTok;
+      try { localStorage.setItem(LS_FCM_TOKEN_KEY, cleanTok); } catch (e) {}
+      if (typeof state !== 'undefined' && state.myProfile && state.myProfile.id) {
+        const merged = Array.from(new Set([...(state.myProfile.fcmTokens || []), cleanTok]));
+        state.myProfile.fcmTokens = merged;
+        saveRememberedProfile(state.myProfile);
+        if (db && state.fbUser) {
+          try {
+            await updateDoc(pubDoc('profiles', state.myProfile.id), {
+              fcmTokens: merged,
+              lastTokenSync: Date.now()
+            });
+          } catch (e) {}
+        }
+      }
+      if (typeof renderPushUI === 'function') renderPushUI();
+    };
+
+    setInterval(() => {
+      const tok = window.__NATIVE_FCM_TOKEN__ || localStorage.getItem(LS_FCM_TOKEN_KEY) || '';
+      if (tok && typeof state !== 'undefined' && state.myProfile && state.myProfile.id && db && state.fbUser && !window.__FCM_SYNCED__) {
+        window.__FCM_SYNCED__ = true;
+        window.syncNativeFcmToken(tok);
+      }
+    }, 3000);
+
+    window.handleNativeCallIntent = function(callId, peerId, action) {
+      if (!callId && !peerId) return;
+      const cleanCId = String(callId || '').trim();
+      const cleanPId = cleanId(peerId || '');
+      const cleanAct = String(action || '').trim();
+      if (cleanAct === 'reject' && cleanCId && db && state.fbUser) {
+        updateDoc(pubDoc('calls', cleanCId), { status: 'declined' }).catch(() => {});
+        return;
+      }
+      if (typeof handleIncomingIntentData === 'function') {
+        handleIncomingIntentData({
+          callId: cleanCId,
+          peerId: cleanPId,
+          callAction: cleanAct
+        });
+      }
+    };
+
     /* ---------- 4. WEB CRYPTO AES-256-GCM END-TO-END ENCRYPTION ---------- */
     function b64Enc(buf) {
       const bytes = new Uint8Array(buf);
@@ -2619,7 +2668,7 @@
     }
     async function getActivePushSub() {
       if (isNativeAndroid()) {
-        const tok = localStorage.getItem(LS_FCM_TOKEN_KEY);
+        const tok = window.__NATIVE_FCM_TOKEN__ || localStorage.getItem(LS_FCM_TOKEN_KEY);
         return tok ? { endpoint: 'fcm://' + tok, fcmToken: tok } : null;
       }
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
@@ -2667,7 +2716,7 @@
       if (!pill || !btn) return;
 
       if (isNativeAndroid()) {
-        const fcm = localStorage.getItem(LS_FCM_TOKEN_KEY);
+        const fcm = window.__NATIVE_FCM_TOKEN__ || localStorage.getItem(LS_FCM_TOKEN_KEY);
         pill.textContent = fcm ? 'Android FCM Active' : 'Native Ready';
         pill.style.color = fcm ? '#34d399' : '#38bdf8';
         if (subTxt) subTxt.textContent = 'Native Android lock-screen call & chat alerts active';
@@ -2757,16 +2806,21 @@
       if (!isSupabaseConfigured()) return;
       const ids = Array.from(new Set((userIds || []).map(cleanId).filter(Boolean)));
       const subs = [];
-      const fcmTokens = [];
+      const fcmTokenSet = new Set();
       ids.forEach((uid) => {
         const prof = state.profilesMap[uid] || (state.myProfile?.id === uid ? state.myProfile : null);
         if (prof && Array.isArray(prof.pushSubs)) {
           prof.pushSubs.forEach((s) => { if (s && s.endpoint) subs.push(s); });
         }
         if (prof && Array.isArray(prof.fcmTokens)) {
-          prof.fcmTokens.forEach((t) => { if (t) fcmTokens.push(t); });
+          prof.fcmTokens.forEach((t) => { if (t) fcmTokenSet.add(String(t)); });
+        }
+        if (state.myProfile?.id === uid) {
+          const localTok = window.__NATIVE_FCM_TOKEN__ || localStorage.getItem(LS_FCM_TOKEN_KEY);
+          if (localTok) fcmTokenSet.add(String(localTok));
         }
       });
+      const fcmTokens = Array.from(fcmTokenSet);
       if (!subs.length && !fcmTokens.length) return;
 
       const { url } = getSupabaseConfig();
@@ -3247,7 +3301,13 @@
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
       }, 15000);
 
-      if (isNativeAndroid()) registerAndroidNativePush();
+      if (isNativeAndroid()) {
+        registerAndroidNativePush();
+        const pendingTok = window.__NATIVE_FCM_TOKEN__ || localStorage.getItem(LS_FCM_TOKEN_KEY);
+        if (pendingTok && typeof window.syncNativeFcmToken === 'function') {
+          window.syncNativeFcmToken(pendingTok);
+        }
+      }
 
       // 1. Profiles
       state.unsubs.push(onSnapshot(pubCol('profiles'), (snap) => {
