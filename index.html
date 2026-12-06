@@ -24,7 +24,6 @@
       messagingSenderId: "7639802660",
       appId: "1:7639802660:web:d651f66699ee18466d89b1",
       measurementId: "G-Q8JP66CF9G"
-
     };
 
     window.FAMCALL_SUPABASE_CONFIG = {
@@ -4595,7 +4594,7 @@
               const btOut = outs.find((d) => classifyAudioDevice(d.label) === 'bluetooth');
               if (btOut) await audioEl.setSinkId(btOut.deviceId).catch(() => {});
             } else {
-              const earOut = outs.find((d) => /(earpiece|receiver|handset|communications)/i.test(d.label))
+              const earOut = outs.find((d) => /(earpiece|receiver|handset|communications)/i.test(d.label))
                 || outs.find((d) => d.deviceId === 'communications')
                 || outs.find((d) => d.deviceId === 'default');
               if (earOut) await audioEl.setSinkId(earOut.deviceId).catch(() => {});
@@ -5096,8 +5095,39 @@
         updateCallUI();
       };
       pc.oniceconnectionstatechange = () => {
-        if ((pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed') && state.call.status === 'CONNECTED') {
+        if (state.call.status !== 'CONNECTED' || state.call.callId !== callId) return;
+        if (pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'closed') {
           try { if (typeof pc.restartIce === 'function') pc.restartIce(); } catch (e) {}
+          // Check Firestore immediately & after 3.5s grace window in case peer hung up
+          setTimeout(async () => {
+            if (state.call.status !== 'CONNECTED' || state.call.callId !== callId) return;
+            try {
+              const snap = await getDoc(pubDoc('calls', callId));
+              if (!snap.exists() || ['ended', 'declined', 'missed', 'cancelled'].includes(snap.data()?.status)) {
+                toast('Call ended', 'info');
+                cleanupCall();
+                return;
+              }
+            } catch (e) {}
+            if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'closed') {
+              endCall('ended');
+            }
+          }, 3500);
+        }
+      };
+      pc.onconnectionstatechange = () => {
+        if (state.call.status !== 'CONNECTED' || state.call.callId !== callId) return;
+        if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+          setTimeout(async () => {
+            if (state.call.status !== 'CONNECTED' || state.call.callId !== callId) return;
+            try {
+              const snap = await getDoc(pubDoc('calls', callId));
+              if (!snap.exists() || ['ended', 'declined', 'missed', 'cancelled'].includes(snap.data()?.status)) {
+                toast('Call ended', 'info');
+                cleanupCall();
+              }
+            } catch (e) {}
+          }, 2500);
         }
       };
     }
@@ -5146,6 +5176,29 @@
         }
       });
       state.call.unsubs.push(unsub);
+
+      const pollId = setInterval(async () => {
+        if (state.call.status === 'IDLE' || state.call.callId !== callId) {
+          clearInterval(pollId);
+          return;
+        }
+        if (!db || !state.fbUser) return;
+        try {
+          const snap = await getDoc(pubDoc('calls', callId));
+          if (!snap.exists()) {
+            clearInterval(pollId);
+            cleanupCall();
+            return;
+          }
+          const st = snap.data()?.status;
+          if (['ended', 'declined', 'missed', 'cancelled'].includes(st)) {
+            clearInterval(pollId);
+            toast('Call ' + st, 'info');
+            cleanupCall();
+          }
+        } catch (e) {}
+      }, 3000);
+      state.call.unsubs.push(() => clearInterval(pollId));
     }
 
     function markCallConnected() {
@@ -5167,6 +5220,25 @@
       }, 1000);
     }
 
+    async function writeTerminalCallStatus(cid, st, endedById) {
+      if (!cid || !db) return;
+      const payload = { status: st, endedAt: Date.now(), endedBy: endedById || '' };
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          if (!state.fbUser) await waitForFirebase();
+          await updateDoc(pubDoc('calls', cid), payload);
+          return;
+        } catch (err) {
+          try {
+            await setDoc(pubDoc('calls', cid), payload, { merge: true });
+            return;
+          } catch (e2) {
+            await new Promise((r) => setTimeout(r, 350));
+          }
+        }
+      }
+    }
+
     async function endCall(finalStatus) {
       const c = state.call;
       if (c.isGroup) {
@@ -5174,12 +5246,24 @@
       }
       const cid = c.callId;
       const rid = c.remoteId;
+      const myId = state.myProfile?.id || '';
       const st = finalStatus || (c.status === 'RINGING' ? 'declined' : c.status === 'CALLING' ? 'cancelled' : 'ended');
+
+      // Stop ringtone & local media tracks immediately for instant UX, while keeping callId until Firestore confirms
+      stopRing();
       dismissIncomingCallBanner(cid);
-      cleanupCall();
-      if (cid && db && state.fbUser) {
-        await updateDoc(pubDoc('calls', cid), { status: st }).catch(() => {});
+      if (c.localStream) {
+        c.localStream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
       }
+      if (c.pc) {
+        try { c.pc.close(); } catch (e) {}
+      }
+
+      if (cid) {
+        await writeTerminalCallStatus(cid, st, myId);
+      }
+      cleanupCall();
+
       if (cid && rid && ['cancelled', 'missed', 'ended'].includes(st)) {
         sendWebPushToUsers([rid], {
           type: 'cancel_call',
@@ -5675,8 +5759,10 @@
       const cid = c.callId;
       const wasRinging = c.status === 'RINGING';
       const myId = state.myProfile?.id;
-      cleanupCall();
-      if (!cid || !db || !state.fbUser || !myId) return;
+      stopRing();
+      dismissIncomingCallBanner(cid);
+      if (c.localStream) c.localStream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+      if (!cid || !db || !state.fbUser || !myId) { cleanupCall(); return; }
       try {
         const snap = await getDoc(pubDoc('groupCalls', cid));
         if (!snap.exists()) return;
@@ -5700,6 +5786,7 @@
           }).catch(() => {});
         }
       } catch (e) {}
+      cleanupCall();
     }
 
     /* Handles incoming call/chat from Web Push URL params OR Android Native Lock-Screen Notification Intent */
