@@ -24,6 +24,7 @@
       messagingSenderId: "7639802660",
       appId: "1:7639802660:web:d651f66699ee18466d89b1",
       measurementId: "G-Q8JP66CF9G"
+
     };
 
     window.FAMCALL_SUPABASE_CONFIG = {
@@ -37,7 +38,6 @@
       serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
-
     };
 
     // NATIVE WEB PUSH (SUPABASE EDGE FUNCTION "send-push" + sw.js):
@@ -4594,13 +4594,14 @@
               const btOut = outs.find((d) => classifyAudioDevice(d.label) === 'bluetooth');
               if (btOut) await audioEl.setSinkId(btOut.deviceId).catch(() => {});
             } else {
-              const earOut = outs.find((d) => /(earpiece|receiver|handset|communications)/i.test(d.label))
+              const earOut = outs.find((d) => /\b(earpiece|receiver|handset|communications)\b/i.test(d.label))
                 || outs.find((d) => d.deviceId === 'communications')
                 || outs.find((d) => d.deviceId === 'default');
               if (earOut) await audioEl.setSinkId(earOut.deviceId).catch(() => {});
             }
           }
         } catch (e) {}
+        audioEl.muted = false;
         audioEl.volume = 1.0;
         if (audioEl.srcObject) audioEl.play().catch(() => {});
       }
@@ -5081,8 +5082,10 @@
         const stream = ev.streams[0] || new MediaStream([ev.track]);
         const remoteAudio = $('remote-audio');
         const remoteVideo = $('remote-video');
-        if (remoteAudio && remoteAudio.srcObject !== stream) {
-          remoteAudio.srcObject = stream;
+        if (remoteAudio) {
+          if (remoteAudio.srcObject !== stream) remoteAudio.srcObject = stream;
+          remoteAudio.muted = false;
+          remoteAudio.volume = 1.0;
           remoteAudio.play().catch(() => {});
         }
         if (remoteVideo && stream.getVideoTracks().length > 0) {
@@ -5208,6 +5211,12 @@
       c.startTs = Date.now();
       const cv = getContactView(c.remoteId);
       acquireCallKeepAlive(cv.name, c.isVideo);
+      const ra = $('remote-audio');
+      if (ra) {
+        ra.muted = false;
+        ra.volume = 1.0;
+        if (ra.srcObject) ra.play().catch(() => {});
+      }
       applyAudioOutput();
       updateCallUI();
       if (c.timerId) clearInterval(c.timerId);
@@ -5418,6 +5427,8 @@
         mp.stream = stream;
         if (audioEl.srcObject !== stream) {
           audioEl.srcObject = stream;
+          audioEl.muted = false;
+          audioEl.volume = 1.0;
           audioEl.play().catch(() => {});
         }
         ev.track.onended = () => renderMeshGrid();
