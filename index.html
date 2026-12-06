@@ -35,7 +35,7 @@
 
     // OPTIONAL — FOR BOUND RECOVERY EMAIL 6-DIGIT OTP (FREE AT EMAILJS.COM):
     window.FAMCALL_EMAILJS_CONFIG = {
-       serviceId: "service_60hkgti",
+      serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
 
@@ -973,24 +973,30 @@
       z-index: 2;
     }
 
-    /* Minimized Call Floating Banner */
+    /* Compact Draggable Floating Call Pill */
     #call-minimized-bar {
       position: fixed;
-      top: calc(10px + var(--safe-top));
-      left: 50%;
-      transform: translateX(-50%);
+      top: calc(54px + var(--safe-top));
+      right: 12px;
       z-index: 650;
-      width: min(94vw, 440px);
-      padding: 8px 12px;
+      width: auto;
+      max-width: 245px;
+      padding: 6px 10px;
       border-radius: 999px;
       background: linear-gradient(135deg, rgba(14, 58, 98, 0.96), rgba(6, 24, 46, 0.98));
-      border: 1.5px solid rgba(56, 189, 248, 0.72);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(56, 189, 248, 0.34);
-      display: flex;
+      border: 1.5px solid rgba(56, 189, 248, 0.78);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72), 0 0 16px rgba(56, 189, 248, 0.38);
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
+      gap: 8px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    #call-minimized-bar.dragging {
+      cursor: grabbing;
+      border-color: #7dd3fc;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.82), 0 0 22px rgba(56, 189, 248, 0.65);
     }
     .min-call-pulse {
       width: 9px;
@@ -1849,19 +1855,19 @@
     </div>
   </section>
 
-  <!-- Minimized Active Call Pill -->
-  <div id="call-minimized-bar" class="hidden" title="Tap to return to call">
-    <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
-      <span class="min-call-pulse"></span>
-      <div style="min-width:0;">
-        <div id="min-call-name" style="font-size:13px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">On Call</div>
-        <div id="min-call-sub" class="mono" style="font-size:10.5px;color:#34d399;">00:00 • Tap to expand</div>
-      </div>
+  <!-- Compact Draggable Active Call Pill -->
+  <div id="call-minimized-bar" class="hidden" title="Drag to move • Tap to expand call">
+    <span class="min-call-pulse"></span>
+    <div style="min-width:0;max-width:110px;">
+      <div id="min-call-name" style="font-size:11.5px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">On Call</div>
+      <div id="min-call-sub" class="mono" style="font-size:10px;color:#34d399;">00:00</div>
     </div>
-    <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
-      <button id="btn-min-call-expand" type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:11px;border-radius:999px;">Expand</button>
-      <button id="btn-min-call-end" type="button" class="btn btn-danger" style="padding:6px 11px;font-size:11px;border-radius:999px;">End</button>
-    </div>
+    <button id="btn-min-call-expand" type="button" class="icon-btn" style="width:28px;height:28px;background:rgba(56,189,248,0.22);border-color:rgba(56,189,248,0.65);color:#e0f2fe;" title="Expand Call">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    </button>
+    <button id="btn-min-call-end" type="button" class="icon-btn" style="width:28px;height:28px;background:rgba(244,63,94,0.88);border-color:rgba(253,164,175,0.8);color:#fff;" title="End Call">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 2.59 3.4z" transform="rotate(135 12 12)"/></svg>
+    </button>
   </div>
 
   <!-- Audio Output Route Selector Modal (Earpiece / Speaker / Bluetooth) -->
@@ -3123,6 +3129,27 @@
         }
       }, isIncoming ? 2100 : 2800);
     }
+    function dismissIncomingCallBanner(callId) {
+      const cid = callId || state.call?.callId || '';
+      const nativeAudio = getNativeAudioPlugin();
+      if (nativeAudio && typeof nativeAudio.cancelCallNotification === 'function' && cid) {
+        nativeAudio.cancelCallNotification({ callId: cid }).catch(() => {});
+      }
+      const pushPlugin = getNativePushPlugin();
+      if (pushPlugin && typeof pushPlugin.removeAllDeliveredNotifications === 'function') {
+        pushPlugin.removeAllDeliveredNotifications().catch(() => {});
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then((reg) => {
+          reg.getNotifications().then((notifs) => {
+            notifs.forEach((n) => {
+              if (!cid || n.tag === 'call-' + cid || (n.data && n.data.callId === cid)) n.close();
+            });
+          }).catch(() => {});
+        }).catch(() => {});
+      }
+    }
+
     function stopRing() {
       if (state.ringTimer) { clearInterval(state.ringTimer); state.ringTimer = null; }
       const ov = $('call-overlay');
@@ -3131,6 +3158,7 @@
       if (nativeAudio && typeof nativeAudio.stopRingtone === 'function') {
         nativeAudio.stopRingtone().catch(() => {});
       }
+      dismissIncomingCallBanner(state.call?.callId || '');
       try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
     }
 
@@ -4567,7 +4595,7 @@
               const btOut = outs.find((d) => classifyAudioDevice(d.label) === 'bluetooth');
               if (btOut) await audioEl.setSinkId(btOut.deviceId).catch(() => {});
             } else {
-              const earOut = outs.find((d) => /(earpiece|receiver|handset|communications)/i.test(d.label))
+              const earOut = outs.find((d) => /(earpiece|receiver|handset|communications)/i.test(d.label))
                 || outs.find((d) => d.deviceId === 'communications')
                 || outs.find((d) => d.deviceId === 'default');
               if (earOut) await audioEl.setSinkId(earOut.deviceId).catch(() => {});
@@ -4744,7 +4772,7 @@
       const targetId = c.isGroup ? c.groupId : c.remoteId;
       const cv = getContactView(targetId);
 
-      // Minimized vs Expanded Call Overlay
+      // Minimized vs Expanded Call Overlay (stays visible across all screens & chats until call ends on both devices)
       if (c.minimized) {
         ov.classList.add('hidden');
         if (minBar) {
@@ -4754,7 +4782,7 @@
             const stLbl = c.status === 'CONNECTED'
               ? fmtDur((Date.now() - c.startTs) / 1000)
               : (c.status === 'CALLING' ? (c.calleeRinging ? 'Ringing...' : 'Calling...') : 'Incoming...');
-            $('min-call-sub').textContent = `${stLbl} • Tap to expand`;
+            $('min-call-sub').textContent = stLbl;
           }
         }
         return;
@@ -5134,7 +5162,7 @@
         const durStr = fmtDur((Date.now() - c.startTs) / 1000);
         $('call-timer').textContent = durStr;
         if (state.call.minimized && $('min-call-sub')) {
-          $('min-call-sub').textContent = `${durStr} • Tap to expand`;
+          $('min-call-sub').textContent = durStr;
         }
       }, 1000);
     }
@@ -5145,10 +5173,19 @@
         return await endGroupMeshCall(finalStatus);
       }
       const cid = c.callId;
+      const rid = c.remoteId;
       const st = finalStatus || (c.status === 'RINGING' ? 'declined' : c.status === 'CALLING' ? 'cancelled' : 'ended');
+      dismissIncomingCallBanner(cid);
       cleanupCall();
       if (cid && db && state.fbUser) {
         await updateDoc(pubDoc('calls', cid), { status: st }).catch(() => {});
+      }
+      if (cid && rid && ['cancelled', 'missed', 'ended'].includes(st)) {
+        sendWebPushToUsers([rid], {
+          type: 'cancel_call',
+          callId: cid,
+          urgent: true
+        });
       }
     }
 
@@ -5179,6 +5216,13 @@
       $('local-video').srcObject = null;
       $('local-video').classList.add('hidden');
       resetLocalVideoPos();
+      const mb = $('call-minimized-bar');
+      if (mb) {
+        mb.style.left = '';
+        mb.style.top = '';
+        mb.style.right = '12px';
+        mb.style.bottom = '';
+      }
       $('remote-audio').srcObject = null;
       state.call = {
         status: 'IDLE', callId: null, remoteId: null, isGroup: false, groupId: null,
@@ -5747,6 +5791,7 @@
       $('app-shell').classList.add('hidden');
       $('chat-view').classList.add('hidden');
       $('lock-screen').classList.remove('hidden');
+      if (state.call.status !== 'IDLE') updateCallUI();
     }
 
     function unlockAndEnterApp() {
@@ -7015,10 +7060,46 @@
         updateCallUI();
       });
       on('btn-call-minimize', 'click', () => setCallMinimized(true));
-      on('call-minimized-bar', 'click', (e) => {
-        if (e.target.closest('#btn-min-call-end')) return;
-        setCallMinimized(false);
-      });
+      (() => {
+        const mb = $('call-minimized-bar');
+        if (!mb) return;
+        let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+        mb.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          dragging = true;
+          moved = false;
+          mb.classList.add('dragging');
+          const r = mb.getBoundingClientRect();
+          mb.style.right = 'auto';
+          mb.style.bottom = 'auto';
+          mb.style.left = r.left + 'px';
+          mb.style.top = r.top + 'px';
+          sx = e.clientX; sy = e.clientY;
+          ox = r.left; oy = r.top;
+          try { mb.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        mb.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          if (Math.abs(e.clientX - sx) > 5 || Math.abs(e.clientY - sy) > 5) moved = true;
+          const maxX = Math.max(6, window.innerWidth - mb.offsetWidth - 6);
+          const maxY = Math.max(6, window.innerHeight - mb.offsetHeight - 6);
+          const nx = Math.min(maxX, Math.max(6, ox + (e.clientX - sx)));
+          const ny = Math.min(maxY, Math.max(6, oy + (e.clientY - sy)));
+          mb.style.left = nx + 'px';
+          mb.style.top = ny + 'px';
+        });
+        const stopPillDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          mb.classList.remove('dragging');
+          try { mb.releasePointerCapture(e.pointerId); } catch (err) {}
+          if (!moved && !e.target.closest('#btn-min-call-end')) {
+            setCallMinimized(false);
+          }
+        };
+        mb.addEventListener('pointerup', stopPillDrag);
+        mb.addEventListener('pointercancel', stopPillDrag);
+      })();
       on('btn-min-call-expand', 'click', (e) => {
         e.stopPropagation();
         setCallMinimized(false);
