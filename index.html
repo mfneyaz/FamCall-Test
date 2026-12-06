@@ -30,13 +30,12 @@
     window.FAMCALL_SUPABASE_CONFIG = {
       url: "https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
-
       bucket: "famcall-media"
     };
 
     // OPTIONAL — FOR BOUND RECOVERY EMAIL 6-DIGIT OTP (FREE AT EMAILJS.COM):
     window.FAMCALL_EMAILJS_CONFIG = {
-     serviceId: "service_60hkgti",
+       serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
 
@@ -974,6 +973,55 @@
       z-index: 2;
     }
 
+    /* Minimized Call Floating Banner */
+    #call-minimized-bar {
+      position: fixed;
+      top: calc(10px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 650;
+      width: min(94vw, 440px);
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(14, 58, 98, 0.96), rgba(6, 24, 46, 0.98));
+      border: 1.5px solid rgba(56, 189, 248, 0.72);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(56, 189, 248, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .min-call-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulseDot 1.2s infinite;
+      flex-shrink: 0;
+    }
+    .audio-route-opt {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      text-align: left;
+    }
+    .audio-route-opt.active {
+      background: linear-gradient(180deg, rgba(14, 58, 98, 0.92), rgba(7, 29, 54, 0.96));
+      border-color: rgba(56, 189, 248, 0.72);
+      color: #7dd3fc;
+    }
+
     /* Call Overlay */
     #call-overlay {
       position: fixed;
@@ -1801,8 +1849,62 @@
     </div>
   </section>
 
+  <!-- Minimized Active Call Pill -->
+  <div id="call-minimized-bar" class="hidden" title="Tap to return to call">
+    <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+      <span class="min-call-pulse"></span>
+      <div style="min-width:0;">
+        <div id="min-call-name" style="font-size:13px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">On Call</div>
+        <div id="min-call-sub" class="mono" style="font-size:10.5px;color:#34d399;">00:00 • Tap to expand</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
+      <button id="btn-min-call-expand" type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:11px;border-radius:999px;">Expand</button>
+      <button id="btn-min-call-end" type="button" class="btn btn-danger" style="padding:6px 11px;font-size:11px;border-radius:999px;">End</button>
+    </div>
+  </div>
+
+  <!-- Audio Output Route Selector Modal (Earpiece / Speaker / Bluetooth) -->
+  <div id="audio-route-modal" class="modal-backdrop hidden" style="z-index:780;">
+    <div class="glass-strong modal-card" style="width:min(100%, 340px);">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15.5px;font-weight:800;">Audio Output</div>
+        <span style="font-size:11px;color:#94a3b8;">Select Route</span>
+      </div>
+      <div id="audio-route-options" style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="audio-route-opt" data-select-route="earpiece">
+          <span style="display:inline-flex;align-items:center;gap:9px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>Phone Earpiece</span>
+          </span>
+          <span class="route-check mono" style="font-size:11px;color:#38bdf8;"></span>
+        </button>
+        <button type="button" class="audio-route-opt" data-select-route="speaker">
+          <span style="display:inline-flex;align-items:center;gap:9px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Loudspeaker</span>
+          </span>
+          <span class="route-check mono" style="font-size:11px;color:#38bdf8;"></span>
+        </button>
+        <button type="button" id="opt-route-bluetooth" class="audio-route-opt" data-select-route="bluetooth">
+          <span style="display:inline-flex;align-items:center;gap:9px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+            <span id="lbl-opt-bluetooth">Bluetooth Device</span>
+          </span>
+          <span class="route-check mono" style="font-size:11px;color:#38bdf8;"></span>
+        </button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button id="btn-audio-route-close" type="button" class="btn btn-ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 5. CALL OVERLAY ==================== -->
   <section id="call-overlay" class="hidden">
+    <button id="btn-call-minimize" type="button" class="icon-btn" style="position:absolute;top:calc(16px + var(--safe-top));left:14px;z-index:12;width:40px;height:40px;background:rgba(7,15,30,0.85);border-color:rgba(56,189,248,0.45);" title="Minimize Call to Chat">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
     <video id="remote-video" autoplay playsinline muted class="hidden"></video>
     <div id="group-call-grid" class="hidden"></div>
     <div id="call-video-vignette" class="call-video-vignette hidden"></div>
@@ -2425,11 +2527,12 @@
       pendingEmailOtp: null,
       e2ee: { ready: false, privateKey: null, privateKeyJwk: null, sharedKeys: new Map(), pairKeys: new Map() },
       voice: { recorder: null, chunks: [], stream: null, startTs: 0, timerId: null },
+      deviceSessionId: 'DEV-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36),
       call: {
         status: 'IDLE', callId: null, remoteId: null, isGroup: false, groupId: null,
-        isVideo: false, remoteVideoOn: false, isCaller: false,
+        isVideo: false, remoteVideoOn: false, isCaller: false, calleeRinging: false, minimized: false,
         pc: null, meshPeers: {}, handledGroupSignals: new Set(),
-        localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece',
+        localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece', bluetoothAvailable: false,
         camOff: false, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0,
         startTs: 0, timerId: null, ringTimeoutId: null, wakeLock: null, keepAliveCtx: null, unsubs: []
       }
@@ -3501,6 +3604,17 @@
             state.call.status === 'IDLE'
           ) {
             handleIncomingCallDoc(c);
+          } else if (
+            cleanId(c.calleeId) === myId &&
+            c.status === 'connected' &&
+            c.answeredBySession &&
+            c.answeredBySession !== state.deviceSessionId &&
+            (now - (c.ts || 0) < 65000) &&
+            state.call.status === 'IDLE' &&
+            !c._notifiedOtherDevice
+          ) {
+            c._notifiedOtherDevice = true;
+            toast('Call received on other phone', 'info');
           }
         });
         directCallHist = hist;
@@ -4110,19 +4224,23 @@
       }
     }
 
-    function notifyPeerMessage(targetId, msgDocId = '') {
+    function notifyPeerMessage(targetId, msgDocId = '', previewText = '') {
       if (!state.myProfile) return;
       const tid = cleanId(targetId);
+      const cleanPreview = String(previewText || '').trim();
+      const bodyText = cleanPreview
+        ? (cleanPreview.length > 140 ? cleanPreview.slice(0, 137) + '...' : cleanPreview)
+        : 'New message — tap to open FamCall HUD';
       if (isGroupId(tid)) {
         const grp = state.groupsMap[tid];
         if (!grp) return;
-        const offlineRecipients = (grp.members || [])
+        const recipients = (grp.members || [])
           .map(cleanId)
-          .filter((mid) => mid !== state.myProfile.id && !isPeerOnline(mid));
-        if (offlineRecipients.length) {
-          sendWebPushToUsers(offlineRecipients, {
+          .filter((mid) => mid !== state.myProfile.id);
+        if (recipients.length) {
+          sendWebPushToUsers(recipients, {
             title: `${grp.name || tid} • ${state.myProfile.name}`,
-            body: 'New group message — tap to open FamCall HUD',
+            body: bodyText,
             type: 'msg',
             urgent: false,
             msgId: msgDocId,
@@ -4133,18 +4251,16 @@
         }
         return;
       }
-      if (!isPeerOnline(tid)) {
-        sendWebPushToUsers([tid], {
-          title: state.myProfile.name,
-          body: 'New encrypted message — tap to open FamCall HUD',
-          type: 'msg',
-          urgent: false,
-          msgId: msgDocId,
-          tag: 'chat-' + state.myProfile.id,
-          peerId: state.myProfile.id,
-          url: location.pathname + '?chat=' + encodeURIComponent(state.myProfile.id)
-        });
-      }
+      sendWebPushToUsers([tid], {
+        title: state.myProfile.name,
+        body: bodyText,
+        type: 'msg',
+        urgent: false,
+        msgId: msgDocId,
+        tag: 'chat-' + state.myProfile.id,
+        peerId: state.myProfile.id,
+        url: location.pathname + '?chat=' + encodeURIComponent(state.myProfile.id)
+      });
     }
 
     async function sendChatMessage(targetId, text) {
@@ -4157,7 +4273,7 @@
           ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: false, ...enc }
           : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, text: clean, ts: Date.now(), delivered, read: false };
         const ref = await addDoc(pubCol('messages'), docBody);
-        notifyPeerMessage(targetId, ref.id);
+        notifyPeerMessage(targetId, ref.id, clean);
       } catch (e) { toast('Message failed to send', 'error'); }
     }
 
@@ -4182,8 +4298,9 @@
           ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: false, ...enc }
           : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: false, ...payload };
         const ref = await addDoc(pubCol('messages'), docBody);
-        notifyPeerMessage(targetId, ref.id);
-        const lbl = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video' : kind === 'voice' ? 'Voice note' : 'Document';
+        const lbl = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video Clip' : kind === 'voice' ? 'Voice Note' : 'Document';
+        notifyPeerMessage(targetId, ref.id, 'Sent a ' + lbl);
+        const _lblUnused = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video' : kind === 'voice' ? 'Voice note' : 'Document';
         toast(lbl + ' sent (E2EE)!', 'success');
       } catch (e) {
         toast('Upload failed (max ~520 KB on free Spark)', 'error');
@@ -4230,7 +4347,7 @@
           ...(enc || payload)
         };
         const ref = await addDoc(pubCol('messages'), docBody);
-        notifyPeerMessage(targetId, ref.id);
+        notifyPeerMessage(targetId, ref.id, 'Sent a ' + lbl + (meta.name ? ': ' + meta.name : ''));
         toast(lbl + ' sent (E2EE)!', 'success');
       } catch (e) {
         console.error('Cloud media upload error:', e);
@@ -4365,12 +4482,19 @@
 
     async function detectAudioRoute() {
       const nativeAudio = getNativeAudioPlugin();
+      let btAvail = false;
+
       if (nativeAudio && typeof nativeAudio.getRoute === 'function') {
         try {
           const res = await nativeAudio.getRoute();
-          if (res && res.route) {
-            state.call.audioRoute = res.route;
-            state.call.speakerOn = res.route === 'speaker';
+          if (res) {
+            if (typeof res.bluetoothAvailable === 'boolean') btAvail = res.bluetoothAvailable;
+            if (res.route === 'bluetooth') btAvail = true;
+            state.call.bluetoothAvailable = btAvail;
+            if (res.route && !state.call.userLockedRoute) {
+              state.call.audioRoute = res.route;
+              state.call.speakerOn = res.route === 'speaker';
+            }
             updateCallUI();
             return;
           }
@@ -4384,60 +4508,100 @@
           for (const d of devs) {
             if (d.kind === 'audiooutput' || d.kind === 'audioinput') {
               const kind = classifyAudioDevice(d.label);
-              if (kind === 'bluetooth') { extRoute = 'bluetooth'; break; }
+              if (kind === 'bluetooth') { btAvail = true; extRoute = 'bluetooth'; break; }
               if (kind === 'headset' && !extRoute) extRoute = 'headset';
             }
           }
         }
       } catch (e) {}
-      state.call.audioRoute = state.call.speakerOn ? 'speaker' : (extRoute || 'earpiece');
+      state.call.bluetoothAvailable = btAvail;
+      if (!state.call.userLockedRoute) {
+        state.call.audioRoute = state.call.speakerOn ? 'speaker' : (extRoute || 'earpiece');
+      }
       updateCallUI();
     }
 
-    async function applyAudioOutput(userTriggered = false) {
-      const audioEl = $('remote-audio');
+    async function setExplicitAudioRoute(routeChoice, userTriggered = true) {
       const c = state.call;
+      const choice = routeChoice || 'earpiece';
+      c.audioRoute = choice;
+      c.speakerOn = choice === 'speaker';
+      if (userTriggered) c.userLockedRoute = choice;
 
-      // 1. Native Android AudioManager routing (Earpiece default when speakerOn: false, BT/Wired auto-priority, or manual Speaker)
       const nativeAudio = getNativeAudioPlugin();
-      if (nativeAudio && typeof nativeAudio.setRoute === 'function') {
+      if (nativeAudio) {
         try {
-          const res = await nativeAudio.setRoute({ speakerOn: !!c.speakerOn, manual: !!userTriggered });
-          if (res && res.route) {
-            c.audioRoute = res.route;
-            c.speakerOn = res.route === 'speaker';
-            updateCallUI();
+          if (typeof nativeAudio.setExplicitRoute === 'function') {
+            const res = await nativeAudio.setExplicitRoute({ route: choice });
+            if (res && res.route) {
+              c.audioRoute = res.route;
+              c.speakerOn = res.route === 'speaker';
+              if (typeof res.bluetoothAvailable === 'boolean') c.bluetoothAvailable = res.bluetoothAvailable;
+            }
+          } else if (typeof nativeAudio.setRoute === 'function') {
+            const res = await nativeAudio.setRoute({
+              speakerOn: choice === 'speaker',
+              preferBluetooth: choice === 'bluetooth',
+              forceEarpiece: choice === 'earpiece',
+              manual: true
+            });
+            if (res && res.route) {
+              c.audioRoute = res.route;
+              c.speakerOn = res.route === 'speaker';
+            }
           }
         } catch (e) {}
       }
 
-      // 2. WebView sink fallback
+      const audioEl = $('remote-audio');
       if (audioEl) {
         try {
           if (typeof audioEl.setSinkId === 'function' && navigator.mediaDevices?.enumerateDevices) {
             const devs = await navigator.mediaDevices.enumerateDevices();
             const outs = devs.filter((d) => d.kind === 'audiooutput');
-            if (c.speakerOn) {
+            if (choice === 'speaker') {
               const spk = outs.find((d) => /speaker/i.test(d.label) && !classifyAudioDevice(d.label))
                 || outs.find((d) => d.deviceId !== 'default' && d.deviceId !== 'communications' && !classifyAudioDevice(d.label));
-              if (spk) {
-                await audioEl.setSinkId(spk.deviceId).catch(() => {});
-              } else if (userTriggered && typeof navigator.mediaDevices.selectAudioOutput === 'function') {
-                const picked = await navigator.mediaDevices.selectAudioOutput().catch(() => null);
-                if (picked && picked.deviceId) await audioEl.setSinkId(picked.deviceId).catch(() => {});
-              }
-            } else {
+              if (spk) await audioEl.setSinkId(spk.deviceId).catch(() => {});
+            } else if (choice === 'bluetooth') {
               const btOut = outs.find((d) => classifyAudioDevice(d.label) === 'bluetooth');
-              const hsOut = outs.find((d) => classifyAudioDevice(d.label) === 'headset');
-              const targetId = btOut ? btOut.deviceId : (hsOut ? hsOut.deviceId : 'default');
-              await audioEl.setSinkId(targetId).catch(() => {});
+              if (btOut) await audioEl.setSinkId(btOut.deviceId).catch(() => {});
+            } else {
+              const earOut = outs.find((d) => /(earpiece|receiver|handset|communications)/i.test(d.label))
+                || outs.find((d) => d.deviceId === 'communications')
+                || outs.find((d) => d.deviceId === 'default');
+              if (earOut) await audioEl.setSinkId(earOut.deviceId).catch(() => {});
             }
           }
         } catch (e) {}
-        if (!nativeAudio) await detectAudioRoute();
         audioEl.volume = 1.0;
         if (audioEl.srcObject) audioEl.play().catch(() => {});
       }
+      updateCallUI();
+    }
+
+    async function applyAudioOutput(userTriggered = false) {
+      const c = state.call;
+      const desired = c.userLockedRoute || c.audioRoute || (c.speakerOn ? 'speaker' : 'earpiece');
+      await setExplicitAudioRoute(desired, userTriggered);
+    }
+
+    async function openAudioRoutePicker() {
+      await detectAudioRoute();
+      const c = state.call;
+      const cur = c.audioRoute || 'earpiece';
+      const btBtn = $('opt-route-bluetooth');
+      if (btBtn) {
+        btBtn.classList.toggle('hidden', !c.bluetoothAvailable && cur !== 'bluetooth');
+      }
+      document.querySelectorAll('#audio-route-options .audio-route-opt').forEach((btn) => {
+        const r = btn.dataset.selectRoute;
+        const isAct = (r === cur) || (r === 'earpiece' && cur === 'headset');
+        btn.classList.toggle('active', isAct);
+        const chk = btn.querySelector('.route-check');
+        if (chk) chk.textContent = isAct ? 'ACTIVE' : '';
+      });
+      $('audio-route-modal').classList.remove('hidden');
     }
 
     async function resetNativeAudioRouting() {
@@ -4447,7 +4611,28 @@
       }
     }
 
+    async function startNativeBackgroundCallService(peerName, isVideo) {
+      const nativeAudio = getNativeAudioPlugin();
+      if (nativeAudio && typeof nativeAudio.startCallService === 'function') {
+        try {
+          await nativeAudio.startCallService({
+            peerName: peerName || 'Family Call',
+            isVideo: !!isVideo,
+            callId: state.call.callId || ''
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function stopNativeBackgroundCallService() {
+      const nativeAudio = getNativeAudioPlugin();
+      if (nativeAudio && typeof nativeAudio.stopCallService === 'function') {
+        try { await nativeAudio.stopCallService(); } catch (e) {}
+      }
+    }
+
     async function acquireCallKeepAlive(peerName, isVideo) {
+      await startNativeBackgroundCallService(peerName, isVideo);
       try {
         if ('wakeLock' in navigator && !state.call.wakeLock) {
           state.call.wakeLock = await navigator.wakeLock.request('screen').catch(() => null);
@@ -4481,6 +4666,7 @@
     }
 
     function releaseCallKeepAlive() {
+      stopNativeBackgroundCallService();
       try {
         if (state.call.wakeLock) { state.call.wakeLock.release().catch(() => {}); state.call.wakeLock = null; }
       } catch (e) {}
@@ -4536,19 +4722,47 @@
       lv.addEventListener('pointercancel', stopDrag);
     }
 
+    function setCallMinimized(minFlag) {
+      if (state.call.status === 'IDLE') return;
+      state.call.minimized = !!minFlag;
+      updateCallUI();
+    }
+
     function updateCallUI() {
       const c = state.call;
       const ov = $('call-overlay');
+      const minBar = $('call-minimized-bar');
       if (!ov) return;
       if (c.status === 'IDLE') {
         ov.classList.add('hidden');
         ov.classList.remove('video-connected');
+        if (minBar) minBar.classList.add('hidden');
         if ($('group-call-grid')) $('group-call-grid').classList.add('hidden');
         return;
       }
-      ov.classList.remove('hidden');
+
       const targetId = c.isGroup ? c.groupId : c.remoteId;
       const cv = getContactView(targetId);
+
+      // Minimized vs Expanded Call Overlay
+      if (c.minimized) {
+        ov.classList.add('hidden');
+        if (minBar) {
+          minBar.classList.remove('hidden');
+          if ($('min-call-name')) $('min-call-name').textContent = cv.name;
+          if ($('min-call-sub')) {
+            const stLbl = c.status === 'CONNECTED'
+              ? fmtDur((Date.now() - c.startTs) / 1000)
+              : (c.status === 'CALLING' ? (c.calleeRinging ? 'Ringing...' : 'Calling...') : 'Incoming...');
+            $('min-call-sub').textContent = `${stLbl} • Tap to expand`;
+          }
+        }
+        return;
+      } else {
+        if (minBar) minBar.classList.add('hidden');
+        ov.classList.remove('hidden');
+      }
+
       if (cv.isGroup && !cv.avatar) {
         $('call-peer-avatar').innerHTML = SVG.group('#bae6fd', 36);
       } else {
@@ -4568,12 +4782,12 @@
       if (c.isGroup) {
         const activeCount = Object.keys(c.meshPeers || {}).length + 1;
         $('call-status-text').textContent =
-          c.status === 'CALLING' ? (c.isVideo ? 'Starting Group Video...' : 'Starting Group Audio...')
+          c.status === 'CALLING' ? (c.calleeRinging ? 'Ringing...' : 'Calling...')
           : c.status === 'RINGING' ? (c.isVideo ? 'Incoming Group Video Call...' : 'Incoming Group Audio Call...')
-          : `Group Mesh • ${activeCount} Connected`;
+          : `Connected • ${activeCount} in call`;
       } else {
         $('call-status-text').textContent =
-          c.status === 'CALLING' ? (c.isVideo ? 'Calling (Video)...' : 'Calling (Audio)...')
+          c.status === 'CALLING' ? (c.calleeRinging ? 'Ringing...' : 'Calling...')
           : c.status === 'RINGING' ? (c.isVideo ? 'Incoming Video Call...' : 'Incoming Audio Call...')
           : 'Connected';
       }
@@ -4626,10 +4840,11 @@
         const pc = new RTCPeerConnection({ iceServers: getIceServers() });
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
 
-        // Default audio output is ALWAYS Earpiece (speakerOn: false) unless BT/Headset is connected
+        // Default audio output is Earpiece (speakerOn: false) unless BT/Headset is connected
         state.call = {
           ...state.call,
-          status: 'CALLING', callId, remoteId: targetId, isVideo: !!isVideo, remoteVideoOn: !!isVideo, isCaller: true,
+          status: 'CALLING', callId, remoteId: targetId, isVideo: !!isVideo, remoteVideoOn: !!isVideo,
+          isCaller: true, calleeRinging: false, minimized: false, userLockedRoute: null,
           pc, localStream: stream, muted: false, speakerOn: false, audioRoute: 'earpiece', facingMode: 'user',
           lastRenegSeq: 0, pendingRenegSeq: 0, unsubs: []
         };
@@ -4648,6 +4863,7 @@
           isVideo: !!isVideo,
           callerVideoOn: !!isVideo,
           calleeVideoOn: !!isVideo,
+          calleeRinging: false,
           status: 'ringing',
           offer: { type: offer.type, sdp: offer.sdp },
           ts: Date.now()
@@ -4687,12 +4903,19 @@
         isVideo: !!c.isVideo,
         remoteVideoOn: !!c.isVideo,
         isCaller: false,
+        calleeRinging: true,
+        minimized: false,
+        userLockedRoute: null,
         speakerOn: false,
         audioRoute: 'earpiece',
         lastRenegSeq: 0,
         pendingRenegSeq: 0,
         unsubs: []
       };
+      // Notify caller immediately that callee device has been reached and is now ringing
+      if (db && state.fbUser && c._docId) {
+        updateDoc(pubDoc('calls', c._docId), { calleeRinging: true }).catch(() => {});
+      }
       detectAudioRoute();
       updateCallUI();
       startRing(true);
@@ -4710,6 +4933,13 @@
         const snap = await getDoc(pubDoc('calls', c.callId));
         if (!snap.exists()) { cleanupCall(); return; }
         const data = snap.data();
+        if (data.status !== 'ringing') {
+          if (data.answeredBySession && data.answeredBySession !== state.deviceSessionId) {
+            toast('Call received on other phone', 'info');
+          }
+          cleanupCall();
+          return;
+        }
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
           video: c.isVideo ? { facingMode: 'user' } : false
@@ -4728,6 +4958,7 @@
 
         await updateDoc(pubDoc('calls', c.callId), {
           status: 'connected',
+          answeredBySession: state.deviceSessionId,
           calleeVideoOn: !!c.isVideo,
           answer: { type: answer.type, sdp: answer.sdp }
         });
@@ -4852,6 +5083,19 @@
           cleanupCall();
           return;
         }
+        // Requirement 1: Transition Caller status from "Calling..." to "Ringing..." once callee device is reached
+        if (isCaller && state.call.status === 'CALLING' && data.calleeRinging && !state.call.calleeRinging) {
+          state.call.calleeRinging = true;
+          updateCallUI();
+        }
+        // Requirement 6: If another phone with the same Family ID answered this call, stop ringing & notify
+        if (!isCaller && state.call.status === 'RINGING' && data.status === 'connected') {
+          if (data.answeredBySession && data.answeredBySession !== state.deviceSessionId) {
+            toast('Received on other phone', 'info');
+          }
+          cleanupCall();
+          return;
+        }
         const peerVidFlag = isCaller ? data.calleeVideoOn : data.callerVideoOn;
         if (typeof peerVidFlag === 'boolean' && state.call.remoteVideoOn !== peerVidFlag) {
           state.call.remoteVideoOn = peerVidFlag;
@@ -4887,7 +5131,11 @@
       updateCallUI();
       if (c.timerId) clearInterval(c.timerId);
       c.timerId = setInterval(() => {
-        $('call-timer').textContent = fmtDur((Date.now() - c.startTs) / 1000);
+        const durStr = fmtDur((Date.now() - c.startTs) / 1000);
+        $('call-timer').textContent = durStr;
+        if (state.call.minimized && $('min-call-sub')) {
+          $('min-call-sub').textContent = `${durStr} • Tap to expand`;
+        }
       }, 1000);
     }
 
@@ -4934,9 +5182,9 @@
       $('remote-audio').srcObject = null;
       state.call = {
         status: 'IDLE', callId: null, remoteId: null, isGroup: false, groupId: null,
-        isVideo: false, remoteVideoOn: false, isCaller: false,
-        pc: null, meshPeers: {}, handledGroupSignals: new Set(),
-        localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece',
+        isVideo: false, remoteVideoOn: false, isCaller: false, calleeRinging: false, minimized: false,
+        userLockedRoute: null, pc: null, meshPeers: {}, handledGroupSignals: new Set(),
+        localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece', bluetoothAvailable: false,
         camOff: false, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0,
         startTs: 0, timerId: null, ringTimeoutId: null, wakeLock: null, keepAliveCtx: null, unsubs: []
       };
@@ -6766,18 +7014,45 @@
         c.localStream.getAudioTracks().forEach((t) => { t.enabled = !c.muted; });
         updateCallUI();
       });
+      on('btn-call-minimize', 'click', () => setCallMinimized(true));
+      on('call-minimized-bar', 'click', (e) => {
+        if (e.target.closest('#btn-min-call-end')) return;
+        setCallMinimized(false);
+      });
+      on('btn-min-call-expand', 'click', (e) => {
+        e.stopPropagation();
+        setCallMinimized(false);
+      });
+      on('btn-min-call-end', 'click', (e) => {
+        e.stopPropagation();
+        endCall();
+      });
+
+      on('btn-audio-route-close', 'click', () => $('audio-route-modal').classList.add('hidden'));
+      document.querySelectorAll('#audio-route-options .audio-route-opt').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const route = btn.dataset.selectRoute || 'earpiece';
+          $('audio-route-modal').classList.add('hidden');
+          await setExplicitAudioRoute(route, true);
+          toast(
+            route === 'speaker' ? 'Audio: Loudspeaker'
+            : route === 'bluetooth' ? 'Audio: Bluetooth'
+            : 'Audio: Phone Earpiece',
+            'info'
+          );
+        });
+      });
+
       on('btn-call-speaker', 'click', async () => {
+        await detectAudioRoute();
         const c = state.call;
-        c.speakerOn = !c.speakerOn;
-        await applyAudioOutput(true);
-        const route = c.audioRoute || 'earpiece';
-        toast(
-          route === 'speaker' ? 'Speaker ON'
-          : route === 'bluetooth' ? 'Bluetooth Audio'
-          : route === 'headset' ? 'Wired Headset'
-          : 'Earpiece Audio',
-          'info'
-        );
+        if (c.bluetoothAvailable) {
+          await openAudioRoutePicker();
+        } else {
+          const nextRoute = c.audioRoute === 'speaker' ? 'earpiece' : 'speaker';
+          await setExplicitAudioRoute(nextRoute, true);
+          toast(nextRoute === 'speaker' ? 'Audio: Loudspeaker' : 'Audio: Phone Earpiece', 'info');
+        }
       });
       on('btn-call-switch-mode', 'click', () => {
         const c = state.call;
