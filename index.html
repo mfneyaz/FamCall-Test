@@ -863,6 +863,7 @@
       border: 1px solid rgba(251, 113, 133, 0.55);
     }
 
+    
     /* Group Chats & Mesh Group Call Grid */
     .group-badge {
       display: inline-flex;
@@ -1737,7 +1738,7 @@
         <span id="badge-requests" class="nav-badge hidden">0</span>
       </button>
       <button type="button" class="nav-btn" data-tab="calls">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         <span>Calls</span>
       </button>
       <button type="button" class="nav-btn" data-tab="profile">
@@ -2015,6 +2016,7 @@
       </div>
     </div>
   </div>
+
 
   <!-- Create Family Group Modal -->
   <div id="create-group-modal" class="modal-backdrop hidden">
@@ -2760,6 +2762,7 @@
       return headers;
     }
 
+    /* Native Android FCM + Web Push Helpers */
     function urlBase64ToUint8Array(base64String) {
       const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
       const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -3101,6 +3104,7 @@
       stopRing();
       if (!state.ringtoneEnabled) return;
 
+      // On native Android, use OS Ringtone stream (RingtoneManager.TYPE_RINGTONE) so incoming call obeys Ringtone volume instead of Media volume
       const nativeAudio = getNativeAudioPlugin();
       if (isIncoming && nativeAudio && typeof nativeAudio.startRingtone === 'function') {
         nativeAudio.startRingtone().catch(() => {
@@ -3110,6 +3114,7 @@
         return;
       }
 
+      // Browser/PWA fallback: alert user to keep Media volume up + strong vibration & visual pulse
       if (isIncoming && !isNativeAndroid()) {
         showWebMediaVolumeTip(true);
         const ov = $('call-overlay');
@@ -3287,6 +3292,7 @@
       return !!(db && state.fbUser && state.listenersStarted);
     }
 
+    /* Smart Presence: Never show 24/7 fake online when offline, screen is off/locked, or app is backgrounded */
     async function setPresence(online) {
       if (!db || !state.fbUser || !state.myProfile) return;
       const effectiveOnline = !!(online && hasRealNetwork() && !document.hidden && !state.isLocked);
@@ -3616,6 +3622,7 @@
             state.decryptedCache.delete(d.id);
           } else {
             state.rawMsgById.set(d.id, data);
+            // Acknowledge delivery to sender once received on this device (1-to-1 and group)
             if (canAckDelivery && fromId !== myId) {
               if (!isMyGroup && toId === myId && !data.delivered) {
                 data.delivered = true;
@@ -3648,7 +3655,7 @@
         if (touchedPeers.size) rebuildMessagesForPeers(touchedPeers);
       }));
 
-      // 7. Calls & Incoming Ringing (1-to-1 + Group Mesh Calls)
+      // 7. Calls & Incoming Ringing (1-to-1 + Group Mesh Calls, 65s ring window)
       state.terminalCallIds = state.terminalCallIds || new Set();
       let directCallHist = [];
       let groupCallHist = [];
@@ -3662,9 +3669,6 @@
       state.unsubs.push(onSnapshot(pubCol('calls'), (snap) => {
         const hist = [];
         const now = Date.now();
-        let immediateIncoming = null;
-        let immediateConnected = null;
-
         snap.forEach((d) => {
           const c = { ...d.data(), _docId: d.id };
           const callerClean = cleanId(c.callerId);
@@ -3687,31 +3691,20 @@
             !state.terminalCallIds.has(c._docId) &&
             state.call.status === 'IDLE'
           ) {
-            if (!immediateIncoming || (c.ts || 0) > (immediateIncoming.ts || 0)) {
-              immediateIncoming = c;
-            }
+            handleIncomingCallDoc(c);
           } else if (
-            calleeClean === myId &&
+            cleanId(c.calleeId) === myId &&
             c.status === 'connected' &&
-            !state.terminalCallIds.has(c._docId) &&
-            state.call.status === 'IDLE'
+            c.answeredBySession &&
+            c.answeredBySession !== state.deviceSessionId &&
+            (now - (c.ts || 0) < 65000) &&
+            state.call.status === 'IDLE' &&
+            !c._notifiedOtherDevice
           ) {
-            if (c.answeredBySession && c.answeredBySession !== state.deviceSessionId && !c._notifiedOtherDevice) {
-              c._notifiedOtherDevice = true;
-              toast('Call received on other phone', 'info');
-            }
-            if (!immediateConnected || (c.ts || 0) > (immediateConnected.ts || 0)) {
-              immediateConnected = c;
-            }
+            c._notifiedOtherDevice = true;
+            toast('Call received on other phone', 'info');
           }
         });
-
-        if (immediateIncoming && state.call.status === 'IDLE') {
-          handleIncomingCallDoc(immediateIncoming);
-        } else if (immediateConnected && state.call.status === 'IDLE') {
-          syncActiveConnectedCallDoc(immediateConnected);
-        }
-
         directCallHist = hist;
         mergeAndRenderCalls();
       }));
@@ -3743,6 +3736,7 @@
         mergeAndRenderCalls();
       }));
 
+      // Handle ?incomingCall= & ?chat= deep links from Native Web Push
       handlePushDeepLinks();
     }
 
@@ -4403,6 +4397,7 @@
         const ref = await addDoc(pubCol('messages'), docBody);
         const lbl = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video Clip' : kind === 'voice' ? 'Voice Note' : 'Document';
         notifyPeerMessage(targetId, ref.id, 'Sent a ' + lbl);
+        const _lblUnused = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video' : kind === 'voice' ? 'Voice note' : 'Document';
         toast(lbl + ' sent (E2EE)!', 'success');
       } catch (e) {
         toast('Upload failed (max ~520 KB on free Spark)', 'error');
@@ -4585,6 +4580,7 @@
     function classifyAudioDevice(label) {
       const l = String(label || '').toLowerCase();
       if (!l) return '';
+      // Ignore built-in Android WebView earpiece/receiver labels ("Headset earpiece" / "Phone earpiece")
       if (/\b(earpiece|receiver|handset|built-in|builtin|internal|phone)\b/.test(l)) {
         return '';
       }
@@ -4693,23 +4689,7 @@
         } catch (e) {}
         audioEl.muted = false;
         audioEl.volume = 1.0;
-        if (audioEl.srcObject) {
-          audioEl.srcObject.getAudioTracks().forEach((t) => { t.enabled = true; });
-          const p = audioEl.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => {
-              const unlock = () => {
-                audioEl.muted = false;
-                audioEl.volume = 1.0;
-                audioEl.play().catch(() => {});
-                document.removeEventListener('pointerdown', unlock);
-                document.removeEventListener('click', unlock);
-              };
-              document.addEventListener('pointerdown', unlock, { once: true });
-              document.addEventListener('click', unlock, { once: true });
-            });
-          }
-        }
+        if (audioEl.srcObject) audioEl.play().catch(() => {});
       }
       updateCallUI();
     }
@@ -4894,27 +4874,26 @@
       const targetId = c.isGroup ? c.groupId : c.remoteId;
       const cv = getContactView(targetId);
 
-      // Force visibility synchronously for active/ringing/calling states
+      // Minimized vs Expanded Call Overlay (stays visible across all screens & chats until call ends on both devices)
       if (c.minimized) {
         ov.classList.add('hidden');
         ov.style.display = 'none';
         if (minBar) {
           minBar.classList.remove('hidden');
           minBar.style.display = 'inline-flex';
-          minBar.style.zIndex = '900';
           if ($('min-call-name')) $('min-call-name').textContent = cv.name;
           if ($('min-call-sub')) {
             const stLbl = c.status === 'CONNECTED'
               ? fmtDur((Date.now() - c.startTs) / 1000)
-              : (c.status === 'CALLING' ? (c.calleeRinging ? 'Ringing...' : 'Calling...') : 'Incoming...');
+              : (c.status === 'CALLING' ? (c.calleeRinging ? 'Ringing...' : 'Calling...') : c.status === 'CONNECTING' ? 'Connecting...' : 'Incoming...');
             $('min-call-sub').textContent = stLbl;
           }
         }
+        return;
       } else {
         if (minBar) { minBar.classList.add('hidden'); minBar.style.display = 'none'; }
         ov.classList.remove('hidden');
         ov.style.display = 'flex';
-        ov.style.zIndex = '850';
       }
 
       if (cv.isGroup && !cv.avatar) {
@@ -4943,22 +4922,23 @@
         $('call-status-text').textContent =
           c.status === 'CALLING' ? (c.calleeRinging ? 'Ringing...' : 'Calling...')
           : c.status === 'RINGING' ? (c.isVideo ? 'Incoming Video Call...' : 'Incoming Audio Call...')
+          : c.status === 'CONNECTING' ? 'Connecting...'
           : 'Connected';
       }
       $('call-timer').classList.toggle('hidden', !isConn);
-      if (isConn && $('call-timer')) {
-        $('call-timer').textContent = fmtDur((Date.now() - (c.startTs || Date.now())) / 1000);
-      }
 
+      // Controls visibility
       $('ctrl-wrap-accept').classList.toggle('hidden', c.status !== 'RINGING');
       $('ctrl-wrap-switch').classList.toggle('hidden', !isConn);
       $('ctrl-wrap-flip').classList.toggle('hidden', !(isConn && c.isVideo));
 
+      // Mute button state
       $('btn-call-mute').classList.toggle('active', c.muted);
       $('icon-mic-on').classList.toggle('hidden', c.muted);
       $('icon-mic-off').classList.toggle('hidden', !c.muted);
       $('lbl-call-mute').textContent = c.muted ? 'Unmute' : 'Mute';
 
+      // Unified Audio Routing button (Speaker / Bluetooth / Headset / Earpiece)
       const route = c.audioRoute || (c.speakerOn ? 'speaker' : 'earpiece');
       $('btn-call-speaker').classList.toggle('active', route !== 'earpiece');
       $('icon-route-speaker').classList.toggle('hidden', route !== 'speaker');
@@ -4971,6 +4951,7 @@
         : route === 'speaker' ? 'Speaker'
         : 'Earpiece';
 
+      // Independent Camera Toggle (controls only local user's camera)
       $('btn-call-switch-mode').classList.toggle('active', c.isVideo);
       $('icon-to-video').classList.toggle('hidden', c.isVideo);
       $('icon-to-audio').classList.toggle('hidden', !c.isVideo);
@@ -5023,6 +5004,7 @@
         const pc = new RTCPeerConnection({ iceServers: getIceServers() });
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
 
+        // Default audio output is Earpiece (speakerOn: false) unless BT/Headset is connected
         state.call = {
           ...state.call,
           status: 'CALLING', callId, remoteId: targetId, isVideo: !!isVideo, remoteVideoOn: !!isVideo,
@@ -5055,6 +5037,7 @@
           ts: Date.now()
         });
 
+        // Wake locked phone immediately via Native Android FCM + Web Push
         sendWebPushToUsers([targetId], {
           title: isVideo ? 'Incoming Video Call' : 'Incoming Audio Call',
           body: `${state.myProfile.name} is calling you — tap to answer`,
@@ -5086,88 +5069,6 @@
         toast('Camera/Microphone permission denied', 'error');
         cleanupCall();
       }
-    }
-
-    function syncActiveConnectedCallDoc(c) {
-      if (!c || !c._docId || state.terminalCallIds?.has(c._docId)) return;
-      state.callStarting = false;
-      const callerFid = cleanId(c.callerId);
-      if (callerFid) {
-        const existing = state.profilesMap[callerFid] || {};
-        state.profilesMap[callerFid] = {
-          ...existing,
-          id: callerFid,
-          name: existing.name || c.callerName || callerFid,
-          avatar: existing.avatar || c.callerAvatar || ''
-        };
-      }
-      state.call = {
-        ...state.call,
-        status: 'CONNECTED',
-        callId: c._docId,
-        remoteId: callerFid,
-        callerAvatarFallback: c.callerAvatar || '',
-        callerNameFallback: c.callerName || '',
-        isVideo: !!c.calleeVideoOn || !!c.isVideo,
-        remoteVideoOn: !!c.callerVideoOn || !!c.isVideo,
-        isCaller: false,
-        calleeRinging: false,
-        minimized: false,
-        startTs: c.ts || Date.now(),
-        unsubs: []
-      };
-      updateCallUI();
-      const cv = getContactView(callerFid);
-      acquireCallKeepAlive(cv.name, state.call.isVideo).catch(() => {});
-
-      if (!state.call.pc && c.offer && db && state.fbUser) {
-        (async () => {
-          try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-              video: state.call.isVideo ? { facingMode: 'user' } : false
-            });
-            stream.getAudioTracks().forEach((t) => { t.enabled = true; });
-            const pc = new RTCPeerConnection({ iceServers: getIceServers() });
-            stream.getTracks().forEach((t) => pc.addTrack(t, stream));
-            state.call.pc = pc;
-            state.call.localStream = stream;
-            state.call.pendingIceCandidates = [];
-            if (state.call.isVideo && $('local-video')) $('local-video').srcObject = stream;
-            attachPcListeners(pc, c._docId, 'calleeCandidates');
-            state.call.unsubs.push(onSnapshot(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'calls', c._docId, 'callerCandidates'), (s) => {
-              s.docChanges().forEach((chg) => {
-                if (chg.type === 'added' && state.call.pc) {
-                  addRemoteIceCandidateSafely(state.call.pc, chg.doc.data());
-                }
-              });
-            }));
-            await pc.setRemoteDescription(new RTCSessionDescription(c.offer));
-            await flushPendingIceCandidates(pc);
-            if (!c.answer) {
-              const ans = await pc.createAnswer();
-              await pc.setLocalDescription(ans);
-              await updateDoc(pubDoc('calls', c._docId), { answer: { type: ans.type, sdp: ans.sdp } }).catch(() => {});
-            }
-            await applyAudioOutput(false);
-          } catch (e) {}
-        })();
-      } else {
-        applyAudioOutput(false).catch(() => {});
-      }
-
-      if (state.call.timerId) clearInterval(state.call.timerId);
-      const activeCid = c._docId;
-      state.call.timerId = setInterval(() => {
-        if (state.call.status === 'IDLE' || state.call.callId !== activeCid || state.terminalCallIds?.has(activeCid)) {
-          clearInterval(state.call.timerId);
-          return;
-        }
-        const durStr = fmtDur((Date.now() - state.call.startTs) / 1000);
-        if ($('call-timer')) $('call-timer').textContent = durStr;
-        if (state.call.minimized && $('min-call-sub')) $('min-call-sub').textContent = durStr;
-      }, 1000);
-      listenToCallDoc(c._docId, false);
     }
 
     function handleIncomingCallDoc(c) {
@@ -5202,13 +5103,11 @@
         pendingRenegSeq: 0,
         unsubs: []
       };
-      updateCallUI();
-      startRing(true);
-      listenToCallDoc(c._docId, false);
-
+      // Notify caller immediately that callee device has been reached and is now ringing
       if (db && state.fbUser && c._docId) {
         updateDoc(pubDoc('calls', c._docId), { calleeRinging: true }).catch(() => {});
       }
+      // Fetch caller's latest profile doc directly so avatar renders immediately on callee screen
       if (db && state.fbUser && callerFid && !state.profilesMap[callerFid]?.avatar) {
         getDoc(pubDoc('profiles', callerFid)).then((pSnap) => {
           if (pSnap && pSnap.exists()) {
@@ -5219,6 +5118,9 @@
         }).catch(() => {});
       }
       detectAudioRoute();
+      updateCallUI();
+      startRing(true);
+      listenToCallDoc(c._docId, false);
     }
 
     async function acceptIncomingCall() {
@@ -5270,6 +5172,8 @@
           cleanupCall();
           return;
         }
+        c.status = 'CONNECTING';
+        updateCallUI();
         await updateDoc(pubDoc('calls', c.callId), {
           status: 'connected',
           answeredBySession: state.deviceSessionId,
@@ -5286,6 +5190,7 @@
       }
     }
 
+    /* Independent Video Switching: toggles ONLY local user's camera without forcing peer's camera */
     async function toggleMyCallCamera(turnOn) {
       const c = state.call;
       if (c.isGroup) {
@@ -5383,15 +5288,6 @@
         const playPromise = remoteAudio.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(() => {
-            const resumeAudio = () => {
-              remoteAudio.muted = false;
-              remoteAudio.volume = 1.0;
-              remoteAudio.play().catch(() => {});
-              document.removeEventListener('pointerdown', resumeAudio);
-              document.removeEventListener('click', resumeAudio);
-            };
-            document.addEventListener('pointerdown', resumeAudio, { once: true });
-            document.addEventListener('click', resumeAudio, { once: true });
             setTimeout(() => {
               remoteAudio.muted = false;
               remoteAudio.play().catch(() => {});
@@ -5429,6 +5325,7 @@
         if (state.call.status !== 'CONNECTED' || state.call.callId !== callId) return;
         if (pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'closed') {
           try { if (typeof pc.restartIce === 'function') pc.restartIce(); } catch (e) {}
+          // Check Firestore immediately & after 3.5s grace window in case peer hung up
           setTimeout(async () => {
             if (state.call.status !== 'CONNECTED' || state.call.callId !== callId) return;
             try {
@@ -5439,6 +5336,7 @@
                 return;
               }
             } catch (e) {}
+            // Keep active call UI alive unless Firestore call status is ended/declined/missed/cancelled
           }, 3500);
         }
       };
@@ -5468,16 +5366,18 @@
           cleanupCall();
           return;
         }
+        // Requirement 1: Transition Caller status from "Calling..." to "Ringing..." once callee device is reached
         if (isCaller && state.call.status === 'CALLING' && data.calleeRinging && !state.call.calleeRinging) {
           state.call.calleeRinging = true;
           updateCallUI();
         }
+        // Requirement 6: If another phone with the same Family ID answered this call, stop ringing & notify
         if (!isCaller && state.call.status === 'RINGING' && data.status === 'connected') {
           if (data.answeredBySession && data.answeredBySession !== state.deviceSessionId) {
             toast('Received on other phone', 'info');
+            cleanupCall();
+            return;
           }
-          cleanupCall();
-          return;
         }
         const peerVidFlag = isCaller ? data.calleeVideoOn : data.callerVideoOn;
         if (typeof peerVidFlag === 'boolean' && state.call.remoteVideoOn !== peerVidFlag) {
@@ -5541,17 +5441,16 @@
       c.status = 'CONNECTED';
       if (typeof c.minimized !== 'boolean') c.minimized = false;
       c.startTs = Date.now();
-      updateCallUI();
-
       const cv = getContactView(c.remoteId);
-      acquireCallKeepAlive(cv.name, c.isVideo).catch(() => {});
+      acquireCallKeepAlive(cv.name, c.isVideo);
       const ra = $('remote-audio');
       if (ra) {
         ra.muted = false;
         ra.volume = 1.0;
         if (ra.srcObject) ra.play().catch(() => {});
       }
-      applyAudioOutput(false).catch(() => {});
+      applyAudioOutput();
+      updateCallUI();
       if (c.timerId) clearInterval(c.timerId);
       c.timerId = setInterval(() => {
         if (state.call.status === 'IDLE' || state.call.callId !== activeCid || state.terminalCallIds?.has(activeCid)) {
@@ -5600,6 +5499,7 @@
         state.terminalCallIds.add(cid);
       }
 
+      // Stop ringtone & local media tracks immediately for instant UX
       stopRing();
       dismissIncomingCallBanner(cid);
       if (c.localStream) {
@@ -5609,6 +5509,7 @@
         try { c.pc.close(); } catch (e) {}
       }
 
+      // Send cancel_call push immediately in parallel with Firestore status write so peer disconnects fast
       const pushPromise = (cid && rid && ['cancelled', 'missed', 'ended', 'declined'].includes(st))
         ? sendWebPushToUsers([rid], { type: 'cancel_call', callId: cid, urgent: true })
         : Promise.resolve();
@@ -5875,6 +5776,7 @@
           return;
         }
         const active = Array.isArray(data.activeParticipants) ? data.activeParticipants.map(cleanId) : [];
+        // Remove peers who left the group call
         Object.keys(state.call.meshPeers || {}).forEach((pid) => {
           if (!active.includes(pid)) {
             const mp = state.call.meshPeers[pid];
@@ -5883,6 +5785,7 @@
             delete state.call.meshPeers[pid];
           }
         });
+        // Deterministic offer initiation: lexicographically smaller ID sends offer to newly joined peer
         if (state.call.status === 'CONNECTED') {
           active.forEach((pid) => {
             if (pid !== myId && !state.call.meshPeers[pid] && myId < pid) {
@@ -6154,6 +6057,7 @@
       cleanupCall();
     }
 
+    /* Handles incoming call/chat from Web Push URL params OR Android Native Lock-Screen Notification Intent */
     async function handleIncomingIntentData(data) {
       if (!data || !db || !state.fbUser || !state.myProfile) return;
       const callId = String(data.callId || data.incomingCall || '').trim();
@@ -6372,6 +6276,7 @@
     }
 
     function wireEvents() {
+      // WhatsApp-like Lifecycle Presence: Never 24/7 fake online when locked/screen-off/backgrounded
       window.addEventListener('beforeunload', () => { setPresence(false); });
       window.addEventListener('pagehide', () => { setPresence(false); });
       window.addEventListener('blur', () => {
@@ -6421,6 +6326,7 @@
         }
       });
 
+      // Capacitor Native Android App Lifecycle & Incoming Call/Chat Intent Listener
       const nativeApp = getNativeAppPlugin();
       if (nativeApp && typeof nativeApp.addListener === 'function') {
         nativeApp.addListener('appStateChange', ({ isActive }) => {
@@ -6436,6 +6342,7 @@
         if (ev && ev.detail) handleIncomingIntentData(ev.detail);
       });
 
+      // Native AudioRoutePlugin Bluetooth/Headset plug/unplug live listener
       const nativeAudio = getNativeAudioPlugin();
       if (nativeAudio && typeof nativeAudio.addListener === 'function') {
         nativeAudio.addListener('audioRouteChanged', (info) => {
@@ -6447,6 +6354,7 @@
         });
       }
 
+      // Handle notification click while PWA is already open
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.addEventListener('message', (ev) => {
           if (ev.data?.type === 'PUSH_OPEN') {
@@ -6467,6 +6375,7 @@
       });
       on('input-chat-msg', 'blur', () => setTimeout(syncChatViewport, 120));
 
+      // PWA Install Prompt
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         state.deferredInstallPrompt = e;
@@ -6480,6 +6389,7 @@
         $('btn-install-pwa').classList.add('hidden');
       });
 
+      // Lock-Screen Push Alerts Buttons
       on('btn-push-toggle', 'click', async () => {
         const sub = await getActivePushSub();
         if (!isNativeAndroid() && sub && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
@@ -6506,6 +6416,7 @@
         }, 5000);
       });
 
+      // Auth Tabs
       on('tab-auth-signin', 'click', () => {
         $('tab-auth-signin').classList.add('active');
         $('tab-auth-create').classList.remove('active');
@@ -6525,6 +6436,7 @@
         $('setup-id').focus();
       });
 
+      // Sign In Submit
       on('form-signin', 'submit', async (e) => {
         e.preventDefault();
         const id = cleanId($('signin-id').value);
@@ -6552,6 +6464,7 @@
         }
       });
 
+      // Create Profile Submit
       on('form-create', 'submit', async (e) => {
         e.preventDefault();
         const name = $('setup-name').value.trim();
@@ -6582,6 +6495,7 @@
         }
       });
 
+      // Manual Lock Keypad
       on('pin-keypad', 'click', (e) => {
         const btn = e.target.closest('.key-btn');
         if (!btn) return;
@@ -6592,6 +6506,7 @@
       });
       on('btn-lock-signout', 'click', () => signOutToAuth('Signed out'));
 
+      // 4-Method Forgot PIN Modal Handlers
       document.querySelectorAll('.rec-tab').forEach((b) => {
         b.addEventListener('click', () => switchRecTab(b.dataset.recTab));
       });
@@ -6624,6 +6539,7 @@
           code,
           ts: Date.now()
         });
+        // Also wake the Guardian via Web Push
         const guardSnap = await getDoc(pubDoc('profiles', cleanId(prof.guardianId))).catch(() => null);
         if (guardSnap && guardSnap.exists()) {
           state.profilesMap[cleanId(prof.guardianId)] = guardSnap.data();
@@ -6741,6 +6657,7 @@
         }
       });
 
+      // Header Actions
       on('header-avatar-btn', 'click', () => switchTab('profile'));
       on('btn-header-lock', 'click', () => showLockScreen('App locked'));
       on('btn-header-signout', 'click', () => showConfirm('Sign Out?', 'You can sign back in anytime with your Family ID and PIN.', () => signOutToAuth('Signed out')));
@@ -6749,10 +6666,12 @@
         else toast('Connected to Firebase Cloud + E2EE', 'success');
       });
 
+      // Bottom Nav
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
+      // Contacts Search & Open
       on('search-contacts', 'input', (e) => {
         state.search = e.target.value || '';
         state.lastContactsSig = '';
@@ -6763,6 +6682,7 @@
         if (card) openChat(card.dataset.openChat);
       });
 
+      // Requests Tab
       on('btn-copy-id', 'click', async () => {
         if (!state.myProfile) return;
         await navigator.clipboard?.writeText(state.myProfile.id).catch(() => {});
@@ -6846,6 +6766,7 @@
         }
       });
 
+      // Calls Tab
       on('calls-list', 'click', (e) => {
         const btn = e.target.closest('[data-callback-id]');
         if (btn) startCall(btn.dataset.callbackId, btn.dataset.callbackVideo === '1');
@@ -6860,6 +6781,7 @@
         });
       });
 
+      // Profile Tab & 4 PIN Recovery Methods
       on('form-edit-name', 'submit', async (e) => {
         e.preventDefault();
         const name = $('input-edit-name').value.trim();
@@ -6984,6 +6906,7 @@
 
       on('btn-profile-signout', 'click', () => showConfirm('Sign Out?', 'Switch to another Family ID or create a new profile.', () => signOutToAuth('Signed out')));
 
+      // Photo Pickers (Setup / Own Profile / Contact)
       const openPhotoPicker = (mode) => { state.photoPickerMode = mode; $('photo-picker').value = ''; $('photo-picker').click(); };
       on('btn-setup-photo', 'click', () => openPhotoPicker('setup'));
       on('setup-avatar-preview', 'click', () => openPhotoPicker('setup'));
@@ -7045,6 +6968,7 @@
         });
       });
 
+      // Interactive Square/Circle Profile Photo Cropper
       const cropState = { img: null, zoom: 1, x: 0, y: 0, baseScale: 1, dragging: false, sx: 0, sy: 0, ox: 0, oy: 0, onDone: null };
       function drawCropCanvas() {
         const canvas = $('crop-canvas');
@@ -7129,6 +7053,7 @@
         await cb(dataUrl);
       });
 
+      // Chat View Controls
       on('btn-chat-back', 'click', closeChat);
       on('btn-chat-audio', 'click', () => { if (state.activeChatId) startCall(state.activeChatId, false); });
       on('btn-chat-video', 'click', () => { if (state.activeChatId) startCall(state.activeChatId, true); });
@@ -7139,6 +7064,7 @@
         }
       });
 
+      // Create Group Modal & Group Info/Members Modal
       function renderCreateGroupPicker() {
         const list = $('group-member-picker-list');
         if (!list) return;
@@ -7297,6 +7223,7 @@
         });
       });
 
+      // Edit Contact Modal (or Group Info Modal when activeChatId is GRP-XXXX)
       const openEditContact = () => {
         if (!state.activeChatId) return;
         $('chat-menu-dropdown').classList.add('hidden');
@@ -7329,6 +7256,7 @@
         toast('Contact updated!', 'success');
       });
 
+      // Select & Delete / Clear Chat
       on('menu-select-msgs', 'click', () => enterSelectMode(null));
       on('btn-select-cancel', 'click', exitSelectMode);
       on('btn-select-all', 'click', () => {
@@ -7354,6 +7282,7 @@
         });
       });
 
+      // Long-Press & Tap Delegation inside Chat Messages
       let lpTimer = null;
       on('chat-messages', 'pointerdown', (e) => {
         const row = e.target.closest('.msg-row');
@@ -7419,6 +7348,7 @@
         }
       });
 
+      // Lightbox & Confirm Modals
       on('btn-lightbox-close', 'click', () => $('photo-lightbox').classList.add('hidden'));
       on('btn-lightbox-save', 'click', () => triggerDataUrlDownload(state.lightboxDataUrl, state.lightboxFilename));
       on('btn-confirm-cancel', 'click', () => { $('confirm-modal').classList.add('hidden'); state.confirmCallback = null; });
@@ -7429,6 +7359,7 @@
         if (fn) await fn();
       });
 
+      // Chat Send, Typing, Attachments & Voice
       let lastTypingSent = 0;
       on('input-chat-msg', 'input', () => {
         if (!state.activeChatId || !state.myProfile || !db || !state.fbUser) return;
@@ -7496,6 +7427,7 @@
       on('btn-voice-cancel', 'click', () => stopVoiceRecording(true));
       on('btn-voice-send', 'click', () => stopVoiceRecording(false));
 
+      // Call Controls
       initDraggableLocalVideo();
       if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
         navigator.mediaDevices.addEventListener('devicechange', () => { if (state.call.status !== 'IDLE') applyAudioOutput(false); });
@@ -7629,6 +7561,7 @@
       const addParam = new URLSearchParams(location.search).get('add');
       if (addParam && $('input-req-id')) $('input-req-id').value = cleanId(addParam);
 
+      // Direct resume of remembered profile (NO auto-lock; manual lock via top lock icon only)
       const remembered = loadRememberedProfile();
       if (remembered && remembered.id && remembered.pinHash) {
         state.myProfile = remembered;
