@@ -24,11 +24,10 @@
       messagingSenderId: "7639802660",
       appId: "1:7639802660:web:d651f66699ee18466d89b1",
       measurementId: "G-Q8JP66CF9G"
-
     };
 
     window.FAMCALL_SUPABASE_CONFIG = {
-      url: "https://jlrrgtaorinvctvuzntl.supabase.co",
+      url:"https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
       bucket: "famcall-media"
     };
@@ -3328,11 +3327,13 @@
       }
       const prof = state.profilesMap[id] || {};
       const meta = state.contactMeta[id] || {};
+      const callFallbackAvatar = (state.call && state.call.remoteId === id) ? (state.call.callerAvatarFallback || '') : '';
+      const callFallbackName = (state.call && state.call.remoteId === id) ? (state.call.callerNameFallback || '') : '';
       return {
         id,
         isGroup: false,
-        name: meta.nickname || prof.name || id,
-        avatar: meta.avatar || prof.avatar || '',
+        name: meta.nickname || prof.name || callFallbackName || id,
+        avatar: meta.avatar || prof.avatar || callFallbackAvatar || '',
         online: isPeerOnline(id),
         lastSeen: prof.lastSeen || 0
       };
@@ -3594,6 +3595,7 @@
       state.unsubs.push(onSnapshot(pubCol('messages'), (snap) => {
         const touchedPeers = new Set();
         const toDeliver = [];
+        const canAckDelivery = (typeof navigator === 'undefined' || navigator.onLine !== false) && state.networkOnline !== false;
         snap.docChanges().forEach((chg) => {
           const d = chg.doc;
           const data = d.data();
@@ -3609,16 +3611,35 @@
             state.decryptedCache.delete(d.id);
           } else {
             state.rawMsgById.set(d.id, data);
-            if (!isMyGroup && toId === myId && !data.delivered) {
-              data.delivered = true;
-              toDeliver.push(d.id);
+            // Acknowledge delivery to sender once received on this device (1-to-1 and group)
+            if (canAckDelivery && fromId !== myId) {
+              if (!isMyGroup && toId === myId && !data.delivered) {
+                data.delivered = true;
+                toDeliver.push({ id: d.id, isGroup: false });
+              } else if (isMyGroup) {
+                const delivBy = Array.isArray(data.deliveredBy) ? data.deliveredBy.map(cleanId) : [];
+                if (!delivBy.includes(myId)) {
+                  delivBy.push(myId);
+                  data.deliveredBy = delivBy;
+                  data.delivered = true;
+                  toDeliver.push({ id: d.id, isGroup: true, deliveredBy: delivBy });
+                }
+              }
             }
           }
         });
-        if (toDeliver.length) {
-          const batch = writeBatch(db);
-          toDeliver.slice(0, 400).forEach((id) => batch.update(pubDoc('messages', id), { delivered: true }));
-          batch.commit().catch(() => {});
+        if (toDeliver.length && canAckDelivery) {
+          for (let i = 0; i < toDeliver.length; i += 400) {
+            const batch = writeBatch(db);
+            toDeliver.slice(i, i + 400).forEach((item) => {
+              if (item.isGroup) {
+                batch.update(pubDoc('messages', item.id), { delivered: true, deliveredBy: item.deliveredBy });
+              } else {
+                batch.update(pubDoc('messages', item.id), { delivered: true });
+              }
+            });
+            batch.commit().catch(() => {});
+          }
         }
         if (touchedPeers.size) rebuildMessagesForPeers(touchedPeers);
       }));
@@ -4249,7 +4270,16 @@
       let appendedNew = false;
       list.forEach((m) => {
         const isSel = state.chatSelectMode && state.selectedMsgIds.has(m._docId);
-        const tickState = m.read ? 'r' : m.delivered ? 'd' : 's';
+        const isGroupMsg = isGroupId(m.toId);
+        const groupReadCount = isGroupMsg && Array.isArray(m.readBy)
+          ? m.readBy.map(cleanId).filter((id) => id !== myId).length
+          : 0;
+        const groupDelivCount = isGroupMsg && Array.isArray(m.deliveredBy)
+          ? m.deliveredBy.map(cleanId).filter((id) => id !== myId).length
+          : 0;
+        const tickState = isGroupMsg
+          ? (groupReadCount > 0 ? 'r' : (m.delivered || groupDelivCount > 0) ? 'd' : 's')
+          : (m.read ? 'r' : m.delivered ? 'd' : 's');
         const isCloud = m.mediaStorage === 'supabase' && !!m.mediaPath;
         const hasMediaSrc = isCloud ? state.mediaBlobUrlCache.has(m.mediaPath) : !!m.mediaData;
         const wantSig = (m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (hasMediaSrc ? 'm1' : 'm0');
@@ -4310,7 +4340,7 @@
       const clean = String(text || '').trim();
       if (!clean || !targetId || !(await waitForFirebase()) || !state.myProfile) return;
       try {
-        const delivered = isPeerOnline(targetId);
+        const delivered = false;
         const enc = await encryptMessagePayload(targetId, { text: clean });
         const docBody = enc
           ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: false, ...enc }
@@ -4327,7 +4357,7 @@
         return;
       }
       try {
-        const delivered = isPeerOnline(targetId);
+        const delivered = false;
         const payload = {
           mediaKind: kind,
           mediaData: dataUrl,
@@ -4367,7 +4397,7 @@
           state.mediaBlobUrlCache.set(path, localUrl);
         } catch (e) {}
 
-        const delivered = isPeerOnline(targetId);
+        const delivered = false;
         const payload = {
           mediaKind: kind,
           mediaStorage: 'supabase',
@@ -4921,6 +4951,8 @@
 
         await setDoc(pubDoc('calls', callId), {
           callerId: state.myProfile.id,
+          callerName: state.myProfile.name || state.myProfile.id,
+          callerAvatar: state.myProfile.avatar || '',
           calleeId: targetId,
           isVideo: !!isVideo,
           callerVideoOn: !!isVideo,
@@ -4957,11 +4989,23 @@
     }
 
     function handleIncomingCallDoc(c) {
+      const callerFid = cleanId(c.callerId);
+      if (callerFid) {
+        const existing = state.profilesMap[callerFid] || {};
+        state.profilesMap[callerFid] = {
+          ...existing,
+          id: callerFid,
+          name: existing.name || c.callerName || callerFid,
+          avatar: existing.avatar || c.callerAvatar || ''
+        };
+      }
       state.call = {
         ...state.call,
         status: 'RINGING',
         callId: c._docId,
-        remoteId: cleanId(c.callerId),
+        remoteId: callerFid,
+        callerAvatarFallback: c.callerAvatar || '',
+        callerNameFallback: c.callerName || '',
         isVideo: !!c.isVideo,
         remoteVideoOn: !!c.isVideo,
         isCaller: false,
@@ -4977,6 +5021,16 @@
       // Notify caller immediately that callee device has been reached and is now ringing
       if (db && state.fbUser && c._docId) {
         updateDoc(pubDoc('calls', c._docId), { calleeRinging: true }).catch(() => {});
+      }
+      // Fetch caller's latest profile doc directly so avatar renders immediately on callee screen
+      if (db && state.fbUser && callerFid && !state.profilesMap[callerFid]?.avatar) {
+        getDoc(pubDoc('profiles', callerFid)).then((pSnap) => {
+          if (pSnap && pSnap.exists()) {
+            state.profilesMap[callerFid] = { ...state.profilesMap[callerFid], ...pSnap.data(), id: callerFid };
+            if (state.call.status !== 'IDLE' && state.call.remoteId === callerFid) updateCallUI();
+            scheduleContactsRender();
+          }
+        }).catch(() => {});
       }
       detectAudioRoute();
       updateCallUI();
