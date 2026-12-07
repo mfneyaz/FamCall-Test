@@ -3421,6 +3421,7 @@
       }
       state.listenersStarted = true;
       state.networkOnline = true;
+      state.myProfile.id = cleanId(state.myProfile.id);
       const myId = state.myProfile.id;
 
       if (!document.hidden && !state.isLocked) setPresence(true);
@@ -3433,6 +3434,12 @@
           return;
         }
         if (!document.hidden && !state.isLocked && state.networkOnline) setPresence(true);
+        if (state.call && state.call.status === 'IDLE' && directCallHist && directCallHist.length) {
+          const latestInc = directCallHist
+            .filter((item) => cleanId(item.calleeId) === myId && item.status === 'ringing' && !state.terminalCallIds.has(item._docId))
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+          if (latestInc) handleIncomingCallDoc(latestInc);
+        }
         scheduleContactsRender();
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
       }, 15000);
@@ -3664,23 +3671,24 @@
         const now = Date.now();
         snap.forEach((d) => {
           const c = { ...d.data(), _docId: d.id };
-          if (cleanId(c.callerId) !== myId && cleanId(c.calleeId) !== myId) return;
+          const callerClean = cleanId(c.callerId);
+          const calleeClean = cleanId(c.calleeId);
+          if (callerClean !== myId && calleeClean !== myId) return;
           hist.push(c);
           const isMyCurrentCall = !!(state.call && state.call.status !== 'IDLE' && state.call.callId === c._docId);
-          const isStaleRinging = (c.status === 'ringing') && (now - (c.ts || 0) > 65000) && !isMyCurrentCall;
+          const isStaleRinging = (c.status === 'ringing') && ((now - (c.ts || 0)) > 90000) && !isMyCurrentCall;
           const isTerm = ['ended', 'declined', 'missed', 'cancelled'].includes(c.status) || isStaleRinging;
           if (isTerm) state.terminalCallIds.add(c._docId);
-          if (isStaleRinging && (cleanId(c.callerId) === myId || cleanId(c.calleeId) === myId) && db && state.fbUser) {
+          if (isStaleRinging && (callerClean === myId || calleeClean === myId) && db && state.fbUser) {
             updateDoc(pubDoc('calls', c._docId), { status: 'missed', endedAt: now, staleCleanup: true }).catch(() => {});
           }
           if (isMyCurrentCall && isTerm) {
             toast('Call ' + c.status, 'info');
             cleanupCall();
           } else if (
-            cleanId(c.calleeId) === myId &&
+            calleeClean === myId &&
             c.status === 'ringing' &&
             !state.terminalCallIds.has(c._docId) &&
-            (Math.abs(now - (c.ts || 0)) < 120000) &&
             state.call.status === 'IDLE'
           ) {
             handleIncomingCallDoc(c);
