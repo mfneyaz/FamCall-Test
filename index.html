@@ -27,7 +27,7 @@
     };
 
     window.FAMCALL_SUPABASE_CONFIG = {
-      url:"https://jlrrgtaorinvctvuzntl.supabase.co",
+     url:"https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
       bucket: "famcall-media"
     };
@@ -37,7 +37,6 @@
       serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
-
     };
 
     // NATIVE WEB PUSH (SUPABASE EDGE FUNCTION "send-push" + sw.js):
@@ -3661,12 +3660,12 @@
           const c = { ...d.data(), _docId: d.id };
           if (cleanId(c.callerId) !== myId && cleanId(c.calleeId) !== myId) return;
           hist.push(c);
-          if (
-            state.call &&
-            state.call.status !== 'IDLE' &&
-            state.call.callId === c._docId &&
-            ['ended', 'declined', 'missed', 'cancelled'].includes(c.status)
-          ) {
+          const activeCall = state.call;
+          const matchesActiveCall = activeCall && activeCall.status !== 'IDLE' && (
+            (activeCall.callId && activeCall.callId === c._docId) ||
+            (!activeCall.isGroup && activeCall.remoteId && makePairId(activeCall.remoteId, myId) === makePairId(c.callerId, c.calleeId) && (c.ts || 0) >= (activeCall.startTs || 0) - 70000)
+          );
+          if (matchesActiveCall && ['ended', 'declined', 'missed', 'cancelled'].includes(c.status)) {
             toast('Call ' + c.status, 'info');
             cleanupCall();
           } else if (
@@ -5340,7 +5339,7 @@
             cleanupCall();
           }
         } catch (e) {}
-      }, 3000);
+      }, 1500);
       state.call.unsubs.push(() => clearInterval(pollId));
     }
 
@@ -5464,6 +5463,11 @@
         camOff: false, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0,
         startTs: 0, timerId: null, ringTimeoutId: null, wakeLock: null, keepAliveCtx: null, unsubs: []
       };
+      if ($('call-minimized-bar')) $('call-minimized-bar').classList.add('hidden');
+      if ($('call-overlay')) {
+        $('call-overlay').classList.add('hidden');
+        $('call-overlay').classList.remove('video-connected');
+      }
       updateCallUI();
     }
 
