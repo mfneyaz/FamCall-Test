@@ -17,15 +17,25 @@
        ===================================================================== -->
   <script>
     window.FAMCALL_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
-      authDomain: "miv-reservation-system.firebaseapp.com",
-      projectId: "miv-reservation-system",
-      storageBucket: "miv-reservation-system.firebasestorage.app",
-      messagingSenderId: "7639802660",
-      appId: "1:7639802660:web:d651f66699ee18466d89b1",
-      measurementId: "G-Q8JP66CF9G"
+      apiKey: "AlzaSyBOu8aseoFgGdP7xW9C4MYE1e1HF hvpTTM",
 
-    };
+authDomain:
+
+"miv-reservation-system.firebaseapp.com",
+
+projectld: "miv-reservation-system",
+
+storageBucket:
+
+"miv-reservation-system.firebasestorage.app",
+
+messagingSenderld: "7639802660",
+
+appld:
+
+"1:7639802660:web:d651f66699ee18466d89b1",
+
+measurementld: "G-Q8JP66CF9G"    };
 
     window.FAMCALL_SUPABASE_CONFIG = {
       url: "https://jlrrgtaorinvctvuzntl.supabase.co",
@@ -36,13 +46,13 @@
     // OPTIONAL — FOR BOUND RECOVERY EMAIL 6-DIGIT OTP (FREE AT EMAILJS.COM):
     window.FAMCALL_EMAILJS_CONFIG = {
       serviceId: "service_60hkgti",
-      templateId: "template_0ji7lir",
+      templateId: "template_Oji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
     };
 
     // NATIVE WEB PUSH (SUPABASE EDGE FUNCTION "send-push" + sw.js):
     window.FAMCALL_PUSH_CONFIG = {
-      vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
+      vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5O CPIXnNOGbHIIFY5VvrGAOsJbdwlWP4nvKcYDwQ33 RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
     };
   </script>
@@ -3447,20 +3457,35 @@
         }
         const keyChangedPeers = [];
         snap.forEach((d) => {
-          const prev = state.profilesMap[d.id];
-          const next = d.data();
-          state.profilesMap[d.id] = next;
-          if (d.id === myId) {
-            state.myProfile = { ...state.myProfile, ...next };
+          const pid = cleanId(d.id);
+          const prev = state.profilesMap[pid];
+          const next = d.data() || {};
+          state.profilesMap[pid] = { ...next, id: pid };
+          if (pid === myId) {
+            state.myProfile = { ...state.myProfile, ...next, id: myId };
             saveRememberedProfile(state.myProfile);
             renderProfile();
           } else if (next.pubKeyJwk && (!prev || !prev.pubKeyJwk || prev.pubKeyJwk.x !== next.pubKeyJwk.x)) {
-            keyChangedPeers.push(cleanId(d.id));
+            keyChangedPeers.push(pid);
           }
         });
         if (keyChangedPeers.length) rebuildMessagesForPeers(keyChangedPeers);
+        state.lastContactsSig = '';
         scheduleContactsRender();
-        if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
+        renderCalls();
+        if (state.activeChatId) {
+          const cv = getContactView(state.activeChatId);
+          if (cv.isGroup && !cv.avatar) {
+            $('chat-peer-avatar').innerHTML = SVG.group('#bae6fd', 18);
+          } else {
+            setAvatar($('chat-peer-avatar'), cv.avatar, cv.name);
+          }
+          $('chat-peer-name').textContent = cv.name;
+          updateChatHeaderStatus(cv);
+        }
+        if (state.call && state.call.status !== 'IDLE') {
+          updateCallUI();
+        }
       }, () => {
         state.networkOnline = false;
         setP2PStatus('error', 'Offline');
@@ -4480,13 +4505,29 @@
       const servers = [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' }
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun.relay.metered.ca:80' },
+        {
+          urls: 'turn:global.relay.metered.ca:80',
+          username: 'e8dd65b92f62d3e36cadb807',
+          credential: 'uWdWNmkhvyqTWZpL'
+        },
+        {
+          urls: 'turn:global.relay.metered.ca:80?transport=tcp',
+          username: 'e8dd65b92f62d3e36cadb807',
+          credential: 'uWdWNmkhvyqTWZpL'
+        },
+        {
+          urls: 'turn:global.relay.metered.ca:443?transport=tcp',
+          username: 'e8dd65b92f62d3e36cadb807',
+          credential: 'uWdWNmkhvyqTWZpL'
+        }
       ];
       if (state.customTurn && state.customTurn.url) {
         const t = { urls: state.customTurn.url };
         if (state.customTurn.username) t.username = state.customTurn.username;
         if (state.customTurn.credential) t.credential = state.customTurn.credential;
-        servers.push(t);
+        servers.unshift(t);
       }
       return servers;
     }
@@ -4864,6 +4905,7 @@
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
           video: isVideo ? { facingMode: 'user' } : false
         });
+        stream.getAudioTracks().forEach((t) => { t.enabled = true; });
         const callId = makePairId(state.myProfile.id, targetId) + '_' + Date.now();
         const pc = new RTCPeerConnection({ iceServers: getIceServers() });
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
@@ -4873,7 +4915,8 @@
           ...state.call,
           status: 'CALLING', callId, remoteId: targetId, isVideo: !!isVideo, remoteVideoOn: !!isVideo,
           isCaller: true, calleeRinging: false, minimized: false, userLockedRoute: null,
-          pc, localStream: stream, muted: false, speakerOn: false, audioRoute: 'earpiece', facingMode: 'user',
+          pc, pendingIceCandidates: [], remoteAudioCtx: null,
+          localStream: stream, muted: false, speakerOn: false, audioRoute: 'earpiece', facingMode: 'user',
           lastRenegSeq: 0, pendingRenegSeq: 0, unsubs: []
         };
         if (isVideo) $('local-video').srcObject = stream;
@@ -4972,15 +5015,26 @@
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
           video: c.isVideo ? { facingMode: 'user' } : false
         });
+        stream.getAudioTracks().forEach((t) => { t.enabled = true; });
         const pc = new RTCPeerConnection({ iceServers: getIceServers() });
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
         c.pc = pc;
+        c.pendingIceCandidates = [];
         c.localStream = stream;
         c.speakerOn = false;
         if (c.isVideo) $('local-video').srcObject = stream;
 
         attachPcListeners(pc, c.callId, 'calleeCandidates');
+        c.unsubs.push(onSnapshot(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'calls', c.callId, 'callerCandidates'), (s) => {
+          s.docChanges().forEach((chg) => {
+            if (chg.type === 'added' && state.call.pc) {
+              addRemoteIceCandidateSafely(state.call.pc, chg.doc.data());
+            }
+          });
+        }));
+
         await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+        await flushPendingIceCandidates(pc);
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
 
@@ -4990,14 +5044,6 @@
           calleeVideoOn: !!c.isVideo,
           answer: { type: answer.type, sdp: answer.sdp }
         });
-
-        c.unsubs.push(onSnapshot(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'calls', c.callId, 'callerCandidates'), (s) => {
-          s.docChanges().forEach((chg) => {
-            if (chg.type === 'added' && state.call.pc) {
-              state.call.pc.addIceCandidate(new RTCIceCandidate(chg.doc.data())).catch(() => {});
-            }
-          });
-        }));
         markCallConnected();
       } catch (e) {
         console.error('Accept call error:', e);
@@ -5072,6 +5118,57 @@
       } catch (e) {}
     }
 
+    async function addRemoteIceCandidateSafely(pc, candObj) {
+      if (!pc || !candObj) return;
+      if (pc.remoteDescription && pc.remoteDescription.type) {
+        await pc.addIceCandidate(new RTCIceCandidate(candObj)).catch(() => {});
+      } else {
+        state.call.pendingIceCandidates = state.call.pendingIceCandidates || [];
+        state.call.pendingIceCandidates.push(candObj);
+      }
+    }
+
+    async function flushPendingIceCandidates(pc) {
+      if (!pc || !pc.remoteDescription || !pc.remoteDescription.type) return;
+      const list = state.call.pendingIceCandidates || [];
+      state.call.pendingIceCandidates = [];
+      for (const cand of list) {
+        await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+      }
+    }
+
+    function playRemoteAudioStream(stream) {
+      if (!stream) return;
+      stream.getAudioTracks().forEach((t) => { t.enabled = true; });
+      const remoteAudio = $('remote-audio');
+      if (remoteAudio) {
+        if (remoteAudio.srcObject !== stream) remoteAudio.srcObject = stream;
+        remoteAudio.muted = false;
+        remoteAudio.volume = 1.0;
+        remoteAudio.play().catch(() => {});
+      }
+      // Web Audio API pump ensures Chromium/Android WebView never drops WebRTC audio track rendering
+      try {
+        if (stream.getAudioTracks().length > 0) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!state.call.remoteAudioCtx || state.call.remoteAudioCtx.state === 'closed') {
+              const ctx = new AC();
+              const srcNode = ctx.createMediaStreamSource(stream);
+              const gainNode = ctx.createGain();
+              gainNode.gain.value = 1.15;
+              srcNode.connect(gainNode);
+              gainNode.connect(ctx.destination);
+              state.call.remoteAudioCtx = ctx;
+            }
+            if (state.call.remoteAudioCtx.state === 'suspended') {
+              state.call.remoteAudioCtx.resume().catch(() => {});
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
     function attachPcListeners(pc, callId, candColName) {
       pc.onicecandidate = (ev) => {
         if (ev.candidate && db && state.fbUser) {
@@ -5079,15 +5176,14 @@
         }
       };
       pc.ontrack = (ev) => {
-        const stream = ev.streams[0] || new MediaStream([ev.track]);
-        const remoteAudio = $('remote-audio');
-        const remoteVideo = $('remote-video');
-        if (remoteAudio) {
-          if (remoteAudio.srcObject !== stream) remoteAudio.srcObject = stream;
-          remoteAudio.muted = false;
-          remoteAudio.volume = 1.0;
-          remoteAudio.play().catch(() => {});
+        const stream = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
+        if (ev.track && ev.track.kind === 'audio') {
+          ev.track.enabled = true;
+          playRemoteAudioStream(stream);
+        } else if (stream.getAudioTracks().length > 0) {
+          playRemoteAudioStream(stream);
         }
+        const remoteVideo = $('remote-video');
         if (remoteVideo && stream.getVideoTracks().length > 0) {
           remoteVideo.srcObject = stream;
           remoteVideo.muted = true;
@@ -5164,14 +5260,15 @@
         }
         if (isCaller && data.answer && state.call.pc && !state.call.pc.currentRemoteDescription) {
           stopRing();
-          await state.call.pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
           state.call.unsubs.push(onSnapshot(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'calls', callId, 'calleeCandidates'), (s) => {
             s.docChanges().forEach((chg) => {
               if (chg.type === 'added' && state.call.pc) {
-                state.call.pc.addIceCandidate(new RTCIceCandidate(chg.doc.data())).catch(() => {});
+                addRemoteIceCandidateSafely(state.call.pc, chg.doc.data());
               }
             });
           }));
+          await state.call.pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
+          await flushPendingIceCandidates(state.call.pc);
           markCallConnected();
         }
         if (data.reneg && state.call.status === 'CONNECTED') {
@@ -5301,6 +5398,7 @@
         $('group-call-grid').innerHTML = '';
         $('group-call-grid').classList.add('hidden');
       }
+      if (c.remoteAudioCtx) { try { c.remoteAudioCtx.close(); } catch (e) {} }
       if ($('mesh-audio-sink')) $('mesh-audio-sink').innerHTML = '';
       if (c.localStream) c.localStream.getTracks().forEach((t) => t.stop());
       $('remote-video').srcObject = null;
@@ -6671,12 +6769,28 @@
             state.setupPhotoData = croppedDataUrl;
             setAvatar($('setup-avatar-preview'), croppedDataUrl, $('setup-name').value);
             $('btn-setup-photo-remove').classList.remove('hidden');
-          } else if (state.photoPickerMode === 'profile' && state.myProfile && db) {
+          } else if (state.photoPickerMode === 'profile' && state.myProfile) {
+            if (!(await waitForFirebase())) {
+              toast('Offline — photo could not sync to cloud', 'error');
+              return;
+            }
+            const myCleanId = cleanId(state.myProfile.id);
             state.myProfile.avatar = croppedDataUrl;
+            state.profilesMap[myCleanId] = { ...(state.profilesMap[myCleanId] || state.myProfile), avatar: croppedDataUrl };
             saveRememberedProfile(state.myProfile);
-            await updateDoc(pubDoc('profiles', state.myProfile.id), { avatar: croppedDataUrl }).catch(() => {});
-            renderProfile();
-            toast('Profile photo updated!', 'success');
+            try {
+              await setDoc(pubDoc('profiles', myCleanId), {
+                id: myCleanId,
+                name: state.myProfile.name || myCleanId,
+                avatar: croppedDataUrl,
+                lastSeen: Date.now()
+              }, { merge: true });
+              renderProfile();
+              toast('Profile photo synced!', 'success');
+            } catch (err) {
+              console.error('Avatar sync error:', err);
+              toast('Photo sync failed — check Firestore rules/size', 'error');
+            }
           } else if (state.photoPickerMode === 'contact') {
             state.editContactPhotoData = croppedDataUrl;
             setAvatar($('edit-contact-avatar'), croppedDataUrl, $('input-contact-nickname').value);
