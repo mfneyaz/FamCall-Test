@@ -4864,8 +4864,9 @@
           c.status = 'IDLE';
         }
         ov.classList.add('hidden');
+        ov.style.display = 'none';
         ov.classList.remove('video-connected');
-        if (minBar) minBar.classList.add('hidden');
+        if (minBar) { minBar.classList.add('hidden'); minBar.style.display = 'none'; }
         if ($('group-call-grid')) $('group-call-grid').classList.add('hidden');
         return;
       }
@@ -4876,8 +4877,10 @@
       // Minimized vs Expanded Call Overlay (stays visible across all screens & chats until call ends on both devices)
       if (c.minimized) {
         ov.classList.add('hidden');
+        ov.style.display = 'none';
         if (minBar) {
           minBar.classList.remove('hidden');
+          minBar.style.display = 'inline-flex';
           if ($('min-call-name')) $('min-call-name').textContent = cv.name;
           if ($('min-call-sub')) {
             const stLbl = c.status === 'CONNECTED'
@@ -4888,8 +4891,9 @@
         }
         return;
       } else {
-        if (minBar) minBar.classList.add('hidden');
+        if (minBar) { minBar.classList.add('hidden'); minBar.style.display = 'none'; }
         ov.classList.remove('hidden');
+        ov.style.display = 'flex';
       }
 
       if (cv.isGroup && !cv.avatar) {
@@ -5329,9 +5333,7 @@
                 return;
               }
             } catch (e) {}
-            if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'closed') {
-              endCall('ended');
-            }
+            // Keep active call UI alive unless Firestore call status is ended/declined/missed/cancelled
           }, 3500);
         }
       };
@@ -5432,8 +5434,9 @@
         return;
       }
       const activeCid = c.callId;
-      if (c.ringTimeoutId) { clearTimeout(c.ringTimeoutId); c.ringTimeoutId = null; }
+      if (c.ringTimeoutId) { clearTimeout(c.ringTimeoutId); clearInterval(c.ringTimeoutId); c.ringTimeoutId = null; }
       c.status = 'CONNECTED';
+      if (typeof c.minimized !== 'boolean') c.minimized = false;
       c.startTs = Date.now();
       const cv = getContactView(c.remoteId);
       acquireCallKeepAlive(cv.name, c.isVideo);
