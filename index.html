@@ -24,12 +24,14 @@
       messagingSenderId: "7639802660",
       appId: "1:7639802660:web:d651f66699ee18466d89b1",
       measurementId: "G-Q8JP66CF9G"
+
     };
 
     window.FAMCALL_SUPABASE_CONFIG = {
       url:"https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
       bucket: "famcall-media"
+
     };
 
     // OPTIONAL — FOR BOUND RECOVERY EMAIL 6-DIGIT OTP (FREE AT EMAILJS.COM):
@@ -3663,18 +3665,14 @@
           const c = { ...d.data(), _docId: d.id };
           if (cleanId(c.callerId) !== myId && cleanId(c.calleeId) !== myId) return;
           hist.push(c);
-          const isStaleUnfinished = !['ended', 'declined', 'missed', 'cancelled'].includes(c.status) && (now - (c.ts || 0) > 55000);
-          const isTerm = ['ended', 'declined', 'missed', 'cancelled'].includes(c.status) || isStaleUnfinished;
+          const isMyCurrentCall = !!(state.call && state.call.status !== 'IDLE' && state.call.callId === c._docId);
+          const isStaleRinging = (c.status === 'ringing') && (now - (c.ts || 0) > 65000) && !isMyCurrentCall;
+          const isTerm = ['ended', 'declined', 'missed', 'cancelled'].includes(c.status) || isStaleRinging;
           if (isTerm) state.terminalCallIds.add(c._docId);
-          if (isStaleUnfinished && (cleanId(c.callerId) === myId || cleanId(c.calleeId) === myId) && db && state.fbUser) {
-            updateDoc(pubDoc('calls', c._docId), { status: 'ended', endedAt: now, staleCleanup: true }).catch(() => {});
+          if (isStaleRinging && (cleanId(c.callerId) === myId || cleanId(c.calleeId) === myId) && db && state.fbUser) {
+            updateDoc(pubDoc('calls', c._docId), { status: 'missed', endedAt: now, staleCleanup: true }).catch(() => {});
           }
-          const activeCall = state.call;
-          const matchesActiveCall = activeCall && activeCall.status !== 'IDLE' && (
-            (activeCall.callId && activeCall.callId === c._docId) ||
-            (!activeCall.isGroup && activeCall.remoteId && makePairId(activeCall.remoteId, myId) === makePairId(c.callerId, c.calleeId) && (c.ts || 0) >= (activeCall.startTs || 0) - 70000)
-          );
-          if (matchesActiveCall && isTerm) {
+          if (isMyCurrentCall && isTerm) {
             toast('Call ' + c.status, 'info');
             cleanupCall();
           } else if (
@@ -4945,9 +4943,21 @@
       $('lbl-call-switch').textContent = c.isVideo ? 'Cam Off' : 'Cam On';
     }
 
+    function promptActiveCallBeforeNewCall() {
+      const curName = state.call?.remoteId ? getContactView(state.call.remoteId).name : 'current contact';
+      toast('Active call in progress — end the running call first before making another call', 'error');
+      if (state.call && state.call.status !== 'IDLE') {
+        showConfirm(
+          'Active Call Running',
+          `You are currently on a call with ${curName}. Please end the running call first before making another call.`,
+          () => endCall()
+        );
+      }
+    }
+
     async function startCall(peerId, isVideo = false) {
       if (state.call.status !== 'IDLE' || state.callStarting) {
-        toast('End your active call first before starting another call', 'error');
+        promptActiveCallBeforeNewCall();
         return;
       }
       state.callStarting = true;
@@ -5777,7 +5787,7 @@
 
     async function startGroupMeshCall(groupId, isVideo = false) {
       if (state.call.status !== 'IDLE' || state.callStarting) {
-        toast('End your active call first before starting another call', 'error');
+        promptActiveCallBeforeNewCall();
         return;
       }
       const gid = cleanId(groupId);
@@ -6236,6 +6246,7 @@
       document.querySelectorAll('.nav-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.tab === tab);
       });
+      if (state.call && state.call.status !== 'IDLE') updateCallUI();
     }
 
     function wireEvents() {
