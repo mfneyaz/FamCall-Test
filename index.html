@@ -37,6 +37,7 @@
       serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
+
     };
 
     // NATIVE WEB PUSH (SUPABASE EDGE FUNCTION "send-push" + sw.js):
@@ -3662,8 +3663,12 @@
           const c = { ...d.data(), _docId: d.id };
           if (cleanId(c.callerId) !== myId && cleanId(c.calleeId) !== myId) return;
           hist.push(c);
-          const isTerm = ['ended', 'declined', 'missed', 'cancelled'].includes(c.status);
+          const isStaleUnfinished = !['ended', 'declined', 'missed', 'cancelled'].includes(c.status) && (now - (c.ts || 0) > 55000);
+          const isTerm = ['ended', 'declined', 'missed', 'cancelled'].includes(c.status) || isStaleUnfinished;
           if (isTerm) state.terminalCallIds.add(c._docId);
+          if (isStaleUnfinished && (cleanId(c.callerId) === myId || cleanId(c.calleeId) === myId) && db && state.fbUser) {
+            updateDoc(pubDoc('calls', c._docId), { status: 'ended', endedAt: now, staleCleanup: true }).catch(() => {});
+          }
           const activeCall = state.call;
           const matchesActiveCall = activeCall && activeCall.status !== 'IDLE' && (
             (activeCall.callId && activeCall.callId === c._docId) ||
@@ -4846,7 +4851,10 @@
         b.style.opacity = busyInCall ? '0.45' : '';
       });
 
-      if (c.status === 'IDLE') {
+      if (c.status === 'IDLE' || (c.callId && state.terminalCallIds && state.terminalCallIds.has(c.callId))) {
+        if (c.status !== 'IDLE') {
+          c.status = 'IDLE';
+        }
         ov.classList.add('hidden');
         ov.classList.remove('video-connected');
         if (minBar) minBar.classList.add('hidden');
@@ -5012,9 +5020,17 @@
         });
 
         listenToCallDoc(callId, true);
-        state.call.ringTimeoutId = setTimeout(() => {
-          if (state.call.status === 'CALLING') endCall('missed');
-        }, 60000);
+        const callingStartedAt = Date.now();
+        state.call.ringTimeoutId = setInterval(() => {
+          if (state.call.status !== 'CALLING' || state.call.callId !== callId) {
+            clearInterval(state.call.ringTimeoutId);
+            return;
+          }
+          if (Date.now() - callingStartedAt >= 45000) {
+            clearInterval(state.call.ringTimeoutId);
+            endCall('missed');
+          }
+        }, 2000);
       } catch (e) {
         state.callStarting = false;
         console.error('Start call error:', e);
@@ -5475,8 +5491,8 @@
       releaseCallKeepAlive();
       resetNativeAudioRouting();
       const c = state.call;
-      if (c.timerId) clearInterval(c.timerId);
-      if (c.ringTimeoutId) clearTimeout(c.ringTimeoutId);
+      if (c.timerId) { clearInterval(c.timerId); c.timerId = null; }
+      if (c.ringTimeoutId) { clearTimeout(c.ringTimeoutId); clearInterval(c.ringTimeoutId); c.ringTimeoutId = null; }
       c.unsubs.forEach((u) => { try { u(); } catch (e) {} });
       if (c.pc) { try { c.pc.close(); } catch (e) {} }
       if (c.meshPeers) {
