@@ -46,6 +46,7 @@
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
+
     };
   </script>
 
@@ -1993,7 +1994,7 @@
       <div id="confirm-body" style="font-size:13px;color:#cbd5e1;line-height:1.5;"></div>
       <div style="display:flex;gap:10px;justify-content:flex-end;">
         <button id="btn-confirm-cancel" type="button" class="btn btn-ghost">Cancel</button>
-        <button id="btn-confirm-ok" type="button" class="btn btn-danger">Confirm</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-danger">Continue</button>
       </div>
     </div>
   </div>
@@ -4944,21 +4945,28 @@
       $('lbl-call-switch').textContent = c.isVideo ? 'Cam Off' : 'Cam On';
     }
 
-    function promptActiveCallBeforeNewCall() {
-      const curName = state.call?.remoteId ? getContactView(state.call.remoteId).name : 'current contact';
-      toast('Active call in progress — end the running call first before making another call', 'error');
+    function promptActiveCallBeforeNewCall(onContinue) {
+      const curTarget = state.call?.isGroup ? state.call?.groupId : state.call?.remoteId;
+      const curName = curTarget ? getContactView(curTarget).name : 'current contact';
+      const msg = `Making another call will disconnect your active call with ${curName}. Continue?`;
+      toast(msg, 'info');
       if (state.call && state.call.status !== 'IDLE') {
         showConfirm(
-          'Active Call Running',
-          `You are currently on a call with ${curName}. Please end the running call first before making another call.`,
-          () => endCall()
+          'Active Call Warning',
+          msg,
+          async () => {
+            await endCall('ended');
+            await new Promise((r) => setTimeout(r, 160));
+            if (typeof onContinue === 'function') await onContinue();
+          },
+          'Continue'
         );
       }
     }
 
-    async function startCall(peerId, isVideo = false) {
-      if (state.call.status !== 'IDLE' || state.callStarting) {
-        promptActiveCallBeforeNewCall();
+    async function startCall(peerId, isVideo = false, _bypassActiveCheck = false) {
+      if (!_bypassActiveCheck && (state.call.status !== 'IDLE' || state.callStarting)) {
+        promptActiveCallBeforeNewCall(() => startCall(peerId, isVideo, true));
         return;
       }
       state.callStarting = true;
@@ -5788,9 +5796,9 @@
       }));
     }
 
-    async function startGroupMeshCall(groupId, isVideo = false) {
-      if (state.call.status !== 'IDLE' || state.callStarting) {
-        promptActiveCallBeforeNewCall();
+    async function startGroupMeshCall(groupId, isVideo = false, _bypassActiveCheck = false) {
+      if (!_bypassActiveCheck && (state.call.status !== 'IDLE' || state.callStarting)) {
+        promptActiveCallBeforeNewCall(() => startGroupMeshCall(groupId, isVideo, true));
         return;
       }
       const gid = cleanId(groupId);
@@ -6223,9 +6231,10 @@
       if (msg) toast(msg, 'info');
     }
 
-    function showConfirm(title, body, onOk) {
+    function showConfirm(title, body, onOk, okLabel = 'Confirm') {
       $('confirm-title').textContent = title;
       $('confirm-body').textContent = body;
+      if ($('btn-confirm-ok')) $('btn-confirm-ok').textContent = okLabel;
       state.confirmCallback = onOk;
       $('confirm-modal').classList.remove('hidden');
     }
