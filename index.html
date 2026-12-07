@@ -37,7 +37,6 @@
       serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
-
     };
 
     // NATIVE WEB PUSH (SUPABASE EDGE FUNCTION "send-push" + sw.js):
@@ -5187,31 +5186,21 @@
       stream.getAudioTracks().forEach((t) => { t.enabled = true; });
       const remoteAudio = $('remote-audio');
       if (remoteAudio) {
-        if (remoteAudio.srcObject !== stream) remoteAudio.srcObject = stream;
+        if (remoteAudio.srcObject !== stream) {
+          remoteAudio.srcObject = stream;
+        }
         remoteAudio.muted = false;
         remoteAudio.volume = 1.0;
-        remoteAudio.play().catch(() => {});
-      }
-      // Web Audio API pump ensures Chromium/Android WebView never drops WebRTC audio track rendering
-      try {
-        if (stream.getAudioTracks().length > 0) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) {
-            if (!state.call.remoteAudioCtx || state.call.remoteAudioCtx.state === 'closed') {
-              const ctx = new AC();
-              const srcNode = ctx.createMediaStreamSource(stream);
-              const gainNode = ctx.createGain();
-              gainNode.gain.value = 1.15;
-              srcNode.connect(gainNode);
-              gainNode.connect(ctx.destination);
-              state.call.remoteAudioCtx = ctx;
-            }
-            if (state.call.remoteAudioCtx.state === 'suspended') {
-              state.call.remoteAudioCtx.resume().catch(() => {});
-            }
-          }
+        const playPromise = remoteAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            setTimeout(() => {
+              remoteAudio.muted = false;
+              remoteAudio.play().catch(() => {});
+            }, 250);
+          });
         }
-      } catch (e) {}
+      }
     }
 
     function attachPcListeners(pc, callId, candColName) {
@@ -5415,7 +5404,7 @@
       }
       cleanupCall();
 
-      if (cid && rid && ['cancelled', 'missed', 'ended'].includes(st)) {
+      if (cid && rid && ['cancelled', 'missed', 'ended', 'declined'].includes(st)) {
         sendWebPushToUsers([rid], {
           type: 'cancel_call',
           callId: cid,
@@ -6920,9 +6909,9 @@
         const cb = cropState.onDone;
         if (!canvas || !cb) return;
         const out = document.createElement('canvas');
-        out.width = 300; out.height = 300;
-        out.getContext('2d').drawImage(canvas, 0, 0, 300, 300);
-        const dataUrl = out.toDataURL('image/jpeg', 0.82);
+        out.width = 180; out.height = 180;
+        out.getContext('2d').drawImage(canvas, 0, 0, 180, 180);
+        const dataUrl = out.toDataURL('image/jpeg', 0.72);
         $('photo-crop-modal').classList.add('hidden');
         cropState.img = null; cropState.onDone = null;
         await cb(dataUrl);
