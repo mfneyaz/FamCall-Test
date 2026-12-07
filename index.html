@@ -3678,7 +3678,8 @@
           } else if (
             cleanId(c.calleeId) === myId &&
             c.status === 'ringing' &&
-            (now - (c.ts || 0) < 65000) &&
+            !state.terminalCallIds.has(c._docId) &&
+            (Math.abs(now - (c.ts || 0)) < 120000) &&
             state.call.status === 'IDLE'
           ) {
             handleIncomingCallDoc(c);
@@ -5050,6 +5051,8 @@
     }
 
     function handleIncomingCallDoc(c) {
+      if (!c || !c._docId || state.terminalCallIds?.has(c._docId)) return;
+      state.callStarting = false;
       const callerFid = cleanId(c.callerId);
       if (callerFid) {
         const existing = state.profilesMap[callerFid] || {};
