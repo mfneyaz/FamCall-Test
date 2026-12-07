@@ -46,7 +46,6 @@
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
-
     };
   </script>
 
@@ -3102,7 +3101,6 @@
       stopRing();
       if (!state.ringtoneEnabled) return;
 
-      // On native Android, use OS Ringtone stream (RingtoneManager.TYPE_RINGTONE) so incoming call obeys Ringtone volume instead of Media volume
       const nativeAudio = getNativeAudioPlugin();
       if (isIncoming && nativeAudio && typeof nativeAudio.startRingtone === 'function') {
         nativeAudio.startRingtone().catch(() => {
@@ -3112,7 +3110,6 @@
         return;
       }
 
-      // Browser/PWA fallback: alert user to keep Media volume up + strong vibration & visual pulse
       if (isIncoming && !isNativeAndroid()) {
         showWebMediaVolumeTip(true);
         const ov = $('call-overlay');
@@ -3290,7 +3287,6 @@
       return !!(db && state.fbUser && state.listenersStarted);
     }
 
-    /* Smart Presence: Never show 24/7 fake online when offline, screen is off/locked, or app is backgrounded */
     async function setPresence(online) {
       if (!db || !state.fbUser || !state.myProfile) return;
       const effectiveOnline = !!(online && hasRealNetwork() && !document.hidden && !state.isLocked);
@@ -3434,15 +3430,9 @@
         if (!document.hidden && !state.isLocked && state.networkOnline) setPresence(true);
         if (state.call && state.call.status === 'IDLE' && directCallHist && directCallHist.length) {
           const latestInc = directCallHist
-            .filter((item) => cleanId(item.calleeId) === myId && (item.status === 'ringing' || (item.status === 'connected' && (Date.now() - (item.ts || 0) < 120000))) && !state.terminalCallIds.has(item._docId))
+            .filter((item) => cleanId(item.calleeId) === myId && item.status === 'ringing' && !state.terminalCallIds.has(item._docId))
             .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
-          if (latestInc) {
-            if (latestInc.status === 'connected') {
-              syncActiveConnectedCallDoc(latestInc);
-            } else {
-              handleIncomingCallDoc(latestInc);
-            }
-          }
+          if (latestInc) handleIncomingCallDoc(latestInc);
         }
         scheduleContactsRender();
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
@@ -3672,6 +3662,9 @@
       state.unsubs.push(onSnapshot(pubCol('calls'), (snap) => {
         const hist = [];
         const now = Date.now();
+        let immediateIncoming = null;
+        let immediateConnected = null;
+
         snap.forEach((d) => {
           const c = { ...d.data(), _docId: d.id };
           const callerClean = cleanId(c.callerId);
@@ -3694,21 +3687,32 @@
             !state.terminalCallIds.has(c._docId) &&
             state.call.status === 'IDLE'
           ) {
-            handleIncomingCallDoc(c);
+            if (!immediateIncoming || (c.ts || 0) > (immediateIncoming.ts || 0)) {
+              immediateIncoming = c;
+            }
           } else if (
             calleeClean === myId &&
             c.status === 'connected' &&
             !state.terminalCallIds.has(c._docId) &&
-            (now - (c.ts || 0) < 120000) &&
+            (now - (c.ts || 0) < 180000) &&
             state.call.status === 'IDLE'
           ) {
             if (c.answeredBySession && c.answeredBySession !== state.deviceSessionId && !c._notifiedOtherDevice) {
               c._notifiedOtherDevice = true;
               toast('Call received on other phone', 'info');
             }
-            syncActiveConnectedCallDoc(c);
+            if (!immediateConnected || (c.ts || 0) > (immediateConnected.ts || 0)) {
+              immediateConnected = c;
+            }
           }
         });
+
+        if (immediateIncoming && state.call.status === 'IDLE') {
+          handleIncomingCallDoc(immediateIncoming);
+        } else if (immediateConnected && state.call.status === 'IDLE') {
+          syncActiveConnectedCallDoc(immediateConnected);
+        }
+
         directCallHist = hist;
         mergeAndRenderCalls();
       }));
@@ -3740,7 +3744,6 @@
         mergeAndRenderCalls();
       }));
 
-      // Handle ?incomingCall= & ?chat= deep links from Native Web Push
       handlePushDeepLinks();
     }
 
@@ -4401,7 +4404,6 @@
         const ref = await addDoc(pubCol('messages'), docBody);
         const lbl = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video Clip' : kind === 'voice' ? 'Voice Note' : 'Document';
         notifyPeerMessage(targetId, ref.id, 'Sent a ' + lbl);
-        const _lblUnused = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video' : kind === 'voice' ? 'Voice note' : 'Document';
         toast(lbl + ' sent (E2EE)!', 'success');
       } catch (e) {
         toast('Upload failed (max ~520 KB on free Spark)', 'error');
@@ -4692,7 +4694,23 @@
         } catch (e) {}
         audioEl.muted = false;
         audioEl.volume = 1.0;
-        if (audioEl.srcObject) audioEl.play().catch(() => {});
+        if (audioEl.srcObject) {
+          audioEl.srcObject.getAudioTracks().forEach((t) => { t.enabled = true; });
+          const p = audioEl.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              const unlock = () => {
+                audioEl.muted = false;
+                audioEl.volume = 1.0;
+                audioEl.play().catch(() => {});
+                document.removeEventListener('pointerdown', unlock);
+                document.removeEventListener('click', unlock);
+              };
+              document.addEventListener('pointerdown', unlock, { once: true });
+              document.addEventListener('click', unlock, { once: true });
+            });
+          }
+        }
       }
       updateCallUI();
     }
@@ -4850,9 +4868,7 @@
       const ov = $('call-overlay');
       const minBar = $('call-minimized-bar');
       if (!ov) return;
-      const validCallStatuses = ['CALLING', 'RINGING', 'CONNECTED'];
-      const hasLiveCall = validCallStatuses.includes(c.status) && !!c.callId && !(state.terminalCallIds && state.terminalCallIds.has(c.callId));
-      const busyInCall = hasLiveCall || !!state.callStarting;
+      const busyInCall = (c.status !== 'IDLE') || !!state.callStarting;
       ['btn-chat-audio', 'btn-chat-video'].forEach((bid) => {
         const b = $(bid);
         if (b) {
@@ -4864,7 +4880,7 @@
         b.style.opacity = busyInCall ? '0.45' : '';
       });
 
-      if (!hasLiveCall) {
+      if (c.status === 'IDLE' || (c.callId && state.terminalCallIds && state.terminalCallIds.has(c.callId))) {
         if (c.status !== 'IDLE') {
           c.status = 'IDLE';
         }
@@ -4879,7 +4895,6 @@
       const targetId = c.isGroup ? c.groupId : c.remoteId;
       const cv = getContactView(targetId);
 
-      // Minimized vs Expanded Call Overlay (stays visible across all screens & chats until call ends on both devices)
       if (c.minimized) {
         ov.classList.add('hidden');
         ov.style.display = 'none';
@@ -4889,7 +4904,7 @@
           if ($('min-call-name')) $('min-call-name').textContent = cv.name;
           if ($('min-call-sub')) {
             const stLbl = c.status === 'CONNECTED'
-              ? fmtDur((Date.now() - (c.startTs || Date.now())) / 1000)
+              ? fmtDur((Date.now() - c.startTs) / 1000)
               : (c.status === 'CALLING' ? (c.calleeRinging ? 'Ringing...' : 'Calling...') : 'Incoming...');
             $('min-call-sub').textContent = stLbl;
           }
@@ -4931,18 +4946,15 @@
       }
       $('call-timer').classList.toggle('hidden', !isConn);
 
-      // Controls visibility
       $('ctrl-wrap-accept').classList.toggle('hidden', c.status !== 'RINGING');
       $('ctrl-wrap-switch').classList.toggle('hidden', !isConn);
       $('ctrl-wrap-flip').classList.toggle('hidden', !(isConn && c.isVideo));
 
-      // Mute button state
       $('btn-call-mute').classList.toggle('active', c.muted);
       $('icon-mic-on').classList.toggle('hidden', c.muted);
       $('icon-mic-off').classList.toggle('hidden', !c.muted);
       $('lbl-call-mute').textContent = c.muted ? 'Unmute' : 'Mute';
 
-      // Unified Audio Routing button (Speaker / Bluetooth / Headset / Earpiece)
       const route = c.audioRoute || (c.speakerOn ? 'speaker' : 'earpiece');
       $('btn-call-speaker').classList.toggle('active', route !== 'earpiece');
       $('icon-route-speaker').classList.toggle('hidden', route !== 'speaker');
@@ -4955,7 +4967,6 @@
         : route === 'speaker' ? 'Speaker'
         : 'Earpiece';
 
-      // Independent Camera Toggle (controls only local user's camera)
       $('btn-call-switch-mode').classList.toggle('active', c.isVideo);
       $('icon-to-video').classList.toggle('hidden', c.isVideo);
       $('icon-to-audio').classList.toggle('hidden', !c.isVideo);
@@ -5008,7 +5019,6 @@
         const pc = new RTCPeerConnection({ iceServers: getIceServers() });
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
 
-        // Default audio output is Earpiece (speakerOn: false) unless BT/Headset is connected
         state.call = {
           ...state.call,
           status: 'CALLING', callId, remoteId: targetId, isVideo: !!isVideo, remoteVideoOn: !!isVideo,
@@ -5041,7 +5051,6 @@
           ts: Date.now()
         });
 
-        // Wake locked phone immediately via Native Android FCM + Web Push
         sendWebPushToUsers([targetId], {
           title: isVideo ? 'Incoming Video Call' : 'Incoming Audio Call',
           body: `${state.myProfile.name} is calling you — tap to answer`,
@@ -5106,6 +5115,44 @@
       const cv = getContactView(callerFid);
       acquireCallKeepAlive(cv.name, state.call.isVideo);
       updateCallUI();
+
+      // Re-establish WebRTC audio & remote stream if recovering a connected call without active pc
+      if (!state.call.pc && c.offer && db && state.fbUser) {
+        (async () => {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+              video: state.call.isVideo ? { facingMode: 'user' } : false
+            });
+            stream.getAudioTracks().forEach((t) => { t.enabled = true; });
+            const pc = new RTCPeerConnection({ iceServers: getIceServers() });
+            stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+            state.call.pc = pc;
+            state.call.localStream = stream;
+            state.call.pendingIceCandidates = [];
+            if (state.call.isVideo && $('local-video')) $('local-video').srcObject = stream;
+            attachPcListeners(pc, c._docId, 'calleeCandidates');
+            state.call.unsubs.push(onSnapshot(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'calls', c._docId, 'callerCandidates'), (s) => {
+              s.docChanges().forEach((chg) => {
+                if (chg.type === 'added' && state.call.pc) {
+                  addRemoteIceCandidateSafely(state.call.pc, chg.doc.data());
+                }
+              });
+            }));
+            await pc.setRemoteDescription(new RTCSessionDescription(c.offer));
+            await flushPendingIceCandidates(pc);
+            if (!c.answer) {
+              const ans = await pc.createAnswer();
+              await pc.setLocalDescription(ans);
+              await updateDoc(pubDoc('calls', c._docId), { answer: { type: ans.type, sdp: ans.sdp } }).catch(() => {});
+            }
+            await applyAudioOutput(false);
+          } catch (e) {}
+        })();
+      } else {
+        applyAudioOutput(false);
+      }
+
       if (state.call.timerId) clearInterval(state.call.timerId);
       const activeCid = c._docId;
       state.call.timerId = setInterval(() => {
@@ -5152,11 +5199,15 @@
         pendingRenegSeq: 0,
         unsubs: []
       };
-      // Notify caller immediately that callee device has been reached and is now ringing
+      // Show incoming call UI & start ringtone immediately with zero blocking awaits
+      updateCallUI();
+      startRing(true);
+      listenToCallDoc(c._docId, false);
+
+      // Background signaling & profile enrichment
       if (db && state.fbUser && c._docId) {
         updateDoc(pubDoc('calls', c._docId), { calleeRinging: true }).catch(() => {});
       }
-      // Fetch caller's latest profile doc directly so avatar renders immediately on callee screen
       if (db && state.fbUser && callerFid && !state.profilesMap[callerFid]?.avatar) {
         getDoc(pubDoc('profiles', callerFid)).then((pSnap) => {
           if (pSnap && pSnap.exists()) {
@@ -5167,9 +5218,6 @@
         }).catch(() => {});
       }
       detectAudioRoute();
-      updateCallUI();
-      startRing(true);
-      listenToCallDoc(c._docId, false);
     }
 
     async function acceptIncomingCall() {
@@ -5237,7 +5285,6 @@
       }
     }
 
-    /* Independent Video Switching: toggles ONLY local user's camera without forcing peer's camera */
     async function toggleMyCallCamera(turnOn) {
       const c = state.call;
       if (c.isGroup) {
@@ -5335,6 +5382,15 @@
         const playPromise = remoteAudio.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(() => {
+            const resumeAudio = () => {
+              remoteAudio.muted = false;
+              remoteAudio.volume = 1.0;
+              remoteAudio.play().catch(() => {});
+              document.removeEventListener('pointerdown', resumeAudio);
+              document.removeEventListener('click', resumeAudio);
+            };
+            document.addEventListener('pointerdown', resumeAudio, { once: true });
+            document.addEventListener('click', resumeAudio, { once: true });
             setTimeout(() => {
               remoteAudio.muted = false;
               remoteAudio.play().catch(() => {});
@@ -6096,7 +6152,6 @@
       cleanupCall();
     }
 
-    /* Handles incoming call/chat from Web Push URL params OR Android Native Lock-Screen Notification Intent */
     async function handleIncomingIntentData(data) {
       if (!data || !db || !state.fbUser || !state.myProfile) return;
       const callId = String(data.callId || data.incomingCall || '').trim();
