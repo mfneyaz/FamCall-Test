@@ -46,6 +46,7 @@
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
+
     };
   </script>
 
@@ -3694,7 +3695,6 @@
             calleeClean === myId &&
             c.status === 'connected' &&
             !state.terminalCallIds.has(c._docId) &&
-            (now - (c.ts || 0) < 180000) &&
             state.call.status === 'IDLE'
           ) {
             if (c.answeredBySession && c.answeredBySession !== state.deviceSessionId && !c._notifiedOtherDevice) {
@@ -5116,7 +5116,6 @@
       acquireCallKeepAlive(cv.name, state.call.isVideo);
       updateCallUI();
 
-      // Re-establish WebRTC audio & remote stream if recovering a connected call without active pc
       if (!state.call.pc && c.offer && db && state.fbUser) {
         (async () => {
           try {
@@ -5199,12 +5198,10 @@
         pendingRenegSeq: 0,
         unsubs: []
       };
-      // Show incoming call UI & start ringtone immediately with zero blocking awaits
       updateCallUI();
       startRing(true);
       listenToCallDoc(c._docId, false);
 
-      // Background signaling & profile enrichment
       if (db && state.fbUser && c._docId) {
         updateDoc(pubDoc('calls', c._docId), { calleeRinging: true }).catch(() => {});
       }
