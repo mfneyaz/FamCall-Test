@@ -1737,7 +1737,7 @@
         <span id="badge-requests" class="nav-badge hidden">0</span>
       </button>
       <button type="button" class="nav-btn" data-tab="calls">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         <span>Calls</span>
       </button>
       <button type="button" class="nav-btn" data-tab="profile">
@@ -4895,12 +4895,14 @@
       const targetId = c.isGroup ? c.groupId : c.remoteId;
       const cv = getContactView(targetId);
 
+      // Force visibility synchronously for active/ringing/calling states
       if (c.minimized) {
         ov.classList.add('hidden');
         ov.style.display = 'none';
         if (minBar) {
           minBar.classList.remove('hidden');
           minBar.style.display = 'inline-flex';
+          minBar.style.zIndex = '900';
           if ($('min-call-name')) $('min-call-name').textContent = cv.name;
           if ($('min-call-sub')) {
             const stLbl = c.status === 'CONNECTED'
@@ -4909,11 +4911,11 @@
             $('min-call-sub').textContent = stLbl;
           }
         }
-        return;
       } else {
         if (minBar) { minBar.classList.add('hidden'); minBar.style.display = 'none'; }
         ov.classList.remove('hidden');
         ov.style.display = 'flex';
+        ov.style.zIndex = '850';
       }
 
       if (cv.isGroup && !cv.avatar) {
@@ -4945,6 +4947,9 @@
           : 'Connected';
       }
       $('call-timer').classList.toggle('hidden', !isConn);
+      if (isConn && $('call-timer')) {
+        $('call-timer').textContent = fmtDur((Date.now() - (c.startTs || Date.now())) / 1000);
+      }
 
       $('ctrl-wrap-accept').classList.toggle('hidden', c.status !== 'RINGING');
       $('ctrl-wrap-switch').classList.toggle('hidden', !isConn);
@@ -5112,9 +5117,10 @@
         startTs: c.ts || Date.now(),
         unsubs: []
       };
-      const cv = getContactView(callerFid);
-      acquireCallKeepAlive(cv.name, state.call.isVideo);
+      // Render active call UI immediately before any async work
       updateCallUI();
+      const cv = getContactView(callerFid);
+      acquireCallKeepAlive(cv.name, state.call.isVideo).catch(() => {});
 
       if (!state.call.pc && c.offer && db && state.fbUser) {
         (async () => {
@@ -5149,7 +5155,7 @@
           } catch (e) {}
         })();
       } else {
-        applyAudioOutput(false);
+        applyAudioOutput(false).catch(() => {});
       }
 
       if (state.call.timerId) clearInterval(state.call.timerId);
@@ -5537,16 +5543,18 @@
       c.status = 'CONNECTED';
       if (typeof c.minimized !== 'boolean') c.minimized = false;
       c.startTs = Date.now();
+      // Update call UI synchronously first so the active call screen/pill appears immediately
+      updateCallUI();
+
       const cv = getContactView(c.remoteId);
-      acquireCallKeepAlive(cv.name, c.isVideo);
+      acquireCallKeepAlive(cv.name, c.isVideo).catch(() => {});
       const ra = $('remote-audio');
       if (ra) {
         ra.muted = false;
         ra.volume = 1.0;
         if (ra.srcObject) ra.play().catch(() => {});
       }
-      applyAudioOutput();
-      updateCallUI();
+      applyAudioOutput(false).catch(() => {});
       if (c.timerId) clearInterval(c.timerId);
       c.timerId = setInterval(() => {
         if (state.call.status === 'IDLE' || state.call.callId !== activeCid || state.terminalCallIds?.has(activeCid)) {
