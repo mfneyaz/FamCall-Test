@@ -27,7 +27,7 @@
     };
 
     window.FAMCALL_SUPABASE_CONFIG = {
-     url:"https://jlrrgtaorinvctvuzntl.supabase.co",
+      url:"https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
       bucket: "famcall-media"
     };
@@ -2532,10 +2532,11 @@
       e2ee: { ready: false, privateKey: null, privateKeyJwk: null, sharedKeys: new Map(), pairKeys: new Map() },
       voice: { recorder: null, chunks: [], stream: null, startTs: 0, timerId: null },
       deviceSessionId: 'DEV-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36),
+      callStarting: false,
       call: {
         status: 'IDLE', callId: null, remoteId: null, isGroup: false, groupId: null,
         isVideo: false, remoteVideoOn: false, isCaller: false, calleeRinging: false, minimized: false,
-        pc: null, meshPeers: {}, handledGroupSignals: new Set(),
+        answerProcessed: false, pc: null, meshPeers: {}, handledGroupSignals: new Set(),
         localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece', bluetoothAvailable: false,
         camOff: false, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0,
         startTs: 0, timerId: null, ringTimeoutId: null, wakeLock: null, keepAliveCtx: null, unsubs: []
@@ -3644,6 +3645,7 @@
       }));
 
       // 7. Calls & Incoming Ringing (1-to-1 + Group Mesh Calls, 65s ring window)
+      state.terminalCallIds = state.terminalCallIds || new Set();
       let directCallHist = [];
       let groupCallHist = [];
       const mergeAndRenderCalls = () => {
@@ -3660,12 +3662,14 @@
           const c = { ...d.data(), _docId: d.id };
           if (cleanId(c.callerId) !== myId && cleanId(c.calleeId) !== myId) return;
           hist.push(c);
+          const isTerm = ['ended', 'declined', 'missed', 'cancelled'].includes(c.status);
+          if (isTerm) state.terminalCallIds.add(c._docId);
           const activeCall = state.call;
           const matchesActiveCall = activeCall && activeCall.status !== 'IDLE' && (
             (activeCall.callId && activeCall.callId === c._docId) ||
             (!activeCall.isGroup && activeCall.remoteId && makePairId(activeCall.remoteId, myId) === makePairId(c.callerId, c.calleeId) && (c.ts || 0) >= (activeCall.startTs || 0) - 70000)
           );
-          if (matchesActiveCall && ['ended', 'declined', 'missed', 'cancelled'].includes(c.status)) {
+          if (matchesActiveCall && isTerm) {
             toast('Call ' + c.status, 'info');
             cleanupCall();
           } else if (
@@ -4830,6 +4834,18 @@
       const ov = $('call-overlay');
       const minBar = $('call-minimized-bar');
       if (!ov) return;
+      const busyInCall = (c.status !== 'IDLE') || !!state.callStarting;
+      ['btn-chat-audio', 'btn-chat-video'].forEach((bid) => {
+        const b = $(bid);
+        if (b) {
+          b.style.opacity = busyInCall ? '0.45' : '';
+          b.title = busyInCall ? 'End current call first' : (bid === 'btn-chat-audio' ? 'Audio Call' : 'Video Call');
+        }
+      });
+      document.querySelectorAll('[data-callback-id]').forEach((b) => {
+        b.style.opacity = busyInCall ? '0.45' : '';
+      });
+
       if (c.status === 'IDLE') {
         ov.classList.add('hidden');
         ov.classList.remove('video-connected');
@@ -4922,10 +4938,20 @@
     }
 
     async function startCall(peerId, isVideo = false) {
-      if (state.call.status !== 'IDLE') { toast('Already in a call', 'info'); return; }
-      if (!(await waitForFirebase()) || !state.myProfile) return;
+      if (state.call.status !== 'IDLE' || state.callStarting) {
+        toast('End your active call first before starting another call', 'error');
+        return;
+      }
+      state.callStarting = true;
+      updateCallUI();
+      if (!(await waitForFirebase()) || !state.myProfile) {
+        state.callStarting = false;
+        updateCallUI();
+        return;
+      }
       const targetId = cleanId(peerId);
       if (isGroupId(targetId)) {
+        state.callStarting = false;
         return await startGroupMeshCall(targetId, isVideo);
       }
       try {
@@ -4947,6 +4973,7 @@
           localStream: stream, muted: false, speakerOn: false, audioRoute: 'earpiece', facingMode: 'user',
           lastRenegSeq: 0, pendingRenegSeq: 0, unsubs: []
         };
+        state.callStarting = false;
         if (isVideo) $('local-video').srcObject = stream;
         await applyAudioOutput(false);
         updateCallUI();
@@ -4989,6 +5016,7 @@
           if (state.call.status === 'CALLING') endCall('missed');
         }, 60000);
       } catch (e) {
+        state.callStarting = false;
         console.error('Start call error:', e);
         toast('Camera/Microphone permission denied', 'error');
         cleanupCall();
@@ -5090,13 +5118,19 @@
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
 
+        if (state.call.callId !== c.callId || state.terminalCallIds?.has(c.callId)) {
+          cleanupCall();
+          return;
+        }
         await updateDoc(pubDoc('calls', c.callId), {
           status: 'connected',
           answeredBySession: state.deviceSessionId,
           calleeVideoOn: !!c.isVideo,
           answer: { type: answer.type, sdp: answer.sdp }
         });
-        markCallConnected();
+        if (state.call.callId === c.callId && !state.terminalCallIds?.has(c.callId)) {
+          markCallConnected();
+        }
       } catch (e) {
         console.error('Accept call error:', e);
         toast('Could not accept call — check mic/camera permission', 'error');
@@ -5300,7 +5334,8 @@
           state.call.remoteVideoOn = peerVidFlag;
           updateCallUI();
         }
-        if (isCaller && data.answer && state.call.pc && !state.call.pc.currentRemoteDescription) {
+        if (isCaller && data.answer && state.call.pc && !state.call.answerProcessed && state.call.callId === callId) {
+          state.call.answerProcessed = true;
           stopRing();
           state.call.unsubs.push(onSnapshot(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'calls', callId, 'calleeCandidates'), (s) => {
             s.docChanges().forEach((chg) => {
@@ -5311,7 +5346,9 @@
           }));
           await state.call.pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
           await flushPendingIceCandidates(state.call.pc);
-          markCallConnected();
+          if (state.call.callId === callId && !state.terminalCallIds?.has(callId)) {
+            markCallConnected();
+          }
         }
         if (data.reneg && state.call.status === 'CONNECTED') {
           await handleCallRenegotiation(data.reneg);
@@ -5345,6 +5382,11 @@
 
     function markCallConnected() {
       const c = state.call;
+      if (!c.callId || state.terminalCallIds?.has(c.callId)) {
+        cleanupCall();
+        return;
+      }
+      const activeCid = c.callId;
       if (c.ringTimeoutId) { clearTimeout(c.ringTimeoutId); c.ringTimeoutId = null; }
       c.status = 'CONNECTED';
       c.startTs = Date.now();
@@ -5360,7 +5402,12 @@
       updateCallUI();
       if (c.timerId) clearInterval(c.timerId);
       c.timerId = setInterval(() => {
-        const durStr = fmtDur((Date.now() - c.startTs) / 1000);
+        if (state.call.status === 'IDLE' || state.call.callId !== activeCid || state.terminalCallIds?.has(activeCid)) {
+          clearInterval(c.timerId);
+          if (state.call.status !== 'IDLE' && state.call.callId === activeCid) cleanupCall();
+          return;
+        }
+        const durStr = fmtDur((Date.now() - state.call.startTs) / 1000);
         $('call-timer').textContent = durStr;
         if (state.call.minimized && $('min-call-sub')) {
           $('min-call-sub').textContent = durStr;
@@ -5396,6 +5443,10 @@
       const rid = c.remoteId;
       const myId = state.myProfile?.id || '';
       const st = finalStatus || (c.status === 'RINGING' ? 'declined' : c.status === 'CALLING' ? 'cancelled' : 'ended');
+      if (cid) {
+        state.terminalCallIds = state.terminalCallIds || new Set();
+        state.terminalCallIds.add(cid);
+      }
 
       // Stop ringtone & local media tracks immediately for instant UX
       stopRing();
@@ -5455,9 +5506,11 @@
         mb.style.bottom = '';
       }
       $('remote-audio').srcObject = null;
+      state.callStarting = false;
       state.call = {
         status: 'IDLE', callId: null, remoteId: null, isGroup: false, groupId: null,
         isVideo: false, remoteVideoOn: false, isCaller: false, calleeRinging: false, minimized: false,
+        answerProcessed: false,
         userLockedRoute: null, pc: null, meshPeers: {}, handledGroupSignals: new Set(),
         localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece', bluetoothAvailable: false,
         camOff: false, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0,
@@ -5707,13 +5760,21 @@
     }
 
     async function startGroupMeshCall(groupId, isVideo = false) {
+      if (state.call.status !== 'IDLE' || state.callStarting) {
+        toast('End your active call first before starting another call', 'error');
+        return;
+      }
       const gid = cleanId(groupId);
       const grp = state.groupsMap[gid];
       if (!grp || !state.myProfile) return;
+      state.callStarting = true;
+      updateCallUI();
       const myId = state.myProfile.id;
       const members = Array.from(new Set((grp.members || []).map(cleanId)));
       const invitees = members.filter((m) => m !== myId);
       if (!invitees.length) {
+        state.callStarting = false;
+        updateCallUI();
         toast('Add at least one member to the group first', 'error');
         return;
       }
@@ -5744,6 +5805,7 @@
           startTs: Date.now(),
           unsubs: []
         };
+        state.callStarting = false;
         if (isVideo) $('local-video').srcObject = stream;
         await applyAudioOutput(false);
         acquireCallKeepAlive(grp.name || gid, isVideo);
@@ -5787,6 +5849,7 @@
           }
         }, 60000);
       } catch (e) {
+        state.callStarting = false;
         console.error('Group call error:', e);
         toast('Camera/Microphone permission denied', 'error');
         cleanupCall();
@@ -5957,6 +6020,15 @@
       }
 
       if (callId) {
+        if (data.type === 'cancel_call' || action === 'ended' || action === 'cancelled') {
+          state.terminalCallIds = state.terminalCallIds || new Set();
+          state.terminalCallIds.add(callId);
+          if (state.call && state.call.status !== 'IDLE' && state.call.callId === callId) {
+            toast('Call ended', 'info');
+            cleanupCall();
+          }
+          return;
+        }
         if (action === 'reject') {
           await updateDoc(pubDoc('calls', callId), { status: 'declined' }).catch(() => {});
           return;
