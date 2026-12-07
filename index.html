@@ -2760,7 +2760,6 @@
       return headers;
     }
 
-    /* Native Android FCM + Web Push Helpers */
     function urlBase64ToUint8Array(base64String) {
       const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
       const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -5117,7 +5116,6 @@
         startTs: c.ts || Date.now(),
         unsubs: []
       };
-      // Render active call UI immediately before any async work
       updateCallUI();
       const cv = getContactView(callerFid);
       acquireCallKeepAlive(cv.name, state.call.isVideo).catch(() => {});
@@ -5543,7 +5541,6 @@
       c.status = 'CONNECTED';
       if (typeof c.minimized !== 'boolean') c.minimized = false;
       c.startTs = Date.now();
-      // Update call UI synchronously first so the active call screen/pill appears immediately
       updateCallUI();
 
       const cv = getContactView(c.remoteId);
