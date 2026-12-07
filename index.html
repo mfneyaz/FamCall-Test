@@ -37,6 +37,7 @@
       serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
+
     };
 
     // NATIVE WEB PUSH (SUPABASE EDGE FUNCTION "send-push" + sw.js):
@@ -3661,6 +3662,14 @@
           if (cleanId(c.callerId) !== myId && cleanId(c.calleeId) !== myId) return;
           hist.push(c);
           if (
+            state.call &&
+            state.call.status !== 'IDLE' &&
+            state.call.callId === c._docId &&
+            ['ended', 'declined', 'missed', 'cancelled'].includes(c.status)
+          ) {
+            toast('Call ' + c.status, 'info');
+            cleanupCall();
+          } else if (
             cleanId(c.calleeId) === myId &&
             c.status === 'ringing' &&
             (now - (c.ts || 0) < 65000) &&
@@ -5389,7 +5398,7 @@
       const myId = state.myProfile?.id || '';
       const st = finalStatus || (c.status === 'RINGING' ? 'declined' : c.status === 'CALLING' ? 'cancelled' : 'ended');
 
-      // Stop ringtone & local media tracks immediately for instant UX, while keeping callId until Firestore confirms
+      // Stop ringtone & local media tracks immediately for instant UX
       stopRing();
       dismissIncomingCallBanner(cid);
       if (c.localStream) {
@@ -5399,18 +5408,16 @@
         try { c.pc.close(); } catch (e) {}
       }
 
+      // Send cancel_call push immediately in parallel with Firestore status write so peer disconnects fast
+      const pushPromise = (cid && rid && ['cancelled', 'missed', 'ended', 'declined'].includes(st))
+        ? sendWebPushToUsers([rid], { type: 'cancel_call', callId: cid, urgent: true })
+        : Promise.resolve();
+
       if (cid) {
         await writeTerminalCallStatus(cid, st, myId);
       }
+      await pushPromise;
       cleanupCall();
-
-      if (cid && rid && ['cancelled', 'missed', 'ended', 'declined'].includes(st)) {
-        sendWebPushToUsers([rid], {
-          type: 'cancel_call',
-          callId: cid,
-          urgent: true
-        });
-      }
     }
 
     function cleanupCall() {
