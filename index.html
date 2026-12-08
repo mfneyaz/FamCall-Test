@@ -30,8 +30,8 @@
     window.FAMCALL_SUPABASE_CONFIG = {
       url:"https://jlrrgtaorinvctvuzntl.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpscnJndGFvcmludmN0dnV6bnRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTUxMTIsImV4cCI6MjExMTQzMTExMn0.0b92U86BcRIOclOnJRuhovo4NqqB_IJMG9jwM5YHvEI",
-      bucket: "famcall-media"
 
+      bucket: "famcall-media"
     };
 
     // OPTIONAL — FOR BOUND RECOVERY EMAIL 6-DIGIT OTP (FREE AT EMAILJS.COM):
@@ -39,14 +39,12 @@
       serviceId: "service_60hkgti",
       templateId: "template_0ji7lir",
       publicKey: "2IZJ5ud9HApmgUNdY"
-
     };
 
     // NATIVE WEB PUSH (SUPABASE EDGE FUNCTION "send-push" + sw.js):
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
-
     };
   </script>
 
@@ -4570,35 +4568,48 @@
     }
 
     /* ---------- 11. WEBRTC AUDIO & VIDEO CALLING + UNIFIED ROUTING & INDEPENDENT VIDEO ---------- */
-    function getIceServers() {
-      const servers = [
+    let cachedDynamicIce = { ts: 0, servers: [] };
+
+    async function fetchDynamicIceServers() {
+      const baseStun = [
+        { urls: 'stun:stun.cloudflare.com:3478' },
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:stun.relay.metered.ca:80' },
-        {
-          urls: 'turn:global.relay.metered.ca:80',
-          username: 'e8dd65b92f62d3e36cadb807',
-          credential: 'uWdWNmkhvyqTWZpL'
-        },
-        {
-          urls: 'turn:global.relay.metered.ca:80?transport=tcp',
-          username: 'e8dd65b92f62d3e36cadb807',
-          credential: 'uWdWNmkhvyqTWZpL'
-        },
-        {
-          urls: 'turn:global.relay.metered.ca:443?transport=tcp',
-          username: 'e8dd65b92f62d3e36cadb807',
-          credential: 'uWdWNmkhvyqTWZpL'
-        }
+        { urls: 'stun:stun2.l.google.com:19302' }
       ];
+
+      if (cachedDynamicIce.servers.length && (Date.now() - cachedDynamicIce.ts < 12 * 3600 * 1000)) {
+        return [...baseStun, ...cachedDynamicIce.servers];
+      }
+
+      if (isSupabaseConfigured()) {
+        try {
+          const { url } = getSupabaseConfig();
+          const res = await fetch(`${url}/functions/v1/get-turn`, {
+            method: 'POST',
+            headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
+            body: '{}'
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const cfServers = Array.isArray(data.iceServers)
+              ? data.iceServers
+              : (data.iceServers ? [data.iceServers] : []);
+            if (cfServers.length) {
+              cachedDynamicIce = { ts: Date.now(), servers: cfServers };
+              return [...baseStun, ...cfServers];
+            }
+          }
+        } catch (e) {}
+      }
+
       if (state.customTurn && state.customTurn.url) {
         const t = { urls: state.customTurn.url };
         if (state.customTurn.username) t.username = state.customTurn.username;
         if (state.customTurn.credential) t.credential = state.customTurn.credential;
-        servers.unshift(t);
+        return [...baseStun, t];
       }
-      return servers;
+      return baseStun;
     }
 
     function classifyAudioDevice(label) {
@@ -5033,7 +5044,7 @@
         });
         stream.getAudioTracks().forEach((t) => { t.enabled = true; });
         const callId = makePairId(state.myProfile.id, targetId) + '_' + Date.now();
-        const pc = new RTCPeerConnection({ iceServers: getIceServers() });
+        const pc = new RTCPeerConnection({ iceServers: await fetchDynamicIceServers() });
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
 
         // Default audio output is Earpiece (speakerOn: false) unless BT/Headset is connected
@@ -5178,7 +5189,7 @@
           video: c.isVideo ? { facingMode: 'user' } : false
         });
         stream.getAudioTracks().forEach((t) => { t.enabled = true; });
-        const pc = new RTCPeerConnection({ iceServers: getIceServers() });
+        const pc = new RTCPeerConnection({ iceServers: await fetchDynamicIceServers() });
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
         c.pc = pc;
         c.pendingIceCandidates = [];
@@ -5671,12 +5682,12 @@
       updateCallUI();
     }
 
-    function getOrCreateMeshPeer(callId, peerId) {
+    async function getOrCreateMeshPeer(callId, peerId) {
       const c = state.call;
       const pid = cleanId(peerId);
       if (c.meshPeers[pid]) return c.meshPeers[pid];
 
-      const pc = new RTCPeerConnection({ iceServers: getIceServers() });
+      const pc = new RTCPeerConnection({ iceServers: await fetchDynamicIceServers() });
       if (c.localStream) {
         c.localStream.getTracks().forEach((t) => pc.addTrack(t, c.localStream));
       }
@@ -5729,7 +5740,7 @@
     async function sendMeshOfferToPeer(callId, peerId) {
       if (!state.myProfile || !db || !state.fbUser) return;
       const pid = cleanId(peerId);
-      const mp = getOrCreateMeshPeer(callId, pid);
+      const mp = await getOrCreateMeshPeer(callId, pid);
       if (mp.pc.signalingState !== 'stable') return;
       const offer = await mp.pc.createOffer();
       await mp.pc.setLocalDescription(offer);
@@ -5753,7 +5764,7 @@
       const fromId = cleanId(sig.fromId);
       if (!fromId || fromId === myId) return;
 
-      const mp = getOrCreateMeshPeer(callId, fromId);
+      const mp = await getOrCreateMeshPeer(callId, fromId);
       try {
         if (sig.type === 'offer' && sig.sdp) {
           if (mp.pc.signalingState !== 'stable') {
