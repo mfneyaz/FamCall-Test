@@ -110,6 +110,28 @@
 
     .hidden { display: none !important; }
 
+    /* Dark Neon Glassmorphism Scrollbar */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.38) rgba(4, 8, 20, 0.72);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(4, 8, 20, 0.72);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.52), rgba(14, 116, 144, 0.65));
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.78), rgba(56, 189, 248, 0.85));
+    }
+
     /* Spatial Glass Surfaces */
     .glass {
       background: var(--surface-glass);
@@ -1379,9 +1401,9 @@
 
   <!-- Hidden File Pickers -->
   <input id="photo-picker" type="file" accept="image/*" class="hidden" />
-  <input id="chat-photo-picker" type="file" accept="image/*" class="hidden" />
-  <input id="chat-video-picker" type="file" accept="video/*" class="hidden" />
-  <input id="chat-doc-picker" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.csv,application/*" class="hidden" />
+  <input id="chat-photo-picker" type="file" accept="image/*" multiple class="hidden" />
+  <input id="chat-video-picker" type="file" accept="video/*" multiple class="hidden" />
+  <input id="chat-doc-picker" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.csv,application/*" multiple class="hidden" />
 
   <!-- ==================== 1. AUTH SCREEN (SIGN IN / CREATE PROFILE) ==================== -->
   <section id="auth-screen" class="overlay-screen">
@@ -4341,6 +4363,7 @@
             type: 'msg',
             urgent: false,
             msgId: msgDocId,
+            projectId: (window.FAMCALL_FIREBASE_CONFIG?.projectId || ''),
             tag: 'chat-' + tid,
             peerId: tid,
             url: location.pathname + '?chat=' + encodeURIComponent(tid)
@@ -4354,6 +4377,7 @@
         type: 'msg',
         urgent: false,
         msgId: msgDocId,
+        projectId: (window.FAMCALL_FIREBASE_CONFIG?.projectId || ''),
         tag: 'chat-' + state.myProfile.id,
         peerId: state.myProfile.id,
         url: location.pathname + '?chat=' + encodeURIComponent(state.myProfile.id)
@@ -4696,6 +4720,14 @@
 
     async function applyAudioOutput(userTriggered = false) {
       const c = state.call;
+      if (!userTriggered && !c.userLockedRoute) {
+        await detectAudioRoute();
+        const autoRoute = c.bluetoothAvailable
+          ? 'bluetooth'
+          : (c.audioRoute === 'headset' ? 'headset' : (c.speakerOn ? 'speaker' : 'earpiece'));
+        await setExplicitAudioRoute(autoRoute, false);
+        return;
+      }
       const desired = c.userLockedRoute || c.audioRoute || (c.speakerOn ? 'speaker' : 'earpiece');
       await setExplicitAudioRoute(desired, userTriggered);
     }
@@ -7387,39 +7419,51 @@
       on('btn-attach-doc', 'click', () => { $('attach-tray').classList.add('hidden'); $('chat-doc-picker').value = ''; $('chat-doc-picker').click(); });
 
       on('chat-photo-picker', 'change', async (e) => {
-        const f = e.target.files?.[0];
-        if (!f || !state.activeChatId) return;
-        if (isSupabaseConfigured()) {
-          const dataUrl = await compressImageFile(f, 1440, 0.84);
-          const blob = await (await fetch(dataUrl)).blob();
-          await sendCloudEncryptedMedia(state.activeChatId, 'photo', blob, { name: f.name || 'photo.jpg', mime: 'image/jpeg', size: blob.size });
-        } else {
-          const dataUrl = await compressImageFile(f, 960, 0.72);
-          await sendSparkMedia(state.activeChatId, 'photo', dataUrl, { name: f.name || 'photo.jpg', mime: 'image/jpeg', size: Math.round(dataUrl.length * 0.75) });
+        const files = Array.from(e.target.files || []);
+        const targetId = state.activeChatId;
+        if (!files.length || !targetId) return;
+        if (files.length > 1) toast(`Sending ${files.length} photos...`, 'info');
+        for (const f of files) {
+          if (isSupabaseConfigured()) {
+            const dataUrl = await compressImageFile(f, 1440, 0.84);
+            const blob = await (await fetch(dataUrl)).blob();
+            await sendCloudEncryptedMedia(targetId, 'photo', blob, { name: f.name || 'photo.jpg', mime: 'image/jpeg', size: blob.size });
+          } else {
+            const dataUrl = await compressImageFile(f, 960, 0.72);
+            await sendSparkMedia(targetId, 'photo', dataUrl, { name: f.name || 'photo.jpg', mime: 'image/jpeg', size: Math.round(dataUrl.length * 0.75) });
+          }
         }
       });
 
       on('chat-video-picker', 'change', async (e) => {
-        const f = e.target.files?.[0];
-        if (!f || !state.activeChatId) return;
-        if (isSupabaseConfigured()) {
-          await sendCloudEncryptedMedia(state.activeChatId, 'video', f, { name: f.name || 'clip.mp4', mime: f.type || 'video/mp4', size: f.size });
-        } else {
-          if (f.size > 520 * 1024) { toast('Video clip must be under 520 KB on free Spark E2EE', 'error'); return; }
-          const dataUrl = await readFileAsDataUrl(f);
-          await sendSparkMedia(state.activeChatId, 'video', dataUrl, { name: f.name || 'clip.mp4', mime: f.type || 'video/mp4', size: f.size });
+        const files = Array.from(e.target.files || []);
+        const targetId = state.activeChatId;
+        if (!files.length || !targetId) return;
+        if (files.length > 1) toast(`Sending ${files.length} videos...`, 'info');
+        for (const f of files) {
+          if (isSupabaseConfigured()) {
+            await sendCloudEncryptedMedia(targetId, 'video', f, { name: f.name || 'clip.mp4', mime: f.type || 'video/mp4', size: f.size });
+          } else {
+            if (f.size > 520 * 1024) { toast(`${f.name}: must be under 520 KB on free Spark E2EE`, 'error'); continue; }
+            const dataUrl = await readFileAsDataUrl(f);
+            await sendSparkMedia(targetId, 'video', dataUrl, { name: f.name || 'clip.mp4', mime: f.type || 'video/mp4', size: f.size });
+          }
         }
       });
 
       on('chat-doc-picker', 'change', async (e) => {
-        const f = e.target.files?.[0];
-        if (!f || !state.activeChatId) return;
-        if (isSupabaseConfigured()) {
-          await sendCloudEncryptedMedia(state.activeChatId, 'doc', f, { name: f.name, mime: f.type, size: f.size });
-        } else {
-          if (f.size > 520 * 1024) { toast('Document must be under 520 KB on free Spark E2EE', 'error'); return; }
-          const dataUrl = await readFileAsDataUrl(f);
-          await sendSparkMedia(state.activeChatId, 'doc', dataUrl, { name: f.name, mime: f.type, size: f.size });
+        const files = Array.from(e.target.files || []);
+        const targetId = state.activeChatId;
+        if (!files.length || !targetId) return;
+        if (files.length > 1) toast(`Sending ${files.length} files...`, 'info');
+        for (const f of files) {
+          if (isSupabaseConfigured()) {
+            await sendCloudEncryptedMedia(targetId, 'doc', f, { name: f.name, mime: f.type, size: f.size });
+          } else {
+            if (f.size > 520 * 1024) { toast(`${f.name}: must be under 520 KB on free Spark E2EE`, 'error'); continue; }
+            const dataUrl = await readFileAsDataUrl(f);
+            await sendSparkMedia(targetId, 'doc', dataUrl, { name: f.name, mime: f.type, size: f.size });
+          }
         }
       });
 
