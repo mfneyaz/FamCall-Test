@@ -45,6 +45,7 @@
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
+
     };
   </script>
 
@@ -140,8 +141,8 @@
 
     .glass-strong {
       background: var(--surface-strong);
-      backdrop-filter: blur(14px) saturate(135%);
-      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border: 1px solid rgba(56, 189, 248, 0.24);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 32px rgba(0, 0, 0, 0.52);
     }
@@ -1100,6 +1101,42 @@
       border-color: #7dd3fc;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.78), 0 0 22px rgba(56, 189, 248, 0.55);
     }
+    /* Feature 5: Swapped Local/Remote Video Frames */
+    #call-overlay.video-swapped #local-video {
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      z-index: 1 !important;
+      cursor: pointer !important;
+    }
+    #call-overlay.video-swapped #remote-video {
+      top: calc(18px + var(--safe-top));
+      right: 14px;
+      left: auto;
+      bottom: auto;
+      width: 100px;
+      height: 140px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(56, 189, 248, 0.68);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.68), 0 0 14px rgba(56, 189, 248, 0.22);
+      z-index: 8;
+      cursor: pointer;
+    }
+    .call-date-sep {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #7dd3fc;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 10px 2px;
+      margin-top: 4px;
+    }
     .call-hud-layer {
       position: relative;
       z-index: 5;
@@ -1515,14 +1552,14 @@
       <div style="display:flex;align-items:center;gap:10px;min-width:0;">
         <div id="header-brand-icon" style="width:36px;height:36px;flex-shrink:0;"></div>
         <div style="min-width:0;">
-          <div style="display:flex;align-items:center;gap:7px;">
-            <span style="font-size:15px;font-weight:900;white-space:nowrap;">FamCall HUD</span>
-            <button id="status-pill" type="button" class="status-pill connecting" title="Connection status">
-              <span class="status-dot"></span>
+          <div style="font-size:15px;font-weight:900;white-space:nowrap;">FamCall HUD</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+            <span id="header-my-id" class="mono" style="font-size:11px;color:#38bdf8;">FAM-0000</span>
+            <button id="status-pill" type="button" class="status-pill connecting" style="padding:1px 7px;font-size:11px;gap:4px;" title="Connection status">
+              <span class="status-dot" style="width:6px;height:6px;"></span>
               <span id="status-pill-text">Connecting...</span>
             </button>
           </div>
-          <div id="header-my-id" class="mono" style="font-size:11px;color:#38bdf8;margin-top:1px;">FAM-0000</div>
         </div>
       </div>
 
@@ -1798,7 +1835,7 @@
       <div id="chat-menu-dropdown" class="glass-strong chat-menu-dropdown hidden">
         <button id="menu-edit-contact" type="button" class="chat-menu-item">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          <span>Edit Contact</span>
+          <span>View Contact</span>
         </button>
         <button id="menu-select-msgs" type="button" class="chat-menu-item">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -2019,20 +2056,36 @@
     </div>
   </div>
 
+  <!-- Feature 2: Delete for Me / Delete for Everyone Modal -->
+  <div id="delete-mode-modal" class="modal-backdrop hidden" style="z-index:790;">
+    <div class="glass-strong modal-card" style="width:min(100%, 360px);">
+      <div id="del-mode-title" style="font-size:16px;font-weight:800;">Delete Messages?</div>
+      <div id="del-mode-body" style="font-size:12.5px;color:#cbd5e1;line-height:1.5;"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button id="btn-del-everyone" type="button" class="btn btn-danger" style="width:100%;">Delete for Everyone</button>
+        <button id="btn-del-me" type="button" class="btn btn-cyan" style="width:100%;">Delete for Me</button>
+        <button id="btn-del-cancel" type="button" class="btn btn-ghost" style="width:100%;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <div id="edit-contact-modal" class="modal-backdrop hidden">
     <div class="glass-strong modal-card">
-      <div style="font-size:16px;font-weight:800;">Edit Family Contact</div>
+      <div style="font-size:16px;font-weight:800;">View Family Contact</div>
       <div style="display:flex;align-items:center;gap:12px;">
-        <div id="edit-contact-avatar" class="avatar" style="width:52px;height:52px;">FC</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btn-edit-contact-photo" type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:12px;">Change Photo</button>
-          <button id="btn-edit-contact-photo-remove" type="button" class="btn btn-danger" style="padding:7px 10px;font-size:12px;">Remove</button>
+        <div id="edit-contact-avatar" class="avatar" style="width:56px;height:56px;font-size:18px;">FC</div>
+        <div style="flex:1;min-width:0;">
+          <div id="view-contact-actual-name" style="font-size:14.5px;font-weight:800;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Actual Name</div>
+          <div id="view-contact-actual-id" class="mono" style="font-size:11.5px;color:#64748b;margin-top:2px;">FAM-0000</div>
         </div>
       </div>
-      <input id="input-contact-nickname" type="text" class="field" placeholder="Custom nickname" />
+      <div>
+        <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">NICKNAME (OPTIONAL)</label>
+        <input id="input-contact-nickname" type="text" class="field" placeholder="Add custom nickname..." />
+      </div>
       <div style="display:flex;gap:10px;justify-content:flex-end;">
-        <button id="btn-edit-contact-cancel" type="button" class="btn btn-ghost">Cancel</button>
-        <button id="btn-edit-contact-save" type="button" class="btn btn-cyan">Save</button>
+        <button id="btn-edit-contact-cancel" type="button" class="btn btn-ghost">Close</button>
+        <button id="btn-edit-contact-save" type="button" class="btn btn-cyan">Save Nickname</button>
       </div>
     </div>
   </div>
@@ -2070,9 +2123,23 @@
         <div style="font-size:16px;font-weight:800;">Group Info &amp; Members</div>
         <span id="group-info-id" class="mono" style="font-size:11px;color:#38bdf8;">GRP-0000</span>
       </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div id="group-info-avatar" class="avatar" style="width:52px;height:52px;">GP</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-group-photo-change" type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:11.5px;">Change Photo</button>
+          <button id="btn-group-photo-remove" type="button" class="btn btn-danger hidden" style="padding:7px 10px;font-size:11.5px;">Remove</button>
+        </div>
+      </div>
       <div style="display:flex;gap:8px;">
         <input id="input-edit-group-name" type="text" class="field" placeholder="Group name" />
         <button id="btn-save-group-name" type="button" class="btn btn-cyan" style="flex-shrink:0;">Rename</button>
+      </div>
+      <div>
+        <label style="font-size:10.5px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">YOUR NICKNAME IN THIS GROUP</label>
+        <div style="display:flex;gap:8px;">
+          <input id="input-group-my-nick" type="text" class="field" placeholder="Display name for this group..." />
+          <button id="btn-save-group-my-nick" type="button" class="btn btn-ghost" style="flex-shrink:0;">Save</button>
+        </div>
       </div>
       <div style="font-size:11px;font-weight:700;color:#94a3b8;">MEMBERS (<span id="group-info-member-count">0</span>)</div>
       <div id="group-info-members-list" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
@@ -2589,10 +2656,11 @@
       if (typeof renderPushUI === 'function') renderPushUI();
     };
 
-    setInterval(() => {
+    const _fcmSyncInterval = setInterval(() => {
       const tok = window.__NATIVE_FCM_TOKEN__ || localStorage.getItem(LS_FCM_TOKEN_KEY) || '';
       if (tok && typeof state !== 'undefined' && state.myProfile && state.myProfile.id && db && state.fbUser && !window.__FCM_SYNCED__) {
         window.__FCM_SYNCED__ = true;
+        clearInterval(_fcmSyncInterval);
         window.syncNativeFcmToken(tok);
       }
     }, 3000);
@@ -2974,7 +3042,19 @@
       } catch (e) {}
     }
 
-    async function uploadEncryptedBlobToSupabase(peerId, arrayBuffer) {
+    async function getR2SignedUrl(action, key) {
+      const { url } = getSupabaseConfig();
+      const res = await fetch(`${url}/functions/v1/r2-sign`, {
+        method: 'POST',
+        headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ action, key })
+      });
+      if (!res.ok) return null;
+      const data = await res.json().catch(() => null);
+      return data && data.url ? data.url : null;
+    }
+
+    async function uploadEncryptedBlobToCloud(peerId, arrayBuffer) {
       const { url, bucket } = getSupabaseConfig();
       const aes = await getPairAesKey(peerId);
       if (!aes) throw new Error('Encryption key unavailable');
@@ -2982,6 +3062,23 @@
       const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, arrayBuffer);
       const pairId = makePairId(state.myProfile.id, peerId);
       const path = `${pairId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.enc`;
+
+      // Prefer Cloudflare R2 (100 MB E2EE + 30-day auto-cleanup) via r2-sign Edge Function
+      try {
+        const signedPut = await getR2SignedUrl('put', path);
+        if (signedPut) {
+          const r2Res = await fetch(signedPut, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/octet-stream' },
+            body: cipherBuf
+          });
+          if (r2Res.ok) {
+            return { path, iv: b64Enc(iv), storage: 'r2' };
+          }
+        }
+      } catch (e) {}
+
+      // Fallback to Supabase Storage if r2-sign is not deployed yet
       const res = await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${path}`, {
         method: 'POST',
         headers: getSupabaseHeaders({ 'Content-Type': 'application/octet-stream' }),
@@ -2997,18 +3094,26 @@
         }
         throw new Error(`HTTP ${res.status}${detail ? ': ' + detail : ''}`);
       }
-      return { path, iv: b64Enc(iv) };
+      return { path, iv: b64Enc(iv), storage: 'supabase' };
     }
-    async function downloadAndDecryptSupabaseMedia(peerId, mediaPath, mediaIv, mediaMime) {
+
+    async function downloadAndDecryptCloudMedia(peerId, mediaPath, mediaIv, mediaMime, mediaStorage = 'supabase') {
       if (state.mediaBlobUrlCache.has(mediaPath)) return state.mediaBlobUrlCache.get(mediaPath);
       if (state.mediaFetchInFlight.has(mediaPath)) return state.mediaFetchInFlight.get(mediaPath);
 
       const job = (async () => {
-        const { url, bucket } = getSupabaseConfig();
-        const res = await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${mediaPath}`, {
-          method: 'GET',
-          headers: getSupabaseHeaders()
-        });
+        let res = null;
+        if (mediaStorage === 'r2') {
+          const signedGet = await getR2SignedUrl('get', mediaPath);
+          if (!signedGet) throw new Error('R2 sign failed');
+          res = await fetch(signedGet, { method: 'GET' });
+        } else {
+          const { url, bucket } = getSupabaseConfig();
+          res = await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${mediaPath}`, {
+            method: 'GET',
+            headers: getSupabaseHeaders()
+          });
+        }
         if (!res.ok) throw new Error('Download failed (' + res.status + ')');
         const encBuf = await res.arrayBuffer();
         const aes = await getPairAesKey(peerId);
@@ -3026,29 +3131,44 @@
         state.mediaFetchInFlight.delete(mediaPath);
       }
     }
-    async function deleteSupabaseFiles(paths) {
-      const cleanPaths = Array.from(new Set((paths || []).filter(Boolean)));
-      if (!cleanPaths.length || !isSupabaseConfigured()) return;
-      const { url, bucket } = getSupabaseConfig();
-      try {
-        await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}`, {
-          method: 'DELETE',
-          headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ prefixes: cleanPaths })
-        });
-      } catch (e) {}
-      cleanPaths.forEach((p) => {
+
+    async function deleteCloudFiles(items) {
+      const cleanItems = (items || []).filter((it) => it && it.path);
+      if (!cleanItems.length || !isSupabaseConfigured()) return;
+      const r2Paths = Array.from(new Set(cleanItems.filter((i) => i.storage === 'r2').map((i) => i.path)));
+      const sbPaths = Array.from(new Set(cleanItems.filter((i) => i.storage !== 'r2').map((i) => i.path)));
+
+      if (r2Paths.length) {
+        await Promise.all(r2Paths.map(async (p) => {
+          try {
+            const signedDel = await getR2SignedUrl('delete', p);
+            if (signedDel) await fetch(signedDel, { method: 'DELETE' });
+          } catch (e) {}
+        }));
+      }
+      if (sbPaths.length) {
+        const { url, bucket } = getSupabaseConfig();
+        try {
+          await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}`, {
+            method: 'DELETE',
+            headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ prefixes: sbPaths })
+          });
+        } catch (e) {}
+      }
+      [...r2Paths, ...sbPaths].forEach((p) => {
         const cached = state.mediaBlobUrlCache.get(p);
         if (cached) { try { URL.revokeObjectURL(cached); } catch (e) {} }
         state.mediaBlobUrlCache.delete(p);
       });
     }
+
     function ensureCloudMediaLoaded(msg) {
-      if (!msg || msg.mediaStorage !== 'supabase' || !msg.mediaPath || !state.myProfile) return;
+      if (!msg || !['supabase', 'r2'].includes(msg.mediaStorage) || !msg.mediaPath || !state.myProfile) return;
       if (state.mediaBlobUrlCache.has(msg.mediaPath) || state.mediaFetchInFlight.has(msg.mediaPath)) return;
       const myId = state.myProfile.id;
       const peerId = isGroupId(msg.toId) ? cleanId(msg.toId) : (cleanId(msg.fromId) === myId ? msg.toId : msg.fromId);
-      downloadAndDecryptSupabaseMedia(peerId, msg.mediaPath, msg.mediaIv, msg.mediaMime)
+      downloadAndDecryptCloudMedia(peerId, msg.mediaPath, msg.mediaIv, msg.mediaMime, msg.mediaStorage)
         .then(() => {
           if (state.activeChatId === cleanId(peerId)) renderMessages(state.activeChatId);
         })
@@ -3357,7 +3477,9 @@
         id,
         isGroup: false,
         name: meta.nickname || prof.name || callFallbackName || id,
-        avatar: meta.avatar || prof.avatar || callFallbackAvatar || '',
+        actualName: prof.name || callFallbackName || id,
+        nickname: meta.nickname || '',
+        avatar: prof.avatar || callFallbackAvatar || '',
         online: isPeerOnline(id),
         lastSeen: prof.lastSeen || 0
       };
@@ -3411,15 +3533,28 @@
       for (const pid of touched) {
         const docs = [];
         state.rawMsgById.forEach((raw, docId) => {
+          if (Array.isArray(raw.deletedFor) && raw.deletedFor.includes(myId)) return;
           const p = isGroupId(raw.toId) ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? cleanId(raw.toId) : cleanId(raw.fromId));
           if (p === pid) docs.push([docId, raw]);
         });
         docs.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
-        const resolved = await Promise.all(docs.map(([id, raw]) => decryptMessageDoc(id, raw)));
-        state.messagesByPeer[pid] = resolved;
         if (state.activeChatId === pid) {
+          const resolved = await Promise.all(docs.map(([id, raw]) => decryptMessageDoc(id, raw)));
+          state.messagesByPeer[pid] = resolved;
           renderMessages(pid);
           if (!document.hidden && !state.isLocked) markChatAsRead(pid);
+        } else {
+          // Lazy mode: only decrypt the latest message for the Chats list preview
+          const lastIdx = docs.length - 1;
+          const lightList = docs.map(([id, raw], idx) => {
+            if (state.decryptedCache.has(id)) return { ...raw, ...state.decryptedCache.get(id), _docId: id };
+            return { ...raw, _docId: id, _lazyRaw: idx !== lastIdx };
+          });
+          if (lastIdx >= 0) {
+            const [lastId, lastRaw] = docs[lastIdx];
+            lightList[lastIdx] = await decryptMessageDoc(lastId, lastRaw);
+          }
+          state.messagesByPeer[pid] = lightList;
         }
       }
       scheduleContactsRender();
@@ -3485,17 +3620,19 @@
           const next = d.data() || {};
           state.profilesMap[pid] = { ...next, id: pid };
           if (pid === myId) {
+            const myChanged = !prev || prev.name !== next.name || prev.avatar !== next.avatar || prev.pinHash !== next.pinHash || prev.guardianId !== next.guardianId || prev.recoveryEmail !== next.recoveryEmail;
             state.myProfile = { ...state.myProfile, ...next, id: myId };
-            saveRememberedProfile(state.myProfile);
-            renderProfile();
+            if (myChanged) {
+              saveRememberedProfile(state.myProfile);
+              renderProfile();
+            }
           } else if (next.pubKeyJwk && (!prev || !prev.pubKeyJwk || prev.pubKeyJwk.x !== next.pubKeyJwk.x)) {
             keyChangedPeers.push(pid);
           }
         });
         if (keyChangedPeers.length) rebuildMessagesForPeers(keyChangedPeers);
-        state.lastContactsSig = '';
         scheduleContactsRender();
-        renderCalls();
+        if (state.activeTab === 'calls') renderCalls();
         if (state.activeChatId) {
           const cv = getContactView(state.activeChatId);
           if (cv.isGroup && !cv.avatar) {
@@ -3694,7 +3831,9 @@
           const callerClean = cleanId(c.callerId);
           const calleeClean = cleanId(c.calleeId);
           if (callerClean !== myId && calleeClean !== myId) return;
-          hist.push(c);
+          if (!Array.isArray(c.deletedFor) || !c.deletedFor.includes(myId)) {
+            hist.push(c);
+          }
           const isMyCurrentCall = !!(state.call && state.call.status !== 'IDLE' && state.call.callId === c._docId);
           const isStaleRinging = (c.status === 'ringing') && ((now - (c.ts || 0)) > 90000) && !isMyCurrentCall;
           const isTerm = ['ended', 'declined', 'missed', 'cancelled'].includes(c.status) || isStaleRinging;
@@ -3737,7 +3876,9 @@
           const gid = cleanId(gc.groupId);
           const invited = Array.isArray(gc.invitedMembers) ? gc.invitedMembers.map(cleanId) : [];
           if (!invited.includes(myId) && !state.groupsMap[gid]) return;
-          hist.push(gc);
+          if (!Array.isArray(gc.deletedFor) || !gc.deletedFor.includes(myId)) {
+            hist.push(gc);
+          }
           const declined = Array.isArray(gc.declinedBy) ? gc.declinedBy.map(cleanId) : [];
           const active = Array.isArray(gc.activeParticipants) ? gc.activeParticipants.map(cleanId) : [];
           if (
@@ -3946,6 +4087,17 @@
       }
     }
 
+    function formatCallDateGroup(ts) {
+      if (!ts) return 'Earlier';
+      const d = new Date(ts);
+      const now = new Date();
+      if (d.toDateString() === now.toDateString()) return 'Today';
+      const yest = new Date(now);
+      yest.setDate(now.getDate() - 1);
+      if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+      return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
     function renderCalls() {
       const list = $('calls-list');
       if (!list || !state.myProfile) return;
@@ -3955,13 +4107,24 @@
         return;
       }
       const myId = state.myProfile.id;
+      let lastDateLabel = '';
       state.callHistory.forEach((c) => {
+        const dateLabel = formatCallDateGroup(c.ts);
+        if (dateLabel !== lastDateLabel) {
+          lastDateLabel = dateLabel;
+          const sep = document.createElement('div');
+          sep.className = 'call-date-sep';
+          sep.textContent = dateLabel;
+          list.appendChild(sep);
+        }
         const isOut = cleanId(c.callerId) === myId;
         const peerId = c.isGroupCall ? cleanId(c.groupId) : (isOut ? c.calleeId : c.callerId);
         const cv = getContactView(peerId);
         const isMissed = ['missed', 'declined', 'cancelled'].includes(c.status);
         const dirText = c.isGroupCall ? (isOut ? 'Group Out' : 'Group Call') : (isOut ? 'Outgoing' : 'Incoming');
         const dirColor = isMissed ? '#fda4af' : (isOut ? '#38bdf8' : '#34d399');
+        const durSec = typeof c.durationSec === 'number' ? c.durationSec : 0;
+        const durBadge = durSec > 0 ? `<span>•</span><span class="mono" style="color:#34d399;font-weight:700;">${esc(fmtDur(durSec))}</span>` : '';
         const arrowSvg = isOut
           ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${dirColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>`
           : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${dirColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></svg>`;
@@ -3974,23 +4137,29 @@
         row.className = 'glass';
         row.style.cssText = 'border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;';
         row.innerHTML = `
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
             <div class="avatar" style="width:42px;height:42px;font-size:13px;">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : (cv.isGroup ? SVG.group('#bae6fd', 18) : esc(initials(cv.name)))}</div>
-            <div style="min-width:0;">
+            <div style="min-width:0;flex:1;">
               <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cv.name)}</div>
-              <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8;margin-top:2px;">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:#94a3b8;margin-top:2px;">
                 ${arrowSvg}
                 <span style="color:${dirColor};font-weight:700;">${dirText}</span>
                 <span>•</span>
                 <span>${esc(c.status || 'ended')}</span>
+                ${durBadge}
                 <span>•</span>
                 <span>${esc(fmtTime(c.ts))}</span>
               </div>
             </div>
           </div>
-          <button type="button" data-callback-id="${esc(peerId)}" data-callback-video="${c.isVideo ? '1' : '0'}" class="call-log-badge ${badgeCls}" title="${c.isVideo ? 'Video Call' : 'Audio Call'}">
-            ${typeSvg}
-          </button>
+          <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
+            <button type="button" data-del-call-id="${esc(c._docId)}" data-del-call-group="${c.isGroupCall ? '1' : '0'}" class="icon-btn" style="width:32px;height:32px;color:#fda4af;" title="Delete from my call log">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            </button>
+            <button type="button" data-callback-id="${esc(peerId)}" data-callback-video="${c.isVideo ? '1' : '0'}" class="call-log-badge ${badgeCls}" title="${c.isVideo ? 'Video Call' : 'Audio Call'}">
+              ${typeSvg}
+            </button>
+          </div>
         `;
         list.appendChild(row);
       });
@@ -4043,7 +4212,7 @@
 
       if ($('profile-e2ee-status')) {
         $('profile-e2ee-status').innerHTML = `${SVG.lock('#34d399', 12)} <span>${
-          isSupabaseConfigured() ? 'AES-256 E2EE • Cloud Media (25 MB)' : 'AES-256 End-to-End Encrypted'
+          isSupabaseConfigured() ? 'AES-256 E2EE • Cloud Media (100 MB)' : 'AES-256 End-to-End Encrypted'
         }</span>`;
       }
       if ($('btn-toggle-ring')) {
@@ -4116,7 +4285,7 @@
       }
       $('chat-peer-name').textContent = cv.name;
       const menuEditLabel = $('menu-edit-contact')?.querySelector('span');
-      if (menuEditLabel) menuEditLabel.textContent = cv.isGroup ? 'Group Info & Members' : 'Edit Contact';
+      if (menuEditLabel) menuEditLabel.textContent = cv.isGroup ? 'Group Info & Members' : 'View Contact';
       updateChatHeaderStatus(cv);
 
       markChatAsRead(state.activeChatId);
@@ -4124,7 +4293,12 @@
 
       $('chat-view').classList.remove('hidden');
       syncChatViewport();
-      renderMessages(state.activeChatId);
+      const curList = state.messagesByPeer[state.activeChatId] || [];
+      if (curList.some((m) => m._lazyRaw)) {
+        rebuildMessagesForPeers([state.activeChatId]);
+      } else {
+        renderMessages(state.activeChatId);
+      }
     }
 
     function syncChatViewport() {
@@ -4185,7 +4359,7 @@
       const tickState = isGroupMsg
         ? (groupReadCount > 0 ? 'r' : m.delivered ? 'd' : 's')
         : (m.read ? 'r' : m.delivered ? 'd' : 's');
-      const isCloud = m.mediaStorage === 'supabase' && !!m.mediaPath;
+      const isCloud = ['supabase', 'r2'].includes(m.mediaStorage) && !!m.mediaPath;
       const mediaSrc = isCloud ? (state.mediaBlobUrlCache.get(m.mediaPath) || '') : (m.mediaData || '');
       const row = document.createElement('div');
       row.className = 'msg-row ' + (fromMe ? 'me' : 'them') + (state.chatSelectMode ? ' selectable' : '') + (isSel ? ' selected' : '');
@@ -4269,7 +4443,7 @@
       row.innerHTML = `
         ${!fromMe ? checkHtml : ''}
         <div class="msg-bubble ${fromMe ? 'me' : 'them'}">
-          ${(!fromMe && isGroupMsg) ? `<div class="msg-sender-tag">${esc(getContactView(m.fromId).name)}</div>` : ''}
+          ${(!fromMe && isGroupMsg) ? `<div class="msg-sender-tag">${esc((state.groupsMap[cleanId(m.toId)]?.memberNicknames?.[cleanId(m.fromId)]) || getContactView(m.fromId).name)}</div>` : ''}
           ${bodyHtml}
           <div class="msg-meta">
             <span>${esc(fmtTime(m.ts))}</span>
@@ -4324,7 +4498,7 @@
         const tickState = isGroupMsg
           ? (groupReadCount > 0 ? 'r' : (m.delivered || groupDelivCount > 0) ? 'd' : 's')
           : (m.read ? 'r' : m.delivered ? 'd' : 's');
-        const isCloud = m.mediaStorage === 'supabase' && !!m.mediaPath;
+        const isCloud = ['supabase', 'r2'].includes(m.mediaStorage) && !!m.mediaPath;
         const hasMediaSrc = isCloud ? state.mediaBlobUrlCache.has(m.mediaPath) : !!m.mediaData;
         const wantSig = (m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (hasMediaSrc ? 'm1' : 'm0');
         const cur = existingById.get(m._docId);
@@ -4428,16 +4602,16 @@
 
     async function sendCloudEncryptedMedia(targetId, kind, blobOrFile, meta) {
       if (!targetId || !(await waitForFirebase()) || !state.myProfile) return;
-      const MAX_CLOUD_BYTES = 25 * 1024 * 1024;
+      const MAX_CLOUD_BYTES = 100 * 1024 * 1024;
       if (blobOrFile.size > MAX_CLOUD_BYTES) {
-        toast('File exceeds 25 MB limit', 'error');
+        toast('File exceeds 100 MB limit', 'error');
         return;
       }
       const lbl = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video' : kind === 'voice' ? 'Voice note' : 'Document';
       if (blobOrFile.size > 400 * 1024) toast(`Encrypting & uploading ${lbl.toLowerCase()}...`, 'info');
       try {
         const arrBuf = await blobOrFile.arrayBuffer();
-        const { path, iv } = await uploadEncryptedBlobToSupabase(targetId, arrBuf);
+        const { path, iv, storage } = await uploadEncryptedBlobToCloud(targetId, arrBuf);
         try {
           const localUrl = URL.createObjectURL(blobOrFile);
           state.mediaBlobUrlCache.set(path, localUrl);
@@ -4446,7 +4620,7 @@
         const delivered = false;
         const payload = {
           mediaKind: kind,
-          mediaStorage: 'supabase',
+          mediaStorage: storage,
           mediaPath: path,
           mediaIv: iv,
           mediaName: meta.name || 'file',
@@ -4463,6 +4637,7 @@
           delivered,
           read: false,
           storagePath: path,
+          storageProvider: storage,
           ...(enc || payload)
         };
         const ref = await addDoc(pubCol('messages'), docBody);
@@ -4474,27 +4649,56 @@
       }
     }
 
-    async function deleteMessageIds(ids) {
-      if (!ids || !ids.length || !(await waitForFirebase())) return;
+    async function deleteMessageIds(ids, mode = 'me') {
+      if (!ids || !ids.length || !(await waitForFirebase()) || !state.myProfile) return;
+      const myId = state.myProfile.id;
       try {
-        const cloudPaths = [];
-        ids.forEach((id) => {
-          const raw = state.rawMsgById.get(id);
-          const dec = state.decryptedCache.get(id);
-          if (raw && raw.storagePath) cloudPaths.push(raw.storagePath);
-          else if (dec && dec.mediaPath) cloudPaths.push(dec.mediaPath);
-        });
-        if (cloudPaths.length) await deleteSupabaseFiles(cloudPaths);
+        if (mode === 'everyone') {
+          const cloudItems = [];
+          ids.forEach((id) => {
+            const raw = state.rawMsgById.get(id);
+            const dec = state.decryptedCache.get(id);
+            const path = (raw && raw.storagePath) || (dec && dec.mediaPath) || '';
+            const storage = (raw && raw.storageProvider) || (dec && dec.mediaStorage) || 'supabase';
+            if (path) cloudItems.push({ path, storage });
+          });
+          if (cloudItems.length) await deleteCloudFiles(cloudItems);
 
-        for (let i = 0; i < ids.length; i += 400) {
-          const batch = writeBatch(db);
-          ids.slice(i, i + 400).forEach((id) => batch.delete(pubDoc('messages', id)));
-          await batch.commit();
+          for (let i = 0; i < ids.length; i += 400) {
+            const batch = writeBatch(db);
+            ids.slice(i, i + 400).forEach((id) => batch.delete(pubDoc('messages', id)));
+            await batch.commit();
+          }
+          toast(`Deleted ${ids.length} item(s) for everyone`, 'success');
+        } else {
+          for (let i = 0; i < ids.length; i += 400) {
+            const batch = writeBatch(db);
+            ids.slice(i, i + 400).forEach((id) => {
+              const raw = state.rawMsgById.get(id);
+              const cur = Array.isArray(raw?.deletedFor) ? [...raw.deletedFor] : [];
+              if (!cur.includes(myId)) cur.push(myId);
+              if (raw) raw.deletedFor = cur;
+              batch.update(pubDoc('messages', id), { deletedFor: cur });
+            });
+            await batch.commit();
+          }
+          if (state.activeChatId) await rebuildMessagesForPeers([state.activeChatId]);
+          toast(`Deleted ${ids.length} item(s) for you`, 'success');
         }
-        toast(`Deleted ${ids.length} item(s)`, 'success');
       } catch (e) {
         toast('Delete failed', 'error');
       }
+    }
+
+    let pendingDeleteCtx = null;
+    function openDeleteModeDialog(ids, titleText, allowEveryone) {
+      pendingDeleteCtx = { ids };
+      $('del-mode-title').textContent = titleText || 'Delete Messages?';
+      $('del-mode-body').textContent = allowEveryone
+        ? `Choose how to delete ${ids.length} item(s). "Delete for Everyone" removes them for all participants.`
+        : `Delete ${ids.length} item(s) from your device only. ("Delete for Everyone" is only available for your own messages within 24 hours.)`;
+      $('btn-del-everyone').classList.toggle('hidden', !allowEveryone);
+      $('delete-mode-modal').classList.remove('hidden');
     }
 
     /* ---------- 10. VOICE NOTE RECORDER ---------- */
@@ -4847,9 +5051,15 @@
     function initDraggableLocalVideo() {
       const lv = $('local-video');
       if (!lv) return;
-      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
       lv.addEventListener('pointerdown', (e) => {
+        const ov = $('call-overlay');
+        if (ov && ov.classList.contains('video-swapped')) {
+          ov.classList.remove('video-swapped');
+          return;
+        }
         dragging = true;
+        moved = false;
         lv.classList.add('dragging');
         const r = lv.getBoundingClientRect();
         lv.style.right = 'auto';
@@ -4862,6 +5072,7 @@
       });
       lv.addEventListener('pointermove', (e) => {
         if (!dragging) return;
+        if (Math.abs(e.clientX - sx) > 6 || Math.abs(e.clientY - sy) > 6) moved = true;
         const maxX = Math.max(8, window.innerWidth - lv.offsetWidth - 8);
         const maxY = Math.max(8, window.innerHeight - lv.offsetHeight - 8);
         const nx = Math.min(maxX, Math.max(8, ox + (e.clientX - sx)));
@@ -4874,7 +5085,20 @@
         dragging = false;
         lv.classList.remove('dragging');
         try { lv.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (!moved && !state.call.isGroup && state.call.status === 'CONNECTED' && state.call.remoteVideoOn) {
+          const ov = $('call-overlay');
+          if (ov) ov.classList.toggle('video-swapped');
+        }
       };
+      const rv = $('remote-video');
+      if (rv) {
+        rv.addEventListener('click', () => {
+          if (!state.call.isGroup && state.call.status === 'CONNECTED' && state.call.isVideo && state.call.remoteVideoOn) {
+            const ov = $('call-overlay');
+            if (ov) ov.classList.toggle('video-swapped');
+          }
+        });
+      }
       lv.addEventListener('pointerup', stopDrag);
       lv.addEventListener('pointercancel', stopDrag);
     }
@@ -4972,7 +5196,7 @@
 
       // Controls visibility
       $('ctrl-wrap-accept').classList.toggle('hidden', c.status !== 'RINGING');
-      $('ctrl-wrap-switch').classList.toggle('hidden', !isConn);
+      $('ctrl-wrap-switch').classList.toggle('hidden', !(isConn || c.status === 'CALLING'));
       $('ctrl-wrap-flip').classList.toggle('hidden', !(isConn && c.isVideo));
 
       // Mute button state
@@ -5239,7 +5463,7 @@
       if (c.isGroup) {
         return await toggleMyGroupCallCamera(turnOn);
       }
-      if (c.status !== 'CONNECTED' || !c.pc || !c.callId || !state.myProfile) return;
+      if ((c.status !== 'CONNECTED' && c.status !== 'CALLING') || !c.pc || !c.callId || !state.myProfile) return;
       try {
         if (turnOn) {
           const vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: c.facingMode || 'user' } });
@@ -5263,10 +5487,19 @@
         const seq = Date.now();
         c.pendingRenegSeq = seq;
         const sideField = c.isCaller ? 'callerVideoOn' : 'calleeVideoOn';
-        await updateDoc(pubDoc('calls', c.callId), {
-          [sideField]: c.isVideo,
-          reneg: { seq, fromId: state.myProfile.id, senderVideoOn: c.isVideo, offer: { type: offer.type, sdp: offer.sdp } }
-        });
+        if (c.status === 'CALLING') {
+          await updateDoc(pubDoc('calls', c.callId), {
+            isVideo: c.isVideo,
+            callerVideoOn: c.isVideo,
+            calleeVideoOn: c.isVideo,
+            offer: { type: offer.type, sdp: offer.sdp }
+          });
+        } else {
+          await updateDoc(pubDoc('calls', c.callId), {
+            [sideField]: c.isVideo,
+            reneg: { seq, fromId: state.myProfile.id, senderVideoOn: c.isVideo, offer: { type: offer.type, sdp: offer.sdp } }
+          });
+        }
         await applyAudioOutput();
         updateCallUI();
         toast(c.isVideo ? 'Your camera is ON' : 'Your camera is OFF', 'info');
@@ -5509,9 +5742,10 @@
       }, 1000);
     }
 
-    async function writeTerminalCallStatus(cid, st, endedById) {
+    async function writeTerminalCallStatus(cid, st, endedById, durSec = 0) {
       if (!cid || !db) return;
       const payload = { status: st, endedAt: Date.now(), endedBy: endedById || '' };
+      if (durSec > 0) payload.durationSec = Math.floor(durSec);
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           if (!state.fbUser) await waitForFirebase();
@@ -5557,8 +5791,9 @@
         ? sendWebPushToUsers([rid], { type: 'cancel_call', callId: cid, urgent: true })
         : Promise.resolve();
 
+      const durSec = c.startTs ? Math.max(0, Math.floor((Date.now() - c.startTs) / 1000)) : 0;
       if (cid) {
-        await writeTerminalCallStatus(cid, st, myId);
+        await writeTerminalCallStatus(cid, st, myId, durSec);
       }
       await pushPromise;
       cleanupCall();
@@ -5613,7 +5848,7 @@
       if ($('call-minimized-bar')) $('call-minimized-bar').classList.add('hidden');
       if ($('call-overlay')) {
         $('call-overlay').classList.add('hidden');
-        $('call-overlay').classList.remove('video-connected');
+        $('call-overlay').classList.remove('video-connected', 'video-swapped');
       }
       updateCallUI();
     }
@@ -6810,17 +7045,34 @@
       });
 
       // Calls Tab
-      on('calls-list', 'click', (e) => {
+      on('calls-list', 'click', async (e) => {
+        const delBtn = e.target.closest('[data-del-call-id]');
+        if (delBtn && state.myProfile) {
+          const cid = delBtn.dataset.delCallId;
+          const isGrp = delBtn.dataset.delCallGroup === '1';
+          const myId = state.myProfile.id;
+          const item = state.callHistory.find((x) => x._docId === cid);
+          const cur = Array.isArray(item?.deletedFor) ? [...item.deletedFor] : [];
+          if (!cur.includes(myId)) cur.push(myId);
+          await updateDoc(pubDoc(isGrp ? 'groupCalls' : 'calls', cid), { deletedFor: cur }).catch(() => {});
+          toast('Call log removed for you', 'info');
+          return;
+        }
         const btn = e.target.closest('[data-callback-id]');
         if (btn) startCall(btn.dataset.callbackId, btn.dataset.callbackVideo === '1');
       });
       on('btn-clear-call-history', 'click', () => {
-        if (!state.callHistory.length) return;
-        showConfirm('Clear Call History?', 'This removes your recent call logs from Firebase.', async () => {
+        if (!state.callHistory.length || !state.myProfile) return;
+        const myId = state.myProfile.id;
+        showConfirm('Clear Call History?', 'This removes your recent call logs for your Family ID only.', async () => {
           const batch = writeBatch(db);
-          state.callHistory.forEach((c) => batch.delete(pubDoc('calls', c._docId)));
+          state.callHistory.forEach((c) => {
+            const cur = Array.isArray(c.deletedFor) ? [...c.deletedFor] : [];
+            if (!cur.includes(myId)) cur.push(myId);
+            batch.update(pubDoc(c.isGroupCall ? 'groupCalls' : 'calls', c._docId), { deletedFor: cur });
+          });
           await batch.commit().catch(() => {});
-          toast('Call history cleared', 'success');
+          toast('Call history cleared for you', 'success');
         });
       });
 
@@ -7004,9 +7256,11 @@
               console.error('Avatar sync error:', err);
               toast('Photo sync failed — check Firestore rules/size', 'error');
             }
-          } else if (state.photoPickerMode === 'contact') {
-            state.editContactPhotoData = croppedDataUrl;
-            setAvatar($('edit-contact-avatar'), croppedDataUrl, $('input-contact-nickname').value);
+          } else if (state.photoPickerMode === 'group' && state.activeChatId && isGroupId(state.activeChatId)) {
+            if (!(await waitForFirebase())) { toast('Offline — group photo not saved', 'error'); return; }
+            await updateDoc(pubDoc('groups', state.activeChatId), { avatar: croppedDataUrl, updatedAt: Date.now() });
+            renderGroupInfoModal(state.activeChatId);
+            toast('Group photo updated!', 'success');
           }
         });
       });
@@ -7181,9 +7435,19 @@
       function renderGroupInfoModal(gid) {
         const gv = getContactView(gid);
         if (!gv || !gv.isGroup || !state.myProfile) return;
+        const grpDoc = state.groupsMap[gid] || {};
         $('group-info-id').textContent = gid;
         $('input-edit-group-name').value = gv.name;
         $('group-info-member-count').textContent = String(gv.members.length);
+        if (gv.avatar) {
+          setAvatar($('group-info-avatar'), gv.avatar, gv.name);
+        } else if ($('group-info-avatar')) {
+          $('group-info-avatar').innerHTML = SVG.group('#bae6fd', 22);
+        }
+        if ($('btn-group-photo-remove')) $('btn-group-photo-remove').classList.toggle('hidden', !gv.avatar);
+        if ($('input-group-my-nick')) {
+          $('input-group-my-nick').value = (grpDoc.memberNicknames && grpDoc.memberNicknames[state.myProfile.id]) || '';
+        }
 
         const list = $('group-info-members-list');
         list.innerHTML = '';
@@ -7227,6 +7491,25 @@
         if (!gid || !isGroupId(gid) || !name || !(await waitForFirebase())) return;
         await updateDoc(pubDoc('groups', gid), { name, updatedAt: Date.now() });
         toast('Group renamed!', 'success');
+      });
+      on('btn-group-photo-change', 'click', () => openPhotoPicker('group'));
+      on('btn-group-photo-remove', 'click', async () => {
+        const gid = state.activeChatId;
+        if (!gid || !isGroupId(gid) || !(await waitForFirebase())) return;
+        await updateDoc(pubDoc('groups', gid), { avatar: '', updatedAt: Date.now() });
+        renderGroupInfoModal(gid);
+        toast('Group photo removed', 'info');
+      });
+      on('btn-save-group-my-nick', 'click', async () => {
+        const gid = state.activeChatId;
+        if (!gid || !isGroupId(gid) || !state.myProfile || !(await waitForFirebase())) return;
+        const nick = $('input-group-my-nick').value.trim();
+        const grp = state.groupsMap[gid] || {};
+        const nextNicks = { ...(grp.memberNicknames || {}) };
+        if (nick) nextNicks[state.myProfile.id] = nick;
+        else delete nextNicks[state.myProfile.id];
+        await updateDoc(pubDoc('groups', gid), { memberNicknames: nextNicks, updatedAt: Date.now() });
+        toast(nick ? 'Group nickname saved!' : 'Group nickname cleared', 'success');
       });
       on('btn-group-add-member', 'click', async () => {
         const gid = state.activeChatId;
@@ -7277,9 +7560,10 @@
         }
         const cv = getContactView(state.activeChatId);
         state.editContactTargetId = state.activeChatId;
-        state.editContactPhotoData = cv.avatar || '';
-        $('input-contact-nickname').value = cv.name;
-        setAvatar($('edit-contact-avatar'), cv.avatar, cv.name);
+        if ($('view-contact-actual-name')) $('view-contact-actual-name').textContent = cv.actualName || cv.name;
+        if ($('view-contact-actual-id')) $('view-contact-actual-id').textContent = cv.id;
+        $('input-contact-nickname').value = cv.nickname || '';
+        setAvatar($('edit-contact-avatar'), cv.avatar, cv.actualName || cv.name);
         $('edit-contact-modal').classList.remove('hidden');
       };
       on('menu-edit-contact', 'click', openEditContact);
@@ -7292,11 +7576,10 @@
         await setDoc(pubDoc('contactMeta', state.myProfile.id + '__' + state.editContactTargetId), {
           ownerId: state.myProfile.id,
           contactId: state.editContactTargetId,
-          nickname: nick,
-          avatar: state.editContactPhotoData || ''
+          nickname: nick
         });
         $('edit-contact-modal').classList.add('hidden');
-        toast('Contact updated!', 'success');
+        toast(nick ? 'Nickname saved!' : 'Nickname cleared', 'success');
       });
 
       // Select & Delete / Clear Chat
@@ -7308,21 +7591,47 @@
         updateSelectBar();
         renderMessages(state.activeChatId);
       });
+      on('btn-del-cancel', 'click', () => {
+        $('delete-mode-modal').classList.add('hidden');
+        pendingDeleteCtx = null;
+      });
+      on('btn-del-me', 'click', async () => {
+        const ctx = pendingDeleteCtx;
+        $('delete-mode-modal').classList.add('hidden');
+        pendingDeleteCtx = null;
+        exitSelectMode();
+        if (ctx && ctx.ids.length) await deleteMessageIds(ctx.ids, 'me');
+      });
+      on('btn-del-everyone', 'click', async () => {
+        const ctx = pendingDeleteCtx;
+        $('delete-mode-modal').classList.add('hidden');
+        pendingDeleteCtx = null;
+        exitSelectMode();
+        if (ctx && ctx.ids.length) await deleteMessageIds(ctx.ids, 'everyone');
+      });
+
       on('btn-select-delete', 'click', () => {
         const ids = Array.from(state.selectedMsgIds);
-        if (!ids.length) return;
-        showConfirm('Delete Selected?', `Permanently delete ${ids.length} selected item(s) for everyone?`, async () => {
-          exitSelectMode();
-          await deleteMessageIds(ids);
+        if (!ids.length || !state.myProfile) return;
+        const myId = state.myProfile.id;
+        const now = Date.now();
+        const ONE_DAY = 24 * 60 * 60 * 1000;
+        const canEveryone = ids.every((id) => {
+          const raw = state.rawMsgById.get(id);
+          return raw && cleanId(raw.fromId) === myId && (now - (raw.ts || 0) <= ONE_DAY);
         });
+        openDeleteModeDialog(ids, 'Delete Selected?', canEveryone);
       });
       on('menu-clear-chat', 'click', () => {
         $('chat-menu-dropdown').classList.add('hidden');
         const list = state.messagesByPeer[state.activeChatId] || [];
-        if (!list.length) { toast('Chat is already empty', 'info'); return; }
-        showConfirm('Clear Entire Chat?', `Permanently delete all ${list.length} messages & media in this chat?`, async () => {
-          await deleteMessageIds(list.map((m) => m._docId));
-        });
+        if (!list.length || !state.myProfile) { toast('Chat is already empty', 'info'); return; }
+        const myId = state.myProfile.id;
+        const now = Date.now();
+        const ONE_DAY = 24 * 60 * 60 * 1000;
+        const ids = list.map((m) => m._docId);
+        const canEveryone = list.every((m) => cleanId(m.fromId) === myId && (now - (m.ts || 0) <= ONE_DAY));
+        openDeleteModeDialog(ids, 'Clear Entire Chat?', canEveryone);
       });
 
       // Long-Press & Tap Delegation inside Chat Messages
@@ -7349,7 +7658,7 @@
         const lb = e.target.closest('[data-lb-doc]');
         if (lb) {
           const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === lb.dataset.lbDoc);
-          const src = msg ? (msg.mediaStorage === 'supabase' ? state.mediaBlobUrlCache.get(msg.mediaPath) : msg.mediaData) : '';
+          const src = msg ? (['supabase', 'r2'].includes(msg.mediaStorage) ? state.mediaBlobUrlCache.get(msg.mediaPath) : msg.mediaData) : '';
           if (msg && src) {
             state.lightboxDataUrl = src;
             state.lightboxFilename = msg.mediaName || 'famcall-photo.jpg';
@@ -7361,7 +7670,7 @@
         const loadBtn = e.target.closest('[data-load-media]');
         if (loadBtn) {
           const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === loadBtn.dataset.loadMedia);
-          if (msg && msg.mediaStorage === 'supabase') {
+          if (msg && ['supabase', 'r2'].includes(msg.mediaStorage)) {
             loadBtn.textContent = '...';
             loadBtn.disabled = true;
             toast('Decrypting video...', 'info');
@@ -7373,7 +7682,7 @@
         if (dl) {
           const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === dl.dataset.dlDoc);
           if (!msg) return;
-          if (msg.mediaStorage === 'supabase' && msg.mediaPath) {
+          if (['supabase', 'r2'].includes(msg.mediaStorage) && msg.mediaPath) {
             const cached = state.mediaBlobUrlCache.get(msg.mediaPath);
             if (cached) {
               triggerDataUrlDownload(cached, msg.mediaName || 'famcall-file');
@@ -7381,7 +7690,7 @@
               const myId = state.myProfile?.id;
               const peerId = cleanId(msg.fromId) === myId ? msg.toId : msg.fromId;
               toast('Decrypting file for download...', 'info');
-              downloadAndDecryptSupabaseMedia(peerId, msg.mediaPath, msg.mediaIv, msg.mediaMime)
+              downloadAndDecryptCloudMedia(peerId, msg.mediaPath, msg.mediaIv, msg.mediaMime, msg.mediaStorage)
                 .then((blobUrl) => triggerDataUrlDownload(blobUrl, msg.mediaName || 'famcall-file'))
                 .catch(() => toast('Could not download file', 'error'));
             }
@@ -7574,7 +7883,7 @@
       });
       on('btn-call-switch-mode', 'click', () => {
         const c = state.call;
-        if (c.status !== 'CONNECTED') return;
+        if (c.status !== 'CONNECTED' && c.status !== 'CALLING') return;
         toggleMyCallCamera(!c.isVideo);
       });
       on('btn-call-flip', 'click', async () => {
