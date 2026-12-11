@@ -46,6 +46,7 @@
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
 
+
     };
   </script>
 
@@ -2263,7 +2264,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+      initializeFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
       onSnapshot, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -3372,7 +3373,7 @@
           if (!fbApp) {
             fbApp = initializeApp(cfg);
             auth = getAuth(fbApp);
-            db = getFirestore(fbApp);
+            db = initializeFirestore(fbApp, { experimentalForceLongPolling: true });
             onAuthStateChanged(auth, (user) => {
               state.fbUser = user || null;
               if (user) {
