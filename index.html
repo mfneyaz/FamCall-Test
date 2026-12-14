@@ -7388,20 +7388,13 @@
         let byteLen = 0;
         const pushStr = (s) => { const b = textEnc.encode(s); chunks.push(b); byteLen += b.length; };
         const pushBytes = (b) => { chunks.push(b); byteLen += b.length; };
-        const startObj = (id) => { offsets[id] = byteLen; pushStr(`${id} 0 obj
-`); };
+        const startObj = (id) => { offsets[id] = byteLen; pushStr(id + ' 0 obj\n'); };
 
-        pushStr('%PDF-1.4
-%ÿÿÿÿ
-');
+        pushStr('%PDF-1.4\n%\u00FF\u00FF\u00FF\u00FF\n');
         // Obj 1: Catalog, Obj 2: Pages
-        startObj(1); pushStr('<< /Type /Catalog /Pages 2 0 R >>
-endobj
-');
+        startObj(1); pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
         const pageObjIds = pages.map((_, i) => 3 + i * 3);
-        startObj(2); pushStr(`<< /Type /Pages /Kids [${pageObjIds.map((id) => id + ' 0 R').join(' ')}] /Count ${pages.length} >>
-endobj
-`);
+        startObj(2); pushStr('<< /Type /Pages /Kids [' + pageObjIds.map((id) => id + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>\nendobj\n');
 
         pages.forEach((pg, i) => {
           const pageId = 3 + i * 3;
@@ -7416,47 +7409,27 @@ endobj
           const dh = (pg.h * scale).toFixed(2);
           const dx = ((pw - dw) / 2).toFixed(2);
           const dy = ((ph - dh) / 2).toFixed(2);
-          const contentStr = `q ${dw} 0 0 ${dh} ${dx} ${dy} cm /Im0 Do Q
-`;
+          const contentStr = 'q ' + dw + ' 0 0 ' + dh + ' ' + dx + ' ' + dy + ' cm /Im0 Do Q\n';
 
           startObj(pageId);
-          pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>
-endobj
-`);
+          pushStr('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + imgId + ' 0 R >> >> /Contents ' + contentId + ' 0 R >>\nendobj\n');
 
           startObj(imgId);
-          pushStr(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>
-stream
-`);
+          pushStr('<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + imgBytes.length + ' >>\nstream\n');
           pushBytes(imgBytes);
-          pushStr('
-endstream
-endobj
-');
+          pushStr('\nendstream\nendobj\n');
 
           startObj(contentId);
-          pushStr(`<< /Length ${contentStr.length} >>
-stream
-${contentStr}endstream
-endobj
-`);
+          pushStr('<< /Length ' + contentStr.length + ' >>\nstream\n' + contentStr + 'endstream\nendobj\n');
         });
 
         const xrefStart = byteLen;
         const totalObjs = 3 + pages.length * 3;
-        pushStr(`xref
-0 ${totalObjs}
-0000000000 65535 f 
-`);
+        pushStr('xref\n0 ' + totalObjs + '\n0000000000 65535 f \n');
         for (let id = 1; id < totalObjs; id++) {
-          pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n 
-');
+          pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
         }
-        pushStr(`trailer
-<< /Size ${totalObjs} /Root 1 0 R >>
-startxref
-${xrefStart}
-%%EOF`);
+        pushStr('trailer\n<< /Size ' + totalObjs + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF');
         return new Blob(chunks, { type: 'application/pdf' });
       }
 
