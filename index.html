@@ -45,7 +45,6 @@
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
-
     };
   </script>
 
@@ -1484,7 +1483,67 @@
     body.theme-day .overlay-screen { background: rgba(238, 244, 251, 0.94); }
     body.theme-day .author-name { color: #b45309; text-shadow: none; }
     body.theme-day .select-bar { background: rgba(224, 242, 254, 0.96); color: #0f172a; }
-    body.theme-day .media-doc-card { background: rgba(241, 245, 249, 0.92); color: #0f172a; }
+    body.theme-day .media-doc-card { background: rgba(241, 245, 249, 0.96); color: #0f172a; border-color: rgba(15, 23, 42, 0.14); }
+    body.theme-day .media-doc-card div[style*="color:#fff"] { color: #0f172a !important; }
+    body.theme-day .media-doc-badge { background: rgba(2, 132, 199, 0.12); border-color: rgba(2, 132, 199, 0.35); color: #0369a1; }
+    body.theme-day .avatar {
+      background: linear-gradient(135deg, #bae6fd 0%, #93c5fd 100%);
+      color: #0c4a6e;
+      border-color: rgba(2, 132, 199, 0.45);
+    }
+    body.theme-day .avatar svg { stroke: #0369a1 !important; }
+    body.theme-day .presence-dot { border-color: #ffffff; background: #94a3b8; }
+    body.theme-day .presence-dot.online { background: #10b981; }
+    body.theme-day .nav-btn { color: #475569; }
+    body.theme-day .nav-btn.active::before { background: #0284c7; box-shadow: 0 0 8px rgba(2, 132, 199, 0.65); }
+    body.theme-day .icon-btn:hover { border-color: rgba(2, 132, 199, 0.55); color: #0284c7; }
+    body.theme-day #btn-header-signout { color: #e11d48 !important; }
+    body.theme-day #btn-header-theme { color: #0284c7 !important; }
+    body.theme-day #btn-chat-audio { color: #059669 !important; }
+    body.theme-day #btn-chat-video { color: #0284c7 !important; }
+    body.theme-day #btn-chat-screen { color: #7c3aed !important; }
+    body.theme-day #header-my-id,
+    body.theme-day #req-my-id,
+    body.theme-day #profile-id,
+    body.theme-day #lock-id,
+    body.theme-day #group-info-id,
+    body.theme-day .call-date-sep,
+    body.theme-day .msg-sender-tag { color: #0284c7 !important; }
+    body.theme-day .group-badge { background: rgba(2, 132, 199, 0.12); border-color: rgba(2, 132, 199, 0.35); color: #0369a1; }
+    body.theme-day .btn-emerald { background: linear-gradient(180deg, #10b981, #059669); color: #ffffff; border-color: #059669; }
+    body.theme-day .btn-danger { background: linear-gradient(180deg, #f43f5e, #e11d48); color: #ffffff; border-color: #e11d48; }
+    body.theme-day .btn-ghost:hover { border-color: #0284c7; color: #0284c7; }
+    body.theme-day .seg-tabs { background: rgba(226, 232, 240, 0.9); border-color: rgba(15, 23, 42, 0.12); }
+    body.theme-day .seg-tab { color: #475569; }
+    body.theme-day .seg-tab.active { background: #ffffff; color: #0284c7; border-color: rgba(2, 132, 199, 0.45); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+    body.theme-day .rec-tab { background: rgba(241, 245, 249, 0.95); color: #475569; border-color: rgba(15, 23, 42, 0.14); }
+    body.theme-day .rec-tab.active { background: #e0f2fe; color: #0284c7; border-color: rgba(2, 132, 199, 0.5); }
+    body.theme-day .toast { background: rgba(255, 255, 255, 0.97); color: #0f172a; border-color: rgba(2, 132, 199, 0.45); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16); }
+    body.theme-day .toast.success { color: #047857; border-color: rgba(16, 185, 129, 0.55); }
+    body.theme-day .toast.error { color: #be123c; border-color: rgba(244, 63, 94, 0.55); }
+    body.theme-day .modal-backdrop { background: rgba(15, 23, 42, 0.45); }
+    body.theme-day .modal-card { color: #0f172a; }
+    body.theme-day #confirm-body,
+    body.theme-day #del-mode-body { color: #334155 !important; }
+    body.theme-day .empty-state { color: #475569; }
+    body.theme-day .attach-opt:hover { background: #e0f2fe; color: #0369a1; border-color: rgba(2, 132, 199, 0.45); }
+    body.theme-day .attach-icon-badge.photo { background: #e0f2fe; color: #0284c7; border-color: #7dd3fc; }
+    body.theme-day .attach-icon-badge.video { background: #d1fae5; color: #059669; border-color: #6ee7b7; }
+    body.theme-day .attach-icon-badge.doc { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+    body.theme-day .attach-icon-badge.camera { background: #f3e8ff; color: #7e22ce; border-color: #d8b4fe; }
+    body.theme-day .attach-icon-badge.pdfscan { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+    body.theme-day .call-log-badge { background: #e0f2fe; color: #0284c7; border-color: #7dd3fc; }
+    body.theme-day .call-log-badge.audio { background: #d1fae5; color: #059669; border-color: #6ee7b7; }
+    body.theme-day .call-log-badge.missed { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+    body.theme-day .voice-hud { background: #ffe4e6; border-color: #fda4af; }
+    body.theme-day .voice-hud span { color: #9f1239 !important; }
+    body.theme-day .msg-bubble.them .msg-meta { color: #64748b; }
+    body.theme-day .media-voice-box div { color: #0369a1 !important; }
+    body.theme-day .msg-bubble.me .media-voice-box div { color: #e0f2fe !important; }
+    body.theme-day .media-status-box { background: rgba(241, 245, 249, 0.95) !important; color: #0369a1 !important; border-color: rgba(2, 132, 199, 0.3) !important; }
+    body.theme-day .member-pick-row.selected { background: #e0f2fe; border-color: #0284c7; }
+    body.theme-day #btn-signin-forgot-pin,
+    body.theme-day #btn-lock-forgot-pin { color: #0284c7 !important; }
     .attach-icon-badge.camera {
       background: linear-gradient(145deg, rgba(168, 85, 247, 0.36), rgba(59, 7, 100, 0.88));
       color: #d8b4fe;
@@ -1870,7 +1929,7 @@
         </div>
 
         <!-- Custom TURN Relay Card -->
-        <form id="form-custom-turn" class="glass" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+        <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:11px;font-weight:700;color:#94a3b8;">CUSTOM TURN RELAY (OPTIONAL FOR STRICT NETWORKS)</div>
           <input id="turn-url" type="text" class="field mono" style="font-size:12px;" placeholder="turns:global.relay.metered.ca:443?transport=tcp" />
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1905,7 +1964,7 @@
         <div class="glass" style="border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:13.5px;font-weight:800;color:#38bdf8;">About FamCall HUD</span>
-            <span class="mono" style="font-size:10.5px;color:#94a3b8;">v2.7</span>
+            <span class="mono" style="font-size:10.5px;color:#94a3b8;">v2.8</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
             Built for families who value speed, privacy, and zero clutter. Every message, voice note, photo, and call is protected with <strong>AES-256 End-to-End Encryption</strong>, engineered to punch through strict networks and stay readable offline.
@@ -2282,6 +2341,21 @@
       <div style="display:flex;gap:10px;justify-content:flex-end;">
         <button id="btn-del-acc-cancel" type="button" class="btn btn-ghost">Cancel</button>
         <button id="btn-del-acc-confirm" type="button" class="btn btn-danger">Delete Forever</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature 2: In-App Encrypted Backup / Restore Password Modal -->
+  <div id="backup-pass-modal" class="modal-backdrop hidden" style="z-index:798;">
+    <div class="glass-strong modal-card" style="width:min(100%, 360px);">
+      <div id="backup-modal-title" style="font-size:16px;font-weight:800;">Encrypted Backup</div>
+      <div id="backup-modal-desc" style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">
+        Enter a password (or your 4-digit PIN) to encrypt/decrypt your chat backup.
+      </div>
+      <input id="input-backup-pass" type="password" class="field" placeholder="Password or 4-digit PIN (min 4 chars)" autocomplete="off" />
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="btn-backup-modal-cancel" type="button" class="btn btn-ghost">Cancel</button>
+        <button id="btn-backup-modal-go" type="button" class="btn btn-cyan">Continue</button>
       </div>
     </div>
   </div>
@@ -2699,7 +2773,50 @@
       box.appendChild(el);
       setTimeout(() => el.remove(), 3200);
     }
+    function dataUrlToBlob(dataUrl, fallbackMime = 'image/jpeg') {
+      const parts = String(dataUrl || '').split(',');
+      const mimeMatch = parts[0]?.match(/data:([^;]+);/);
+      const mime = mimeMatch ? mimeMatch[1] : fallbackMime;
+      const bin = atob(parts[1] || '');
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    async function saveOrOpenBlob(blob, filename, mime) {
+      if (!blob) { toast('File data unavailable', 'error'); return; }
+      const safeName = filename || 'famcall-file';
+      const safeMime = mime || blob.type || 'application/octet-stream';
+      try {
+        const file = new File([blob], safeName, { type: safeMime });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: safeName, files: [file] });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeName;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 10000);
+      } catch (e) {
+        toast('Could not save file on this device', 'error');
+      }
+    }
+
     function triggerDataUrlDownload(dataUrl, filename) {
+      if (!dataUrl) { toast('Download failed', 'error'); return; }
+      if (String(dataUrl).startsWith('data:')) {
+        saveOrOpenBlob(dataUrlToBlob(dataUrl), filename);
+        return;
+      }
       try {
         const a = document.createElement('a');
         a.href = dataUrl;
@@ -2826,6 +2943,8 @@
       rawMsgById: new Map(),
       decryptedCache: new Map(),
       mediaBlobUrlCache: new Map(),
+      mediaBlobCache: new Map(),
+      mediaFailedMap: new Map(),
       mediaFetchInFlight: new Map(),
       messagesByPeer: {},
       activeChatId: null,
@@ -3540,6 +3659,7 @@
     async function downloadAndDecryptCloudMedia(peerId, mediaPath, mediaIv, mediaMime, mediaStorage = 'supabase') {
       if (state.mediaBlobUrlCache.has(mediaPath)) return state.mediaBlobUrlCache.get(mediaPath);
       if (state.mediaFetchInFlight.has(mediaPath)) return state.mediaFetchInFlight.get(mediaPath);
+      state.mediaFailedMap.delete(mediaPath);
 
       const job = (async () => {
         // 1. Check per-user IndexedDB local media cache first (instant + works offline)
@@ -3548,6 +3668,7 @@
           const cachedRec = await LocalCache.getMediaBlob(myUid, mediaPath);
           if (cachedRec && cachedRec.blob) {
             const cachedUrl = URL.createObjectURL(cachedRec.blob);
+            state.mediaBlobCache.set(mediaPath, cachedRec.blob);
             state.mediaBlobUrlCache.set(mediaPath, cachedUrl);
             return cachedUrl;
           }
@@ -3567,13 +3688,14 @@
             headers: getSupabaseHeaders()
           });
         }
-        if (!res.ok) throw new Error('Download failed (' + res.status + ')');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const encBuf = await res.arrayBuffer();
         const aes = await getPairAesKey(peerId);
         if (!aes) throw new Error('Decryption key unavailable');
         const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(mediaIv) }, aes, encBuf);
         const plainBlob = new Blob([plainBuf], { type: mediaMime || 'application/octet-stream' });
         const blobUrl = URL.createObjectURL(plainBlob);
+        state.mediaBlobCache.set(mediaPath, plainBlob);
         state.mediaBlobUrlCache.set(mediaPath, blobUrl);
         if (myUid) LocalCache.putMediaBlob(myUid, mediaPath, plainBlob, mediaMime).catch(() => {});
         return blobUrl;
@@ -3620,16 +3742,21 @@
       });
     }
 
-    function ensureCloudMediaLoaded(msg) {
+    function ensureCloudMediaLoaded(msg, forceRetry = false) {
       if (!msg || !['supabase', 'r2'].includes(msg.mediaStorage) || !msg.mediaPath || !state.myProfile) return;
+      if (!forceRetry && state.mediaFailedMap.has(msg.mediaPath)) return;
       if (state.mediaBlobUrlCache.has(msg.mediaPath) || state.mediaFetchInFlight.has(msg.mediaPath)) return;
       const myId = state.myProfile.id;
       const peerId = isGroupId(msg.toId) ? cleanId(msg.toId) : (cleanId(msg.fromId) === myId ? msg.toId : msg.fromId);
       downloadAndDecryptCloudMedia(peerId, msg.mediaPath, msg.mediaIv, msg.mediaMime, msg.mediaStorage)
         .then(() => {
+          state.mediaFailedMap.delete(msg.mediaPath);
           if (state.activeChatId === cleanId(peerId)) renderMessages(state.activeChatId);
         })
-        .catch(() => {});
+        .catch((err) => {
+          state.mediaFailedMap.set(msg.mediaPath, err?.message || 'Load failed');
+          if (state.activeChatId === cleanId(peerId)) renderMessages(state.activeChatId);
+        });
     }
 
     /* ---------- 5. LOUD MELODIC RINGTONE SYNTHESIZER ---------- */
@@ -4701,7 +4828,9 @@
       if ($('turn-url')) $('turn-url').value = state.customTurn.url || '';
       if ($('turn-user')) $('turn-user').value = state.customTurn.username || '';
       if ($('turn-cred')) $('turn-cred').value = state.customTurn.credential || '';
-      if ($('card-app-icon')) $('card-app-icon').classList.toggle('hidden', cleanId(p.id) !== 'FAM-5830');
+      const isAdminUser = cleanId(p.id) === 'FAM-5830';
+      if ($('card-app-icon')) $('card-app-icon').classList.toggle('hidden', !isAdminUser);
+      if ($('form-custom-turn')) $('form-custom-turn').classList.toggle('hidden', !isAdminUser);
       renderPushUI();
     }
 
@@ -4869,14 +4998,17 @@
       const row = document.createElement('div');
       row.className = 'msg-row ' + (fromMe ? 'me' : 'them') + (state.chatSelectMode ? ' selectable' : '') + (isSel ? ' selected' : '');
       row.dataset.msgId = m._docId || '';
-      row.dataset.renderedSig = (m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : 'm0') + '|' + (m.editedAt || 0);
+      row.dataset.renderedSig = (m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0);
 
       let bodyHtml = '';
+      const mediaErr = isCloud ? (state.mediaFailedMap.get(m.mediaPath) || '') : '';
       if (m.mediaKind === 'photo' && (mediaSrc || isCloud)) {
         if (mediaSrc) {
           bodyHtml = `<img src="${mediaSrc}" data-lb-doc="${esc(m._docId)}" class="media-photo-thumb" loading="lazy" alt="Photo" />`;
+        } else if (mediaErr) {
+          bodyHtml = `<button type="button" data-retry-media="${esc(m._docId)}" class="media-status-box" style="padding:14px 12px;border-radius:12px;background:rgba(4,10,22,0.65);border:1px solid rgba(251,113,133,0.45);font-size:11.5px;color:#fda4af;display:flex;align-items:center;gap:6px;text-align:left;">${SVG.photo('#fda4af', 14)} <span>Photo failed (${esc(mediaErr)}) — Tap to retry</span></button>`;
         } else {
-          bodyHtml = `<div style="padding:18px 14px;border-radius:12px;background:rgba(4,10,22,0.65);border:1px solid rgba(56,189,248,0.25);font-size:11.5px;color:#7dd3fc;display:flex;align-items:center;gap:6px;">${SVG.lock('#38bdf8', 13)} <span>Decrypting photo...</span></div>`;
+          bodyHtml = `<div class="media-status-box" style="padding:18px 14px;border-radius:12px;background:rgba(4,10,22,0.65);border:1px solid rgba(56,189,248,0.25);font-size:11.5px;color:#7dd3fc;display:flex;align-items:center;gap:6px;">${SVG.lock('#38bdf8', 13)} <span>Decrypting photo...</span></div>`;
           ensureCloudMediaLoaded(m);
         }
       } else if (m.mediaKind === 'video' && (mediaSrc || isCloud)) {
@@ -4929,7 +5061,7 @@
               <div style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.mediaName)}</div>
               <div class="mono" style="font-size:10px;color:#94a3b8;margin-top:2px;">${esc(fmtBytes(m.mediaSize))}</div>
             </div>
-            <button type="button" data-dl-doc="${esc(m._docId)}" class="btn btn-cyan" style="padding:6px 10px;font-size:10px;flex-shrink:0;">Save</button>
+            <button type="button" data-dl-doc="${esc(m._docId)}" class="btn btn-cyan" style="padding:6px 10px;font-size:10px;flex-shrink:0;">Open / Save</button>
           </div>
         `;
       } else {
@@ -5034,7 +5166,7 @@
           : (m.read ? 'r' : m.delivered ? 'd' : 's');
         const isCloud = ['supabase', 'r2'].includes(m.mediaStorage) && !!m.mediaPath;
         const hasMediaSrc = isCloud ? state.mediaBlobUrlCache.has(m.mediaPath) : !!m.mediaData;
-        const wantSig = (m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (hasMediaSrc ? 'm1' : 'm0') + '|' + (m.editedAt || 0);
+        const wantSig = (m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (hasMediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0);
         const cur = existingById.get(m._docId);
         if (cur) {
           if (cur.dataset.renderedSig !== wantSig) cur.replaceWith(buildMessageRowEl(m, myId));
@@ -5149,6 +5281,7 @@
         const { path, iv, storage } = await uploadEncryptedBlobToCloud(targetId, arrBuf);
         try {
           const localUrl = URL.createObjectURL(blobOrFile);
+          state.mediaBlobCache.set(path, blobOrFile);
           state.mediaBlobUrlCache.set(path, localUrl);
           if (state.myProfile?.id) LocalCache.putMediaBlob(state.myProfile.id, path, blobOrFile, meta.mime || blobOrFile.type).catch(() => {});
         } catch (e) {}
@@ -7167,6 +7300,8 @@
       state.decryptedCache.clear();
       state.mediaBlobUrlCache.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {} });
       state.mediaBlobUrlCache.clear();
+      state.mediaBlobCache.clear();
+      state.mediaFailedMap.clear();
       state.mediaFetchInFlight.clear();
       state.e2ee = { ready: false, privateKey: null, privateKeyJwk: null, sharedKeys: new Map(), pairKeys: new Map() };
       state.lastContactsSig = '';
@@ -7275,7 +7410,7 @@
         nativeApp.addListener('backButton', () => {
           const modalIds = [
             'photo-lightbox', 'photo-crop-modal', 'edit-msg-modal', 'delete-mode-modal',
-            'scan-pdf-modal', 'delete-account-modal', 'confirm-modal', 'edit-contact-modal',
+            'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
             'create-group-modal', 'group-info-modal', 'forgot-pin-modal', 'audio-route-modal'
           ];
           for (const mid of modalIds) {
@@ -7355,7 +7490,7 @@
         if (!f || !targetId) return;
         if (isSupabaseConfigured()) {
           const dataUrl = await compressImageFile(f, 1440, 0.84);
-          const blob = await (await fetch(dataUrl)).blob();
+          const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
           await sendCloudEncryptedMedia(targetId, 'photo', blob, { name: 'camera_' + Date.now() + '.jpg', mime: 'image/jpeg', size: blob.size });
         } else {
           const dataUrl = await compressImageFile(f, 960, 0.72);
@@ -7535,102 +7670,129 @@
         }
       });
 
-      // Feature 11: AES-256 E2EE Chat Backup Export & Restore (Shareable to Google Drive)
-      on('btn-backup-export', async () => {
+      // Feature 11: AES-256 E2EE Chat Backup Export & Restore (In-App Modal — Works on Android APK & Web)
+      let backupModalMode = null;
+      let pendingRestoreFile = null;
+
+      function openBackupPassModal(mode) {
+        backupModalMode = mode;
+        $('backup-modal-title').textContent = mode === 'export' ? 'Export Encrypted Backup' : 'Restore Encrypted Backup';
+        $('backup-modal-desc').textContent = mode === 'export'
+          ? 'Enter a password (or your 4-digit PIN) to AES-256 encrypt your backup. You can save it directly to Google Drive.'
+          : 'Enter the password or PIN used when this backup file was created.';
+        $('btn-backup-modal-go').textContent = mode === 'export' ? 'Export & Save' : 'Decrypt & Restore';
+        $('input-backup-pass').value = '';
+        $('backup-pass-modal').classList.remove('hidden');
+        setTimeout(() => $('input-backup-pass').focus(), 80);
+      }
+
+      on('btn-backup-modal-cancel', 'click', () => {
+        $('backup-pass-modal').classList.add('hidden');
+        backupModalMode = null;
+        pendingRestoreFile = null;
+      });
+
+      on('btn-backup-export', () => {
         if (!state.myProfile || !hasWebCrypto) { toast('Sign in first to export backup', 'error'); return; }
-        const pass = prompt('Enter a backup password (or your 4-digit PIN) to encrypt this backup:');
-        if (!pass || pass.trim().length < 4) { toast('Password must be at least 4 characters', 'error'); return; }
-        try {
-          toast('Encrypting chat backup...', 'info');
-          const payload = {
-            version: 27,
-            exportedAt: Date.now(),
-            ownerId: state.myProfile.id,
-            ownerName: state.myProfile.name,
-            profilesMap: state.profilesMap,
-            friendIds: Array.from(state.friendIds),
-            groupsMap: state.groupsMap,
-            contactMeta: state.contactMeta,
-            callHistory: state.callHistory,
-            rawMsgs: Array.from(state.rawMsgById.entries()),
-            decryptedEntries: Array.from(state.decryptedCache.entries())
-          };
-          const key = await derivePinKey(pass.trim(), state.myProfile.id);
-          const iv = crypto.getRandomValues(new Uint8Array(12));
-          const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, textEnc.encode(JSON.stringify(payload)));
-          const bundle = JSON.stringify({
-            app: 'FamCallHUD-Backup',
-            ver: 1,
-            ownerId: state.myProfile.id,
-            iv: b64Enc(iv),
-            ct: b64Enc(ct)
-          });
-          const fileName = `FamCall-Backup-${state.myProfile.id}-${new Date().toISOString().slice(0, 10)}.famcall.enc`;
-          const blob = new Blob([bundle], { type: 'application/octet-stream' });
-          const file = new File([blob], fileName, { type: 'application/octet-stream' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: 'FamCall HUD Encrypted Backup',
-              text: 'Save to Google Drive for safe E2EE backup',
-              files: [file]
-            }).catch(() => {});
-          } else {
-            const url = URL.createObjectURL(blob);
-            triggerDataUrlDownload(url, fileName);
-            setTimeout(() => URL.revokeObjectURL(url), 5000);
-          }
-          toast('Encrypted backup ready!', 'success');
-        } catch (err) {
-          toast('Backup export failed', 'error');
-        }
+        openBackupPassModal('export');
       });
 
       on('btn-backup-import', () => {
+        if (!state.myProfile || !hasWebCrypto) { toast('Sign in first to restore backup', 'error'); return; }
         $('backup-import-picker').value = '';
         $('backup-import-picker').click();
       });
-      on('backup-import-picker', 'change', async (e) => {
-        const f = e.target.files?.[0];
-        if (!f || !state.myProfile || !hasWebCrypto) return;
-        const pass = prompt('Enter the password/PIN used when creating this backup:');
-        if (!pass) return;
-        try {
-          const txt = await f.text();
-          const parsed = JSON.parse(txt);
-          if (parsed.app !== 'FamCallHUD-Backup' || !parsed.iv || !parsed.ct) {
-            toast('Invalid backup file', 'error');
-            return;
-          }
-          const key = await derivePinKey(pass.trim(), parsed.ownerId || state.myProfile.id);
-          const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(parsed.iv) }, key, b64Dec(parsed.ct));
-          const data = JSON.parse(textDec.decode(pt));
 
-          if (data.profilesMap) state.profilesMap = { ...data.profilesMap, ...state.profilesMap };
-          if (Array.isArray(data.friendIds)) data.friendIds.forEach((id) => state.friendIds.add(cleanId(id)));
-          if (data.groupsMap) state.groupsMap = { ...data.groupsMap, ...state.groupsMap };
-          if (data.contactMeta) state.contactMeta = { ...data.contactMeta, ...state.contactMeta };
-          if (Array.isArray(data.decryptedEntries)) {
-            data.decryptedEntries.forEach(([k, v]) => state.decryptedCache.set(k, v));
-          }
-          if (Array.isArray(data.rawMsgs)) {
-            const peers = new Set();
-            const myId = state.myProfile.id;
-            data.rawMsgs.forEach(([docId, raw]) => {
-              if (!state.rawMsgById.has(docId)) state.rawMsgById.set(docId, raw);
-              const fromId = cleanId(raw.fromId);
-              const toId = cleanId(raw.toId);
-              const peerId = isGroupId(toId) ? toId : (fromId === myId ? toId : fromId);
-              if (peerId) peers.add(peerId);
+      on('backup-import-picker', 'change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        pendingRestoreFile = f;
+        openBackupPassModal('import');
+      });
+
+      on('btn-backup-modal-go', 'click', async () => {
+        const pass = ($('input-backup-pass')?.value || '').trim();
+        if (pass.length < 4) { toast('Password must be at least 4 characters', 'error'); return; }
+        const mode = backupModalMode;
+        const restoreFile = pendingRestoreFile;
+        $('backup-pass-modal').classList.add('hidden');
+        backupModalMode = null;
+        pendingRestoreFile = null;
+
+        if (mode === 'export') {
+          try {
+            toast('Encrypting chat backup...', 'info');
+            const payload = {
+              version: 28,
+              exportedAt: Date.now(),
+              ownerId: state.myProfile.id,
+              ownerName: state.myProfile.name,
+              profilesMap: state.profilesMap,
+              friendIds: Array.from(state.friendIds),
+              groupsMap: state.groupsMap,
+              contactMeta: state.contactMeta,
+              callHistory: state.callHistory,
+              rawMsgs: Array.from(state.rawMsgById.entries()),
+              decryptedEntries: Array.from(state.decryptedCache.entries())
+            };
+            const key = await derivePinKey(pass, state.myProfile.id);
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, textEnc.encode(JSON.stringify(payload)));
+            const bundle = JSON.stringify({
+              app: 'FamCallHUD-Backup',
+              ver: 1,
+              ownerId: state.myProfile.id,
+              iv: b64Enc(iv),
+              ct: b64Enc(ct)
             });
-            if (peers.size) await rebuildMessagesForPeers(peers);
+            const fileName = `FamCall-Backup-${state.myProfile.id}-${new Date().toISOString().slice(0, 10)}.famcall.enc`;
+            const blob = new Blob([bundle], { type: 'application/octet-stream' });
+            await saveOrOpenBlob(blob, fileName, 'application/octet-stream');
+            toast('Encrypted backup ready!', 'success');
+          } catch (err) {
+            toast('Backup export failed: ' + (err?.message || ''), 'error');
           }
-          LocalCache.scheduleSave();
-          state.lastContactsSig = '';
-          renderContacts();
-          renderCalls();
-          toast('Encrypted backup restored!', 'success');
-        } catch (err) {
-          toast('Wrong backup password or corrupted file', 'error');
+        } else if (mode === 'import' && restoreFile) {
+          try {
+            toast('Decrypting backup...', 'info');
+            const txt = await restoreFile.text();
+            const parsed = JSON.parse(txt);
+            if (parsed.app !== 'FamCallHUD-Backup' || !parsed.iv || !parsed.ct) {
+              toast('Invalid backup file', 'error');
+              return;
+            }
+            const key = await derivePinKey(pass, parsed.ownerId || state.myProfile.id);
+            const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(parsed.iv) }, key, b64Dec(parsed.ct));
+            const data = JSON.parse(textDec.decode(pt));
+
+            if (data.profilesMap) state.profilesMap = { ...data.profilesMap, ...state.profilesMap };
+            if (Array.isArray(data.friendIds)) data.friendIds.forEach((id) => state.friendIds.add(cleanId(id)));
+            if (data.groupsMap) state.groupsMap = { ...data.groupsMap, ...state.groupsMap };
+            if (data.contactMeta) state.contactMeta = { ...data.contactMeta, ...state.contactMeta };
+            if (Array.isArray(data.callHistory) && !state.callHistory.length) state.callHistory = data.callHistory;
+            if (Array.isArray(data.decryptedEntries)) {
+              data.decryptedEntries.forEach(([k, v]) => state.decryptedCache.set(k, v));
+            }
+            if (Array.isArray(data.rawMsgs)) {
+              const peers = new Set();
+              const myId = state.myProfile.id;
+              data.rawMsgs.forEach(([docId, raw]) => {
+                if (!state.rawMsgById.has(docId)) state.rawMsgById.set(docId, raw);
+                const fromId = cleanId(raw.fromId);
+                const toId = cleanId(raw.toId);
+                const peerId = isGroupId(toId) ? toId : (fromId === myId ? toId : fromId);
+                if (peerId) peers.add(peerId);
+              });
+              if (peers.size) await rebuildMessagesForPeers(peers);
+            }
+            LocalCache.scheduleSave();
+            state.lastContactsSig = '';
+            renderContacts();
+            renderCalls();
+            toast('Encrypted backup restored!', 'success');
+          } catch (err) {
+            toast('Wrong backup password or corrupted file', 'error');
+          }
         }
       });
       window.addEventListener('famcallNativeIntent', (ev) => {
@@ -8745,6 +8907,16 @@
           }
           return;
         }
+        const retryBtn = e.target.closest('[data-retry-media]');
+        if (retryBtn) {
+          const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === retryBtn.dataset.retryMedia);
+          if (msg && ['supabase', 'r2'].includes(msg.mediaStorage)) {
+            state.mediaFailedMap.delete(msg.mediaPath);
+            renderMessages(state.activeChatId);
+            ensureCloudMediaLoaded(msg, true);
+          }
+          return;
+        }
         const loadBtn = e.target.closest('[data-load-media]');
         if (loadBtn) {
           const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === loadBtn.dataset.loadMedia);
@@ -8752,7 +8924,7 @@
             loadBtn.textContent = '...';
             loadBtn.disabled = true;
             toast('Decrypting video...', 'info');
-            ensureCloudMediaLoaded(msg);
+            ensureCloudMediaLoaded(msg, true);
           }
           return;
         }
@@ -8761,26 +8933,38 @@
           const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === dl.dataset.dlDoc);
           if (!msg) return;
           if (['supabase', 'r2'].includes(msg.mediaStorage) && msg.mediaPath) {
-            const cached = state.mediaBlobUrlCache.get(msg.mediaPath);
-            if (cached) {
-              triggerDataUrlDownload(cached, msg.mediaName || 'famcall-file');
+            const cachedBlob = state.mediaBlobCache.get(msg.mediaPath);
+            if (cachedBlob) {
+              saveOrOpenBlob(cachedBlob, msg.mediaName || 'famcall-file', msg.mediaMime);
             } else {
               const myId = state.myProfile?.id;
-              const peerId = cleanId(msg.fromId) === myId ? msg.toId : msg.fromId;
-              toast('Decrypting file for download...', 'info');
+              const peerId = isGroupId(msg.toId) ? cleanId(msg.toId) : (cleanId(msg.fromId) === myId ? msg.toId : msg.fromId);
+              toast('Decrypting file...', 'info');
               downloadAndDecryptCloudMedia(peerId, msg.mediaPath, msg.mediaIv, msg.mediaMime, msg.mediaStorage)
-                .then((blobUrl) => triggerDataUrlDownload(blobUrl, msg.mediaName || 'famcall-file'))
-                .catch(() => toast('Could not download file', 'error'));
+                .then(async (blobUrl) => {
+                  let b = state.mediaBlobCache.get(msg.mediaPath);
+                  if (!b) b = await (await fetch(blobUrl)).blob();
+                  await saveOrOpenBlob(b, msg.mediaName || 'famcall-file', msg.mediaMime);
+                })
+                .catch((err) => toast('Download failed: ' + (err?.message || 'check network'), 'error'));
             }
           } else if (msg.mediaData) {
-            triggerDataUrlDownload(msg.mediaData, msg.mediaName || 'famcall-file');
+            saveOrOpenBlob(dataUrlToBlob(msg.mediaData, msg.mediaMime), msg.mediaName || 'famcall-file', msg.mediaMime);
           }
         }
       });
 
       // Lightbox & Confirm Modals
       on('btn-lightbox-close', 'click', () => $('photo-lightbox').classList.add('hidden'));
-      on('btn-lightbox-save', 'click', () => triggerDataUrlDownload(state.lightboxDataUrl, state.lightboxFilename));
+      on('btn-lightbox-save', 'click', async () => {
+        if (!state.lightboxDataUrl) return;
+        try {
+          const b = String(state.lightboxDataUrl).startsWith('data:')
+            ? dataUrlToBlob(state.lightboxDataUrl, 'image/jpeg')
+            : await (await fetch(state.lightboxDataUrl)).blob();
+          await saveOrOpenBlob(b, state.lightboxFilename || 'famcall-photo.jpg', 'image/jpeg');
+        } catch (e) { triggerDataUrlDownload(state.lightboxDataUrl, state.lightboxFilename); }
+      });
       on('btn-confirm-cancel', 'click', () => { $('confirm-modal').classList.add('hidden'); state.confirmCallback = null; });
       on('btn-confirm-ok', 'click', async () => {
         const fn = state.confirmCallback;
@@ -8824,7 +9008,7 @@
         for (const f of files) {
           if (isSupabaseConfigured()) {
             const dataUrl = await compressImageFile(f, 1440, 0.84);
-            const blob = await (await fetch(dataUrl)).blob();
+            const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
             await sendCloudEncryptedMedia(targetId, 'photo', blob, { name: f.name || 'photo.jpg', mime: 'image/jpeg', size: blob.size });
           } else {
             const dataUrl = await compressImageFile(f, 960, 0.72);
