@@ -45,6 +45,7 @@
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
+
     };
   </script>
 
@@ -1964,7 +1965,7 @@
         <div class="glass" style="border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:13.5px;font-weight:800;color:#38bdf8;">About FamCall HUD</span>
-            <span class="mono" style="font-size:10.5px;color:#94a3b8;">v2.8</span>
+            <span class="mono" style="font-size:10.5px;color:#94a3b8;">v2.9</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
             Built for families who value speed, privacy, and zero clutter. Every message, voice note, photo, and call is protected with <strong>AES-256 End-to-End Encryption</strong>, engineered to punch through strict networks and stay readable offline.
@@ -2302,6 +2303,29 @@
       <div style="display:flex;gap:10px;justify-content:flex-end;">
         <button id="btn-edit-msg-cancel" type="button" class="btn btn-ghost">Cancel</button>
         <button id="btn-edit-msg-save" type="button" class="btn btn-cyan">Save Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Live Camera Modal (Works reliably on Android APK & Web without leaving WebView) -->
+  <div id="live-camera-modal" class="modal-backdrop hidden" style="z-index:810;padding:12px;">
+    <div class="glass-strong modal-card" style="width:min(100%, 420px);padding:14px;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div id="live-cam-title" style="font-size:15px;font-weight:800;">Camera Capture</div>
+        <span id="live-cam-badge" class="mono hidden" style="font-size:11px;color:#38bdf8;font-weight:800;">0 pages</span>
+      </div>
+      <div style="position:relative;width:100%;aspect-ratio:3/4;max-height:60dvh;border-radius:16px;overflow:hidden;background:#000;border:1px solid rgba(56,189,248,0.4);">
+        <video id="live-cam-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+        <div id="live-cam-flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 0.16s ease;"></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <button id="btn-live-cam-flip" type="button" class="btn btn-ghost" style="padding:9px 12px;font-size:12px;">Flip</button>
+        <button id="btn-live-cam-shutter" type="button" class="btn btn-cyan" style="flex:1;padding:11px 14px;font-size:13px;">Capture Photo</button>
+        <button id="btn-live-cam-done" type="button" class="btn btn-emerald hidden" style="padding:9px 12px;font-size:12px;">Done</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <button id="btn-live-cam-gallery" type="button" class="btn btn-ghost" style="flex:1;padding:8px 10px;font-size:11.5px;">Pick from Gallery</button>
+        <button id="btn-live-cam-close" type="button" class="btn btn-ghost" style="flex:1;padding:8px 10px;font-size:11.5px;">Cancel</button>
       </div>
     </div>
   </div>
@@ -2783,19 +2807,53 @@
       return new Blob([bytes], { type: mime });
     }
 
-    async function saveOrOpenBlob(blob, filename, mime) {
+    async function blobToBase64Pure(blob) {
+      const buf = await blob.arrayBuffer();
+      return b64Enc(buf);
+    }
+
+    async function saveOrOpenBlob(blob, filename, mime, mode = 'share') {
       if (!blob) { toast('File data unavailable', 'error'); return; }
       const safeName = filename || 'famcall-file';
       const safeMime = mime || blob.type || 'application/octet-stream';
-      try {
-        const file = new File([blob], safeName, { type: safeMime });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: safeName, files: [file] });
-          return;
+
+      // On Android APK, WebView ignores blob: downloads & Web Share files -> use native AudioRoute.saveAndShareFile
+      if (isNativeAndroid()) {
+        const nativeAudio = getNativeAudioPlugin();
+        if (nativeAudio && typeof nativeAudio.saveAndShareFile === 'function') {
+          try {
+            const base64 = await blobToBase64Pure(blob);
+            const res = await nativeAudio.saveAndShareFile({
+              base64,
+              fileName: safeName,
+              mimeType: safeMime,
+              mode: mode || 'share'
+            });
+            if (res && res.savedToDownloads) {
+              toast('Saved to Downloads/FamCallHUD', 'success');
+            }
+            return;
+          } catch (err) {
+            console.warn('Native saveAndShareFile failed, falling back:', err);
+          }
         }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
       }
+
+      // Mobile PWA / Safari / Chrome Share Sheet (skip on desktop where direct download is cleaner)
+      const isMobileUa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      if (isMobileUa) {
+        try {
+          const file = new File([blob], safeName, { type: safeMime });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: safeName, files: [file] });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Standard Browser Download (Desktop & Web Fallback)
       try {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -3601,13 +3659,23 @@
       } catch (e) {}
     }
 
+    async function fetchWithTimeout(resource, options = {}, timeoutMs = 15000) {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(resource, { ...options, signal: ctrl.signal });
+      } finally {
+        clearTimeout(tid);
+      }
+    }
+
     async function getR2SignedUrl(action, key) {
       const { url } = getSupabaseConfig();
-      const res = await fetch(`${url}/functions/v1/r2-sign`, {
+      const res = await fetchWithTimeout(`${url}/functions/v1/r2-sign`, {
         method: 'POST',
         headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ action, key })
-      });
+      }, 15000);
       if (!res.ok) return null;
       const data = await res.json().catch(() => null);
       return data && data.url ? data.url : null;
@@ -3680,13 +3748,13 @@
         if (mediaStorage === 'r2') {
           const signedGet = await getR2SignedUrl('get', mediaPath);
           if (!signedGet) throw new Error('R2 sign failed');
-          res = await fetch(signedGet, { method: 'GET' });
+          res = await fetchWithTimeout(signedGet, { method: 'GET' }, 20000);
         } else {
           const { url, bucket } = getSupabaseConfig();
-          res = await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${mediaPath}`, {
+          res = await fetchWithTimeout(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${mediaPath}`, {
             method: 'GET',
             headers: getSupabaseHeaders()
-          });
+          }, 20000);
         }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const encBuf = await res.arrayBuffer();
@@ -3956,7 +4024,7 @@
           if (!fbApp) {
             fbApp = initializeApp(cfg);
             auth = getAuth(fbApp);
-            db = initializeFirestore(fbApp, { experimentalForceLongPolling: true });
+            db = initializeFirestore(fbApp, { experimentalForceLongPolling: true, useFetchStreams: false });
             onAuthStateChanged(auth, (user) => {
               state.fbUser = user || null;
               if (user) {
@@ -7408,6 +7476,10 @@
       // Feature 1: Android Native Back Button Navigation
       if (nativeApp && typeof nativeApp.addListener === 'function') {
         nativeApp.addListener('backButton', () => {
+          if ($('live-camera-modal') && !$('live-camera-modal').classList.contains('hidden')) {
+            stopLiveCamera();
+            return;
+          }
           const modalIds = [
             'photo-lightbox', 'photo-crop-modal', 'edit-msg-modal', 'delete-mode-modal',
             'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
@@ -7478,11 +7550,109 @@
       });
       on('btn-call-screen', 'click', () => startScreenShareTrack());
 
-      // Feature 4: Camera Capture & Multi-Image Scan to PDF
+      // Feature 4: In-App Live Camera Capture & Multi-Image Scan to PDF
+      const liveCam = { stream: null, facingMode: 'environment', mode: 'photo' };
+
+      function stopLiveCamera() {
+        if (liveCam.stream) {
+          liveCam.stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+          liveCam.stream = null;
+        }
+        const v = $('live-cam-video');
+        if (v) v.srcObject = null;
+        if ($('live-camera-modal')) $('live-camera-modal').classList.add('hidden');
+      }
+
+      async function openLiveCamera(mode = 'photo') {
+        liveCam.mode = mode;
+        $('live-cam-title').textContent = mode === 'pdf' ? 'Scan Pages to PDF' : 'Camera Capture';
+        $('btn-live-cam-shutter').textContent = mode === 'pdf' ? 'Capture Page' : 'Capture & Send';
+        $('live-cam-badge').classList.toggle('hidden', mode !== 'pdf');
+        $('btn-live-cam-done').classList.toggle('hidden', mode !== 'pdf');
+        if (mode === 'pdf') {
+          $('live-cam-badge').textContent = `${scanPdfPages.length} page${scanPdfPages.length === 1 ? '' : 's'}`;
+        }
+        $('live-camera-modal').classList.remove('hidden');
+
+        if (liveCam.stream) {
+          liveCam.stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
+          liveCam.stream = null;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: liveCam.facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
+            audio: false
+          });
+          liveCam.stream = stream;
+          const v = $('live-cam-video');
+          if (v) {
+            v.srcObject = stream;
+            v.play().catch(() => {});
+          }
+        } catch (err) {
+          stopLiveCamera();
+          toast('Camera access blocked — opening file picker instead', 'info');
+          const fallbackId = mode === 'pdf' ? 'scan-pdf-picker' : 'chat-camera-picker';
+          $(fallbackId).value = '';
+          $(fallbackId).click();
+        }
+      }
+
+      on('btn-live-cam-close', 'click', () => stopLiveCamera());
+      on('btn-live-cam-flip', 'click', () => {
+        liveCam.facingMode = liveCam.facingMode === 'environment' ? 'user' : 'environment';
+        openLiveCamera(liveCam.mode);
+      });
+      on('btn-live-cam-gallery', 'click', () => {
+        const mode = liveCam.mode;
+        stopLiveCamera();
+        const pickerId = mode === 'pdf' ? 'scan-pdf-picker' : 'chat-photo-picker';
+        $(pickerId).value = '';
+        $(pickerId).click();
+      });
+      on('btn-live-cam-done', 'click', () => {
+        stopLiveCamera();
+        renderScanPdfThumbs();
+        $('scan-pdf-modal').classList.remove('hidden');
+      });
+      on('btn-live-cam-shutter', 'click', async () => {
+        const v = $('live-cam-video');
+        if (!v || !v.videoWidth || !v.videoHeight) { toast('Camera warming up — tap again', 'info'); return; }
+        const fl = $('live-cam-flash');
+        if (fl) { fl.style.opacity = '0.85'; setTimeout(() => { fl.style.opacity = '0'; }, 140); }
+
+        const maxDim = liveCam.mode === 'pdf' ? 1280 : 1440;
+        let w = v.videoWidth, h = v.videoHeight;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(v, 0, 0, w, h);
+        const dataUrl = c.toDataURL('image/jpeg', 0.84);
+
+        if (liveCam.mode === 'pdf') {
+          scanPdfPages.push({ dataUrl, w, h });
+          $('live-cam-badge').textContent = `${scanPdfPages.length} page${scanPdfPages.length === 1 ? '' : 's'}`;
+          renderScanPdfThumbs();
+          toast(`Captured Page ${scanPdfPages.length} — capture next or tap Done`, 'success');
+        } else {
+          const targetId = state.activeChatId;
+          stopLiveCamera();
+          if (!targetId) return;
+          if (isSupabaseConfigured()) {
+            const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
+            await sendCloudEncryptedMedia(targetId, 'photo', blob, { name: 'camera_' + Date.now() + '.jpg', mime: 'image/jpeg', size: blob.size });
+          } else {
+            await sendSparkMedia(targetId, 'photo', dataUrl, { name: 'camera_' + Date.now() + '.jpg', mime: 'image/jpeg', size: Math.round(dataUrl.length * 0.75) });
+          }
+        }
+      });
+
       on('btn-attach-camera', 'click', () => {
         $('attach-tray').classList.add('hidden');
-        $('chat-camera-picker').value = '';
-        $('chat-camera-picker').click();
+        openLiveCamera('photo');
       });
       on('chat-camera-picker', 'change', async (e) => {
         const f = e.target.files?.[0];
@@ -7573,13 +7743,10 @@
         scanPdfPages = [];
         $('input-scan-pdf-name').value = 'Scan-' + new Date().toISOString().slice(0, 10);
         renderScanPdfThumbs();
-        $('scan-pdf-modal').classList.remove('hidden');
-        $('scan-pdf-picker').value = '';
-        $('scan-pdf-picker').click();
+        openLiveCamera('pdf');
       });
       on('btn-scan-add-page', 'click', () => {
-        $('scan-pdf-picker').value = '';
-        $('scan-pdf-picker').click();
+        openLiveCamera('pdf');
       });
       on('scan-pdf-picker', 'change', async (e) => {
         const f = e.target.files?.[0];
@@ -7692,12 +7859,12 @@
         pendingRestoreFile = null;
       });
 
-      on('btn-backup-export', () => {
+      on('btn-backup-export', 'click', () => {
         if (!state.myProfile || !hasWebCrypto) { toast('Sign in first to export backup', 'error'); return; }
         openBackupPassModal('export');
       });
 
-      on('btn-backup-import', () => {
+      on('btn-backup-import', 'click', () => {
         if (!state.myProfile || !hasWebCrypto) { toast('Sign in first to restore backup', 'error'); return; }
         $('backup-import-picker').value = '';
         $('backup-import-picker').click();
@@ -7723,7 +7890,7 @@
           try {
             toast('Encrypting chat backup...', 'info');
             const payload = {
-              version: 28,
+              version: 29,
               exportedAt: Date.now(),
               ownerId: state.myProfile.id,
               ownerName: state.myProfile.name,
@@ -8935,7 +9102,7 @@
           if (['supabase', 'r2'].includes(msg.mediaStorage) && msg.mediaPath) {
             const cachedBlob = state.mediaBlobCache.get(msg.mediaPath);
             if (cachedBlob) {
-              saveOrOpenBlob(cachedBlob, msg.mediaName || 'famcall-file', msg.mediaMime);
+              saveOrOpenBlob(cachedBlob, msg.mediaName || 'famcall-file', msg.mediaMime, 'open');
             } else {
               const myId = state.myProfile?.id;
               const peerId = isGroupId(msg.toId) ? cleanId(msg.toId) : (cleanId(msg.fromId) === myId ? msg.toId : msg.fromId);
@@ -8944,12 +9111,12 @@
                 .then(async (blobUrl) => {
                   let b = state.mediaBlobCache.get(msg.mediaPath);
                   if (!b) b = await (await fetch(blobUrl)).blob();
-                  await saveOrOpenBlob(b, msg.mediaName || 'famcall-file', msg.mediaMime);
+                  await saveOrOpenBlob(b, msg.mediaName || 'famcall-file', msg.mediaMime, 'open');
                 })
                 .catch((err) => toast('Download failed: ' + (err?.message || 'check network'), 'error'));
             }
           } else if (msg.mediaData) {
-            saveOrOpenBlob(dataUrlToBlob(msg.mediaData, msg.mediaMime), msg.mediaName || 'famcall-file', msg.mediaMime);
+            saveOrOpenBlob(dataUrlToBlob(msg.mediaData, msg.mediaMime), msg.mediaName || 'famcall-file', msg.mediaMime, 'open');
           }
         }
       });
