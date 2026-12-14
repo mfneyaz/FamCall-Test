@@ -45,8 +45,6 @@
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
-
-
     };
   </script>
 
@@ -141,11 +139,9 @@
     }
 
     .glass-strong {
-      background: var(--surface-strong);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(7, 15, 30, 0.94);
       border: 1px solid rgba(56, 189, 248, 0.24);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 32px rgba(0, 0, 0, 0.52);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 12px 26px rgba(0, 0, 0, 0.50);
     }
 
     /* Buttons */
@@ -1178,9 +1174,7 @@
       flex-wrap: wrap;
       padding: 12px 10px;
       border-radius: 24px;
-      background: rgba(7, 15, 30, 0.78);
-      backdrop-filter: blur(14px) saturate(135%);
-      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      background: rgba(7, 15, 30, 0.90);
       border: 1px solid rgba(56, 189, 248, 0.22);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.55);
       width: min(100%, 440px);
@@ -1413,7 +1407,17 @@
   </style>
 </head>
 <body>
-  <!-- Animated Splash Screen -->
+  <!-- Animated Splash Screen (Skipped immediately for logged-in users) -->
+  <script>
+    (function(){
+      try {
+        var r = JSON.parse(localStorage.getItem('famcall_remembered_profile_v4') || 'null');
+        if (r && r.id && r.pinHash) {
+          document.write('<style>#splash-screen{display:none!important;}</style>');
+        }
+      } catch(e) {}
+    })();
+  </script>
   <div id="splash-screen">
     <div style="height:10px;"></div>
     <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;">
@@ -1856,6 +1860,7 @@
         <span id="select-count-label" style="font-size:12.5px;font-weight:800;">0 selected</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
+        <button id="btn-select-edit" type="button" class="btn btn-cyan hidden" style="padding:5px 11px;font-size:11.5px;">Edit</button>
         <button id="btn-select-all" type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:11.5px;">All</button>
         <button id="btn-select-delete" type="button" class="btn btn-danger" style="padding:5px 11px;font-size:11.5px;">Delete</button>
       </div>
@@ -2066,6 +2071,21 @@
         <button id="btn-del-everyone" type="button" class="btn btn-danger" style="width:100%;">Delete for Everyone</button>
         <button id="btn-del-me" type="button" class="btn btn-cyan" style="width:100%;">Delete for Me</button>
         <button id="btn-del-cancel" type="button" class="btn btn-ghost" style="width:100%;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Sent Message Modal (Unread & Within 24h Only) -->
+  <div id="edit-msg-modal" class="modal-backdrop hidden" style="z-index:795;">
+    <div class="glass-strong modal-card" style="width:min(100%, 380px);">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:16px;font-weight:800;">Edit Message</div>
+        <span style="font-size:10.5px;color:#7dd3fc;">Unread • 24h window</span>
+      </div>
+      <textarea id="input-edit-msg-text" rows="3" class="field" placeholder="Edit your message..." style="resize:vertical;min-height:76px;"></textarea>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="btn-edit-msg-cancel" type="button" class="btn btn-ghost">Cancel</button>
+        <button id="btn-edit-msg-save" type="button" class="btn btn-cyan">Save Edit</button>
       </div>
     </div>
   </div>
@@ -2601,6 +2621,8 @@
       messagesByPeer: {},
       activeChatId: null,
       renderedChatId: null,
+      chatRenderLimit: 50,
+      editingMsgId: null,
       chatSelectMode: false,
       selectedMsgIds: new Set(),
       callHistory: [],
@@ -2825,6 +2847,214 @@
       }
       return { ...raw, text: 'Encrypted with a previous device key', _pendingDecrypt: true, _docId: docId };
     }
+
+    /* ---------- 4A. PER-USER INDEXEDDB LOCAL CACHE (SWIFT BOOT + OFFLINE CHATS & MEDIA) ---------- */
+    const LocalCache = (() => {
+      const DB_PREFIX = 'famcall_idb_v26_';
+      const MAX_MEDIA_FILE_BYTES = 12 * 1024 * 1024;
+      const MAX_MEDIA_TOTAL_BYTES = 150 * 1024 * 1024;
+      let dbPromise = null;
+      let currentUserId = '';
+      let saveTimer = null;
+
+      function openFor(famId) {
+        const uid = cleanId(famId);
+        if (!uid || typeof indexedDB === 'undefined') return Promise.resolve(null);
+        if (dbPromise && currentUserId === uid) return dbPromise;
+        currentUserId = uid;
+        dbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(DB_PREFIX + uid, 1);
+            req.onupgradeneeded = (ev) => {
+              const idb = ev.target.result;
+              if (!idb.objectStoreNames.contains('kv')) idb.createObjectStore('kv');
+              if (!idb.objectStoreNames.contains('media')) idb.createObjectStore('media');
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+        return dbPromise;
+      }
+
+      async function getKV(famId, key) {
+        const idb = await openFor(famId);
+        if (!idb) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('kv', 'readonly');
+            const req = tx.objectStore('kv').get(key);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      async function putKV(famId, key, val) {
+        const idb = await openFor(famId);
+        if (!idb) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('kv', 'readwrite');
+            tx.objectStore('kv').put(val, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) { resolve(); }
+        });
+      }
+
+      async function getMediaBlob(famId, path) {
+        const idb = await openFor(famId);
+        if (!idb || !path) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('media', 'readonly');
+            const req = tx.objectStore('media').get(path);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      async function putMediaBlob(famId, path, blob, mime) {
+        if (!blob || !path || blob.size > MAX_MEDIA_FILE_BYTES) return;
+        const idb = await openFor(famId);
+        if (!idb) return;
+        await new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('media', 'readwrite');
+            tx.objectStore('media').put({ blob, mime: mime || blob.type || 'application/octet-stream', size: blob.size, ts: Date.now() }, path);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) { resolve(); }
+        });
+        pruneMedia(famId).catch(() => {});
+      }
+
+      async function deleteMediaKeys(famId, paths) {
+        const idb = await openFor(famId);
+        if (!idb || !paths || !paths.length) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('media', 'readwrite');
+            const st = tx.objectStore('media');
+            paths.forEach((p) => { if (p) st.delete(p); });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) { resolve(); }
+        });
+      }
+
+      async function pruneMedia(famId) {
+        const idb = await openFor(famId);
+        if (!idb) return;
+        const entries = await new Promise((resolve) => {
+          try {
+            const out = [];
+            const tx = idb.transaction('media', 'readonly');
+            const req = tx.objectStore('media').openCursor();
+            req.onsuccess = (ev) => {
+              const cur = ev.target.result;
+              if (cur) {
+                out.push({ key: cur.key, size: cur.value?.size || 0, ts: cur.value?.ts || 0 });
+                cur.continue();
+              } else resolve(out);
+            };
+            req.onerror = () => resolve([]);
+          } catch (e) { resolve([]); }
+        });
+        let total = entries.reduce((s, e) => s + e.size, 0);
+        if (total <= MAX_MEDIA_TOTAL_BYTES) return;
+        entries.sort((a, b) => a.ts - b.ts);
+        const toDel = [];
+        for (const e of entries) {
+          if (total <= MAX_MEDIA_TOTAL_BYTES * 0.85) break;
+          toDel.push(e.key);
+          total -= e.size;
+        }
+        if (toDel.length) await deleteMediaKeys(famId, toDel);
+      }
+
+      async function wipeFor(famId) {
+        const uid = cleanId(famId);
+        if (!uid || typeof indexedDB === 'undefined') return;
+        try {
+          if (dbPromise && currentUserId === uid) {
+            const idb = await dbPromise;
+            if (idb) idb.close();
+          }
+        } catch (e) {}
+        dbPromise = null;
+        currentUserId = '';
+        try { indexedDB.deleteDatabase(DB_PREFIX + uid); } catch (e) {}
+      }
+
+      function scheduleSave() {
+        if (!state.myProfile || !state.myProfile.id) return;
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          saveTimer = null;
+          if (!state.myProfile || !state.myProfile.id) return;
+          const uid = state.myProfile.id;
+          const snapshot = {
+            ts: Date.now(),
+            profilesMap: state.profilesMap,
+            friendIds: Array.from(state.friendIds),
+            groupsMap: state.groupsMap,
+            contactMeta: state.contactMeta,
+            callHistory: state.callHistory.slice(0, 60),
+            rawMsgs: Array.from(state.rawMsgById.entries()).slice(-1500),
+            decryptedEntries: Array.from(state.decryptedCache.entries()).slice(-1500)
+          };
+          putKV(uid, 'appState', snapshot).catch(() => {});
+        }, 1200);
+      }
+
+      async function hydrate(famId) {
+        const snap = await getKV(famId, 'appState');
+        if (!snap) return false;
+        try {
+          if (snap.profilesMap && typeof snap.profilesMap === 'object') {
+            state.profilesMap = { ...snap.profilesMap, ...state.profilesMap };
+          }
+          if (Array.isArray(snap.friendIds) && state.friendIds.size === 0) {
+            state.friendIds = new Set(snap.friendIds.map(cleanId));
+          }
+          if (snap.groupsMap && typeof snap.groupsMap === 'object' && Object.keys(state.groupsMap).length === 0) {
+            state.groupsMap = snap.groupsMap;
+          }
+          if (snap.contactMeta && typeof snap.contactMeta === 'object' && Object.keys(state.contactMeta).length === 0) {
+            state.contactMeta = snap.contactMeta;
+          }
+          if (Array.isArray(snap.callHistory) && state.callHistory.length === 0) {
+            state.callHistory = snap.callHistory;
+          }
+          if (Array.isArray(snap.decryptedEntries)) {
+            snap.decryptedEntries.forEach(([k, v]) => {
+              if (!state.decryptedCache.has(k)) state.decryptedCache.set(k, v);
+            });
+          }
+          if (Array.isArray(snap.rawMsgs) && state.rawMsgById.size === 0) {
+            const peers = new Set();
+            const myId = cleanId(famId);
+            snap.rawMsgs.forEach(([docId, raw]) => {
+              state.rawMsgById.set(docId, raw);
+              const fromId = cleanId(raw.fromId);
+              const toId = cleanId(raw.toId);
+              const peerId = isGroupId(toId) ? toId : (fromId === myId ? toId : fromId);
+              if (peerId) peers.add(peerId);
+            });
+            if (peers.size) await rebuildMessagesForPeers(peers);
+          }
+          state.lastContactsSig = '';
+          renderContacts();
+          renderCalls();
+          return true;
+        } catch (e) { return false; }
+      }
+
+      return { openFor, getMediaBlob, putMediaBlob, deleteMediaKeys, wipeFor, scheduleSave, hydrate };
+    })();
 
     /* ---------- 4B. ENCRYPTED SUPABASE STORAGE & NATIVE WEB PUSH ---------- */
     function getSupabaseConfig() {
@@ -3103,6 +3333,19 @@
       if (state.mediaFetchInFlight.has(mediaPath)) return state.mediaFetchInFlight.get(mediaPath);
 
       const job = (async () => {
+        // 1. Check per-user IndexedDB local media cache first (instant + works offline)
+        const myUid = state.myProfile?.id;
+        if (myUid) {
+          const cachedRec = await LocalCache.getMediaBlob(myUid, mediaPath);
+          if (cachedRec && cachedRec.blob) {
+            const cachedUrl = URL.createObjectURL(cachedRec.blob);
+            state.mediaBlobUrlCache.set(mediaPath, cachedUrl);
+            return cachedUrl;
+          }
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          throw new Error('Offline — media not cached on this device');
+        }
         let res = null;
         if (mediaStorage === 'r2') {
           const signedGet = await getR2SignedUrl('get', mediaPath);
@@ -3120,8 +3363,10 @@
         const aes = await getPairAesKey(peerId);
         if (!aes) throw new Error('Decryption key unavailable');
         const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(mediaIv) }, aes, encBuf);
-        const blobUrl = URL.createObjectURL(new Blob([plainBuf], { type: mediaMime || 'application/octet-stream' }));
+        const plainBlob = new Blob([plainBuf], { type: mediaMime || 'application/octet-stream' });
+        const blobUrl = URL.createObjectURL(plainBlob);
         state.mediaBlobUrlCache.set(mediaPath, blobUrl);
+        if (myUid) LocalCache.putMediaBlob(myUid, mediaPath, plainBlob, mediaMime).catch(() => {});
         return blobUrl;
       })();
 
@@ -3157,7 +3402,9 @@
           });
         } catch (e) {}
       }
-      [...r2Paths, ...sbPaths].forEach((p) => {
+      const allRemoved = [...r2Paths, ...sbPaths];
+      if (state.myProfile?.id && allRemoved.length) LocalCache.deleteMediaKeys(state.myProfile.id, allRemoved).catch(() => {});
+      allRemoved.forEach((p) => {
         const cached = state.mediaBlobUrlCache.get(p);
         if (cached) { try { URL.revokeObjectURL(cached); } catch (e) {} }
         state.mediaBlobUrlCache.delete(p);
@@ -3399,12 +3646,10 @@
           const code = err?.code || '';
           const msg = String(err?.message || '');
           fbInitPromise = null;
-          if (code === 'auth/network-request-failed') {
-            setP2PStatus('error', 'Network Offline');
-            showConfigBanner(
-              '<strong>Network Unreachable:</strong> Could not reach Firebase Auth. ' +
-              '<button id="btn-retry-fb" type="button" style="margin-left:6px;padding:3px 9px;border-radius:8px;background:rgba(56,189,248,0.22);border:1px solid rgba(56,189,248,0.6);color:#e0f2fe;font-weight:700;font-size:11px;cursor:pointer;">Retry</button>'
-            );
+          if (code === 'auth/network-request-failed' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+            state.networkOnline = false;
+            setP2PStatus('error', 'Offline');
+            showConfigBanner('');
           } else if (code === 'auth/operation-not-allowed') {
             setP2PStatus('error', 'Auth Disabled');
             showConfigBanner('<strong>Firebase Auth Error:</strong> Enable <strong>Anonymous</strong> sign-in under Firebase Console → Authentication → Sign-in method.');
@@ -3634,6 +3879,7 @@
         if (keyChangedPeers.length) rebuildMessagesForPeers(keyChangedPeers);
         scheduleContactsRender();
         if (state.activeTab === 'calls') renderCalls();
+        LocalCache.scheduleSave();
         if (state.activeChatId) {
           const cv = getContactView(state.activeChatId);
           if (cv.isGroup && !cv.avatar) {
@@ -3667,6 +3913,7 @@
         state.friendIds = nextFriends;
         scheduleContactsRender();
         renderProfile();
+        LocalCache.scheduleSave();
       }));
 
       // 2B. Family Groups (GRP-XXXX)
@@ -3686,6 +3933,7 @@
         state.groupsMap = nextGroups;
         if (groupPeersToRebuild.length) rebuildMessagesForPeers(groupPeersToRebuild);
         scheduleContactsRender();
+        LocalCache.scheduleSave();
         if (state.activeChatId && isGroupId(state.activeChatId)) {
           if (!state.groupsMap[state.activeChatId]) {
             closeChat();
@@ -3709,6 +3957,7 @@
         });
         state.contactMeta = nextMeta;
         scheduleContactsRender();
+        LocalCache.scheduleSave();
         if (state.activeChatId) {
           const cv = getContactView(state.activeChatId);
           setAvatar($('chat-peer-avatar'), cv.avatar, cv.name);
@@ -3779,6 +4028,10 @@
             state.rawMsgById.delete(d.id);
             state.decryptedCache.delete(d.id);
           } else {
+            const prevRaw = state.rawMsgById.get(d.id);
+            if (prevRaw && (prevRaw.ct !== data.ct || prevRaw.editedAt !== data.editedAt || prevRaw.text !== data.text)) {
+              state.decryptedCache.delete(d.id);
+            }
             state.rawMsgById.set(d.id, data);
             // Acknowledge delivery to sender once received on this device (1-to-1 and group)
             if (canAckDelivery && fromId !== myId) {
@@ -3810,7 +4063,7 @@
             batch.commit().catch(() => {});
           }
         }
-        if (touchedPeers.size) rebuildMessagesForPeers(touchedPeers);
+        if (touchedPeers.size) { rebuildMessagesForPeers(touchedPeers); LocalCache.scheduleSave(); }
       }));
 
       // 7. Calls & Incoming Ringing (1-to-1 + Group Mesh Calls, 65s ring window)
@@ -3822,6 +4075,7 @@
           .sort((a, b) => (b.ts || 0) - (a.ts || 0))
           .slice(0, 40);
         renderCalls();
+        LocalCache.scheduleSave();
       };
 
       state.unsubs.push(onSnapshot(pubCol('calls'), (snap) => {
@@ -4274,6 +4528,7 @@
     function openChat(fid) {
       state.activeChatId = cleanId(fid);
       state.renderedChatId = null;
+      state.chatRenderLimit = 50;
       exitSelectMode();
       $('chat-menu-dropdown').classList.add('hidden');
       $('attach-tray').classList.add('hidden');
@@ -4346,8 +4601,33 @@
       if (state.activeChatId) renderMessages(state.activeChatId);
     }
 
+    function canEditMessage(docId) {
+      if (!docId || !state.myProfile) return false;
+      const myId = state.myProfile.id;
+      const raw = state.rawMsgById.get(docId);
+      if (!raw || cleanId(raw.fromId) !== myId) return false;
+      const list = state.messagesByPeer[state.activeChatId] || [];
+      const msg = list.find((m) => m._docId === docId);
+      if (!msg || msg.mediaKind || msg._pendingDecrypt) return false;
+      // Strict rule: editable ONLY while unread AND within 24 hours
+      if (Date.now() - (raw.ts || 0) > 24 * 60 * 60 * 1000) return false;
+      if (isGroupId(raw.toId)) {
+        const readByOthers = Array.isArray(raw.readBy) && raw.readBy.map(cleanId).some((id) => id !== myId);
+        if (readByOthers) return false;
+      } else {
+        if (raw.read) return false;
+      }
+      return true;
+    }
+
     function updateSelectBar() {
       if ($('select-count-label')) $('select-count-label').textContent = state.selectedMsgIds.size + ' selected';
+      const editBtn = $('btn-select-edit');
+      if (editBtn) {
+        const ids = Array.from(state.selectedMsgIds);
+        const showEdit = ids.length === 1 && canEditMessage(ids[0]);
+        editBtn.classList.toggle('hidden', !showEdit);
+      }
     }
 
     function buildMessageRowEl(m, myId) {
@@ -4365,7 +4645,7 @@
       const row = document.createElement('div');
       row.className = 'msg-row ' + (fromMe ? 'me' : 'them') + (state.chatSelectMode ? ' selectable' : '') + (isSel ? ' selected' : '');
       row.dataset.msgId = m._docId || '';
-      row.dataset.renderedSig = (m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : 'm0');
+      row.dataset.renderedSig = (m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : 'm0') + '|' + (m.editedAt || 0);
 
       let bodyHtml = '';
       if (m.mediaKind === 'photo' && (mediaSrc || isCloud)) {
@@ -4447,6 +4727,7 @@
           ${(!fromMe && isGroupMsg) ? `<div class="msg-sender-tag">${esc((state.groupsMap[cleanId(m.toId)]?.memberNicknames?.[cleanId(m.fromId)]) || getContactView(m.fromId).name)}</div>` : ''}
           ${bodyHtml}
           <div class="msg-meta">
+            ${m.edited ? `<span style="font-style:italic;color:#7dd3fc;">edited</span>` : ''}
             <span>${esc(fmtTime(m.ts))}</span>
             ${tickHtml}
           </div>
@@ -4460,7 +4741,10 @@
       const box = $('chat-messages');
       if (!box || !state.myProfile) return;
       const myId = state.myProfile.id;
-      const list = state.messagesByPeer[fid] || [];
+      const fullList = state.messagesByPeer[fid] || [];
+      const limit = state.chatRenderLimit || 50;
+      const hasMore = fullList.length > limit;
+      const list = hasMore ? fullList.slice(-limit) : fullList;
       const fullReset = state.renderedChatId !== fid;
 
       if (fullReset) {
@@ -4475,6 +4759,31 @@
 
       const validIds = new Set(list.map((m) => m._docId));
       existingById.forEach((el, id) => { if (!validIds.has(id)) el.remove(); });
+
+      const oldLoadBtn = box.querySelector('#btn-load-older-msgs');
+      if (hasMore) {
+        const rem = fullList.length - list.length;
+        if (!oldLoadBtn) {
+          const btn = document.createElement('button');
+          btn.id = 'btn-load-older-msgs';
+          btn.type = 'button';
+          btn.className = 'btn btn-ghost';
+          btn.style.cssText = 'align-self:center;padding:6px 14px;font-size:11.5px;border-radius:999px;margin-bottom:4px;';
+          btn.textContent = `Load older messages (${rem})`;
+          btn.onclick = () => {
+            const prevHeight = box.scrollHeight;
+            state.chatRenderLimit = (state.chatRenderLimit || 50) + 50;
+            state.renderedChatId = null;
+            renderMessages(fid);
+            box.scrollTop = Math.max(0, box.scrollHeight - prevHeight);
+          };
+          box.prepend(btn);
+        } else {
+          oldLoadBtn.textContent = `Load older messages (${rem})`;
+        }
+      } else if (oldLoadBtn) {
+        oldLoadBtn.remove();
+      }
 
       if (list.length === 0) {
         if (!box.querySelector('.empty-chat-note')) {
@@ -4501,7 +4810,7 @@
           : (m.read ? 'r' : m.delivered ? 'd' : 's');
         const isCloud = ['supabase', 'r2'].includes(m.mediaStorage) && !!m.mediaPath;
         const hasMediaSrc = isCloud ? state.mediaBlobUrlCache.has(m.mediaPath) : !!m.mediaData;
-        const wantSig = (m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (hasMediaSrc ? 'm1' : 'm0');
+        const wantSig = (m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (hasMediaSrc ? 'm1' : 'm0') + '|' + (m.editedAt || 0);
         const cur = existingById.get(m._docId);
         if (cur) {
           if (cur.dataset.renderedSig !== wantSig) cur.replaceWith(buildMessageRowEl(m, myId));
@@ -4514,6 +4823,7 @@
       if ((fullReset || appendedNew) && !state.chatSelectMode) {
         box.scrollTop = box.scrollHeight;
       }
+      if (state.chatSelectMode) updateSelectBar();
     }
 
     function notifyPeerMessage(targetId, msgDocId = '', previewText = '') {
@@ -4616,6 +4926,7 @@
         try {
           const localUrl = URL.createObjectURL(blobOrFile);
           state.mediaBlobUrlCache.set(path, localUrl);
+          if (state.myProfile?.id) LocalCache.putMediaBlob(state.myProfile.id, path, blobOrFile, meta.mime || blobOrFile.type).catch(() => {});
         } catch (e) {}
 
         const delivered = false;
@@ -6320,17 +6631,18 @@
           await updateDoc(pubDoc('groupCalls', cid), { declinedBy: declined }).catch(() => {});
           return;
         }
+        const durSec = c.startTs ? Math.max(0, Math.floor((Date.now() - c.startTs) / 1000)) : 0;
+        const bestDur = Math.max(typeof data.durationSec === 'number' ? data.durationSec : 0, durSec);
         const active = (Array.isArray(data.activeParticipants) ? data.activeParticipants.map(cleanId) : [])
           .filter((id) => id !== myId);
         if (active.length === 0) {
-          await updateDoc(pubDoc('groupCalls', cid), {
-            activeParticipants: [],
-            status: finalStatus || 'ended'
-          }).catch(() => {});
+          const patch = { activeParticipants: [], status: finalStatus || 'ended', endedAt: Date.now() };
+          if (bestDur > 0) patch.durationSec = bestDur;
+          await updateDoc(pubDoc('groupCalls', cid), patch).catch(() => {});
         } else {
-          await updateDoc(pubDoc('groupCalls', cid), {
-            activeParticipants: active
-          }).catch(() => {});
+          const patch = { activeParticipants: active };
+          if (bestDur > 0) patch.durationSec = bestDur;
+          await updateDoc(pubDoc('groupCalls', cid), patch).catch(() => {});
         }
       } catch (e) {}
       cleanupCall();
@@ -6496,11 +6808,13 @@
     }
 
     async function signOutToAuth(msg) {
+      const prevId = state.myProfile?.id || '';
       if (state.call.status !== 'IDLE') await endCall('ended');
       stopVoiceRecording(true);
       await setPresence(false);
       stopFirestoreListeners();
       saveRememberedProfile(null);
+      if (prevId) LocalCache.wipeFor(prevId).catch(() => {});
       try { localStorage.removeItem(LS_E2EE_JWK_KEY); } catch (e) {}
       state.myProfile = null;
       state.sessionPlainPin = null;
@@ -6737,6 +7051,7 @@
           saveRememberedProfile(state.myProfile);
           await ensureUserE2EEKeys(state.myProfile, pin);
           toast('Welcome back, ' + prof.name + '!', 'success');
+          LocalCache.hydrate(prof.id).catch(() => {});
           unlockAndEnterApp();
         } catch (err) {
           toast('Sign in failed — check your connection', 'error');
@@ -7463,7 +7778,7 @@
               <div class="avatar" style="width:34px;height:34px;font-size:12px;">${mv.avatar ? `<img src="${mv.avatar}" alt="" />` : esc(initials(mv.name))}</div>
               <div style="min-width:0;">
                 <div style="font-size:13px;font-weight:700;">${esc(mv.name)} ${mid === state.myProfile.id ? '(You)' : ''}</div>
-                <div class="mono" style="font-size:10.5px;color:${mv.online ? '#34d399' : '#94a3b8'};">${esc(mid)} • ${mv.online ? 'Online' : 'Offline'}</div>
+                <div class="mono" style="font-size:10.5px;color:${mv.online ? '#34d399' : '#94a3b8'};">${esc(mid)} • ${mv.online ? 'Online' : esc(formatLastSeen(mv.lastSeen))}</div>
               </div>
             </div>
             ${(isCreator && mid !== state.myProfile.id) ? `<button type="button" data-remove-grp-member="${esc(mid)}" class="btn btn-danger" style="padding:5px 9px;font-size:10.5px;">Remove</button>` : ''}
@@ -7591,6 +7906,66 @@
         list.forEach((m) => state.selectedMsgIds.add(m._docId));
         updateSelectBar();
         renderMessages(state.activeChatId);
+      });
+      on('btn-select-edit', 'click', () => {
+        const ids = Array.from(state.selectedMsgIds);
+        if (ids.length !== 1 || !canEditMessage(ids[0])) {
+          toast('Cannot edit — message was already read or older than 24h', 'error');
+          updateSelectBar();
+          return;
+        }
+        const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === ids[0]);
+        if (!msg) return;
+        state.editingMsgId = ids[0];
+        $('input-edit-msg-text').value = msg.text || '';
+        $('edit-msg-modal').classList.remove('hidden');
+        setTimeout(() => $('input-edit-msg-text').focus(), 60);
+      });
+      on('btn-edit-msg-cancel', 'click', () => {
+        $('edit-msg-modal').classList.add('hidden');
+        state.editingMsgId = null;
+      });
+      on('btn-edit-msg-save', 'click', async () => {
+        const docId = state.editingMsgId;
+        const newText = ($('input-edit-msg-text').value || '').trim();
+        if (!docId || !newText || !state.activeChatId) return;
+        if (!canEditMessage(docId)) {
+          $('edit-msg-modal').classList.add('hidden');
+          state.editingMsgId = null;
+          exitSelectMode();
+          toast('Cannot edit — recipient already read this message or 24h passed', 'error');
+          return;
+        }
+        if (!(await waitForFirebase())) { toast('Connect to internet to edit message', 'error'); return; }
+        try {
+          // Double-check live Firestore doc so read status is strictly enforced
+          const liveSnap = await getDoc(pubDoc('messages', docId));
+          if (!liveSnap.exists()) { toast('Message no longer exists', 'error'); return; }
+          const live = liveSnap.data();
+          const myId = state.myProfile.id;
+          const isReadLive = isGroupId(live.toId)
+            ? (Array.isArray(live.readBy) && live.readBy.map(cleanId).some((id) => id !== myId))
+            : !!live.read;
+          if (isReadLive || (Date.now() - (live.ts || 0) > 24 * 60 * 60 * 1000)) {
+            $('edit-msg-modal').classList.add('hidden');
+            state.editingMsgId = null;
+            exitSelectMode();
+            toast('Cannot edit — message was already read or older than 24h', 'error');
+            return;
+          }
+          const enc = await encryptMessagePayload(state.activeChatId, { text: newText });
+          const patch = enc
+            ? { ...enc, edited: true, editedAt: Date.now() }
+            : { text: newText, edited: true, editedAt: Date.now() };
+          await updateDoc(pubDoc('messages', docId), patch);
+          state.decryptedCache.delete(docId);
+          $('edit-msg-modal').classList.add('hidden');
+          state.editingMsgId = null;
+          exitSelectMode();
+          toast('Message edited', 'success');
+        } catch (err) {
+          toast('Failed to edit message', 'error');
+        }
       });
       on('btn-del-cancel', 'click', () => {
         $('delete-mode-modal').classList.add('hidden');
@@ -7915,26 +8290,35 @@
       initBrandAndPWA();
       wireEvents();
 
-      setTimeout(() => {
-        const sp = $('splash-screen');
-        if (sp) {
-          sp.classList.add('fade-out');
-          setTimeout(() => sp.remove(), 480);
-        }
-      }, 1500);
-
       const addParam = new URLSearchParams(location.search).get('add');
       if (addParam && $('input-req-id')) $('input-req-id').value = cleanId(addParam);
 
-      // Direct resume of remembered profile (NO auto-lock; manual lock via top lock icon only)
+      // Direct resume of remembered profile (NO splash screen & instant IndexedDB hydration for logged-in users)
       const remembered = loadRememberedProfile();
       if (remembered && remembered.id && remembered.pinHash) {
+        const sp = $('splash-screen');
+        if (sp) sp.remove();
         state.myProfile = remembered;
-        ensureUserE2EEKeys(state.myProfile, null).then(() => unlockAndEnterApp());
+        unlockAndEnterApp();
+        ensureUserE2EEKeys(state.myProfile, null)
+          .then(() => LocalCache.hydrate(state.myProfile.id))
+          .catch(() => {});
       } else {
+        setTimeout(() => {
+          const sp = $('splash-screen');
+          if (sp) {
+            sp.classList.add('fade-out');
+            setTimeout(() => sp.remove(), 480);
+          }
+        }, 1500);
         showAuthScreen();
       }
-      initFirebase();
+      if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+        initFirebase();
+      } else {
+        state.networkOnline = false;
+        setP2PStatus('error', 'Offline');
+      }
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
