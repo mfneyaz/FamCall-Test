@@ -45,7 +45,6 @@
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
-
     };
   </script>
 
@@ -1772,6 +1771,74 @@
       color: #fda4af;
       border-color: rgba(251, 113, 133, 0.48);
     }
+    /* v32 Drag & Drop Overlay + Native Share Sheet Preview */
+    .chat-drop-overlay {
+      position: absolute;
+      inset: 10px;
+      z-index: 90;
+      border-radius: 22px;
+      background: rgba(7, 15, 30, 0.88);
+      border: 2px dashed rgba(56, 189, 248, 0.85);
+      box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 20px;
+      pointer-events: none;
+    }
+    body.theme-day .chat-drop-overlay {
+      background: rgba(243, 246, 251, 0.92);
+      border-color: #1b3556;
+      color: #1b3556;
+      box-shadow: inset 0 0 36px rgba(37, 137, 189, 0.16);
+    }
+    .contact-card.drop-hover {
+      border-color: #38bdf8 !important;
+      background: rgba(14, 58, 98, 0.62) !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.48), 0 8px 22px rgba(56, 189, 248, 0.24) !important;
+    }
+    body.theme-day .contact-card.drop-hover {
+      border-color: #1b3556 !important;
+      background: #e0f2fe !important;
+      box-shadow: 0 0 0 2px rgba(37, 137, 189, 0.35) !important;
+    }
+    .share-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px;
+    }
+    .share-chip {
+      width: 66px;
+      height: 66px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(15, 23, 42, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      text-align: center;
+    }
+    body.theme-day .share-chip {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #1b3556;
+    }
+    .share-chip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
   </style>
 </head>
 <body>
@@ -2183,7 +2250,7 @@
         <div class="glass" style="border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:13.5px;font-weight:800;color:#38bdf8;">About FamCall HUD</span>
-            <span class="mono" style="font-size:10.5px;color:#94a3b8;">v3.1</span>
+            <span class="mono" style="font-size:10.5px;color:#94a3b8;">v3.2</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
             Built for families who value speed, privacy, and zero clutter. Every message, voice note, photo, and call is protected with <strong>AES-256 End-to-End Encryption</strong>, engineered to punch through strict networks and stay readable offline.
@@ -2282,6 +2349,13 @@
         <button id="btn-select-all" type="button" class="btn btn-ghost" style="padding:5px 9px;font-size:11px;">All</button>
         <button id="btn-select-delete" type="button" class="btn btn-danger" style="padding:5px 9px;font-size:11px;">Delete</button>
       </div>
+    </div>
+
+    <!-- Drag & Drop Overlay (WhatsApp Desktop / Split-Screen Style) -->
+    <div id="chat-drop-overlay" class="chat-drop-overlay hidden">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <div style="font-size:15px;font-weight:800;">Drop Photos, Videos or Files</div>
+      <div style="font-size:11.5px;color:var(--text-secondary);">Encrypted AES-256 upload straight to this chat</div>
     </div>
 
     <!-- Messages Container -->
@@ -2684,6 +2758,26 @@
         <button id="btn-starred-close" type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:11.5px;">Close</button>
       </div>
       <div id="starred-msgs-list" style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Native Android Share & Drag-Drop Target Picker Modal (WhatsApp Style) -->
+  <div id="incoming-share-modal" class="modal-backdrop hidden" style="z-index:809;">
+    <div class="glass-strong modal-card" style="width:min(100%, 400px);gap:11px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-size:15.5px;font-weight:800;">Share to FamCall Chat</div>
+          <div id="share-modal-subtitle" style="font-size:11px;color:var(--text-secondary);margin-top:1px;">Select one or more chats</div>
+        </div>
+        <button id="btn-share-modal-cancel" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div id="share-items-strip" class="share-strip hidden"></div>
+      <input id="input-share-caption" type="text" class="field" placeholder="Add a caption or message (optional)..." style="padding:9px 12px;font-size:13px;" />
+      <div id="share-targets-list" style="max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="btn-share-modal-close" type="button" class="btn btn-ghost" style="padding:9px 13px;font-size:12px;">Cancel</button>
+        <button id="btn-share-modal-send" type="button" class="btn btn-cyan" style="flex:1;padding:9px 14px;font-size:12.5px;">Send (E2EE)</button>
+      </div>
     </div>
   </div>
 
@@ -3353,6 +3447,8 @@
       actionModalMsgId: null,
       forwardMsgIds: [],
       suppressClickUntil: 0,
+      pendingShareData: null,
+      shareSelectedTargets: new Set(),
       chatSelectMode: false,
       selectedMsgIds: new Set(),
       callHistory: [],
@@ -3417,6 +3513,12 @@
         window.syncNativeFcmToken(tok);
       }
     }, 3000);
+
+    window.handleNativeShareIntent = function() {
+      if (typeof window._checkPendingNativeShare === 'function') {
+        window._checkPendingNativeShare();
+      }
+    };
 
     window.handleNativeCallIntent = function(callId, peerId, action) {
       if (!callId && !peerId) return;
@@ -4718,6 +4820,9 @@
         scheduleContactsRender();
         renderProfile();
         LocalCache.scheduleSave();
+        if (state.pendingShareData && !$('incoming-share-modal')?.classList.contains('hidden')) {
+          if (typeof window._renderShareTargetsList === 'function') window._renderShareTargetsList();
+        }
       }));
 
       // 2B. Family Groups (GRP-XXXX)
@@ -7930,6 +8035,7 @@
       if (!isNativeAndroid()) {
         setTimeout(() => showWebMediaVolumeTip(false), 1800);
       }
+      setTimeout(() => { if (typeof window._checkPendingNativeShare === 'function') window._checkPendingNativeShare(); }, 450);
     }
 
     function updatePinDots() {
@@ -8108,7 +8214,7 @@
           }
           const modalIds = [
             'photo-lightbox', 'photo-crop-modal', 'edit-msg-modal', 'delete-mode-modal',
-            'pdf-preview-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
+            'incoming-share-modal', 'pdf-preview-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
             'create-group-modal', 'group-info-modal', 'forgot-pin-modal', 'audio-route-modal'
           ];
           for (const mid of modalIds) {
@@ -8505,7 +8611,7 @@
           try {
             toast('Encrypting chat backup...', 'info');
             const payload = {
-              version: 31,
+              version: 32,
               exportedAt: Date.now(),
               ownerId: state.myProfile.id,
               ownerName: state.myProfile.name,
@@ -10503,24 +10609,338 @@
         }
       });
 
+      function classifyFileMediaKind(fileOrMeta) {
+        const mime = String(fileOrMeta?.type || fileOrMeta?.mime || '').toLowerCase();
+        const name = String(fileOrMeta?.name || '').toLowerCase();
+        if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp|heic|heif)$/.test(name)) return 'photo';
+        if (mime.startsWith('video/') || /\.(mp4|mov|webm|mkv|3gp|avi)$/.test(name)) return 'video';
+        return 'doc';
+      }
+
+      async function sendFilesBatchToChat(targetId, filesArray, forceKind = '') {
+        const files = Array.from(filesArray || []).filter(Boolean);
+        if (!files.length || !targetId) return 0;
+        let sentCount = 0;
+        for (const f of files) {
+          const kind = forceKind || classifyFileMediaKind(f);
+          const mime = f.type || (kind === 'photo' ? 'image/jpeg' : kind === 'video' ? 'video/mp4' : 'application/octet-stream');
+          const fname = f.name || (kind === 'photo' ? 'photo_' + Date.now() + '.jpg' : kind === 'video' ? 'video_' + Date.now() + '.mp4' : 'file_' + Date.now());
+          try {
+            if (kind === 'photo') {
+              if (isSupabaseConfigured()) {
+                const dataUrl = await compressImageFile(f, 1440, 0.84);
+                const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
+                await sendCloudEncryptedMedia(targetId, 'photo', blob, { name: fname, mime: 'image/jpeg', size: blob.size });
+              } else {
+                const dataUrl = await compressImageFile(f, 900, 0.72);
+                await sendSparkMedia(targetId, 'photo', dataUrl, { name: fname, mime: 'image/jpeg', size: Math.round(dataUrl.length * 0.75) });
+              }
+            } else if (kind === 'video') {
+              if (isSupabaseConfigured()) {
+                await sendCloudEncryptedMedia(targetId, 'video', f, { name: fname, mime, size: f.size });
+              } else {
+                if (f.size > 520 * 1024) { toast(`${fname}: must be under 520 KB on free Spark E2EE`, 'error'); continue; }
+                const dataUrl = await readFileAsDataUrl(f);
+                await sendSparkMedia(targetId, 'video', dataUrl, { name: fname, mime, size: f.size });
+              }
+            } else {
+              if (isSupabaseConfigured()) {
+                await sendCloudEncryptedMedia(targetId, 'doc', f, { name: fname, mime, size: f.size });
+              } else {
+                if (f.size > 520 * 1024) { toast(`${fname}: must be under 520 KB on free Spark E2EE`, 'error'); continue; }
+                const dataUrl = await readFileAsDataUrl(f);
+                await sendSparkMedia(targetId, 'doc', dataUrl, { name: fname, mime, size: f.size });
+              }
+            }
+            sentCount++;
+          } catch (err) {
+            console.error('Batch send error:', err);
+          }
+        }
+        return sentCount;
+      }
+
       async function handleGenericFilesUpload(fileList) {
         const files = Array.from(fileList || []);
         const targetId = state.activeChatId;
         if (!files.length || !targetId) return;
         if (files.length > 1) toast(`Sending ${files.length} files...`, 'info');
-        for (const f of files) {
-          const mime = f.type || 'application/octet-stream';
-          if (isSupabaseConfigured()) {
-            await sendCloudEncryptedMedia(targetId, 'doc', f, { name: f.name || 'file', mime, size: f.size });
-          } else {
-            if (f.size > 520 * 1024) { toast(`${f.name}: must be under 520 KB on free Spark E2EE`, 'error'); continue; }
-            const dataUrl = await readFileAsDataUrl(f);
-            await sendSparkMedia(targetId, 'doc', dataUrl, { name: f.name || 'file', mime, size: f.size });
-          }
-        }
+        await sendFilesBatchToChat(targetId, files, 'doc');
       }
       on('chat-doc-picker', 'change', (e) => handleGenericFilesUpload(e.target.files));
       on('chat-file-picker', 'change', (e) => handleGenericFilesUpload(e.target.files));
+
+      // Native Android Share Target & Multi-Chat Share Picker (WhatsApp Style)
+      function closeIncomingShareModal(clearNative = false) {
+        if (state.pendingShareData && Array.isArray(state.pendingShareData.previewUrls)) {
+          state.pendingShareData.previewUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {} });
+        }
+        state.pendingShareData = null;
+        state.shareSelectedTargets.clear();
+        if ($('incoming-share-modal')) $('incoming-share-modal').classList.add('hidden');
+        if (clearNative && isNativeAndroid()) {
+          const nativeAudio = getNativeAudioPlugin();
+          if (nativeAudio && typeof nativeAudio.clearShareCache === 'function') {
+            nativeAudio.clearShareCache().catch(() => {});
+          }
+        }
+      }
+
+      function renderShareTargetsList() {
+        const box = $('share-targets-list');
+        if (!box || !state.myProfile) return;
+        box.innerHTML = '';
+        const targets = Array.from(new Set([state.myProfile.id, ...Array.from(state.friendIds), ...Object.keys(state.groupsMap)]));
+        targets.forEach((tid) => {
+          const cv = getContactView(tid);
+          const isSel = state.shareSelectedTargets.has(tid);
+          const row = document.createElement('div');
+          row.className = 'member-pick-row' + (isSel ? ' selected' : '');
+          row.dataset.shareTarget = tid;
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <div class="avatar" style="width:36px;height:36px;font-size:12px;">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : (cv.isGroup ? SVG.group('#bae6fd', 16) : esc(initials(cv.name)))}</div>
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cv.name)}</div>
+                <div class="mono" style="font-size:10px;color:#38bdf8;">${cv.isSelf ? 'Private Saved Notes' : esc(tid)}</div>
+              </div>
+            </div>
+            <div class="member-pick-check">${isSel ? '✓' : ''}</div>
+          `;
+          box.appendChild(row);
+        });
+        const cnt = state.shareSelectedTargets.size;
+        if ($('btn-share-modal-send')) {
+          $('btn-share-modal-send').textContent = cnt > 0 ? `Send to ${cnt} Chat${cnt === 1 ? '' : 's'} (E2EE)` : 'Select Chat to Send';
+        }
+      }
+
+      function openIncomingShareModal(files, sharedText = '', preselectTargetId = '', fromNative = false) {
+        const cleanFiles = Array.from(files || []).filter(Boolean);
+        const cleanText = String(sharedText || '').trim();
+        if (!cleanFiles.length && !cleanText) return;
+
+        // If user is locked or not signed in yet, hold until unlocked
+        if (!state.myProfile || state.isLocked) {
+          state.pendingShareData = { files: cleanFiles, text: cleanText, preselectTargetId, fromNative, previewUrls: [] };
+          toast('Unlock FamCall HUD to finish sharing', 'info');
+          return;
+        }
+
+        const previewUrls = [];
+        const strip = $('share-items-strip');
+        if (strip) {
+          strip.innerHTML = '';
+          strip.classList.toggle('hidden', cleanFiles.length === 0);
+          cleanFiles.forEach((f) => {
+            const kind = classifyFileMediaKind(f);
+            const chip = document.createElement('div');
+            chip.className = 'share-chip';
+            if (kind === 'photo') {
+              const u = URL.createObjectURL(f);
+              previewUrls.push(u);
+              chip.innerHTML = `<img src="${u}" alt="" />`;
+            } else {
+              const ext = kind === 'video' ? 'VID' : getFileExt(f.name, f.type);
+              chip.innerHTML = `
+                <div class="mono" style="font-size:10px;font-weight:900;color:#38bdf8;">${esc(ext)}</div>
+                <div style="font-size:9px;margin-top:3px;max-width:58px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.name || 'File')}</div>
+              `;
+            }
+            strip.appendChild(chip);
+          });
+        }
+
+        state.pendingShareData = { files: cleanFiles, text: cleanText, fromNative, previewUrls };
+        state.shareSelectedTargets.clear();
+        if (preselectTargetId) state.shareSelectedTargets.add(cleanId(preselectTargetId));
+        else if (state.activeChatId) state.shareSelectedTargets.add(cleanId(state.activeChatId));
+
+        if ($('share-modal-subtitle')) {
+          const parts = [];
+          if (cleanFiles.length) parts.push(`${cleanFiles.length} item${cleanFiles.length === 1 ? '' : 's'} ready`);
+          if (cleanText && !cleanFiles.length) parts.push('Shared text ready');
+          $('share-modal-subtitle').textContent = parts.join(' • ') || 'Select one or more chats';
+        }
+        if ($('input-share-caption')) $('input-share-caption').value = cleanText;
+        renderShareTargetsList();
+        $('incoming-share-modal').classList.remove('hidden');
+      }
+
+      async function resolveNativeSharedFile(item) {
+        if (!item) return null;
+        const mime = item.mime || 'application/octet-stream';
+        const name = item.name || 'shared_file';
+        const cap = getCap();
+
+        // 1. Primary path: zero-overhead same-origin binary stream via Capacitor.convertFileSrc
+        if (item.path && cap && typeof cap.convertFileSrc === 'function') {
+          try {
+            const localUrl = cap.convertFileSrc(item.path);
+            const res = await fetch(localUrl);
+            if (res.ok) {
+              const blob = await res.blob();
+              return new File([blob], name, { type: mime || blob.type || 'application/octet-stream' });
+            }
+          } catch (e) {}
+        }
+
+        // 2. Fallback path: base64 bridge via AudioRoute.readCachedShareFile (handles remote server.url dev mode)
+        const nativeAudio = getNativeAudioPlugin();
+        if (item.cacheFile && nativeAudio && typeof nativeAudio.readCachedShareFile === 'function') {
+          try {
+            const res = await nativeAudio.readCachedShareFile({ cacheFile: item.cacheFile });
+            if (res && res.base64) {
+              const bytes = b64Dec(res.base64);
+              const blob = new Blob([bytes], { type: mime });
+              return new File([blob], name, { type: mime });
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      async function checkPendingNativeShare() {
+        // First reopen any queued share that arrived while PIN-locked
+        if (state.pendingShareData && state.myProfile && !state.isLocked && $('incoming-share-modal')?.classList.contains('hidden')) {
+          const d = state.pendingShareData;
+          state.pendingShareData = null;
+          openIncomingShareModal(d.files, d.text, d.preselectTargetId || '', !!d.fromNative);
+          return;
+        }
+        if (!isNativeAndroid()) return;
+        const nativeAudio = getNativeAudioPlugin();
+        if (!nativeAudio || typeof nativeAudio.consumePendingShare !== 'function') return;
+        try {
+          const res = await nativeAudio.consumePendingShare();
+          if (!res || !res.payload) return;
+          const parsed = JSON.parse(res.payload);
+          const metaFiles = Array.isArray(parsed.files) ? parsed.files : [];
+          const sharedText = String(parsed.text || '').trim();
+          const resolvedFiles = [];
+          if (metaFiles.length) toast(`Loading ${metaFiles.length} shared item${metaFiles.length === 1 ? '' : 's'}...`, 'info');
+          for (const mf of metaFiles) {
+            const fObj = await resolveNativeSharedFile(mf);
+            if (fObj) resolvedFiles.push(fObj);
+          }
+          if (resolvedFiles.length || sharedText) {
+            openIncomingShareModal(resolvedFiles, sharedText, state.activeChatId || '', true);
+          }
+        } catch (err) {
+          console.warn('checkPendingNativeShare error:', err);
+        }
+      }
+
+      window._checkPendingNativeShare = checkPendingNativeShare;
+      window._renderShareTargetsList = renderShareTargetsList;
+      on('btn-share-modal-cancel', 'click', () => closeIncomingShareModal(true));
+      on('btn-share-modal-close', 'click', () => closeIncomingShareModal(true));
+      on('share-targets-list', 'click', (e) => {
+        const row = e.target.closest('[data-share-target]');
+        if (!row) return;
+        const tid = cleanId(row.dataset.shareTarget);
+        if (state.shareSelectedTargets.has(tid)) state.shareSelectedTargets.delete(tid);
+        else state.shareSelectedTargets.add(tid);
+        renderShareTargetsList();
+      });
+      on('btn-share-modal-send', 'click', async () => {
+        if (!state.pendingShareData || !state.shareSelectedTargets.size) {
+          toast('Select at least one chat first', 'error');
+          return;
+        }
+        const targets = Array.from(state.shareSelectedTargets);
+        const files = [...(state.pendingShareData.files || [])];
+        const caption = ($('input-share-caption')?.value || '').trim();
+        const wasNative = !!state.pendingShareData.fromNative;
+        closeIncomingShareModal(false);
+
+        toast(`Encrypting & sending to ${targets.length} chat${targets.length === 1 ? '' : 's'}...`, 'info');
+        for (const tid of targets) {
+          if (files.length) await sendFilesBatchToChat(tid, files);
+          if (caption) await sendChatMessage(tid, caption);
+        }
+        if (wasNative && isNativeAndroid()) {
+          const nativeAudio = getNativeAudioPlugin();
+          if (nativeAudio && typeof nativeAudio.clearShareCache === 'function') {
+            nativeAudio.clearShareCache().catch(() => {});
+          }
+        }
+        if (targets.length === 1) openChat(targets[0]);
+        toast('Shared successfully (E2EE)!', 'success');
+      });
+
+      // Drag & Drop to Chats (Open Chat + Contact Cards + Chats List) + Clipboard Paste
+      let dragDepth = 0;
+      let hoveredDropCard = null;
+      const isFileDrag = (e) => {
+        const types = e.dataTransfer?.types;
+        return !!(types && (Array.from(types).includes('Files') || Array.from(types).includes('application/x-moz-file')));
+      };
+      const clearDropVisuals = () => {
+        dragDepth = 0;
+        if ($('chat-drop-overlay')) $('chat-drop-overlay').classList.add('hidden');
+        if (hoveredDropCard) { hoveredDropCard.classList.remove('drop-hover'); hoveredDropCard = null; }
+      };
+
+      window.addEventListener('dragenter', (e) => {
+        if (!isFileDrag(e) || !state.myProfile || state.isLocked) return;
+        e.preventDefault();
+        dragDepth++;
+        if (state.activeChatId && !$('chat-view').classList.contains('hidden')) {
+          $('chat-drop-overlay')?.classList.remove('hidden');
+        }
+      });
+      window.addEventListener('dragover', (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        if (!state.myProfile || state.isLocked) return;
+        if (state.activeChatId && !$('chat-view').classList.contains('hidden')) {
+          $('chat-drop-overlay')?.classList.remove('hidden');
+        } else {
+          const card = e.target?.closest ? e.target.closest('.contact-card[data-open-chat]') : null;
+          if (card !== hoveredDropCard) {
+            if (hoveredDropCard) hoveredDropCard.classList.remove('drop-hover');
+            hoveredDropCard = card;
+            if (hoveredDropCard) hoveredDropCard.classList.add('drop-hover');
+          }
+        }
+      });
+      window.addEventListener('dragleave', (e) => {
+        if (!isFileDrag(e)) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) clearDropVisuals();
+      });
+      window.addEventListener('drop', async (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        const droppedOnCardId = hoveredDropCard?.dataset?.openChat || e.target?.closest?.('.contact-card[data-open-chat]')?.dataset?.openChat || '';
+        clearDropVisuals();
+        if (!state.myProfile || state.isLocked) return;
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (!files.length) return;
+
+        if (state.activeChatId && !$('chat-view').classList.contains('hidden')) {
+          toast(`Encrypting & sending ${files.length} dropped item${files.length === 1 ? '' : 's'}...`, 'info');
+          await sendFilesBatchToChat(state.activeChatId, files);
+        } else {
+          openIncomingShareModal(files, '', droppedOnCardId, false);
+        }
+      });
+
+      // Clipboard Paste Image / File directly inside an open chat (WhatsApp Web style)
+      window.addEventListener('paste', async (e) => {
+        if (!state.myProfile || state.isLocked || !state.activeChatId || $('chat-view').classList.contains('hidden')) return;
+        const items = Array.from(e.clipboardData?.items || []);
+        const pastedFiles = items
+          .filter((it) => it.kind === 'file')
+          .map((it) => it.getAsFile())
+          .filter(Boolean);
+        if (!pastedFiles.length) return;
+        e.preventDefault();
+        toast(`Sending ${pastedFiles.length} pasted item${pastedFiles.length === 1 ? '' : 's'}...`, 'info');
+        await sendFilesBatchToChat(state.activeChatId, pastedFiles);
+      });
 
       on('btn-start-voice', 'click', startVoiceRecording);
       on('btn-voice-cancel', 'click', () => stopVoiceRecording(true));
