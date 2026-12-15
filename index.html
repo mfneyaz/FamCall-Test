@@ -45,6 +45,14 @@
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
+
+    };
+
+    // SELF-HOSTED OTA UPDATES FOR ANDROID APK (HOST ota-version.json NEXT TO YOUR LIVE index.html):
+    window.FAMCALL_OTA_CONFIG = {
+      enabled: true,
+      manifestUrl: "https://mfneyaz.github.io/FamCall-Test/ota-version.json",
+      autoApply: true
     };
   </script>
 
@@ -2246,11 +2254,26 @@
           <button id="btn-dl-icon" type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:11.5px;">Download</button>
         </div>
 
+        <!-- Self-Hosted OTA App Updates (Android APK Only) -->
+        <div id="card-ota-updater" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
+              <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.3.0 • Checking status...</div>
+            </div>
+            <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="btn-ota-check" type="button" class="btn btn-cyan" style="flex:1;padding:8px 10px;font-size:11.5px;">Check for Update</button>
+            <button id="btn-ota-reset" type="button" class="btn btn-ghost hidden" style="flex:1;padding:8px 10px;font-size:11.5px;">Reset to Bundled</button>
+          </div>
+        </div>
+
         <!-- About FamCall HUD & Developer -->
         <div class="glass" style="border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:13.5px;font-weight:800;color:#38bdf8;">About FamCall HUD</span>
-            <span class="mono" style="font-size:10.5px;color:#94a3b8;">v3.2</span>
+            <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.3.0</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
             Built for families who value speed, privacy, and zero clutter. Every message, voice note, photo, and call is protected with <strong>AES-256 End-to-End Encryption</strong>, engineered to punch through strict networks and stay readable offline.
@@ -3081,6 +3104,196 @@
       }
       return null;
     }
+    const APP_WEB_VERSION = '3.3.0';
+
+    function getNativeOtaPlugin() {
+      const cap = getCap();
+      if (!cap) return null;
+      if (cap.Plugins && cap.Plugins.OtaUpdater) return cap.Plugins.OtaUpdater;
+      if (typeof cap.registerPlugin === 'function') {
+        try {
+          const p = cap.registerPlugin('OtaUpdater');
+          if (p) { cap.Plugins = cap.Plugins || {}; cap.Plugins.OtaUpdater = p; return p; }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function compareSemver(a, b) {
+      const pa = String(a || '0').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+      const pb = String(b || '0').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+      const len = Math.max(pa.length, pb.length, 3);
+      for (let i = 0; i < len; i++) {
+        const diff = (pa[i] || 0) - (pb[i] || 0);
+        if (diff !== 0) return diff > 0 ? 1 : -1;
+      }
+      return 0;
+    }
+
+    const OtaManager = {
+      checking: false,
+      lastCheckTs: 0,
+      pendingApply: null,
+      info: null,
+
+      isConfigured() {
+        const cfg = window.FAMCALL_OTA_CONFIG || {};
+        const url = String(cfg.manifestUrl || '').trim();
+        return !!(cfg.enabled !== false && url.startsWith('https://') && !url.includes('YOUR-WEBAPP') && !url.includes('PASTE_'));
+      },
+
+      async confirmReady() {
+        if (!isNativeAndroid()) return;
+        const ota = getNativeOtaPlugin();
+        if (!ota || typeof ota.confirmReady !== 'function') return;
+        try {
+          await ota.confirmReady({ webVersion: APP_WEB_VERSION });
+          await this.refreshUi();
+        } catch (e) {}
+      },
+
+      async refreshUi() {
+        const card = $('card-ota-updater');
+        if (!card) return;
+        if (!isNativeAndroid() || !getNativeOtaPlugin()) {
+          card.classList.add('hidden');
+          return;
+        }
+        card.classList.remove('hidden');
+        try {
+          const ota = getNativeOtaPlugin();
+          const info = await ota.getInfo();
+          this.info = info;
+          const pill = $('ota-status-pill');
+          const sub = $('ota-status-sub');
+          const resetBtn = $('btn-ota-reset');
+          const aboutLbl = $('about-version-label');
+          const isOta = !!(info && info.isUsingOta);
+          const apkVer = info?.nativeVersionName || '3.3';
+
+          if (pill) {
+            pill.textContent = isOta ? 'OTA Active' : 'Bundled';
+            pill.style.color = isOta ? '#38bdf8' : '#34d399';
+          }
+          if (sub) {
+            sub.textContent = `Web v${APP_WEB_VERSION} • APK v${apkVer}` + (this.isConfigured() ? '' : ' • Set manifestUrl');
+          }
+          if (resetBtn) resetBtn.classList.toggle('hidden', !isOta);
+          if (aboutLbl) aboutLbl.textContent = `v${APP_WEB_VERSION}` + (isOta ? ' (OTA)' : '');
+        } catch (e) {}
+      },
+
+      async applyPendingIfIdle() {
+        if (!this.pendingApply) return;
+        if ((state.call && state.call.status !== 'IDLE') || state.callStarting) return;
+        const ota = getNativeOtaPlugin();
+        if (!ota) return;
+        const job = this.pendingApply;
+        this.pendingApply = null;
+        try {
+          toast(`Applying update v${job.webVersion}...`, 'info');
+          await new Promise((r) => setTimeout(r, 500));
+          await ota.applyStaged({ path: job.path, webVersion: job.webVersion });
+        } catch (e) {
+          toast('Could not apply update', 'error');
+        }
+      },
+
+      async checkForUpdate(manual = false) {
+        if (!isNativeAndroid()) return;
+        const ota = getNativeOtaPlugin();
+        if (!ota) {
+          if (manual) toast('Rebuild APK with OtaUpdaterPlugin to enable OTA', 'error');
+          return;
+        }
+        if (!this.isConfigured()) {
+          if (manual) toast('Set window.FAMCALL_OTA_CONFIG.manifestUrl first', 'info');
+          return;
+        }
+        if (this.checking) return;
+        if (!manual && (Date.now() - this.lastCheckTs < 30 * 60 * 1000)) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          if (manual) toast('Offline — connect to internet to check updates', 'error');
+          return;
+        }
+
+        this.checking = true;
+        this.lastCheckTs = Date.now();
+        const checkBtn = $('btn-ota-check');
+        if (manual && checkBtn) { checkBtn.textContent = 'Checking...'; checkBtn.disabled = true; }
+
+        try {
+          const cfg = window.FAMCALL_OTA_CONFIG || {};
+          const info = await ota.getInfo();
+          this.info = info;
+          const nativeVer = info?.nativeVersionName || '3.3';
+
+          const res = await ota.fetchManifest({ manifestUrl: cfg.manifestUrl.trim() });
+          const manifest = JSON.parse(res.body || '{}');
+          const remoteVer = String(manifest.webVersion || '').trim();
+          const minNative = String(manifest.minNativeVersion || '').trim();
+          const bundleUrl = String(manifest.url || '').trim();
+          const sha256 = String(manifest.sha256 || '').trim();
+
+          if (!remoteVer || !bundleUrl) {
+            if (manual) toast('Invalid ota-version.json manifest', 'error');
+            return;
+          }
+          if (minNative && compareSemver(nativeVer, minNative) < 0) {
+            if (manual) toast(`Update v${remoteVer} requires APK v${minNative}+ (install new APK)`, 'info');
+            return;
+          }
+          if (compareSemver(remoteVer, APP_WEB_VERSION) <= 0) {
+            if (manual) toast(`You are up to date (v${APP_WEB_VERSION})`, 'success');
+            return;
+          }
+
+          toast(`Downloading FamCall v${remoteVer}...`, 'info');
+          const staged = await ota.downloadAndStage({
+            url: bundleUrl,
+            webVersion: remoteVer,
+            sha256
+          });
+
+          if (!staged || !staged.path) {
+            if (manual) toast('Update download failed', 'error');
+            return;
+          }
+
+          this.pendingApply = { path: staged.path, webVersion: remoteVer, notes: manifest.notes || '' };
+          if ((state.call && state.call.status !== 'IDLE') || state.callStarting) {
+            toast(`v${remoteVer} ready — will apply after your call ends`, 'success');
+            return;
+          }
+          if (cfg.autoApply === false && !manual) {
+            toast(`Update v${remoteVer} ready in Profile → App Updates`, 'info');
+            return;
+          }
+          await this.applyPendingIfIdle();
+        } catch (err) {
+          console.warn('OTA check error:', err);
+          if (manual) toast('Update check failed: ' + (err?.message || 'network error'), 'error');
+        } finally {
+          this.checking = false;
+          if (checkBtn) { checkBtn.textContent = 'Check for Update'; checkBtn.disabled = false; }
+          this.refreshUi();
+        }
+      },
+
+      async resetToBundled() {
+        const ota = getNativeOtaPlugin();
+        if (!ota || typeof ota.resetToBundled !== 'function') return;
+        showConfirm(
+          'Reset to Bundled Version?',
+          'This removes the downloaded OTA update and reverts to the original HTML bundled inside your installed APK.',
+          async () => {
+            toast('Reverting to bundled version...', 'info');
+            await ota.resetToBundled().catch(() => {});
+          },
+          'Reset'
+        );
+      }
+    };
 
     function cleanId(raw) {
       return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
@@ -5406,6 +5619,7 @@
       if ($('card-app-icon')) $('card-app-icon').classList.toggle('hidden', !isAdminUser);
       if ($('form-custom-turn')) $('form-custom-turn').classList.toggle('hidden', !isAdminUser);
       renderPushUI();
+      if (typeof OtaManager !== 'undefined') OtaManager.refreshUi();
     }
 
     /* ---------- 9. CHAT VIEW, SELECTION MODE & INCREMENTAL MESSAGES ---------- */
@@ -7434,6 +7648,9 @@
         $('call-overlay').classList.remove('video-connected', 'video-swapped');
       }
       updateCallUI();
+      if (typeof OtaManager !== 'undefined' && OtaManager.pendingApply) {
+        setTimeout(() => OtaManager.applyPendingIfIdle(), 600);
+      }
     }
 
     /* ---------- 11B. MESH GROUP CALL ENGINE & PUSH DEEP-LINKS ---------- */
@@ -8036,6 +8253,7 @@
         setTimeout(() => showWebMediaVolumeTip(false), 1800);
       }
       setTimeout(() => { if (typeof window._checkPendingNativeShare === 'function') window._checkPendingNativeShare(); }, 450);
+      setTimeout(() => { if (typeof OtaManager !== 'undefined') OtaManager.checkForUpdate(false); }, 3500);
     }
 
     function updatePinDots() {
@@ -8202,6 +8420,10 @@
           } else if (!state.isLocked && state.myProfile && db && state.fbUser) {
             setPresence(true);
             if (state.activeChatId) markChatAsRead(state.activeChatId);
+            if (typeof OtaManager !== 'undefined') {
+              if (OtaManager.pendingApply) OtaManager.applyPendingIfIdle();
+              else OtaManager.checkForUpdate(false);
+            }
           }
         });
       }
@@ -8611,7 +8833,7 @@
           try {
             toast('Encrypting chat backup...', 'info');
             const payload = {
-              version: 32,
+              version: 33,
               exportedAt: Date.now(),
               ownerId: state.myProfile.id,
               ownerName: state.myProfile.name,
@@ -11068,6 +11290,9 @@
     function boot() {
       initBrandAndPWA();
       wireEvents();
+      on('btn-ota-check', 'click', () => OtaManager.checkForUpdate(true));
+      on('btn-ota-reset', 'click', () => OtaManager.resetToBundled());
+      OtaManager.confirmReady();
 
       const addParam = new URLSearchParams(location.search).get('add');
       if (addParam && $('input-req-id')) $('input-req-id').value = cleanId(addParam);
