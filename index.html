@@ -9704,8 +9704,7 @@
         const myId = state.myProfile.id;
         const textOut = sel.length === 1
           ? sel[0].text
-          : sel.map((m) => `${cleanId(m.fromId) === myId ? 'You' : getContactView(m.fromId).name}: ${m.text}`).join('
-');
+          : sel.map((m) => `${cleanId(m.fromId) === myId ? 'You' : getContactView(m.fromId).name}: ${m.text}`).join('\n');
         await navigator.clipboard?.writeText(textOut).catch(() => {});
         exitSelectMode();
         toast(`Copied ${sel.length} message${sel.length === 1 ? '' : 's'}`, 'success');
