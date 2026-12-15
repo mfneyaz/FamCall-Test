@@ -1,0 +1,7 @@
+{
+  "webVersion": "3.3.0",
+  "minNativeVersion": "3.3",
+  "url": "https://YOUR-WEBAPP-DOMAIN/index.html",
+  "sha256": "",
+  "notes": "Self-hosted OTA updates enabled"
+}
