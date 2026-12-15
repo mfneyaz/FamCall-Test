@@ -1,6 +1,6 @@
 {
   "webVersion": "3.3.0",
-  "minNativeVersion": "1.0",
+  "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "notes": "Self-hosted OTA updates enabled"
