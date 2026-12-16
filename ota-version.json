@@ -1,7 +1,7 @@
 {
-  "webVersion": "3.3.2",
+  "webVersion": "3.3.3",
   "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "Fix stuck incoming call banner across laptop/mobile devices + full WhatsApp-style categorized & searchable emoji reaction picker"
+  "notes": "WhatsApp-style contextual top action bar + floating emoji pill, Chats filter chips + floating + FAB menu, last-message reaction previews, and Group Admin add/request/approve controls"
 }
