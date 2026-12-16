@@ -1,8 +1,7 @@
 {
-  "webVersion": "3.3.1",
+  "webVersion": "3.3.2",
   "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "Compact bubbles, left/right swipe reply, earpiece icon fix, glassy adaptive call controls, full-screen group video grid, active group call join/leave/auto-dismiss, and Liquid Glass emoji reactions"
+  "notes": "Fix stuck incoming call banner across laptop/mobile devices + full WhatsApp-style categorized & searchable emoji reaction picker"
 }
-
