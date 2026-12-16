@@ -45,7 +45,6 @@
     window.FAMCALL_PUSH_CONFIG = {
       vapidPublicKey: "BNLgFO5avBT9_U3kCYDa6sf4sK_nk5OCPIXnN0GbHIIFY5VvrGAOsJbdwIWP4nvKcYDwQ33RbQU_Qddnpj1qd3U",
       edgeFunctionName: "send-push"
-
     };
 
     // SELF-HOSTED OTA UPDATES FOR ANDROID APK (HOST ota-version.json NEXT TO YOUR LIVE index.html):
@@ -1910,18 +1909,62 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
     body.theme-day .react-pick-btn.more { color: #1b3556; background: #e2e8f0; border-color: #cbd5e1; }
+    .react-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px;
+      border-radius: 16px;
+      background: rgba(10, 20, 38, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    body.theme-day .react-drawer {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    .react-cat-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .react-cat-tab {
+      flex: 1;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      opacity: 0.65;
+      transition: background 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+    }
+    .react-cat-tab.active {
+      opacity: 1;
+      background: rgba(56, 189, 248, 0.22);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+      transform: scale(1.04);
+    }
+    body.theme-day .react-cat-tab.active {
+      background: #e0f2fe;
+      box-shadow: inset 0 0 0 1px #2589bd;
+    }
     .react-more-grid {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      padding: 8px;
-      border-radius: 16px;
-      background: rgba(10, 20, 38, 0.68);
-      border: 1px solid rgba(56, 189, 248, 0.24);
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      max-height: 176px;
+      overflow-y: auto;
+      padding: 2px;
+      -webkit-overflow-scrolling: touch;
     }
-    body.theme-day .react-more-grid {
-      background: #f8fafc;
-      border-color: #e2e8f0;
+    .react-more-grid .react-pick-btn {
+      width: 100%;
+      height: 35px;
+      font-size: 20px;
+      animation: none;
     }
     @keyframes reactPop {
       from { opacity: 0; transform: scale(0.45) translateY(8px); }
@@ -2510,7 +2553,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div>
               <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-              <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.3.1 • Checking status...</div>
+              <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.3.2 • Checking status...</div>
             </div>
             <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
           </div>
@@ -2524,7 +2567,7 @@
         <div class="glass" style="border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:13.5px;font-weight:800;color:#38bdf8;">About FamCall HUD</span>
-            <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.3.1</span>
+            <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.3.2</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
             Built for families who value speed, privacy, and zero clutter. Every message, voice note, photo, and call is protected with <strong>AES-256 End-to-End Encryption</strong>, engineered to punch through strict networks and stay readable offline.
@@ -2991,10 +3034,17 @@
         <button id="btn-msg-act-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
       </div>
       <div id="msg-act-preview" style="font-size:11.5px;color:var(--text-secondary);padding:7px 10px;border-radius:10px;background:rgba(148,163,184,0.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-      <!-- Next-Gen Liquid Glass Emoji Reaction Bar -->
+      <!-- Next-Gen Liquid Glass Emoji Reaction Bar + Full WhatsApp-Style Picker -->
       <div id="msg-act-react-wrap" style="display:flex;flex-direction:column;gap:8px;">
         <div id="msg-act-react-dock" class="react-dock"></div>
-        <div id="msg-act-react-more" class="react-more-grid hidden"></div>
+        <div id="msg-act-react-drawer" class="react-drawer hidden">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input id="input-react-search" type="text" class="field" placeholder="Search or type any emoji..." style="padding:7px 10px;font-size:12px;border-radius:10px;" autocomplete="off" />
+            <button id="btn-react-custom-go" type="button" class="btn btn-cyan hidden" style="padding:7px 10px;font-size:11px;border-radius:10px;flex-shrink:0;">Use</button>
+          </div>
+          <div id="react-cat-tabs" class="react-cat-tabs"></div>
+          <div id="msg-act-react-more" class="react-more-grid"></div>
+        </div>
       </div>
       <div id="msg-act-buttons" style="display:flex;flex-direction:column;gap:7px;">
         <button id="btn-msg-act-reply" type="button" class="msg-action-btn">
@@ -3383,7 +3433,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.3.1';
+    const APP_WEB_VERSION = '3.3.2';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -4018,8 +4068,16 @@
       const cleanCId = String(callId || '').trim();
       const cleanPId = cleanId(peerId || '');
       const cleanAct = String(action || '').trim();
+      if (cleanCId) {
+        dismissIncomingCallBanner(cleanCId);
+      }
       if (cleanAct === 'reject' && cleanCId && db && state.fbUser) {
-        updateDoc(pubDoc('calls', cleanCId), { status: 'declined' }).catch(() => {});
+        state.terminalCallIds = state.terminalCallIds || new Set();
+        state.terminalCallIds.add(cleanCId);
+        updateDoc(pubDoc('calls', cleanCId), { status: 'declined', endedAt: Date.now() }).catch(() => {});
+        if (state.myProfile?.id) {
+          broadcastCancelCallPush([cleanPId, state.myProfile.id], cleanCId);
+        }
         return;
       }
       if (typeof handleIncomingIntentData === 'function') {
@@ -4863,25 +4921,51 @@
         }
       }, isIncoming ? 2100 : 2800);
     }
-    function dismissIncomingCallBanner(callId) {
-      const cid = callId || state.call?.callId || '';
+    function dismissIncomingCallBanner(callId, forceAll = false) {
+      const cid = String(callId || state.call?.callId || '').trim();
       const nativeAudio = getNativeAudioPlugin();
-      if (nativeAudio && typeof nativeAudio.cancelCallNotification === 'function' && cid) {
-        nativeAudio.cancelCallNotification({ callId: cid }).catch(() => {});
+      if (nativeAudio && typeof nativeAudio.cancelCallNotification === 'function') {
+        if (cid) {
+          nativeAudio.cancelCallNotification({ callId: cid }).catch(() => {});
+        } else if (forceAll) {
+          nativeAudio.cancelCallNotification({ callId: '' }).catch(() => {});
+        }
       }
       const pushPlugin = getNativePushPlugin();
-      if (pushPlugin && typeof pushPlugin.removeAllDeliveredNotifications === 'function') {
+      if (pushPlugin && typeof pushPlugin.removeAllDeliveredNotifications === 'function' && (cid || forceAll)) {
         pushPlugin.removeAllDeliveredNotifications().catch(() => {});
       }
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.ready.then((reg) => {
           reg.getNotifications().then((notifs) => {
             notifs.forEach((n) => {
-              if (!cid || n.tag === 'call-' + cid || (n.data && n.data.callId === cid)) n.close();
+              if (forceAll || !cid || n.tag === 'call-' + cid || (n.data && n.data.callId === cid)) n.close();
             });
           }).catch(() => {});
         }).catch(() => {});
       }
+    }
+
+    function broadcastCancelCallPush(userIds, callId) {
+      const cid = String(callId || '').trim();
+      const targets = Array.from(new Set((userIds || []).map(cleanId).filter(Boolean)));
+      if (!cid || !targets.length) return Promise.resolve();
+      return sendWebPushToUsers(targets, { type: 'cancel_call', callId: cid, urgent: true });
+    }
+
+    function sweepStaleCallBanners() {
+      if (!state.myProfile || state.call.status !== 'IDLE') return;
+      const myId = state.myProfile.id;
+      const now = Date.now();
+      (state.callHistory || []).forEach((c) => {
+        if (!c || !c._docId) return;
+        const isTerminal = ['ended', 'declined', 'missed', 'cancelled'].includes(c.status);
+        const answeredElsewhere = c.status === 'connected' && c.answeredBySession && c.answeredBySession !== state.deviceSessionId;
+        const isExpiredRing = c.status === 'ringing' && (now - (c.ts || 0) > 65000);
+        if (isTerminal || answeredElsewhere || isExpiredRing) {
+          dismissIncomingCallBanner(c._docId);
+        }
+      });
     }
 
     function stopRing() {
@@ -5501,7 +5585,11 @@
           if (isStaleRinging && (callerClean === myId || calleeClean === myId) && db && state.fbUser) {
             updateDoc(pubDoc('calls', c._docId), { status: 'missed', endedAt: now, staleCleanup: true }).catch(() => {});
           }
+          if (isTerm && calleeClean === myId && !isMyCurrentCall && (now - (c.ts || 0) < 600000)) {
+            dismissIncomingCallBanner(c._docId);
+          }
           if (isMyCurrentCall && isTerm) {
+            dismissIncomingCallBanner(c._docId);
             toast('Call ' + c.status, 'info');
             cleanupCall();
           } else if (
@@ -5512,16 +5600,19 @@
           ) {
             handleIncomingCallDoc(c);
           } else if (
-            cleanId(c.calleeId) === myId &&
+            calleeClean === myId &&
             c.status === 'connected' &&
             c.answeredBySession &&
-            c.answeredBySession !== state.deviceSessionId &&
-            (now - (c.ts || 0) < 65000) &&
-            state.call.status === 'IDLE' &&
-            !c._notifiedOtherDevice
+            c.answeredBySession !== state.deviceSessionId
           ) {
-            c._notifiedOtherDevice = true;
-            toast('Call received on other phone', 'info');
+            dismissIncomingCallBanner(c._docId);
+            if (isMyCurrentCall && state.call.status === 'RINGING') {
+              toast('Call answered on another device', 'info');
+              cleanupCall();
+            } else if ((now - (c.ts || 0) < 65000) && state.call.status === 'IDLE' && !c._notifiedOtherDevice) {
+              c._notifiedOtherDevice = true;
+              toast('Call answered on another device', 'info');
+            }
           }
         });
         directCallHist = hist;
@@ -5544,6 +5635,9 @@
           const active = getLiveGroupParticipants(gc, now);
           const isOpenRoom = ['ringing', 'connected'].includes(gc.status);
 
+          if (!isOpenRoom || declined.includes(myId) || active.includes(myId)) {
+            if (now - (gc.ts || 0) < 600000) dismissIncomingCallBanner(gc._docId);
+          }
           if (isOpenRoom) {
             if (active.length === 0 && (now - (gc.ts || 0) > 75000)) {
               // Auto-dismiss abandoned / zombie group call room
@@ -6150,8 +6244,93 @@
       }
     }
 
-    const QUICK_REACTIONS = ['❤️', '😂', '👍', '🔥', '😮', '🙏'];
-    const MORE_REACTIONS = ['😍', '🎉', '👏', '💯', '😢', '😡', '🤝', '✨', '🫡', '🫶', '😎', '🥳'];
+    const LS_RECENT_REACT_KEY = 'famcall_recent_reacts_v1';
+    const DEFAULT_QUICK_REACTIONS = ['❤️', '😂', '👍', '🔥', '😮', '🙏'];
+    const EMOJI_CATALOG = [
+      {
+        id: 'recent', icon: '🕒', label: 'Recent', keywords: 'recent frequent used',
+        list: []
+      },
+      {
+        id: 'smileys', icon: '😀', label: 'Smileys', keywords: 'smile happy laugh joy lol funny cry sad angry love wink cool shock',
+        list: [
+          '😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚',
+          '😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥸','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️',
+          '😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓',
+          '🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵',
+          '🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👻','💀','👽','🤖','💩','🤡'
+        ]
+      },
+      {
+        id: 'gestures', icon: '👍', label: 'Gestures', keywords: 'hand ok thumbs up down clap pray dua please thanks salute muscle hug peace',
+        list: [
+          '👍','👎','👏','🙌','👐','🤲','🤝','🙏','✍️','💅','💪','🫶','✌️','🤞','🤟','🤘','🤙','👈','👉','👆',
+          '👇','☝️','👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','🫵','🫡','👀','🧠','🫂','👶','👦','👧','👨','👩',
+          '👴','👵','🧕','👳‍♂️','👮','👷','👨‍⚕️','👩‍⚕️','👨‍💻','💃','🕺','🏃‍♂️','🧘'
+        ]
+      },
+      {
+        id: 'hearts', icon: '❤️', label: 'Hearts', keywords: 'love heart kiss flower rose gift ring romance',
+        list: [
+          '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','❤️‍🔥',
+          '❤️‍🩹','💋','💌','💐','🌹','🥀','🌺','🌸','🌷','🌻','🌼','💑','💍','💎'
+        ]
+      },
+      {
+        id: 'party', icon: '🎉', label: 'Party & Objects', keywords: 'party cake birthday congrats trophy fire star sparkle moon eid ramadan masjid home travel money',
+        list: [
+          '🎉','🎊','🎈','🎁','🎀','🎂','🍰','🥂','🍾','🏆','🥇','🥈','🥉','🏅','⭐','🌟','✨','⚡','🔥','💥',
+          '💫','🎯','🎵','🎶','🎤','🎧','📱','💻','📸','✈️','🚗','🚀','🏠','🕌','🕋','🌙','☀️','🌈','⛱️','💰',
+          '💵','💳','📈','📚','✏️','🛠️'
+        ]
+      },
+      {
+        id: 'food', icon: '🍕', label: 'Food', keywords: 'food eat drink coffee tea biryani chicken burger pizza ice cream fruit mango sweet',
+        list: [
+          '☕','🍵','🧃','🥤','🧋','🍽️','🍛','🍲','🍗','🍖','🥩','🍔','🍟','🍕','🌭','🥪','🌮','🌯','🥗','🍜',
+          '🍝','🍣','🍤','🍩','🍪','🍫','🍬','🍭','🍦','🍧','🍨','🍉','🥭','🍎','🍓','🍇','🍌','🍒','🥑','🌶️'
+        ]
+      },
+      {
+        id: 'symbols', icon: '💯', label: 'Nature & Flags', keywords: 'check yes no 100 warning alarm saudi india uae pakistan bangladesh flag dog cat lion',
+        list: [
+          '💯','✅','❌','❗','❓','‼️','⁉️','⚠️','🚫','♻️','🆗','🆕','🆙','🆒','🆓','🔔','🔕','🔒','🔓','📌',
+          '📍','⏰','⏳','🐶','🐱','🐻','🐼','🦁','🐯','🦋','🐢','🐬','🐘','🐪','🌴','🌵','🍀','🌊',
+          '🇸🇦','🇮🇳','🇦🇪','🇵🇰','🇧🇩','🇶🇦','🇰🇼','🇴🇲','🇹🇷','🇺🇸','🇬🇧','🇨🇦'
+        ]
+      }
+    ];
+    const EMOJI_KEYWORDS = {
+      '❤️': 'love heart red', '😂': 'laugh lol funny joy tears', '🤣': 'rofl laugh funny',
+      '👍': 'thumbs up yes ok good like', '👎': 'thumbs down no bad', '🔥': 'fire lit hot awesome',
+      '🙏': 'pray please thanks dua namaste', '🤲': 'dua pray hands ameen', '😮': 'wow shock omg',
+      '😍': 'love eyes heart', '🥰': 'love cute hearts', '😘': 'kiss love', '😢': 'sad cry tear',
+      '😭': 'cry sobbing sad', '😡': 'angry mad rage', '🎉': 'party celebrate congrats',
+      '🎂': 'cake birthday', '👏': 'clap bravo applause', '💯': '100 perfect true',
+      '🤝': 'handshake deal agree', '🫶': 'heart hands love', '🫡': 'salute respect sir',
+      '😎': 'cool sunglasses', '🥳': 'party birthday celebrate', '🤔': 'think hmm question',
+      '😴': 'sleep tired goodnight', '🕌': 'mosque masjid eid jumma', '🕋': 'kaaba makkah hajj umrah',
+      '🌙': 'moon ramadan eid night', '🍛': 'biryani curry rice food', '☕': 'coffee chai tea',
+      '🇸🇦': 'saudi arabia ksa riyadh dammam flag', '🇮🇳': 'india bharat flag', '🇦🇪': 'uae dubai flag',
+      '🇵🇰': 'pakistan flag', '🇧🇩': 'bangladesh flag', '✅': 'done check ok yes', '❌': 'no cross wrong'
+    };
+
+    function loadRecentReactions() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(LS_RECENT_REACT_KEY) || '[]');
+        return Array.isArray(arr) ? arr.filter((x) => typeof x === 'string' && x.trim()) : [];
+      } catch (e) { return []; }
+    }
+    function recordRecentReaction(emoji) {
+      if (!emoji) return;
+      const list = [emoji, ...loadRecentReactions().filter((x) => x !== emoji)].slice(0, 21);
+      try { localStorage.setItem(LS_RECENT_REACT_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+    function getQuickReactions() {
+      const rec = loadRecentReactions();
+      const merged = [...rec.slice(0, 2), ...DEFAULT_QUICK_REACTIONS];
+      return Array.from(new Set(merged)).slice(0, 6);
+    }
 
     function getReactionSig(reactMap) {
       if (!reactMap || typeof reactMap !== 'object') return '';
@@ -6191,6 +6370,7 @@
         delete next[myId];
       } else {
         next[myId] = emoji;
+        recordRecentReaction(emoji);
       }
       raw.reactions = next;
       if (state.activeChatId) {
@@ -7469,6 +7649,10 @@
           calleeVideoOn: !!c.isVideo,
           answer: { type: answer.type, sdp: answer.sdp }
         });
+        // Immediately dismiss incoming call banner on all of your other devices (e.g. phone when answered on laptop)
+        if (state.myProfile?.id) {
+          broadcastCancelCallPush([state.myProfile.id], c.callId).catch(() => {});
+        }
         if (state.call.callId === c.callId && !state.terminalCallIds?.has(c.callId)) {
           markCallConnected();
         }
@@ -7808,9 +7992,9 @@
         try { c.pc.close(); } catch (e) {}
       }
 
-      // Send cancel_call push immediately in parallel with Firestore status write so peer disconnects fast
-      const pushPromise = (cid && rid && ['cancelled', 'missed', 'ended', 'declined'].includes(st))
-        ? sendWebPushToUsers([rid], { type: 'cancel_call', callId: cid, urgent: true })
+      // Send cancel_call push immediately to BOTH peer and own other devices so no banner stays stuck
+      const pushPromise = (cid && ['cancelled', 'missed', 'ended', 'declined'].includes(st))
+        ? broadcastCancelCallPush([rid, myId], cid)
         : Promise.resolve();
 
       const durSec = c.startTs ? Math.max(0, Math.floor((Date.now() - c.startTs) / 1000)) : 0;
@@ -8581,6 +8765,7 @@
         });
 
         startGroupHeartbeat(cid);
+        broadcastCancelCallPush([myId], cid).catch(() => {});
         nextActive.forEach((pid) => {
           if (pid !== myId && myId < pid) {
             sendMeshOfferToPeer(cid, pid);
@@ -8671,6 +8856,7 @@
         });
 
         startGroupHeartbeat(c.callId);
+        broadcastCancelCallPush([myId], c.callId).catch(() => {});
 
         curActive.forEach((pid) => {
           if (pid !== myId && myId < pid) {
@@ -8752,6 +8938,7 @@
           const declined = Array.isArray(data.declinedBy) ? data.declinedBy.map(cleanId) : [];
           if (!declined.includes(myId)) declined.push(myId);
           await updateDoc(pubDoc('groupCalls', cid), { declinedBy: declined }).catch(() => {});
+          broadcastCancelCallPush([myId], cid).catch(() => {});
           toast('Declined group call — you can still join from the chat', 'info');
           cleanupCall();
           return;
@@ -8772,6 +8959,8 @@
           };
           if (bestDur > 0) patch.durationSec = bestDur;
           await updateDoc(pubDoc('groupCalls', cid), patch).catch(() => {});
+          const invitedAll = Array.isArray(data.invitedMembers) ? data.invitedMembers : [];
+          broadcastCancelCallPush([...invitedAll, myId], cid).catch(() => {});
           toast('Group call ended', 'info');
         } else {
           const patch = { activeParticipants: remaining, heartbeats: nextHbs };
@@ -8798,6 +8987,7 @@
       }
 
       if (callId) {
+        dismissIncomingCallBanner(callId);
         if (data.type === 'cancel_call' || action === 'ended' || action === 'cancelled') {
           state.terminalCallIds = state.terminalCallIds || new Set();
           state.terminalCallIds.add(callId);
@@ -8808,7 +8998,10 @@
           return;
         }
         if (action === 'reject') {
-          await updateDoc(pubDoc('calls', callId), { status: 'declined' }).catch(() => {});
+          state.terminalCallIds = state.terminalCallIds || new Set();
+          state.terminalCallIds.add(callId);
+          await updateDoc(pubDoc('calls', callId), { status: 'declined', endedAt: Date.now() }).catch(() => {});
+          broadcastCancelCallPush([peerId, myId], callId).catch(() => {});
           return;
         }
         if (state.call.status === 'IDLE') {
@@ -8820,6 +9013,12 @@
               if (action === 'accept') setTimeout(() => acceptIncomingCall(), 350);
               return;
             }
+            if (c.status === 'connected' && c.answeredBySession && c.answeredBySession !== state.deviceSessionId) {
+              toast('Call already answered on another device', 'info');
+            } else {
+              toast('Call already ended', 'info');
+            }
+            return;
           }
           const grpSnap = await getDoc(pubDoc('groupCalls', callId)).catch(() => null);
           if (grpSnap && grpSnap.exists()) {
@@ -8830,6 +9029,8 @@
               if (action === 'accept') setTimeout(() => acceptIncomingGroupCall(), 350);
               return;
             }
+            toast('Group call already ended', 'info');
+            return;
           }
         }
       }
@@ -9068,6 +9269,7 @@
           } else if (!state.isLocked && state.myProfile && db && state.fbUser) {
             setPresence(true);
             if (state.activeChatId) markChatAsRead(state.activeChatId);
+            sweepStaleCallBanners();
             if (typeof OtaManager !== 'undefined') {
               if (OtaManager.pendingApply) OtaManager.applyPendingIfIdle();
               else OtaManager.checkForUpdate(false);
@@ -10724,18 +10926,19 @@
         if ($('btn-msg-act-edit')) $('btn-msg-act-edit').classList.toggle('hidden', isDel || !canEditMessage(docId));
         const reactWrap = $('msg-act-react-wrap');
         const reactDock = $('msg-act-react-dock');
-        const reactMore = $('msg-act-react-more');
-        if (reactWrap && reactDock && reactMore) {
+        const reactDrawer = $('msg-act-react-drawer');
+        if (reactWrap && reactDock && reactDrawer) {
           reactWrap.classList.toggle('hidden', isDel);
-          reactMore.classList.add('hidden');
+          reactDrawer.classList.add('hidden');
+          if ($('input-react-search')) $('input-react-search').value = '';
+          if ($('btn-react-custom-go')) $('btn-react-custom-go').classList.add('hidden');
           if (!isDel) {
             const myEmoji = (msg.reactions && msg.reactions[state.myProfile.id]) || '';
-            reactDock.innerHTML = QUICK_REACTIONS.map((em, i) =>
-              `<button type="button" class="react-pick-btn${myEmoji === em ? ' active' : ''}" data-pick-react="${esc(em)}" style="animation-delay:${i * 28}ms;">${esc(em)}</button>`
-            ).join('') + `<button type="button" id="btn-react-more-toggle" class="react-pick-btn more" style="animation-delay:175ms;" title="More reactions">+</button>`;
-            reactMore.innerHTML = MORE_REACTIONS.map((em) =>
-              `<button type="button" class="react-pick-btn${myEmoji === em ? ' active' : ''}" data-pick-react="${esc(em)}" style="width:100%;height:36px;">${esc(em)}</button>`
-            ).join('');
+            const quickList = getQuickReactions();
+            reactDock.innerHTML = quickList.map((em, i) =>
+              `<button type="button" class="react-pick-btn${myEmoji === em ? ' active' : ''}" data-pick-react="${esc(em)}" style="animation-delay:${i * 24}ms;">${esc(em)}</button>`
+            ).join('') + `<button type="button" id="btn-react-more-toggle" class="react-pick-btn more" style="animation-delay:160ms;" title="All Emojis">+</button>`;
+            renderEmojiDrawer(myEmoji);
           }
         }
         if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
@@ -10747,9 +10950,91 @@
         $('msg-action-modal').classList.add('hidden');
         state.actionModalMsgId = null;
       });
+      let activeReactCat = 'smileys';
+      function getActiveModalMyEmoji() {
+        if (!state.actionModalMsgId || !state.myProfile) return '';
+        const raw = state.rawMsgById.get(state.actionModalMsgId);
+        return (raw && raw.reactions && raw.reactions[state.myProfile.id]) || '';
+      }
+      function renderEmojiDrawer(myEmoji = '') {
+        const tabsBox = $('react-cat-tabs');
+        const gridBox = $('msg-act-react-more');
+        if (!tabsBox || !gridBox) return;
+        const q = ($('input-react-search')?.value || '').trim().toLowerCase();
+        const recentList = loadRecentReactions();
+        if (activeReactCat === 'recent' && !recentList.length) activeReactCat = 'smileys';
+
+        tabsBox.classList.toggle('hidden', !!q);
+        tabsBox.innerHTML = EMOJI_CATALOG.map((cat) => {
+          const isAct = cat.id === activeReactCat;
+          return `<button type="button" class="react-cat-tab${isAct ? ' active' : ''}" data-react-cat="${esc(cat.id)}" title="${esc(cat.label)}">${cat.icon}</button>`;
+        }).join('');
+
+        let items = [];
+        if (q) {
+          const seen = new Set();
+          EMOJI_CATALOG.forEach((cat) => {
+            if (cat.id === 'recent') return;
+            const catMatch = cat.label.toLowerCase().includes(q) || cat.keywords.includes(q);
+            cat.list.forEach((em) => {
+              const kw = EMOJI_KEYWORDS[em] || '';
+              if ((catMatch || kw.includes(q) || em === q) && !seen.has(em)) {
+                seen.add(em);
+                items.push(em);
+              }
+            });
+          });
+        } else if (activeReactCat === 'recent') {
+          items = recentList;
+        } else {
+          const found = EMOJI_CATALOG.find((c) => c.id === activeReactCat) || EMOJI_CATALOG[1];
+          items = found.list;
+        }
+
+        if (!items.length) {
+          gridBox.innerHTML = `<div style="grid-column:1/-1;text-align:center;font-size:11.5px;color:var(--text-secondary);padding:14px 6px;">Type any emoji from your keyboard above and tap <strong>Use</strong></div>`;
+          return;
+        }
+        gridBox.innerHTML = items.map((em) =>
+          `<button type="button" class="react-pick-btn${myEmoji === em ? ' active' : ''}" data-pick-react="${esc(em)}">${esc(em)}</button>`
+        ).join('');
+      }
+
+      on('input-react-search', 'input', () => {
+        const val = ($('input-react-search')?.value || '').trim();
+        const hasNonAscii = /[^\x00-\x7F]/.test(val);
+        if ($('btn-react-custom-go')) $('btn-react-custom-go').classList.toggle('hidden', !hasNonAscii);
+        renderEmojiDrawer(getActiveModalMyEmoji());
+      });
+
       on('msg-act-react-wrap', 'click', async (e) => {
         if (e.target.closest('#btn-react-more-toggle')) {
-          $('msg-act-react-more')?.classList.toggle('hidden');
+          const drawer = $('msg-act-react-drawer');
+          if (drawer) {
+            const willOpen = drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden');
+            if (willOpen) {
+              activeReactCat = loadRecentReactions().length ? 'recent' : 'smileys';
+              renderEmojiDrawer(getActiveModalMyEmoji());
+            }
+          }
+          return;
+        }
+        const catBtn = e.target.closest('[data-react-cat]');
+        if (catBtn) {
+          activeReactCat = catBtn.dataset.reactCat;
+          renderEmojiDrawer(getActiveModalMyEmoji());
+          return;
+        }
+        if (e.target.closest('#btn-react-custom-go')) {
+          const rawVal = ($('input-react-search')?.value || '').trim();
+          const firstEmoji = Array.from(rawVal)[0] ? rawVal.slice(0, 8) : '';
+          if (!firstEmoji || !state.actionModalMsgId) return;
+          const docId = state.actionModalMsgId;
+          resetMsgActionModalView();
+          $('msg-action-modal').classList.add('hidden');
+          state.actionModalMsgId = null;
+          await toggleMessageReaction(docId, firstEmoji);
           return;
         }
         const pick = e.target.closest('[data-pick-react]');
