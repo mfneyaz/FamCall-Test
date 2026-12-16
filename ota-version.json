@@ -1,7 +1,8 @@
 {
-  "webVersion": "3.3.0",
+  "webVersion": "3.3.1",
   "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "Self-hosted OTA updates enabled"
+  "notes": "Compact bubbles, left/right swipe reply, earpiece icon fix, glassy adaptive call controls, full-screen group video grid, active group call join/leave/auto-dismiss, and Liquid Glass emoji reactions"
 }
+
