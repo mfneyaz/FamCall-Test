@@ -730,16 +730,34 @@
     }
 
     .msg-bubble {
-      max-width: 80%;
-      padding: 10px 13px;
-      border-radius: 18px;
+      width: fit-content;
+      max-width: min(76%, 320px);
+      padding: 7px 10px;
+      border-radius: 16px;
       font-size: 13.5px;
-      line-height: 1.45;
+      line-height: 1.4;
       word-break: break-word;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
+      position: relative;
     }
+    .msg-text-flow {
+      display: block;
+    }
+    .msg-meta-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
+      color: #94a3b8;
+      float: right;
+      margin: 4px 0 -2px 8px;
+      line-height: 1;
+      vertical-align: bottom;
+    }
+    body.theme-day .msg-bubble.me .msg-meta-inline { color: rgba(226, 232, 240, 0.85); }
+    body.theme-day .msg-bubble.them .msg-meta-inline { color: #64748b; }
     .msg-bubble.me {
       background: linear-gradient(155deg, rgba(14, 65, 110, 0.92), rgba(9, 34, 66, 0.95));
       border: 1px solid rgba(56, 189, 248, 0.42);
@@ -784,7 +802,8 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      min-width: 205px;
+      min-width: 175px;
+      max-width: 225px;
     }
     .media-voice-box audio {
       width: 100%;
@@ -798,7 +817,8 @@
       border-radius: 12px;
       background: rgba(4, 10, 22, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.2);
-      min-width: 210px;
+      min-width: 172px;
+      max-width: 255px;
     }
     .media-doc-badge {
       width: 36px;
@@ -944,35 +964,73 @@
       border-color: #7dd3fc;
     }
 
-    /* Mesh Group Call Tile Grid */
+    /* Mesh Group Call Tile Grid — Full-Viewport WhatsApp/Messenger Dynamic Layout */
     #group-call-grid {
       position: absolute;
       inset: 0;
       z-index: 3;
-      padding: calc(74px + var(--safe-top)) 12px calc(116px + var(--safe-bottom));
+      width: 100%;
+      height: 100%;
+      padding: 0;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      align-content: center;
-    }
-    #group-call-grid.single-peer {
       grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      gap: 3px;
+      background: #020612;
+      align-content: stretch;
+    }
+    #group-call-grid.peers-0,
+    #group-call-grid.peers-1 {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      gap: 0;
+    }
+    #group-call-grid.peers-2 {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    @media (orientation: landscape) {
+      #group-call-grid.peers-2 {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr;
+      }
+    }
+    #group-call-grid.peers-3 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    #group-call-grid.peers-3 .mesh-tile:first-child {
+      grid-column: 1 / -1;
+    }
+    #group-call-grid.peers-4 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    #group-call-grid.peers-many {
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: minmax(33.33dvh, 1fr);
+      overflow-y: auto;
+      align-content: start;
     }
     .mesh-tile {
       position: relative;
-      border-radius: 20px;
+      border-radius: 10px;
       overflow: hidden;
-      background: rgba(11, 20, 38, 0.86);
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(0, 0, 0, 0.45);
-      min-height: 155px;
+      background: radial-gradient(circle at 50% 35%, #0d2240 0%, #060d1c 80%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      width: 100%;
       height: 100%;
-      max-height: 280px;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 8px;
+    }
+    #group-call-grid.peers-1 .mesh-tile,
+    #group-call-grid.peers-0 .mesh-tile {
+      border-radius: 0;
+      border: none;
     }
     .mesh-tile video {
       position: absolute;
@@ -984,21 +1042,31 @@
     }
     .mesh-tile-label {
       position: absolute;
-      bottom: 8px;
-      left: 8px;
-      right: 8px;
-      padding: 4px 9px;
-      border-radius: 10px;
-      background: rgba(4, 8, 20, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      bottom: 10px;
+      left: 10px;
+      right: auto;
+      max-width: calc(100% - 20px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(4, 10, 24, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       font-size: 11px;
       font-weight: 700;
       color: #f8fafc;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      gap: 7px;
       z-index: 2;
+      transition: bottom 0.22s ease, opacity 0.22s ease;
+    }
+    #group-call-grid.peers-1 .mesh-tile-label {
+      bottom: calc(96px + var(--safe-bottom));
+      left: 14px;
+    }
+    #call-overlay.hud-hidden #group-call-grid.peers-1 .mesh-tile-label {
+      bottom: calc(20px + var(--safe-bottom));
     }
 
     /* Compact Draggable Floating Call Pill */
@@ -1087,9 +1155,9 @@
     #local-video {
       position: absolute;
       top: calc(18px + var(--safe-top));
-      right: 14px;
-      width: 100px;
-      height: 140px;
+      right: 12px;
+      width: clamp(84px, 23vw, 112px);
+      height: clamp(118px, 32vw, 154px);
       border-radius: 16px;
       object-fit: cover;
       border: 1.5px solid rgba(56, 189, 248, 0.68);
@@ -1177,65 +1245,91 @@
       z-index: 6;
       display: flex;
       align-items: flex-start;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 12px 10px;
-      border-radius: 24px;
-      background: rgba(7, 15, 30, 0.90);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.55);
-      width: min(100%, 440px);
+      justify-content: space-evenly;
+      gap: clamp(4px, 1.8vw, 14px);
+      flex-wrap: nowrap;
+      padding: clamp(8px, 2vw, 12px) clamp(8px, 2.6vw, 16px);
+      border-radius: 999px;
+      background: rgba(8, 16, 32, 0.28);
+      backdrop-filter: blur(16px) saturate(165%);
+      -webkit-backdrop-filter: blur(16px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 28px rgba(0, 0, 0, 0.30);
+      width: min(100%, 468px);
       margin: 0 auto;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .call-hud-layer,
+    #btn-call-minimize {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    #call-overlay.hud-hidden .call-controls {
+      opacity: 0;
+      transform: translateY(22px);
+      pointer-events: none;
+    }
+    #call-overlay.hud-hidden .call-hud-layer,
+    #call-overlay.hud-hidden #btn-call-minimize {
+      opacity: 0;
+      transform: translateY(-14px);
+      pointer-events: none;
     }
     .call-ctrl-item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
-      min-width: 54px;
+      gap: 3px;
+      min-width: 0;
+      flex: 1 1 0;
+      max-width: 68px;
     }
     .call-ctrl-label {
-      font-size: 10px;
+      font-size: clamp(9px, 2.3vw, 10.5px);
       font-weight: 700;
-      color: #94a3b8;
-      letter-spacing: 0.02em;
+      color: rgba(241, 245, 249, 0.90);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
     }
     .call-btn {
-      width: 52px;
-      height: 52px;
+      width: clamp(40px, 11vw, 52px);
+      height: clamp(40px, 11vw, 52px);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid rgba(148, 163, 184, 0.26);
-      background: linear-gradient(180deg, rgba(15, 28, 52, 0.92), rgba(7, 15, 30, 0.96));
-      color: #e2e8f0;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 28, 52, 0.36);
+      color: #f8fafc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.24);
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .call-btn svg {
+      width: clamp(18px, 4.6vw, 22px);
+      height: clamp(18px, 4.6vw, 22px);
     }
     .call-btn:active { transform: scale(0.92); }
     .call-btn.active {
-      background: linear-gradient(180deg, rgba(14, 74, 120, 0.95), rgba(7, 36, 68, 0.98));
-      border-color: rgba(56, 189, 248, 0.8);
-      color: #7dd3fc;
-      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.35), 0 0 16px rgba(56, 189, 248, 0.4);
+      background: rgba(14, 96, 152, 0.56);
+      border-color: rgba(125, 211, 252, 0.85);
+      color: #e0f2fe;
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.38), 0 0 14px rgba(56, 189, 248, 0.42);
     }
     .call-btn.accept {
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.95), rgba(5, 122, 85, 0.98));
-      border-color: rgba(110, 231, 183, 0.85);
+      background: rgba(16, 185, 129, 0.86);
+      border-color: rgba(167, 243, 208, 0.88);
       color: #ecfdf5;
-      width: 56px;
-      height: 56px;
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.45);
+      width: clamp(42px, 11.6vw, 54px);
+      height: clamp(42px, 11.6vw, 54px);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
     }
     .call-btn.hangup {
-      background: linear-gradient(180deg, rgba(244, 63, 94, 0.95), rgba(159, 18, 57, 0.98));
-      border-color: rgba(253, 164, 175, 0.8);
+      background: rgba(244, 63, 94, 0.88);
+      border-color: rgba(253, 164, 175, 0.85);
       color: #fff1f2;
-      width: 56px;
-      height: 56px;
-      box-shadow: 0 0 20px rgba(244, 63, 94, 0.45);
+      width: clamp(42px, 11.6vw, 54px);
+      height: clamp(42px, 11.6vw, 54px);
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
     }
 
     /* Modals & Lightbox */
@@ -1675,6 +1769,163 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    .swipe-reply-ind.right {
+      left: auto;
+      right: -34px;
+    }
+
+    /* v3.3.1 Active Group Call Join Banner & Live Pill */
+    .group-call-banner {
+      padding: 9px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(6, 95, 70, 0.88), rgba(14, 58, 98, 0.86));
+      border-bottom: 1px solid rgba(52, 211, 153, 0.55);
+      flex-shrink: 0;
+      z-index: 15;
+    }
+    body.theme-day .group-call-banner {
+      background: linear-gradient(135deg, #0f766e, #1b3556);
+      color: #ffffff;
+    }
+    .live-call-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      color: #6ee7b7;
+      flex-shrink: 0;
+    }
+    body.theme-day .live-call-pill {
+      background: #d1fae5;
+      color: #065f46;
+      border-color: #34d399;
+    }
+
+    /* v3.3.1 Next-Gen Liquid Glass Emoji Reactions */
+    .msg-row.has-reactions {
+      margin-bottom: 12px;
+    }
+    .msg-reactions-bar {
+      position: absolute;
+      bottom: -13px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 4;
+    }
+    .msg-bubble.them .msg-reactions-bar {
+      right: auto;
+      left: 10px;
+    }
+    .react-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1.2;
+      background: rgba(8, 18, 36, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      color: #e2e8f0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease;
+    }
+    .react-chip:active { transform: scale(0.88); }
+    .react-chip.mine {
+      border-color: rgba(56, 189, 248, 0.82);
+      background: rgba(14, 58, 98, 0.92);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35), 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+    .react-chip-cnt {
+      font-size: 10px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+    body.theme-day .react-chip {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #cbd5e1;
+      color: #0f172a;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10);
+    }
+    body.theme-day .react-chip.mine {
+      background: #e0f2fe;
+      border-color: #2589bd;
+    }
+    body.theme-day .react-chip-cnt { color: #1b3556; }
+
+    .react-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: rgba(15, 28, 52, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 18px rgba(0, 0, 0, 0.32);
+    }
+    body.theme-day .react-dock {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .react-pick-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, box-shadow 0.15s ease;
+      animation: reactPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+    .react-pick-btn:hover { transform: scale(1.24) translateY(-2px); background: rgba(56, 189, 248, 0.16); }
+    .react-pick-btn:active { transform: scale(0.9); }
+    .react-pick-btn.active {
+      background: rgba(56, 189, 248, 0.26);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.78);
+    }
+    .react-pick-btn.more {
+      font-size: 16px;
+      font-weight: 900;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    body.theme-day .react-pick-btn.more { color: #1b3556; background: #e2e8f0; border-color: #cbd5e1; }
+    .react-more-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(10, 20, 38, 0.68);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+    }
+    body.theme-day .react-more-grid {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+    @keyframes reactPop {
+      from { opacity: 0; transform: scale(0.45) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .reply-quote {
       padding: 6px 9px;
@@ -2259,7 +2510,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div>
               <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-              <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.3.0 • Checking status...</div>
+              <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.3.1 • Checking status...</div>
             </div>
             <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
           </div>
@@ -2273,7 +2524,7 @@
         <div class="glass" style="border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:13.5px;font-weight:800;color:#38bdf8;">About FamCall HUD</span>
-            <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.3.0</span>
+            <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.3.1</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
             Built for families who value speed, privacy, and zero clutter. Every message, voice note, photo, and call is protected with <strong>AES-256 End-to-End Encryption</strong>, engineered to punch through strict networks and stay readable offline.
@@ -2372,6 +2623,18 @@
         <button id="btn-select-all" type="button" class="btn btn-ghost" style="padding:5px 9px;font-size:11px;">All</button>
         <button id="btn-select-delete" type="button" class="btn btn-danger" style="padding:5px 9px;font-size:11px;">Delete</button>
       </div>
+    </div>
+
+    <!-- Active Group Call Live Join Banner (v3.3.1) -->
+    <div id="group-active-call-banner" class="group-call-banner hidden">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+        <span class="min-call-pulse"></span>
+        <div style="min-width:0;">
+          <div id="group-banner-title" style="font-size:12.5px;font-weight:800;color:#ecfdf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Group Call Active</div>
+          <div id="group-banner-sub" style="font-size:10.5px;color:#a7f3d0;">Tap Join to enter encrypted call</div>
+        </div>
+      </div>
+      <button id="btn-group-banner-join" type="button" class="btn btn-emerald" style="padding:7px 14px;font-size:11.5px;border-radius:999px;flex-shrink:0;">Join Call</button>
     </div>
 
     <!-- Drag & Drop Overlay (WhatsApp Desktop / Split-Screen Style) -->
@@ -2558,7 +2821,7 @@
       <div class="call-ctrl-item">
         <button id="btn-call-speaker" type="button" class="call-btn" title="Audio Output">
           <svg id="icon-route-speaker" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <svg id="icon-route-earpiece" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          <svg id="icon-route-earpiece" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/><path d="M14.5 4.5a5 5 0 0 1 5 5"/><path d="M14.5 8a1.8 1.8 0 0 1 1.8 1.8"/></svg>
           <svg id="icon-route-bt" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
           <svg id="icon-route-headset" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
         </button>
@@ -2595,7 +2858,7 @@
         <button id="btn-call-hangup" type="button" class="call-btn hangup" title="End Call">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 2.59 3.4z" transform="rotate(135 12 12)"/></svg>
         </button>
-        <span class="call-ctrl-label" style="color:#fda4af;">End</span>
+        <span id="lbl-call-hangup" class="call-ctrl-label" style="color:#fda4af;">End</span>
       </div>
     </div>
   </section>
@@ -2728,6 +2991,11 @@
         <button id="btn-msg-act-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
       </div>
       <div id="msg-act-preview" style="font-size:11.5px;color:var(--text-secondary);padding:7px 10px;border-radius:10px;background:rgba(148,163,184,0.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+      <!-- Next-Gen Liquid Glass Emoji Reaction Bar -->
+      <div id="msg-act-react-wrap" style="display:flex;flex-direction:column;gap:8px;">
+        <div id="msg-act-react-dock" class="react-dock"></div>
+        <div id="msg-act-react-more" class="react-more-grid hidden"></div>
+      </div>
       <div id="msg-act-buttons" style="display:flex;flex-direction:column;gap:7px;">
         <button id="btn-msg-act-reply" type="button" class="msg-action-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
@@ -2767,6 +3035,17 @@
           <button id="btn-act-edit-save" type="button" class="btn btn-cyan" style="padding:8px 14px;font-size:12px;">Save Edit</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Who Reacted Details Modal (v3.3.1) -->
+  <div id="reactions-info-modal" class="modal-backdrop hidden" style="z-index:807;">
+    <div class="glass-strong modal-card" style="width:min(100%, 350px);gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15.5px;font-weight:800;">Reactions</div>
+        <button id="btn-react-info-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div id="reactions-info-list" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
     </div>
   </div>
 
@@ -3104,7 +3383,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.3.0';
+    const APP_WEB_VERSION = '3.3.1';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -3639,6 +3918,7 @@
       profilesMap: {},
       friendIds: new Set(),
       groupsMap: {},
+      activeGroupCalls: {},
       selectedNewGroupMembers: new Set(),
       contactMeta: {},
       incomingRequests: [],
@@ -3692,7 +3972,7 @@
         answerProcessed: false, pc: null, meshPeers: {}, handledGroupSignals: new Set(),
         localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece', bluetoothAvailable: false,
         camOff: false, screenSharing: false, screenStream: null, screenCanvas: null, screenListener: null, screenKeepAliveTimer: null, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0,
-        startTs: 0, timerId: null, ringTimeoutId: null, wakeLock: null, keepAliveCtx: null, unsubs: []
+        startTs: 0, timerId: null, ringTimeoutId: null, groupHeartbeatTimer: null, wakeLock: null, keepAliveCtx: null, unsubs: []
       }
     };
 
@@ -5250,6 +5530,7 @@
 
       state.unsubs.push(onSnapshot(pubCol('groupCalls'), (snap) => {
         const hist = [];
+        const nextActiveByGroup = {};
         const now = Date.now();
         snap.forEach((d) => {
           const gc = { ...d.data(), _docId: d.id, isGroupCall: true };
@@ -5260,7 +5541,25 @@
             hist.push(gc);
           }
           const declined = Array.isArray(gc.declinedBy) ? gc.declinedBy.map(cleanId) : [];
-          const active = Array.isArray(gc.activeParticipants) ? gc.activeParticipants.map(cleanId) : [];
+          const active = getLiveGroupParticipants(gc, now);
+          const isOpenRoom = ['ringing', 'connected'].includes(gc.status);
+
+          if (isOpenRoom) {
+            if (active.length === 0 && (now - (gc.ts || 0) > 75000)) {
+              // Auto-dismiss abandoned / zombie group call room
+              updateDoc(pubDoc('groupCalls', gc._docId), {
+                status: 'ended',
+                activeParticipants: [],
+                endedAt: now
+              }).catch(() => {});
+            } else if (active.length > 0) {
+              const prevBest = nextActiveByGroup[gid];
+              if (!prevBest || (gc.ts || 0) > (prevBest.ts || 0)) {
+                nextActiveByGroup[gid] = { ...gc, liveParticipants: active };
+              }
+            }
+          }
+
           if (
             cleanId(gc.callerId) !== myId &&
             invited.includes(myId) &&
@@ -5273,8 +5572,11 @@
             handleIncomingGroupCallDoc(gc);
           }
         });
+        state.activeGroupCalls = nextActiveByGroup;
         groupCallHist = hist;
         mergeAndRenderCalls();
+        scheduleContactsRender();
+        renderActiveGroupCallBanner();
       }));
 
       // Handle ?incomingCall= & ?chat= deep links from Native Web Push
@@ -5346,7 +5648,7 @@
         badge.classList.toggle('hidden', totalUnread === 0);
       }
 
-      const sig = JSON.stringify(items.map((i) => [i.id, i.name, i.avatar.length, i.online, i.lastTs, i.unread, i.previewSig]));
+      const sig = JSON.stringify(items.map((i) => [i.id, i.name, i.avatar.length, i.online, i.lastTs, i.unread, i.previewSig, state.activeGroupCalls[i.id]?._docId || '', (state.activeGroupCalls[i.id]?.liveParticipants || []).length]));
       if (sig === state.lastContactsSig) return;
       state.lastContactsSig = sig;
 
@@ -5363,10 +5665,12 @@
         const avatarInner = c.avatar
           ? `<img src="${c.avatar}" alt="" />`
           : (c.isGroup ? SVG.group('#bae6fd', 20) : esc(initials(c.name)));
+        const activeGc = c.isGroup ? state.activeGroupCalls[c.id] : null;
+        const liveGcCount = activeGc ? (activeGc.liveParticipants || activeGc.activeParticipants || []).length : 0;
         const groupPill = c.isSelf
           ? `<span class="self-badge">Saved Notes</span>`
           : c.isGroup
-          ? `<span class="group-badge">${SVG.group('#7dd3fc', 10)} ${(c.members || []).length}</span>`
+          ? `<span class="group-badge">${SVG.group('#7dd3fc', 10)} ${(c.members || []).length}</span>` + (liveGcCount > 0 ? `<span class="live-call-pill"><span class="min-call-pulse" style="width:6px;height:6px;"></span> LIVE (${liveGcCount})</span>` : '')
           : '';
         card.innerHTML = `
           <div class="avatar-wrap">
@@ -5691,6 +5995,7 @@
       const menuEditLabel = $('menu-edit-contact')?.querySelector('span');
       if (menuEditLabel) menuEditLabel.textContent = cv.isGroup ? 'Group Info & Members' : 'View Contact';
       updateChatHeaderStatus(cv);
+      renderActiveGroupCallBanner();
 
       markChatAsRead(state.activeChatId);
       scheduleContactsRender();
@@ -5845,6 +6150,100 @@
       }
     }
 
+    const QUICK_REACTIONS = ['❤️', '😂', '👍', '🔥', '😮', '🙏'];
+    const MORE_REACTIONS = ['😍', '🎉', '👏', '💯', '😢', '😡', '🤝', '✨', '🫡', '🫶', '😎', '🥳'];
+
+    function getReactionSig(reactMap) {
+      if (!reactMap || typeof reactMap !== 'object') return '';
+      return Object.keys(reactMap)
+        .filter((k) => reactMap[k])
+        .sort()
+        .map((k) => k + ':' + reactMap[k])
+        .join(',');
+    }
+
+    function buildReactionsBarHtml(docId, reactMap, myId) {
+      if (!reactMap || typeof reactMap !== 'object') return '';
+      const grouped = new Map();
+      Object.entries(reactMap).forEach(([uid, em]) => {
+        if (!em) return;
+        const cid = cleanId(uid);
+        if (!grouped.has(em)) grouped.set(em, []);
+        grouped.get(em).push(cid);
+      });
+      if (!grouped.size) return '';
+      let html = '<div class="msg-reactions-bar">';
+      grouped.forEach((uids, em) => {
+        const isMine = uids.includes(cleanId(myId));
+        html += `<button type="button" class="react-chip${isMine ? ' mine' : ''}" data-react-chip-msg="${esc(docId)}" data-react-chip-emoji="${esc(em)}"><span>${esc(em)}</span>${uids.length > 1 ? `<span class="react-chip-cnt">${uids.length}</span>` : ''}</button>`;
+      });
+      html += '</div>';
+      return html;
+    }
+
+    async function toggleMessageReaction(docId, emoji) {
+      if (!docId || !emoji || !state.myProfile || !db || !state.fbUser) return;
+      const myId = state.myProfile.id;
+      const raw = state.rawMsgById.get(docId);
+      if (!raw || raw.deleted) return;
+      const next = { ...(raw.reactions && typeof raw.reactions === 'object' ? raw.reactions : {}) };
+      if (next[myId] === emoji) {
+        delete next[myId];
+      } else {
+        next[myId] = emoji;
+      }
+      raw.reactions = next;
+      if (state.activeChatId) {
+        await rebuildMessagesForPeers([state.activeChatId]);
+      }
+      if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
+      try {
+        await updateDoc(pubDoc('messages', docId), { reactions: next });
+      } catch (e) {
+        toast('Could not update reaction', 'error');
+      }
+    }
+
+    function openReactionsInfoModal(docId) {
+      if (!docId || !state.myProfile) return;
+      const raw = state.rawMsgById.get(docId);
+      const reactMap = (raw && raw.reactions && typeof raw.reactions === 'object') ? raw.reactions : {};
+      const entries = Object.entries(reactMap).filter(([, em]) => !!em);
+      const box = $('reactions-info-list');
+      if (!box) return;
+      box.innerHTML = '';
+      if (!entries.length) {
+        box.innerHTML = `<div style="font-size:12px;color:var(--text-secondary);text-align:center;padding:12px;">No reactions yet</div>`;
+      } else {
+        const myId = state.myProfile.id;
+        entries.sort((a, b) => (cleanId(a[0]) === myId ? -1 : cleanId(b[0]) === myId ? 1 : 0));
+        entries.forEach(([uid, em]) => {
+          const cid = cleanId(uid);
+          const isMe = cid === myId;
+          const cv = getContactView(cid);
+          const row = document.createElement('div');
+          row.className = 'member-pick-row';
+          row.style.cursor = isMe ? 'pointer' : 'default';
+          if (isMe) {
+            row.dataset.rmMyReactMsg = docId;
+            row.dataset.rmMyReactEmoji = em;
+          }
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <div class="avatar" style="width:34px;height:34px;font-size:12px;">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : esc(initials(cv.name))}</div>
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isMe ? 'You' : esc(cv.name)}</div>
+                <div style="font-size:10px;color:var(--text-secondary);">${isMe ? 'Tap to remove reaction' : esc(cid)}</div>
+              </div>
+            </div>
+            <span style="font-size:20px;">${esc(em)}</span>
+          `;
+          box.appendChild(row);
+        });
+      }
+      $('reactions-info-modal').classList.remove('hidden');
+    }
+
     function buildMessageRowEl(m, myId) {
       const fromMe = cleanId(m.fromId) === myId;
       const isGroupMsg = isGroupId(m.toId);
@@ -5861,8 +6260,11 @@
       row.className = 'msg-row ' + (fromMe ? 'me' : 'them') + (state.chatSelectMode ? ' selectable' : '') + (isSel ? ' selected' : '');
       const isStarred = isMessageStarredByMe(m, myId);
       const isDeleted = !!m.deleted;
+      const reactMap = (!isDeleted && m.reactions && typeof m.reactions === 'object') ? m.reactions : null;
+      const reactSig = getReactionSig(reactMap);
+      if (reactSig) row.classList.add('has-reactions');
       row.dataset.msgId = m._docId || '';
-      row.dataset.renderedSig = (isDeleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length;
+      row.dataset.renderedSig = (isDeleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length + '|' + reactSig;
 
       let bodyHtml = '';
       const mediaErr = isCloud ? (state.mediaFailedMap.get(m.mediaPath) || '') : '';
@@ -5950,27 +6352,31 @@
         : `<span title="Sent" style="color:#94a3b8;font-weight:700;">✓</span>`;
 
       const starHtml = isStarred ? `<span class="msg-star-icon" title="Starred"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>` : '';
+      const metaInnerHtml = `${starHtml}${(!isDeleted && m.edited) ? `<span style="font-style:italic;color:#7dd3fc;">edited</span>` : ''}<span>${esc(fmtTime(m.ts))}</span>${tickHtml}`;
+      const isPlainTextMsg = !isDeleted && !m._lazyRaw && !m.mediaKind && !!(m.text || m.message || m.body || m.msg);
+      if (isPlainTextMsg) {
+        const txt = m.text || m.message || m.body || m.msg || '';
+        bodyHtml = `<div class="msg-text-flow"><span>${esc(txt)}</span><span class="msg-meta-inline">${metaInnerHtml}</span></div>`;
+      }
       const replyHtml = (!isDeleted && m.replyTo && m.replyTo.preview) ? `
         <div class="reply-quote" data-jump-msg="${esc(m.replyTo.id || '')}">
           <div class="reply-quote-author">${esc(m.replyTo.senderName || 'Reply')}</div>
           <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.replyTo.preview)}</div>
         </div>` : '';
       const fwdHtml = (!isDeleted && m.forwarded) ? `<div style="font-size:10px;font-style:italic;opacity:0.78;display:flex;align-items:center;gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg><span>Forwarded</span></div>` : '';
+      const reactBarHtml = buildReactionsBarHtml(m._docId, reactMap, myId);
       const checkHtml = state.chatSelectMode ? `<div class="msg-check">${isSel ? '✓' : ''}</div>` : '';
       row.innerHTML = `
-        <div class="swipe-reply-ind" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></div>
+        <div class="swipe-reply-ind left" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></div>
+        <div class="swipe-reply-ind right" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg></div>
         ${!fromMe ? checkHtml : ''}
         <div class="msg-bubble ${fromMe ? 'me' : 'them'}">
           ${(!fromMe && isGroupMsg) ? `<div class="msg-sender-tag">${esc((state.groupsMap[cleanId(m.toId)]?.memberNicknames?.[cleanId(m.fromId)]) || getContactView(m.fromId).name)}</div>` : ''}
           ${fwdHtml}
           ${replyHtml}
           ${bodyHtml}
-          <div class="msg-meta">
-            ${starHtml}
-            ${(!isDeleted && m.edited) ? `<span style="font-style:italic;color:#7dd3fc;">edited</span>` : ''}
-            <span>${esc(fmtTime(m.ts))}</span>
-            ${tickHtml}
-          </div>
+          ${isPlainTextMsg ? '' : `<div class="msg-meta">${metaInnerHtml}</div>`}
+          ${reactBarHtml}
         </div>
         ${fromMe ? checkHtml : ''}
       `;
@@ -6051,7 +6457,8 @@
         const isCloud = ['supabase', 'r2'].includes(m.mediaStorage) && !!m.mediaPath;
         const hasMediaSrc = isCloud ? state.mediaBlobUrlCache.has(m.mediaPath) : !!m.mediaData;
         const isStarred = isMessageStarredByMe(m, myId);
-        const wantSig = (m.deleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (hasMediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length;
+        const reactSig = getReactionSig(!m.deleted ? m.reactions : null);
+        const wantSig = (m.deleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (hasMediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length + '|' + reactSig;
         const cur = existingById.get(m._docId);
         if (cur) {
           if (cur.dataset.renderedSig !== wantSig) cur.replaceWith(buildMessageRowEl(m, myId));
@@ -6694,9 +7101,12 @@
       const rv = $('remote-video');
       if (rv) {
         rv.addEventListener('click', () => {
-          if (!state.call.isGroup && state.call.status === 'CONNECTED' && state.call.isVideo && state.call.remoteVideoOn) {
-            const ov = $('call-overlay');
-            if (ov) ov.classList.toggle('video-swapped');
+          const ov = $('call-overlay');
+          if (!ov || state.call.isGroup || state.call.status !== 'CONNECTED') return;
+          if (ov.classList.contains('video-swapped')) {
+            ov.classList.remove('video-swapped');
+          } else if (state.call.remoteVideoOn) {
+            ov.classList.toggle('hud-hidden');
           }
         });
       }
@@ -6828,6 +7238,13 @@
       $('icon-to-video').classList.toggle('hidden', c.isVideo);
       $('icon-to-audio').classList.toggle('hidden', !c.isVideo);
       $('lbl-call-switch').textContent = c.isVideo ? 'Cam Off' : 'Cam On';
+
+      // Clear Leave vs Decline vs End label
+      if ($('lbl-call-hangup')) {
+        $('lbl-call-hangup').textContent = c.status === 'RINGING'
+          ? 'Decline'
+          : (c.isGroup && c.status === 'CONNECTED' ? 'Leave' : 'End');
+      }
     }
 
     function promptActiveCallBeforeNewCall(onContinue) {
@@ -7603,6 +8020,7 @@
       const c = state.call;
       if (c.timerId) { clearInterval(c.timerId); c.timerId = null; }
       if (c.ringTimeoutId) { clearTimeout(c.ringTimeoutId); clearInterval(c.ringTimeoutId); c.ringTimeoutId = null; }
+      if (c.groupHeartbeatTimer) { clearInterval(c.groupHeartbeatTimer); c.groupHeartbeatTimer = null; }
       c.unsubs.forEach((u) => { try { u(); } catch (e) {} });
       if (c.pc) { try { c.pc.close(); } catch (e) {} }
       if (c.meshPeers) {
@@ -7640,12 +8058,12 @@
         userLockedRoute: null, pc: null, meshPeers: {}, handledGroupSignals: new Set(),
         localStream: null, muted: false, speakerOn: false, audioRoute: 'earpiece', bluetoothAvailable: false,
         camOff: false, screenSharing: false, screenStream: null, screenCanvas: null, screenListener: null, screenKeepAliveTimer: null, facingMode: 'user', lastRenegSeq: 0, pendingRenegSeq: 0,
-        startTs: 0, timerId: null, ringTimeoutId: null, wakeLock: null, keepAliveCtx: null, unsubs: []
+        startTs: 0, timerId: null, ringTimeoutId: null, groupHeartbeatTimer: null, wakeLock: null, keepAliveCtx: null, unsubs: []
       };
       if ($('call-minimized-bar')) $('call-minimized-bar').classList.add('hidden');
       if ($('call-overlay')) {
         $('call-overlay').classList.add('hidden');
-        $('call-overlay').classList.remove('video-connected', 'video-swapped');
+        $('call-overlay').classList.remove('video-connected', 'video-swapped', 'hud-hidden');
       }
       updateCallUI();
       if (typeof OtaManager !== 'undefined' && OtaManager.pendingApply) {
@@ -7653,7 +8071,76 @@
       }
     }
 
-    /* ---------- 11B. MESH GROUP CALL ENGINE & PUSH DEEP-LINKS ---------- */
+    /* ---------- 11B. MESH GROUP CALL ENGINE (FULL-SCREEN GRID + JOIN / LEAVE / HEARTBEAT) ---------- */
+    function getLiveGroupParticipants(gc, now = Date.now()) {
+      if (!gc) return [];
+      const active = Array.isArray(gc.activeParticipants) ? gc.activeParticipants.map(cleanId).filter(Boolean) : [];
+      const hbs = (gc.heartbeats && typeof gc.heartbeats === 'object') ? gc.heartbeats : null;
+      if (!hbs) {
+        return (now - (gc.ts || 0) < 120000) ? active : [];
+      }
+      return active.filter((pid) => {
+        const lastHb = hbs[pid] || gc.ts || 0;
+        return (now - lastHb) < 75000;
+      });
+    }
+
+    function renderActiveGroupCallBanner() {
+      const banner = $('group-active-call-banner');
+      if (!banner) return;
+      const gid = state.activeChatId;
+      if (!gid || !isGroupId(gid)) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const gc = state.activeGroupCalls[gid];
+      const live = gc ? (gc.liveParticipants || getLiveGroupParticipants(gc)) : [];
+      if (!gc || !live.length) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const inThisCall = state.call && state.call.status !== 'IDLE' && state.call.callId === gc._docId;
+      const typeWord = gc.isVideo ? 'Group Video Call' : 'Group Audio Call';
+      if ($('group-banner-title')) {
+        $('group-banner-title').textContent = `${typeWord} Active • ${live.length} in call`;
+      }
+      if ($('group-banner-sub')) {
+        const names = live.slice(0, 3).map((id) => (id === state.myProfile?.id ? 'You' : getContactView(id).name.split(' ')[0])).join(', ');
+        $('group-banner-sub').textContent = names + (live.length > 3 ? ` +${live.length - 3} more` : '');
+      }
+      if ($('btn-group-banner-join')) {
+        $('btn-group-banner-join').textContent = inThisCall ? 'Return' : 'Join Call';
+      }
+      banner.classList.remove('hidden');
+    }
+
+    function startGroupHeartbeat(callId) {
+      if (state.call.groupHeartbeatTimer) clearInterval(state.call.groupHeartbeatTimer);
+      const beat = async () => {
+        if (!state.call.isGroup || state.call.callId !== callId || state.call.status !== 'CONNECTED' || !state.myProfile || !db || !state.fbUser) {
+          if (state.call.groupHeartbeatTimer) { clearInterval(state.call.groupHeartbeatTimer); state.call.groupHeartbeatTimer = null; }
+          return;
+        }
+        const myId = state.myProfile.id;
+        const now = Date.now();
+        try {
+          await updateDoc(pubDoc('groupCalls', callId), { ['heartbeats.' + myId]: now });
+          // Prune ghost/crashed participants whose heartbeat expired >75s ago
+          const snap = await getDoc(pubDoc('groupCalls', callId));
+          if (snap.exists()) {
+            const d = snap.data();
+            const cur = Array.isArray(d.activeParticipants) ? d.activeParticipants.map(cleanId) : [];
+            const live = getLiveGroupParticipants({ ...d, heartbeats: { ...(d.heartbeats || {}), [myId]: now } }, now);
+            if (live.length < cur.length) {
+              await updateDoc(pubDoc('groupCalls', callId), { activeParticipants: live }).catch(() => {});
+            }
+          }
+        } catch (e) {}
+      };
+      beat();
+      state.call.groupHeartbeatTimer = setInterval(beat, 18000);
+    }
+
     function renderMeshGrid() {
       const grid = $('group-call-grid');
       if (!grid) return;
@@ -7664,7 +8151,14 @@
       }
       grid.classList.remove('hidden');
       const peerIds = Object.keys(c.meshPeers || {});
-      grid.classList.toggle('single-peer', peerIds.length <= 1);
+      grid.classList.remove('peers-0', 'peers-1', 'peers-2', 'peers-3', 'peers-4', 'peers-many');
+      const countClass = peerIds.length === 0 ? 'peers-0'
+        : peerIds.length === 1 ? 'peers-1'
+        : peerIds.length === 2 ? 'peers-2'
+        : peerIds.length === 3 ? 'peers-3'
+        : peerIds.length === 4 ? 'peers-4'
+        : 'peers-many';
+      grid.classList.add(countClass);
 
       const activeSet = new Set(peerIds);
       Array.from(grid.children).forEach((tile) => {
@@ -7673,7 +8167,7 @@
 
       if (!peerIds.length) {
         if (!grid.querySelector('.mesh-waiting-note')) {
-          grid.innerHTML = `<div class="mesh-tile mesh-waiting-note" style="grid-column:1/-1;"><div style="font-size:13px;font-weight:800;color:#7dd3fc;">Waiting for family members to join...</div><div style="font-size:11px;color:#94a3b8;">Ringing group members</div></div>`;
+          grid.innerHTML = `<div class="mesh-tile mesh-waiting-note"><div style="font-size:14px;font-weight:800;color:#7dd3fc;">Waiting for family members to join...</div><div style="font-size:11.5px;color:#94a3b8;">Others can tap Join Call from the group chat anytime</div></div>`;
         }
         return;
       } else {
@@ -7691,10 +8185,10 @@
           tile.dataset.peerId = pid;
           tile.innerHTML = `
             <video autoplay playsinline muted class="hidden"></video>
-            <div class="avatar mesh-tile-avatar" style="width:66px;height:66px;font-size:22px;"></div>
+            <div class="avatar mesh-tile-avatar" style="width:72px;height:72px;font-size:24px;"></div>
             <div class="mesh-tile-label">
               <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cv.name)}</span>
-              <span style="color:#34d399;font-size:10px;">LIVE</span>
+              <span style="color:#34d399;font-size:9.5px;font-weight:800;">LIVE</span>
             </div>
           `;
           setAvatar(tile.querySelector('.mesh-tile-avatar'), cv.avatar, cv.name);
@@ -7717,10 +8211,17 @@
       updateCallUI();
     }
 
-    async function getOrCreateMeshPeer(callId, peerId) {
+    async function getOrCreateMeshPeer(callId, peerId, forceRecreate = false) {
       const c = state.call;
       const pid = cleanId(peerId);
-      if (c.meshPeers[pid]) return c.meshPeers[pid];
+      if (c.meshPeers[pid]) {
+        const existing = c.meshPeers[pid];
+        const dead = existing.pc && ['closed', 'failed'].includes(existing.pc.connectionState || existing.pc.iceConnectionState);
+        if (!forceRecreate && !dead) return existing;
+        try { if (existing.pc) existing.pc.close(); } catch (e) {}
+        try { if (existing.audioEl) existing.audioEl.remove(); } catch (e) {}
+        delete c.meshPeers[pid];
+      }
 
       const pc = new RTCPeerConnection({ iceServers: await fetchDynamicIceServers() });
       if (c.localStream) {
@@ -7794,6 +8295,9 @@
       if (c.handledGroupSignals.has(sigId)) return;
       c.handledGroupSignals.add(sigId);
 
+      // Ignore stale signals from before we joined/rejoined the room
+      if (c.joinedRoomTs && (sig.ts || 0) < (c.joinedRoomTs - 4000)) return;
+
       const myId = state.myProfile.id;
       if (cleanId(sig.toId) !== myId) return;
       const fromId = cleanId(sig.fromId);
@@ -7853,7 +8357,7 @@
           cleanupCall();
           return;
         }
-        const active = Array.isArray(data.activeParticipants) ? data.activeParticipants.map(cleanId) : [];
+        const active = getLiveGroupParticipants(data);
         // Remove peers who left the group call
         Object.keys(state.call.meshPeers || {}).forEach((pid) => {
           if (!active.includes(pid)) {
@@ -7863,7 +8367,7 @@
             delete state.call.meshPeers[pid];
           }
         });
-        // Deterministic offer initiation: lexicographically smaller ID sends offer to newly joined peer
+        // Deterministic offer initiation: lexicographically smaller ID sends offer to newly joined/rejoined peer
         if (state.call.status === 'CONNECTED') {
           active.forEach((pid) => {
             if (pid !== myId && !state.call.meshPeers[pid] && myId < pid) {
@@ -7889,11 +8393,16 @@
     }
 
     async function startGroupMeshCall(groupId, isVideo = false, _bypassActiveCheck = false) {
+      const gid = cleanId(groupId);
+      // If this group already has an active call, join it cleanly instead of creating a duplicate room
+      const existingActive = state.activeGroupCalls[gid];
+      if (existingActive && (existingActive.liveParticipants || []).length > 0) {
+        return await joinActiveGroupCall(gid, existingActive._docId, isVideo);
+      }
       if (!_bypassActiveCheck && (state.call.status !== 'IDLE' || state.callStarting)) {
         promptActiveCallBeforeNewCall(() => startGroupMeshCall(groupId, isVideo, true));
         return;
       }
-      const gid = cleanId(groupId);
       const grp = state.groupsMap[gid];
       if (!grp || !state.myProfile) return;
       state.callStarting = true;
@@ -7912,7 +8421,8 @@
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
           video: isVideo ? { facingMode: 'user' } : false
         });
-        const callId = gid + '_' + Date.now();
+        const now = Date.now();
+        const callId = gid + '_' + now;
         state.call = {
           ...state.call,
           status: 'CONNECTED',
@@ -7923,6 +8433,8 @@
           isVideo: !!isVideo,
           remoteVideoOn: !!isVideo,
           isCaller: true,
+          minimized: false,
+          joinedRoomTs: now,
           pc: null,
           meshPeers: {},
           handledGroupSignals: new Set(),
@@ -7931,7 +8443,7 @@
           speakerOn: false,
           audioRoute: 'earpiece',
           facingMode: 'user',
-          startTs: Date.now(),
+          startTs: now,
           unsubs: []
         };
         state.callStarting = false;
@@ -7944,7 +8456,9 @@
 
         if (state.call.timerId) clearInterval(state.call.timerId);
         state.call.timerId = setInterval(() => {
-          $('call-timer').textContent = fmtDur((Date.now() - state.call.startTs) / 1000);
+          const durStr = fmtDur((Date.now() - state.call.startTs) / 1000);
+          $('call-timer').textContent = durStr;
+          if (state.call.minimized && $('min-call-sub')) $('min-call-sub').textContent = durStr;
         }, 1000);
 
         await setDoc(pubDoc('groupCalls', callId), {
@@ -7954,11 +8468,14 @@
           callerName: state.myProfile.name,
           invitedMembers: members,
           activeParticipants: [myId],
+          heartbeats: { [myId]: now },
           declinedBy: [],
           isVideo: !!isVideo,
           status: 'ringing',
-          ts: Date.now()
+          ts: now
         });
+
+        startGroupHeartbeat(callId);
 
         sendWebPushToUsers(invitees, {
           title: isVideo ? `Group Video • ${grp.name || gid}` : `Group Call • ${grp.name || gid}`,
@@ -7985,6 +8502,112 @@
       }
     }
 
+    async function joinActiveGroupCall(groupId, callDocId, preferVideo = null, _bypassActiveCheck = false) {
+      const gid = cleanId(groupId);
+      const cid = String(callDocId || state.activeGroupCalls[gid]?._docId || '').trim();
+      if (!cid || !(await waitForFirebase()) || !state.myProfile) return;
+
+      // If already in this exact group call (e.g. minimized), just expand it
+      if (state.call.status !== 'IDLE' && state.call.callId === cid) {
+        setCallMinimized(false);
+        return;
+      }
+      if (!_bypassActiveCheck && (state.call.status !== 'IDLE' || state.callStarting)) {
+        promptActiveCallBeforeNewCall(() => joinActiveGroupCall(gid, cid, preferVideo, true));
+        return;
+      }
+
+      state.callStarting = true;
+      updateCallUI();
+      const myId = state.myProfile.id;
+      try {
+        const snap = await getDoc(pubDoc('groupCalls', cid));
+        if (!snap.exists()) {
+          state.callStarting = false;
+          updateCallUI();
+          toast('Group call has already ended', 'info');
+          return;
+        }
+        const data = snap.data();
+        const live = getLiveGroupParticipants(data);
+        if (['ended', 'cancelled', 'missed'].includes(data.status) || !live.length) {
+          state.callStarting = false;
+          updateCallUI();
+          toast('Group call has already ended', 'info');
+          return;
+        }
+
+        const useVideo = preferVideo !== null ? !!preferVideo : !!data.isVideo;
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: useVideo ? { facingMode: 'user' } : false
+        });
+        const now = Date.now();
+        state.call = {
+          ...state.call,
+          status: 'CONNECTED',
+          callId: cid,
+          remoteId: gid,
+          isGroup: true,
+          groupId: gid,
+          isVideo: useVideo,
+          remoteVideoOn: !!data.isVideo,
+          isCaller: false,
+          minimized: false,
+          joinedRoomTs: now,
+          pc: null,
+          meshPeers: {},
+          handledGroupSignals: new Set(),
+          localStream: stream,
+          muted: false,
+          speakerOn: false,
+          audioRoute: 'earpiece',
+          facingMode: 'user',
+          startTs: now,
+          unsubs: []
+        };
+        state.callStarting = false;
+        if (useVideo) $('local-video').srcObject = stream;
+
+        const nextActive = Array.from(new Set([...live, myId]));
+        const nextDeclined = (Array.isArray(data.declinedBy) ? data.declinedBy.map(cleanId) : []).filter((id) => id !== myId);
+
+        listenToGroupCallRoom(cid);
+        await updateDoc(pubDoc('groupCalls', cid), {
+          status: 'connected',
+          activeParticipants: nextActive,
+          declinedBy: nextDeclined,
+          ['heartbeats.' + myId]: now
+        });
+
+        startGroupHeartbeat(cid);
+        nextActive.forEach((pid) => {
+          if (pid !== myId && myId < pid) {
+            sendMeshOfferToPeer(cid, pid);
+          }
+        });
+
+        const gv = getContactView(gid);
+        acquireCallKeepAlive(gv.name, useVideo);
+        await applyAudioOutput(false);
+        updateCallUI();
+        renderMeshGrid();
+        renderActiveGroupCallBanner();
+
+        if (state.call.timerId) clearInterval(state.call.timerId);
+        state.call.timerId = setInterval(() => {
+          const durStr = fmtDur((Date.now() - state.call.startTs) / 1000);
+          $('call-timer').textContent = durStr;
+          if (state.call.minimized && $('min-call-sub')) $('min-call-sub').textContent = durStr;
+        }, 1000);
+      } catch (e) {
+        state.callStarting = false;
+        console.error('Join active group call error:', e);
+        toast('Could not join group call — check mic/camera permission', 'error');
+        cleanupCall();
+      }
+    }
+
     function handleIncomingGroupCallDoc(gc) {
       const gid = cleanId(gc.groupId);
       state.call = {
@@ -7997,6 +8620,7 @@
         isVideo: !!gc.isVideo,
         remoteVideoOn: !!gc.isVideo,
         isCaller: false,
+        minimized: false,
         meshPeers: {},
         handledGroupSignals: new Set(),
         speakerOn: false,
@@ -8027,19 +8651,26 @@
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
           video: c.isVideo ? { facingMode: 'user' } : false
         });
+        const now = Date.now();
         c.localStream = stream;
         c.status = 'CONNECTED';
         c.speakerOn = false;
-        c.startTs = Date.now();
+        c.startTs = now;
+        c.joinedRoomTs = now;
         if (c.isVideo) $('local-video').srcObject = stream;
 
-        const curActive = Array.isArray(data.activeParticipants) ? data.activeParticipants.map(cleanId) : [];
+        const curActive = getLiveGroupParticipants(data, now);
         if (!curActive.includes(myId)) curActive.push(myId);
+        const nextDeclined = (Array.isArray(data.declinedBy) ? data.declinedBy.map(cleanId) : []).filter((id) => id !== myId);
 
         await updateDoc(pubDoc('groupCalls', c.callId), {
           status: 'connected',
-          activeParticipants: curActive
+          activeParticipants: curActive,
+          declinedBy: nextDeclined,
+          ['heartbeats.' + myId]: now
         });
+
+        startGroupHeartbeat(c.callId);
 
         curActive.forEach((pid) => {
           if (pid !== myId && myId < pid) {
@@ -8052,10 +8683,13 @@
         await applyAudioOutput();
         updateCallUI();
         renderMeshGrid();
+        renderActiveGroupCallBanner();
 
         if (c.timerId) clearInterval(c.timerId);
         c.timerId = setInterval(() => {
-          $('call-timer').textContent = fmtDur((Date.now() - c.startTs) / 1000);
+          const durStr = fmtDur((Date.now() - c.startTs) / 1000);
+          $('call-timer').textContent = durStr;
+          if (state.call.minimized && $('min-call-sub')) $('min-call-sub').textContent = durStr;
         }, 1000);
       } catch (e) {
         console.error('Join group call error:', e);
@@ -8107,33 +8741,47 @@
       const myId = state.myProfile?.id;
       stopRing();
       dismissIncomingCallBanner(cid);
+      if (c.groupHeartbeatTimer) { clearInterval(c.groupHeartbeatTimer); c.groupHeartbeatTimer = null; }
       if (c.localStream) c.localStream.getTracks().forEach((t) => { try { t.stop(); } catch (e) {} });
       if (!cid || !db || !state.fbUser || !myId) { cleanupCall(); return; }
       try {
         const snap = await getDoc(pubDoc('groupCalls', cid));
-        if (!snap.exists()) return;
+        if (!snap.exists()) { cleanupCall(); return; }
         const data = snap.data();
         if (wasRinging) {
           const declined = Array.isArray(data.declinedBy) ? data.declinedBy.map(cleanId) : [];
           if (!declined.includes(myId)) declined.push(myId);
           await updateDoc(pubDoc('groupCalls', cid), { declinedBy: declined }).catch(() => {});
+          toast('Declined group call — you can still join from the chat', 'info');
+          cleanupCall();
           return;
         }
-        const durSec = c.startTs ? Math.max(0, Math.floor((Date.now() - c.startTs) / 1000)) : 0;
+        const now = Date.now();
+        const durSec = c.startTs ? Math.max(0, Math.floor((now - c.startTs) / 1000)) : 0;
         const bestDur = Math.max(typeof data.durationSec === 'number' ? data.durationSec : 0, durSec);
-        const active = (Array.isArray(data.activeParticipants) ? data.activeParticipants.map(cleanId) : [])
-          .filter((id) => id !== myId);
-        if (active.length === 0) {
-          const patch = { activeParticipants: [], status: finalStatus || 'ended', endedAt: Date.now() };
+        const remaining = getLiveGroupParticipants(data, now).filter((id) => id !== myId);
+        const nextHbs = { ...(data.heartbeats || {}) };
+        delete nextHbs[myId];
+
+        if (remaining.length === 0) {
+          const patch = {
+            activeParticipants: [],
+            heartbeats: nextHbs,
+            status: finalStatus || 'ended',
+            endedAt: now
+          };
           if (bestDur > 0) patch.durationSec = bestDur;
           await updateDoc(pubDoc('groupCalls', cid), patch).catch(() => {});
+          toast('Group call ended', 'info');
         } else {
-          const patch = { activeParticipants: active };
+          const patch = { activeParticipants: remaining, heartbeats: nextHbs };
           if (bestDur > 0) patch.durationSec = bestDur;
           await updateDoc(pubDoc('groupCalls', cid), patch).catch(() => {});
+          toast('You left the group call', 'info');
         }
       } catch (e) {}
       cleanupCall();
+      renderActiveGroupCallBanner();
     }
 
     /* Handles incoming call/chat from Web Push URL params OR Android Native Lock-Screen Notification Intent */
@@ -8436,7 +9084,7 @@
           }
           const modalIds = [
             'photo-lightbox', 'photo-crop-modal', 'edit-msg-modal', 'delete-mode-modal',
-            'incoming-share-modal', 'pdf-preview-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
+            'incoming-share-modal', 'pdf-preview-modal', 'reactions-info-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
             'create-group-modal', 'group-info-modal', 'forgot-pin-modal', 'audio-route-modal'
           ];
           for (const mid of modalIds) {
@@ -10074,6 +10722,22 @@
         if ($('btn-msg-act-copy')) $('btn-msg-act-copy').classList.toggle('hidden', isDel || !!msg.mediaKind || !msg.text);
         if ($('btn-msg-act-forward')) $('btn-msg-act-forward').classList.toggle('hidden', isDel);
         if ($('btn-msg-act-edit')) $('btn-msg-act-edit').classList.toggle('hidden', isDel || !canEditMessage(docId));
+        const reactWrap = $('msg-act-react-wrap');
+        const reactDock = $('msg-act-react-dock');
+        const reactMore = $('msg-act-react-more');
+        if (reactWrap && reactDock && reactMore) {
+          reactWrap.classList.toggle('hidden', isDel);
+          reactMore.classList.add('hidden');
+          if (!isDel) {
+            const myEmoji = (msg.reactions && msg.reactions[state.myProfile.id]) || '';
+            reactDock.innerHTML = QUICK_REACTIONS.map((em, i) =>
+              `<button type="button" class="react-pick-btn${myEmoji === em ? ' active' : ''}" data-pick-react="${esc(em)}" style="animation-delay:${i * 28}ms;">${esc(em)}</button>`
+            ).join('') + `<button type="button" id="btn-react-more-toggle" class="react-pick-btn more" style="animation-delay:175ms;" title="More reactions">+</button>`;
+            reactMore.innerHTML = MORE_REACTIONS.map((em) =>
+              `<button type="button" class="react-pick-btn${myEmoji === em ? ' active' : ''}" data-pick-react="${esc(em)}" style="width:100%;height:36px;">${esc(em)}</button>`
+            ).join('');
+          }
+        }
         if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
         $('msg-action-modal').classList.remove('hidden');
       }
@@ -10082,6 +10746,45 @@
         resetMsgActionModalView();
         $('msg-action-modal').classList.add('hidden');
         state.actionModalMsgId = null;
+      });
+      on('msg-act-react-wrap', 'click', async (e) => {
+        if (e.target.closest('#btn-react-more-toggle')) {
+          $('msg-act-react-more')?.classList.toggle('hidden');
+          return;
+        }
+        const pick = e.target.closest('[data-pick-react]');
+        if (!pick || !state.actionModalMsgId) return;
+        const docId = state.actionModalMsgId;
+        const emoji = pick.dataset.pickReact;
+        resetMsgActionModalView();
+        $('msg-action-modal').classList.add('hidden');
+        state.actionModalMsgId = null;
+        await toggleMessageReaction(docId, emoji);
+      });
+      on('btn-react-info-close', 'click', () => $('reactions-info-modal')?.classList.add('hidden'));
+      on('reactions-info-list', 'click', async (e) => {
+        const rm = e.target.closest('[data-rm-my-react-msg]');
+        if (!rm) return;
+        const docId = rm.dataset.rmMyReactMsg;
+        const emoji = rm.dataset.rmMyReactEmoji;
+        $('reactions-info-modal')?.classList.add('hidden');
+        await toggleMessageReaction(docId, emoji);
+      });
+      on('btn-group-banner-join', 'click', () => {
+        const gid = state.activeChatId;
+        const gc = gid ? state.activeGroupCalls[gid] : null;
+        if (gid && gc) joinActiveGroupCall(gid, gc._docId);
+      });
+      // Tap anywhere on video/group grid during active video call to toggle translucent HUD visibility
+      on('call-overlay', 'click', (e) => {
+        const c = state.call;
+        if (!c || c.status !== 'CONNECTED') return;
+        const isVideoStage = c.isGroup || c.remoteVideoOn || c.isVideo;
+        if (!isVideoStage) return;
+        if (e.target.closest('.call-controls, #btn-call-minimize, #local-video')) return;
+        if (e.target.closest('#group-call-grid') || e.target === $('call-overlay')) {
+          $('call-overlay')?.classList.toggle('hud-hidden');
+        }
       });
       on('btn-msg-act-reply', 'click', () => {
         const docId = state.actionModalMsgId;
@@ -10613,7 +11316,7 @@
           if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
         }
         if (!swipeActive) {
-          if (dx > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.35) {
             const m = (state.messagesByPeer[state.activeChatId] || []).find((x) => x._docId === swipeRow.dataset.msgId);
             if (!m || m.deleted) { swipeRow = null; return; }
             swipeActive = true;
@@ -10626,17 +11329,23 @@
           }
         }
         if (swipeActive) {
-          swipeDx = Math.max(0, Math.min(72, dx));
+          swipeDx = Math.max(-68, Math.min(68, dx));
           swipeRow.style.transform = `translateX(${swipeDx}px)`;
-          const ind = swipeRow.querySelector('.swipe-reply-ind');
-          if (ind) {
-            const p = Math.min(1, swipeDx / 48);
-            ind.style.opacity = String(p);
-            ind.style.transform = `translateY(-50%) scale(${0.75 + 0.3 * p})`;
+          const indL = swipeRow.querySelector('.swipe-reply-ind.left');
+          const indR = swipeRow.querySelector('.swipe-reply-ind.right');
+          const absDx = Math.abs(swipeDx);
+          const p = Math.min(1, absDx / 46);
+          if (indL) {
+            indL.style.opacity = swipeDx > 0 ? String(p) : '0';
+            indL.style.transform = `translateY(-50%) scale(${0.75 + 0.3 * p})`;
           }
-          if (swipeDx >= 50 && !swipeTriggered) {
+          if (indR) {
+            indR.style.opacity = swipeDx < 0 ? String(p) : '0';
+            indR.style.transform = `translateY(-50%) scale(${0.75 + 0.3 * p})`;
+          }
+          if (absDx >= 48 && !swipeTriggered) {
             swipeTriggered = true;
-            if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) {}
+            if (navigator.vibrate) try { navigator.vibrate(16); } catch (err) {}
           }
         }
       });
@@ -10646,12 +11355,14 @@
           if (swipeRow) {
             const targetId = swipeRow.dataset.msgId;
             const wasSwiping = swipeActive;
-            const shouldReply = swipeActive && swipeDx >= 44;
+            const shouldReply = swipeActive && Math.abs(swipeDx) >= 42;
             try { if (swipePointerId !== null) $('chat-messages').releasePointerCapture(swipePointerId); } catch (err) {}
             swipeRow.classList.remove('swiping');
             swipeRow.style.transform = '';
-            const ind = swipeRow.querySelector('.swipe-reply-ind');
-            if (ind) { ind.style.opacity = '0'; ind.style.transform = 'translateY(-50%) scale(0.75)'; }
+            swipeRow.querySelectorAll('.swipe-reply-ind').forEach((ind) => {
+              ind.style.opacity = '0';
+              ind.style.transform = 'translateY(-50%) scale(0.75)';
+            });
             swipeRow = null;
             swipePointerId = null;
             swipeActive = false;
@@ -10665,8 +11376,14 @@
         });
       });
 
+      let lastBubbleTapId = '', lastBubbleTapTs = 0;
       on('chat-messages', 'click', (e) => {
         if (Date.now() < (state.suppressClickUntil || 0)) return;
+        const reactChip = e.target.closest('[data-react-chip-msg]');
+        if (reactChip && !state.chatSelectMode) {
+          openReactionsInfoModal(reactChip.dataset.reactChipMsg);
+          return;
+        }
         const row = e.target.closest('.msg-row');
         if (state.chatSelectMode && row) {
           const id = row.dataset.msgId;
@@ -10747,6 +11464,20 @@
             }
           } else if (msg.mediaData) {
             saveOrOpenBlob(dataUrlToBlob(msg.mediaData, msg.mediaMime), msg.mediaName || 'famcall-file', msg.mediaMime, 'open');
+          }
+          return;
+        }
+        // Double-tap on a message bubble for quick ❤️ reaction
+        if (row && !state.chatSelectMode && e.target.closest('.msg-bubble') && !e.target.closest('button, a, audio, video, img, [data-jump-msg]')) {
+          const mid = row.dataset.msgId;
+          const nowTs = Date.now();
+          if (mid && mid === lastBubbleTapId && (nowTs - lastBubbleTapTs) < 320) {
+            lastBubbleTapId = '';
+            lastBubbleTapTs = 0;
+            toggleMessageReaction(mid, '❤️');
+          } else {
+            lastBubbleTapId = mid;
+            lastBubbleTapTs = nowTs;
           }
         }
       });
