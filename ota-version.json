@@ -1,7 +1,7 @@
 {
-  "webVersion": "3.3.3",
+  "webVersion": "3.3.4",
   "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "WhatsApp-style contextual top action bar + floating emoji pill, Chats filter chips + floating + FAB menu, last-message reaction previews, and Group Admin add/request/approve controls"
+  "notes": "Fix Saved Notes ghost delete + IndexedDB sync, Select/Deselect All toggle, single-chat .txt export, full-screen profile photo viewer for all, and desktop/laptop split-pane vertical sidebar"
 }
