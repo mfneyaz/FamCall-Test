@@ -1,7 +1,7 @@
 {
-  "webVersion": "3.4.0",
+  "webVersion": "3.4.1",
   "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "Desktop header + button, full WhatsApp-style Privacy controls (Last Seen, Profile Photo, Read Receipts, Disappearing Messages, Block), and 24-Hour Stories/Status"
+  "notes": "Instant zero-delay Status loading, segmented SVG status rings by upload count, dedicated mobile & desktop Status tab, unified 5-option Privacy controls (including Status privacy), WhatsApp-style grouped Profile settings, top-left Story creator header, and press-and-hold to pause"
 }
