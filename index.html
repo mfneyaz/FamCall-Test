@@ -2368,6 +2368,243 @@
       color: #1e293b;
     }
 
+    /* v3.3.4 Select All / Deselect All Active Glow */
+    .ctx-icon-btn.all-selected {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: rgba(125, 211, 252, 0.85);
+      color: #7dd3fc;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    body.theme-day .chat-ctx-bar .ctx-icon-btn.all-selected {
+      background: #38c9b0;
+      border-color: #38c9b0;
+      color: #042f2e;
+    }
+
+    /* v3.3.4 Desktop / Laptop Auto-Expand Split-Pane + Vertical Icon Sidebar */
+    .desktop-sidebar,
+    .desktop-chat-placeholder {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      :root {
+        --desk-rail-w: 66px;
+        --desk-list-w: clamp(320px, 31vw, 390px);
+      }
+      body.sidebar-expanded {
+        --desk-rail-w: 206px;
+      }
+
+      #app-shell {
+        max-width: none !important;
+        width: 100vw !important;
+        margin: 0 !important;
+        display: grid !important;
+        grid-template-columns: var(--desk-rail-w) var(--desk-list-w) 1fr;
+        grid-template-rows: auto 1fr;
+        transition: grid-template-columns 0.2s ease;
+      }
+
+      .desktop-sidebar {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: space-between;
+        grid-column: 1;
+        grid-row: 1 / -1;
+        padding: 12px 10px 14px;
+        background: rgba(5, 11, 24, 0.94);
+        border-right: 1px solid rgba(56, 189, 248, 0.20);
+        box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04);
+        z-index: 40;
+        overflow: hidden;
+      }
+      body.theme-day .desktop-sidebar {
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        box-shadow: 2px 0 14px rgba(15, 23, 42, 0.04);
+      }
+
+      .desk-rail-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+      }
+      .desk-rail-divider {
+        height: 1px;
+        background: rgba(148, 163, 184, 0.16);
+        margin: 4px 6px;
+      }
+      body.theme-day .desk-rail-divider { background: #e2e8f0; }
+
+      .desk-rail-btn {
+        position: relative;
+        width: 100%;
+        height: 44px;
+        padding: 0 11px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 700;
+        border: 1px solid transparent;
+        white-space: nowrap;
+        overflow: hidden;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      .desk-rail-btn svg { flex-shrink: 0; }
+      .desk-rail-btn:hover {
+        background: rgba(56, 189, 248, 0.12);
+        color: #e0f2fe;
+        border-color: rgba(56, 189, 248, 0.28);
+      }
+      .desk-rail-btn.active {
+        background: radial-gradient(circle at 20% 50%, rgba(56, 189, 248, 0.28) 0%, rgba(10, 32, 62, 0.90) 80%);
+        color: #38bdf8;
+        border-color: rgba(56, 189, 248, 0.56);
+        box-shadow: 0 0 16px rgba(56, 189, 248, 0.20);
+      }
+      .desk-rail-btn.active::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 22%;
+        bottom: 22%;
+        width: 3px;
+        border-radius: 999px;
+        background: #38bdf8;
+        box-shadow: 0 0 8px #38bdf8;
+      }
+      .desk-rail-btn.danger { color: #fda4af; }
+      .desk-rail-btn.danger:hover { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.42); color: #ffe4e6; }
+
+      body.theme-day .desk-rail-btn { color: #475569; }
+      body.theme-day .desk-rail-btn:hover { background: #f1f5f9; color: #1b3556; border-color: #cbd5e1; }
+      body.theme-day .desk-rail-btn.active {
+        background: #1b3556;
+        color: #ffffff;
+        border-color: #1b3556;
+        box-shadow: 0 4px 12px rgba(27, 53, 86, 0.22);
+      }
+      body.theme-day .desk-rail-btn.active::before { display: none; }
+      body.theme-day .desk-rail-btn.danger { color: #e11d48; }
+
+      .desk-rail-label {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+      }
+      body.sidebar-expanded .desk-rail-label {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .desk-rail-badge {
+        position: absolute;
+        top: 5px;
+        left: 26px;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: #f43f5e;
+        color: #ffffff;
+        font-size: 9.5px;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 8px rgba(244, 63, 94, 0.7);
+      }
+      body.sidebar-expanded .desk-rail-badge {
+        left: auto;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      .app-header {
+        grid-column: 2;
+        grid-row: 1;
+        border-right: 1px solid rgba(56, 189, 248, 0.16);
+      }
+      body.theme-day .app-header { border-right: 1px solid #e2e8f0; }
+
+      /* Hide mobile duplicate top-right action buttons since they live in the left rail on desktop */
+      #header-avatar-btn,
+      #btn-header-lock,
+      #btn-header-theme,
+      #btn-header-signout {
+        display: none !important;
+      }
+
+      .app-main {
+        grid-column: 2;
+        grid-row: 2;
+        border-right: 1px solid rgba(56, 189, 248, 0.16);
+      }
+      body.theme-day .app-main { border-right: 1px solid #e2e8f0; }
+
+      .bottom-nav {
+        display: none !important;
+      }
+
+      .chats-fab-wrap {
+        left: calc(var(--desk-rail-w) + var(--desk-list-w) - 70px);
+        right: auto;
+        bottom: 20px;
+        transition: left 0.2s ease;
+      }
+
+      .desktop-chat-placeholder {
+        display: flex !important;
+        grid-column: 3;
+        grid-row: 1 / -1;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+        position: relative;
+        overflow: hidden;
+      }
+      .desk-placeholder-card {
+        width: min(100%, 420px);
+        border-radius: 26px;
+        padding: 32px 26px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 14px;
+      }
+
+      /* Dock #chat-view cleanly into Column 3 on Laptop / Desktop */
+      #chat-view {
+        left: calc(var(--desk-rail-w) + var(--desk-list-w)) !important;
+        right: 0 !important;
+        top: 0 !important;
+        height: 100dvh !important;
+        max-width: none !important;
+        width: auto !important;
+        margin: 0 !important;
+        z-index: 60 !important;
+        transition: left 0.2s ease;
+      }
+
+      .contact-card.active-desktop-chat {
+        border-color: rgba(56, 189, 248, 0.72) !important;
+        background: linear-gradient(135deg, rgba(14, 58, 98, 0.56), rgba(9, 28, 56, 0.88)) !important;
+        box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+      }
+      body.theme-day .contact-card.active-desktop-chat {
+        border-color: #1b3556 !important;
+        background: #e8f3fa !important;
+        box-shadow: 0 4px 14px rgba(27, 53, 86, 0.10);
+      }
+    }
+
     .share-chip img {
       width: 100%;
       height: 100%;
@@ -2536,6 +2773,61 @@
 
   <!-- ==================== 3. MAIN APP SHELL ==================== -->
   <div id="app-shell" class="hidden">
+    <!-- Desktop / Laptop Vertical Sidebar Rail (WhatsApp Desktop Style, >= 900px) -->
+    <aside id="desktop-sidebar" class="desktop-sidebar" aria-label="Primary Sidebar">
+      <div class="desk-rail-group">
+        <button id="btn-desk-toggle-rail" type="button" class="desk-rail-btn" title="Expand / Collapse Sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span class="desk-rail-label">Menu</span>
+        </button>
+        <div class="desk-rail-divider"></div>
+        <button type="button" class="desk-rail-btn active" data-desk-tab="chats" title="Chats">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="desk-rail-label">Chats</span>
+          <span id="desk-badge-chats" class="desk-rail-badge hidden">0</span>
+        </button>
+        <button type="button" class="desk-rail-btn" data-desk-tab="calls" title="Calls">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span class="desk-rail-label">Calls</span>
+        </button>
+        <button type="button" class="desk-rail-btn" data-desk-tab="requests" title="Requests &amp; Approvals">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <span class="desk-rail-label">Requests</span>
+          <span id="desk-badge-requests" class="desk-rail-badge hidden">0</span>
+        </button>
+        <div class="desk-rail-divider"></div>
+        <button id="btn-desk-new-msg" type="button" class="desk-rail-btn" title="New Message">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span class="desk-rail-label">New Chat</span>
+        </button>
+        <button id="btn-desk-new-group" type="button" class="desk-rail-btn" title="New Family Group">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="desk-rail-label">New Group</span>
+        </button>
+      </div>
+
+      <div class="desk-rail-group">
+        <div class="desk-rail-divider"></div>
+        <button id="btn-desk-theme" type="button" class="desk-rail-btn" title="Toggle Day / Night Theme">
+          <svg id="desk-icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="desk-icon-moon" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="desk-rail-label">Theme</span>
+        </button>
+        <button id="btn-desk-lock" type="button" class="desk-rail-btn" title="Lock App">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="desk-rail-label">Lock App</span>
+        </button>
+        <button id="btn-desk-profile" type="button" class="desk-rail-btn" data-desk-tab="profile" title="Profile &amp; Settings" style="padding-left:8px;">
+          <span id="desk-avatar-btn" class="avatar" style="width:28px;height:28px;font-size:10.5px;">FC</span>
+          <span class="desk-rail-label">Profile</span>
+        </button>
+        <button id="btn-desk-signout" type="button" class="desk-rail-btn danger" title="Sign Out">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="desk-rail-label">Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
     <!-- Top Header -->
     <header class="glass-strong app-header">
       <div style="display:flex;align-items:center;gap:10px;min-width:0;">
@@ -2644,7 +2936,7 @@
       <!-- TAB 4: PROFILE & SETTINGS -->
       <section id="pane-profile" class="tab-pane hidden">
         <div class="glass" style="border-radius:20px;padding:16px;display:flex;align-items:center;gap:14px;">
-          <div id="profile-avatar" class="avatar" style="width:62px;height:62px;font-size:22px;cursor:pointer;" title="Tap to change photo">FC</div>
+          <div id="profile-avatar" class="avatar" style="width:62px;height:62px;font-size:22px;cursor:pointer;" title="Tap to view profile photo">FC</div>
           <div style="flex:1;min-width:0;">
             <div id="profile-name" style="font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Family Member</div>
             <div id="profile-id" class="mono" style="font-size:12px;color:#38bdf8;margin-top:2px;">FAM-0000</div>
@@ -2797,7 +3089,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div>
               <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-              <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.3.3 • Checking status...</div>
+              <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.3.4 • Checking status...</div>
             </div>
             <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
           </div>
@@ -2811,7 +3103,7 @@
         <div class="glass" style="border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:13.5px;font-weight:800;color:#38bdf8;">About FamCall HUD</span>
-            <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.3.3</span>
+            <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.3.4</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
             Built for families who value speed, privacy, and zero clutter. Every message, voice note, photo, and call is protected with <strong>AES-256 End-to-End Encryption</strong>, engineered to punch through strict networks and stay readable offline.
@@ -2870,6 +3162,28 @@
         <span>Profile</span>
       </button>
     </nav>
+
+    <!-- Desktop Split-Pane Empty Chat Stage (>= 900px) -->
+    <section id="desktop-chat-placeholder" class="desktop-chat-placeholder">
+      <div class="glass-strong desk-placeholder-card">
+        <div id="desk-brand-icon" style="width:74px;height:74px;"></div>
+        <div>
+          <div style="font-size:21px;font-weight:900;letter-spacing:-0.01em;">FamCall HUD Desktop</div>
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;line-height:1.55;">
+            Select any family member, group, or Saved Notes from the sidebar to chat, share encrypted files, or start HD voice &amp; video calls.
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;width:100%;margin-top:4px;">
+          <button id="btn-desk-ph-msg" type="button" class="btn btn-cyan" style="flex:1;font-size:12px;">New Message</button>
+          <button id="btn-desk-ph-group" type="button" class="btn btn-ghost" style="flex:1;font-size:12px;">New Group</button>
+        </div>
+        <div style="font-size:11px;color:#34d399;display:inline-flex;align-items:center;gap:5px;margin-top:4px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>AES-256 End-to-End Encrypted</span>
+        </div>
+        <div class="author-credit" style="margin-top:6px;">Designed by <span class="author-name">Mohammad Firoz Alam</span></div>
+      </div>
+    </section>
   </div>
 
   <!-- ==================== 4. PINNED CHAT VIEW ==================== -->
@@ -2879,7 +3193,7 @@
         <button id="btn-chat-back" type="button" class="icon-btn" style="width:34px;height:34px;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
-        <div id="chat-peer-avatar" class="avatar" style="width:38px;height:38px;font-size:14px;cursor:pointer;" title="Edit contact">FC</div>
+        <div id="chat-peer-avatar" class="avatar" style="width:38px;height:38px;font-size:14px;cursor:pointer;" title="Tap to view photo">FC</div>
         <div id="chat-peer-info" style="min-width:0;flex:1;cursor:pointer;">
           <div id="chat-peer-name" style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Contact</div>
           <div id="chat-peer-status" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">• Last seen recently</div>
@@ -2915,6 +3229,10 @@
         <button id="menu-starred-msgs" type="button" class="chat-menu-item">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <span>Starred Messages</span>
+        </button>
+        <button id="menu-export-chat-txt" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export Chat (.txt)</span>
         </button>
         <button id="menu-clear-chat" type="button" class="chat-menu-item danger">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
@@ -3486,7 +3804,7 @@
         <button id="btn-contact-fav-toggle" type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:11px;">☆ Favourite</button>
       </div>
       <div style="display:flex;align-items:center;gap:12px;">
-        <div id="edit-contact-avatar" class="avatar" style="width:56px;height:56px;font-size:18px;">FC</div>
+        <div id="edit-contact-avatar" class="avatar" style="width:56px;height:56px;font-size:18px;cursor:pointer;" title="Tap to view photo">FC</div>
         <div style="flex:1;min-width:0;">
           <div id="view-contact-actual-name" style="font-size:14.5px;font-weight:800;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Actual Name</div>
           <div id="view-contact-actual-id" class="mono" style="font-size:11.5px;color:#64748b;margin-top:2px;">FAM-0000</div>
@@ -3543,7 +3861,7 @@
         <button id="btn-group-fav-toggle" type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:11px;">☆ Favourite</button>
       </div>
       <div style="display:flex;align-items:center;gap:12px;">
-        <div id="group-info-avatar" class="avatar" style="width:52px;height:52px;">GP</div>
+        <div id="group-info-avatar" class="avatar" style="width:52px;height:52px;cursor:pointer;" title="Tap to view photo">GP</div>
         <div id="group-photo-controls" style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="btn-group-photo-change" type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:11.5px;">Change Photo</button>
           <button id="btn-group-photo-remove" type="button" class="btn btn-danger hidden" style="padding:7px 10px;font-size:11.5px;">Remove</button>
@@ -3595,8 +3913,9 @@
     </div>
   </div>
 
-  <div id="photo-lightbox" class="modal-backdrop hidden" style="flex-direction:column;gap:14px;">
-    <img id="lightbox-img" src="" alt="Preview" style="max-width:94vw;max-height:76vh;border-radius:16px;border:1px solid rgba(56,189,248,0.4);" />
+  <div id="photo-lightbox" class="modal-backdrop hidden" style="z-index:820;flex-direction:column;gap:12px;">
+    <div id="lightbox-caption" style="font-size:14px;font-weight:800;color:#f8fafc;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,0.8);" class="hidden"></div>
+    <img id="lightbox-img" src="" alt="Preview" style="max-width:92vw;max-height:72vh;border-radius:18px;border:1.5px solid rgba(56,189,248,0.45);box-shadow:0 16px 40px rgba(0,0,0,0.7);" />
     <div style="display:flex;gap:12px;">
       <button id="btn-lightbox-save" type="button" class="btn btn-cyan">Save Photo</button>
       <button id="btn-lightbox-close" type="button" class="btn btn-ghost">Close</button>
@@ -3774,7 +4093,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.3.3';
+    const APP_WEB_VERSION = '3.3.4';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -4264,6 +4583,7 @@
       if ($('splash-brand-icon')) $('splash-brand-icon').innerHTML = imgHtml;
       if ($('auth-brand-icon')) $('auth-brand-icon').innerHTML = imgHtml;
       if ($('header-brand-icon')) $('header-brand-icon').innerHTML = imgHtml;
+      if ($('desk-brand-icon')) $('desk-brand-icon').innerHTML = imgHtml;
       if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !isNativeAndroid()) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
@@ -5973,6 +6293,21 @@
             batch.commit().catch(() => {});
           }
         }
+        // Authoritative server sync: prune ghost messages hydrated from IndexedDB that were hard-deleted on server
+        if (snap.metadata && !snap.metadata.fromCache) {
+          const liveIds = new Set();
+          snap.forEach((d) => liveIds.add(d.id));
+          state.rawMsgById.forEach((raw, docId) => {
+            if (!liveIds.has(docId)) {
+              const fId = cleanId(raw?.fromId);
+              const tId = cleanId(raw?.toId);
+              const pId = isGroupId(tId) ? tId : (fId === myId ? tId : fId);
+              if (pId) touchedPeers.add(pId);
+              state.rawMsgById.delete(docId);
+              state.decryptedCache.delete(docId);
+            }
+          });
+        }
         if (touchedPeers.size) {
           rebuildMessagesForPeers(touchedPeers).then(() => scheduleBackgroundPreDecrypt(touchedPeers));
           LocalCache.scheduleSave();
@@ -6227,8 +6562,13 @@
         badge.textContent = totalUnread > 99 ? '99+' : String(totalUnread);
         badge.classList.toggle('hidden', totalUnread === 0);
       }
+      const dBadge = $('desk-badge-chats');
+      if (dBadge) {
+        dBadge.textContent = totalUnread > 99 ? '99+' : String(totalUnread);
+        dBadge.classList.toggle('hidden', totalUnread === 0);
+      }
 
-      const sig = activeFilter + '|' + JSON.stringify(items.map((i) => [i.id, i.name, i.avatar.length, i.online, i.favorite ? 1 : 0, i.lastTs, i.unread, i.previewSig, state.activeGroupCalls[i.id]?._docId || '', (state.activeGroupCalls[i.id]?.liveParticipants || []).length]));
+      const sig = activeFilter + '|' + (state.activeChatId || '') + '|' + JSON.stringify(items.map((i) => [i.id, i.name, i.avatar.length, i.online, i.favorite ? 1 : 0, i.lastTs, i.unread, i.previewSig, state.activeGroupCalls[i.id]?._docId || '', (state.activeGroupCalls[i.id]?.liveParticipants || []).length]));
       if (sig === state.lastContactsSig) return;
       state.lastContactsSig = sig;
 
@@ -6247,7 +6587,7 @@
 
       items.forEach((c) => {
         const card = document.createElement('div');
-        card.className = 'contact-card';
+        card.className = 'contact-card' + (state.activeChatId === c.id ? ' active-desktop-chat' : '');
         card.dataset.openChat = c.id;
         const avatarInner = c.avatar
           ? `<img src="${c.avatar}" alt="" />`
@@ -6307,6 +6647,11 @@
       if (navBadge) {
         navBadge.textContent = String(totalBadge);
         navBadge.classList.toggle('hidden', totalBadge === 0);
+      }
+      const dReqBadge = $('desk-badge-requests');
+      if (dReqBadge) {
+        dReqBadge.textContent = String(totalBadge);
+        dReqBadge.classList.toggle('hidden', totalBadge === 0);
       }
 
       if (grpAppWrap && grpAppList) {
@@ -6452,7 +6797,7 @@
         row.style.cssText = 'border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;';
         row.innerHTML = `
           <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-            <div class="avatar" style="width:42px;height:42px;font-size:13px;">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : (cv.isGroup ? SVG.group('#bae6fd', 18) : esc(initials(cv.name)))}</div>
+            <div class="avatar" data-view-avatar-id="${esc(peerId)}" style="width:42px;height:42px;font-size:13px;cursor:pointer;" title="Tap to view photo">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : (cv.isGroup ? SVG.group('#bae6fd', 18) : esc(initials(cv.name)))}</div>
             <div style="min-width:0;flex:1;">
               <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cv.name)}</div>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:#94a3b8;margin-top:2px;">
@@ -6489,6 +6834,7 @@
       if ($('input-edit-name') && document.activeElement !== $('input-edit-name')) $('input-edit-name').value = p.name;
       setAvatar($('header-avatar-btn'), p.avatar, p.name);
       setAvatar($('profile-avatar'), p.avatar, p.name);
+      setAvatar($('desk-avatar-btn'), p.avatar, p.name);
       if ($('btn-remove-my-photo')) $('btn-remove-my-photo').classList.toggle('hidden', !p.avatar);
 
       const hasAnyRec = !!(p.recoveryHash || p.guardianId || p.recoveryEmail || p.backupCodeHash);
@@ -6638,18 +6984,27 @@
       }
     }
 
+    function isDesktopSplitMode() {
+      return typeof window !== 'undefined' && window.innerWidth >= 900;
+    }
+
     function syncChatViewport() {
       const cv = $('chat-view');
       if (!cv || cv.classList.contains('hidden')) return;
-      const vv = window.visualViewport;
-      if (vv) {
-        cv.style.top = vv.offsetTop + 'px';
-        cv.style.height = vv.height + 'px';
+      if (isDesktopSplitMode()) {
+        cv.style.top = '';
+        cv.style.height = '';
       } else {
-        cv.style.top = '0px';
-        cv.style.height = '100dvh';
+        const vv = window.visualViewport;
+        if (vv) {
+          cv.style.top = vv.offsetTop + 'px';
+          cv.style.height = vv.height + 'px';
+        } else {
+          cv.style.top = '0px';
+          cv.style.height = '100dvh';
+        }
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
       }
-      if (window.scrollY !== 0) window.scrollTo(0, 0);
       const box = $('chat-messages');
       if (box && !state.chatSelectMode) box.scrollTop = box.scrollHeight;
     }
@@ -6661,8 +7016,10 @@
       state.renderedChatId = null;
       const cv = $('chat-view');
       cv.classList.add('hidden');
-      cv.style.top = '0px';
-      cv.style.height = '100dvh';
+      cv.style.top = '';
+      cv.style.height = '';
+      state.lastContactsSig = '';
+      scheduleContactsRender();
     }
 
     let activeFloatReactCat = 'smileys';
@@ -6889,6 +7246,16 @@
       if (editBtn) {
         const showEdit = ids.length === 1 && canEditMessage(ids[0]);
         editBtn.classList.toggle('hidden', !showEdit);
+      }
+
+      const delBtn = $('btn-select-delete');
+      if (delBtn) delBtn.classList.toggle('hidden', ids.length === 0);
+
+      const selAllBtn = $('btn-select-all');
+      if (selAllBtn) {
+        const allSelected = list.length > 0 && list.every((m) => state.selectedMsgIds.has(m._docId));
+        selAllBtn.classList.toggle('all-selected', allSelected);
+        selAllBtn.title = allSelected ? 'Deselect All' : 'Select All';
       }
 
       if (ids.length === 1 && selMsgs.length === 1) {
@@ -7475,9 +7842,27 @@
       }
     }
 
-    async function deleteMessageIds(ids, mode = 'me') {
-      if (!ids || !ids.length || !(await waitForFirebase()) || !state.myProfile) return;
+    async function deleteMessageIds(ids, mode = 'me', explicitChatId = null) {
+      if (!ids || !ids.length || !state.myProfile) return;
+      const targetChatId = cleanId(explicitChatId || state.activeChatId || '');
       const myId = state.myProfile.id;
+      const hardSelfDelete = mode === 'everyone' && isSelfChat(targetChatId);
+
+      // Optimistically update local memory immediately so deleted Saved Notes vanish instantly
+      if (hardSelfDelete) {
+        ids.forEach((id) => {
+          state.rawMsgById.delete(id);
+          state.decryptedCache.delete(id);
+        });
+        if (targetChatId) await rebuildMessagesForPeers([targetChatId]);
+        LocalCache.scheduleSave();
+      }
+
+      if (!(await waitForFirebase())) {
+        if (hardSelfDelete) toast('Deleted locally — reconnect to sync', 'info');
+        return;
+      }
+
       try {
         if (mode === 'everyone') {
           const cloudItems = [];
@@ -7490,13 +7875,14 @@
           });
           if (cloudItems.length) await deleteCloudFiles(cloudItems);
 
-          const hardSelfDelete = isSelfChat(state.activeChatId);
           const delTs = Date.now();
           for (let i = 0; i < ids.length; i += 400) {
             const batch = writeBatch(db);
             ids.slice(i, i + 400).forEach((id) => {
               if (hardSelfDelete) {
                 batch.delete(pubDoc('messages', id));
+                state.rawMsgById.delete(id);
+                state.decryptedCache.delete(id);
               } else {
                 const tomb = {
                   deleted: true,
@@ -7523,7 +7909,8 @@
             });
             await batch.commit();
           }
-          if (!hardSelfDelete && state.activeChatId) await rebuildMessagesForPeers([state.activeChatId]);
+          if (targetChatId) await rebuildMessagesForPeers([targetChatId]);
+          LocalCache.scheduleSave();
           toast(hardSelfDelete ? `Deleted ${ids.length} note(s)` : `Deleted ${ids.length} item(s) for everyone`, 'success');
         } else {
           for (let i = 0; i < ids.length; i += 400) {
@@ -7537,7 +7924,8 @@
             });
             await batch.commit();
           }
-          if (state.activeChatId) await rebuildMessagesForPeers([state.activeChatId]);
+          if (targetChatId) await rebuildMessagesForPeers([targetChatId]);
+          LocalCache.scheduleSave();
           toast(`Deleted ${ids.length} item(s) for you`, 'success');
         }
       } catch (e) {
@@ -9872,6 +10260,126 @@
       $('btn-chats-fab')?.classList.toggle('open', open);
     }
 
+    function openProfilePhotoViewer(dataUrl, displayName, idLabel = '') {
+      if (!dataUrl) {
+        toast('No profile photo set', 'info');
+        return false;
+      }
+      const safeName = String(displayName || idLabel || 'profile').replace(/[^a-zA-Z0-9._-]/g, '_');
+      state.lightboxDataUrl = dataUrl;
+      state.lightboxFilename = safeName + '_photo.jpg';
+      if ($('lightbox-img')) $('lightbox-img').src = dataUrl;
+      const cap = $('lightbox-caption');
+      if (cap) {
+        const label = displayName ? (idLabel ? `${displayName} (${idLabel})` : displayName) : idLabel;
+        cap.textContent = label || '';
+        cap.classList.toggle('hidden', !label);
+      }
+      $('photo-lightbox')?.classList.remove('hidden');
+      return true;
+    }
+
+    function openProfilePhotoById(fid) {
+      const id = cleanId(fid);
+      if (!id) return false;
+      const cv = (state.myProfile && id === state.myProfile.id)
+        ? { name: state.myProfile.name, id: state.myProfile.id, avatar: state.myProfile.avatar || '' }
+        : getContactView(id);
+      return openProfilePhotoViewer(cv.avatar, cv.actualName || cv.name, cv.id);
+    }
+
+    async function exportSingleChatTxt(peerId) {
+      const pid = cleanId(peerId);
+      if (!pid || !state.myProfile) return;
+      const myId = state.myProfile.id;
+      const cv = getContactView(pid);
+
+      const docs = [];
+      state.rawMsgById.forEach((raw, docId) => {
+        if (Array.isArray(raw.deletedFor) && raw.deletedFor.includes(myId)) return;
+        const p = isGroupId(raw.toId) ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? cleanId(raw.toId) : cleanId(raw.fromId));
+        if (p === pid) docs.push([docId, raw]);
+      });
+      if (!docs.length) {
+        toast('No messages in this chat to export', 'info');
+        return;
+      }
+      docs.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+      toast(`Preparing ${docs.length} message(s) for .txt export...`, 'info');
+
+      try {
+        const decryptedList = await Promise.all(docs.map(([id, raw]) => decryptMessageDoc(id, raw)));
+        const exportedAt = new Date().toLocaleString([], {
+          year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+        const lines = [
+          `FamCall HUD — Chat Backup (.txt)`,
+          `Chat: ${cv.name} (${cv.id})`,
+          `Exported: ${exportedAt}`,
+          `Total Messages: ${decryptedList.length}`,
+          `--------------------------------------------------`,
+          ``
+        ];
+
+        const grpNickMap = isGroupId(pid) ? (state.groupsMap[pid]?.memberNicknames || {}) : {};
+        decryptedList.forEach((m) => {
+          const dt = m.ts ? new Date(m.ts).toLocaleString([], {
+            day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          }) : '';
+          const fromId = cleanId(m.fromId);
+          const sender = fromId === myId
+            ? (state.myProfile.name || 'You')
+            : (grpNickMap[fromId] || getContactView(fromId).name || fromId);
+
+          let content = '';
+          if (m.deleted) {
+            content = cleanId(m.deletedBy || m.fromId) === myId ? 'You deleted this message' : 'This message was deleted';
+          } else if (m.mediaKind === 'photo') {
+            content = `<Photo: ${m.mediaName || 'image.jpg'}>`;
+          } else if (m.mediaKind === 'video') {
+            content = `<Video: ${m.mediaName || 'video.mp4'} (${fmtBytes(m.mediaSize)})>`;
+          } else if (m.mediaKind === 'voice') {
+            content = `<Voice Note (${fmtDur(m.duration || 0)})>`;
+          } else if (m.mediaKind === 'doc') {
+            content = `<File: ${m.mediaName || 'document'} (${fmtBytes(m.mediaSize)})>`;
+          } else {
+            content = String(m.text || m.message || '').replace(/\r?\n/g, '\n    ');
+          }
+
+          if (!m.deleted && m.replyTo && m.replyTo.preview) {
+            content = `[Replying to ${m.replyTo.senderName || 'Message'}: "${m.replyTo.preview}"] ` + content;
+          }
+          if (!m.deleted && m.forwarded) {
+            content = `[Forwarded] ` + content;
+          }
+          if (!m.deleted && m.edited) {
+            content += ' (edited)';
+          }
+          if (!m.deleted && m.reactions && typeof m.reactions === 'object') {
+            const counts = new Map();
+            Object.values(m.reactions).forEach((em) => { if (em) counts.set(em, (counts.get(em) || 0) + 1); });
+            if (counts.size) {
+              const rTxt = Array.from(counts.entries()).map(([em, n]) => (n > 1 ? `${em}x${n}` : em)).join(' ');
+              content += `  [Reactions: ${rTxt}]`;
+            }
+          }
+          lines.push(`[${dt}] ${sender}: ${content}`);
+        });
+
+        const txtBody = lines.join('\r\n') + '\r\n';
+        const safePeer = String(cv.name || pid).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 32);
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const fileName = `FamCall_Chat_${safePeer}_${dateTag}.txt`;
+        // Prepend UTF-8 BOM (﻿) so emojis & multilingual text open cleanly in Windows Notepad & mobile viewers
+        const blob = new Blob(['\uFEFF' + txtBody], { type: 'text/plain;charset=utf-8' });
+        await saveOrOpenBlob(blob, fileName, 'text/plain', 'share');
+        toast(`Exported ${decryptedList.length} message(s) to .txt`, 'success');
+      } catch (err) {
+        console.error('Export chat .txt error:', err);
+        toast('Could not export chat backup', 'error');
+      }
+    }
+
     function switchTab(tab) {
       state.activeTab = tab;
       setFabOpen(false);
@@ -9880,6 +10388,9 @@
       });
       document.querySelectorAll('.nav-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      document.querySelectorAll('[data-desk-tab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.deskTab === tab);
       });
       $('chats-fab-wrap')?.classList.toggle('hidden', tab !== 'chats');
       if (state.call && state.call.status !== 'IDLE') updateCallUI();
@@ -10006,6 +10517,8 @@
         const isDay = document.body.classList.contains('theme-day');
         if ($('icon-theme-sun')) $('icon-theme-sun').classList.toggle('hidden', isDay);
         if ($('icon-theme-moon')) $('icon-theme-moon').classList.toggle('hidden', !isDay);
+        if ($('desk-icon-sun')) $('desk-icon-sun').classList.toggle('hidden', isDay);
+        if ($('desk-icon-moon')) $('desk-icon-moon').classList.toggle('hidden', !isDay);
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) metaTheme.setAttribute('content', isDay ? '#f3f6fb' : '#040814');
       }
@@ -10015,6 +10528,35 @@
         try { localStorage.setItem(LS_THEME_KEY, isDay ? 'day' : 'night'); } catch (e) {}
         applyThemeUI();
       });
+
+      // v3.3.4 Desktop / Laptop Sidebar Auto-Expand & Navigation Wiring
+      const LS_DESK_SIDEBAR_KEY = 'famcall_desk_sidebar_v1';
+      function syncDesktopSidebarAuto() {
+        if (window.innerWidth < 900) return;
+        let saved = '';
+        try { saved = localStorage.getItem(LS_DESK_SIDEBAR_KEY) || ''; } catch (e) {}
+        const shouldExpand = saved ? (saved === 'expanded') : (window.innerWidth >= 1280);
+        document.body.classList.toggle('sidebar-expanded', shouldExpand);
+      }
+      syncDesktopSidebarAuto();
+      window.addEventListener('resize', () => {
+        syncDesktopSidebarAuto();
+        syncChatViewport();
+      });
+      on('btn-desk-toggle-rail', 'click', () => {
+        const exp = document.body.classList.toggle('sidebar-expanded');
+        try { localStorage.setItem(LS_DESK_SIDEBAR_KEY, exp ? 'expanded' : 'collapsed'); } catch (e) {}
+      });
+      document.querySelectorAll('[data-desk-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.deskTab));
+      });
+      on('btn-desk-theme', 'click', () => $('btn-header-theme')?.click());
+      on('btn-desk-lock', 'click', () => $('btn-header-lock')?.click());
+      on('btn-desk-signout', 'click', () => $('btn-header-signout')?.click());
+      on('btn-desk-new-msg', 'click', () => $('fab-opt-new-msg')?.click());
+      on('btn-desk-new-group', 'click', () => $('fab-opt-new-group')?.click());
+      on('btn-desk-ph-msg', 'click', () => $('fab-opt-new-msg')?.click());
+      on('btn-desk-ph-group', 'click', () => $('fab-opt-new-group')?.click());
 
       // Feature 8: Video-Call-Only Screen Share Toggle
       on('btn-call-screen', 'click', () => startScreenShareTrack());
@@ -10773,7 +11315,16 @@
       });
       on('contacts-list', 'click', (e) => {
         const card = e.target.closest('[data-open-chat]');
-        if (card) openChat(card.dataset.openChat);
+        if (!card) return;
+        const fid = card.dataset.openChat;
+        if (e.target.closest('.avatar-wrap')) {
+          const cv = getContactView(fid);
+          if (cv && cv.avatar) {
+            openProfilePhotoViewer(cv.avatar, cv.actualName || cv.name, cv.id);
+            return;
+          }
+        }
+        openChat(fid);
       });
 
       // Requests Tab
@@ -10900,6 +11451,8 @@
 
       // Calls Tab
       on('calls-list', 'click', async (e) => {
+        const avEl = e.target.closest('[data-view-avatar-id]');
+        if (avEl) { openProfilePhotoById(avEl.dataset.viewAvatarId); return; }
         const delBtn = e.target.closest('[data-del-call-id]');
         if (delBtn && state.myProfile) {
           const cid = delBtn.dataset.delCallId;
@@ -11065,7 +11618,13 @@
         $('btn-setup-photo-remove').classList.add('hidden');
       });
       on('btn-change-my-photo', 'click', () => openPhotoPicker('profile'));
-      on('profile-avatar', 'click', () => openPhotoPicker('profile'));
+      on('profile-avatar', 'click', () => {
+        if (state.myProfile && state.myProfile.avatar) {
+          openProfilePhotoViewer(state.myProfile.avatar, state.myProfile.name, state.myProfile.id);
+        } else {
+          openPhotoPicker('profile');
+        }
+      });
       on('btn-remove-my-photo', 'click', async () => {
         if (!state.myProfile || !(await waitForFirebase())) return;
         state.myProfile.avatar = '';
@@ -11424,7 +11983,7 @@
           }
           row.innerHTML = `
             <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-              <div class="avatar" style="width:34px;height:34px;font-size:12px;">${mv.avatar ? `<img src="${mv.avatar}" alt="" />` : esc(initials(mv.name))}</div>
+              <div class="avatar" data-view-avatar-id="${esc(mid)}" style="width:34px;height:34px;font-size:12px;cursor:pointer;" title="Tap to view photo">${mv.avatar ? `<img src="${mv.avatar}" alt="" />` : esc(initials(mv.name))}</div>
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                   <span style="font-size:13px;font-weight:700;">${esc(mv.name)} ${mid === myId ? '(You)' : ''}</span>
@@ -11578,6 +12137,11 @@
         toast('Member added to group', 'success');
       });
       on('group-info-members-list', 'click', async (e) => {
+        const avEl = e.target.closest('[data-view-avatar-id]');
+        if (avEl) {
+          openProfilePhotoById(avEl.dataset.viewAvatarId);
+          return;
+        }
         const gid = state.activeChatId;
         const grp = gid ? state.groupsMap[gid] : null;
         if (!gid || !isGroupId(gid) || !grp || !state.myProfile || !(await waitForFirebase())) return;
@@ -11649,7 +12213,25 @@
         $('edit-contact-modal').classList.remove('hidden');
       };
       on('menu-edit-contact', 'click', openEditContact);
-      on('chat-peer-avatar', 'click', openEditContact);
+      on('chat-peer-avatar', 'click', () => {
+        if (!state.activeChatId) return;
+        const cv = getContactView(state.activeChatId);
+        if (cv && cv.avatar) {
+          openProfilePhotoViewer(cv.avatar, cv.actualName || cv.name, cv.id);
+        } else {
+          openEditContact();
+        }
+      });
+      on('edit-contact-avatar', 'click', () => {
+        if (state.editContactTargetId) openProfilePhotoById(state.editContactTargetId);
+      });
+      on('group-info-avatar', 'click', () => {
+        if (state.activeChatId && isGroupId(state.activeChatId)) openProfilePhotoById(state.activeChatId);
+      });
+      on('menu-export-chat-txt', 'click', () => {
+        $('chat-menu-dropdown').classList.add('hidden');
+        if (state.activeChatId) exportSingleChatTxt(state.activeChatId);
+      });
       on('chat-peer-info', 'click', openEditContact);
       on('btn-edit-contact-cancel', 'click', () => $('edit-contact-modal').classList.add('hidden'));
       on('btn-contact-fav-toggle', 'click', () => {
@@ -11849,9 +12431,16 @@
       });
       on('btn-select-all', 'click', () => {
         const list = state.messagesByPeer[state.activeChatId] || [];
-        list.forEach((m) => state.selectedMsgIds.add(m._docId));
-        updateSelectBar();
+        if (!list.length) return;
+        const allSelected = list.every((m) => state.selectedMsgIds.has(m._docId));
+        if (allSelected) {
+          state.selectedMsgIds.clear();
+          toast('All messages deselected', 'info');
+        } else {
+          list.forEach((m) => state.selectedMsgIds.add(m._docId));
+        }
         renderMessages(state.activeChatId);
+        updateSelectBar();
       });
       on('btn-select-edit', 'click', () => {
         const ids = Array.from(state.selectedMsgIds);
@@ -11881,7 +12470,16 @@
         if (!(await waitForFirebase())) { toast('Connect to internet to edit message', 'error'); return false; }
         try {
           const liveSnap = await getDoc(pubDoc('messages', docId));
-          if (!liveSnap.exists() || liveSnap.data()?.deleted) { toast('Message no longer exists', 'error'); return false; }
+          if (!liveSnap.exists() || liveSnap.data()?.deleted) {
+            if (!liveSnap.exists()) {
+              state.rawMsgById.delete(docId);
+              state.decryptedCache.delete(docId);
+              if (state.activeChatId) await rebuildMessagesForPeers([state.activeChatId]);
+              LocalCache.scheduleSave();
+            }
+            toast('Message no longer exists', 'error');
+            return false;
+          }
           const live = liveSnap.data();
           const myId = state.myProfile.id;
           const isReadLive = isGroupId(live.toId)
@@ -11944,9 +12542,10 @@
         const ids = Array.from(state.selectedMsgIds);
         if (!ids.length || !state.myProfile) return;
         if (isSelfChat(state.activeChatId)) {
+          const snapChatId = state.activeChatId;
           showConfirm('Delete Notes?', `Permanently delete ${ids.length} item(s) from Saved Notes?`, async () => {
             exitSelectMode();
-            await deleteMessageIds(ids, 'everyone');
+            await deleteMessageIds(ids, 'everyone', snapChatId);
           }, 'Delete');
           return;
         }
@@ -11959,8 +12558,9 @@
         if (!list.length || !state.myProfile) { toast('Chat is already empty', 'info'); return; }
         const ids = list.map((m) => m._docId);
         if (isSelfChat(state.activeChatId)) {
+          const snapChatId = state.activeChatId;
           showConfirm('Clear Saved Notes?', 'Permanently delete all items from your private notes?', async () => {
-            await deleteMessageIds(ids, 'everyone');
+            await deleteMessageIds(ids, 'everyone', snapChatId);
           }, 'Clear All');
           return;
         }
@@ -12812,6 +13412,7 @@
             state.lightboxDataUrl = src;
             state.lightboxFilename = msg.mediaName || 'famcall-photo.jpg';
             $('lightbox-img').src = src;
+            if ($('lightbox-caption')) { $('lightbox-caption').textContent = ''; $('lightbox-caption').classList.add('hidden'); }
             $('photo-lightbox').classList.remove('hidden');
           }
           return;
