@@ -305,8 +305,8 @@
       border-radius: 50%;
       background: #f59e0b;
     }
-    .status-pill.online { border-color: rgba(16, 185, 129, 0.48); color: #a7f3d0; }
-    .status-pill.online .status-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .status-pill.online { border-color: transparent; background: rgba(15, 23, 42, 0.65); color: #e2e8f0; }
+    .status-pill.online .status-dot { background: #10b981; box-shadow: none; }
     .status-pill.error { border-color: rgba(244, 63, 94, 0.52); color: #fecdd3; }
     .status-pill.error .status-dot { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; }
     .status-pill.connecting .status-dot { background: #f59e0b; animation: pulseDot 1.2s infinite; }
@@ -511,9 +511,9 @@
     /* Bottom Navigation with Active Neon Top-Bar Glow */
     .bottom-nav {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      padding: 7px 8px calc(9px + var(--safe-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 8px 12px calc(10px + var(--safe-bottom));
       border-top: 1px solid rgba(56, 189, 248, 0.18);
       z-index: 30;
       flex-shrink: 0;
@@ -602,7 +602,7 @@
       background: #64748b;
       z-index: 2;
     }
-    .presence-dot.online { background: #10b981; box-shadow: 0 0 10px #10b981, 0 0 4px #34d399; }
+    .presence-dot.online { background: #10b981; box-shadow: none; }
     .empty-state {
       border-radius: 18px;
       padding: 26px 18px;
@@ -1640,7 +1640,7 @@
     body.theme-day .chat-menu-item:hover { background: #f1f5f9; color: #1b3556; }
     body.theme-day .chat-menu-item.danger { color: #e11d48; }
     body.theme-day .status-pill { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
-    body.theme-day .status-pill.online { background: #dcfce7; color: #0f766e; border-color: #99f6e4; }
+    body.theme-day .status-pill.online { background: #f1f5f9; color: #0f766e; border-color: transparent; }
     body.theme-day .status-pill.online .status-dot { background: #14b8a6; box-shadow: none; }
     body.theme-day .overlay-screen { background: rgba(243, 246, 251, 0.96); }
     body.theme-day .author-name { color: #1b3556; text-shadow: none; }
@@ -1665,7 +1665,6 @@
     body.theme-day #header-my-id,
     body.theme-day #req-my-id,
     body.theme-day #profile-id,
-    body.theme-day #lock-id,
     body.theme-day #group-info-id,
     body.theme-day .call-date-sep,
     body.theme-day .msg-sender-tag { color: #1e88b8 !important; }
@@ -1698,8 +1697,7 @@
     body.theme-day .msg-bubble.me .media-voice-box div { color: #e0f2fe !important; }
     body.theme-day .media-status-box { background: #f8fafc !important; color: #1b3556 !important; border-color: #cbd5e1 !important; }
     body.theme-day .member-pick-row.selected { background: #e8f3fa; border-color: #2589bd; }
-    body.theme-day #btn-signin-forgot-pin,
-    body.theme-day #btn-lock-forgot-pin { color: #1e88b8 !important; }
+    body.theme-day #btn-signin-forgot-pin { color: #1e88b8 !important; }
     body.theme-day .self-badge { background: #d1fae5; color: #0f766e; border-color: #99f6e4; }
     body.theme-day .reply-quote { background: rgba(15, 23, 42, 0.06); border-left-color: #2589bd; color: #334155; }
     body.theme-day .msg-bubble.me .reply-quote { background: rgba(255, 255, 255, 0.14); border-left-color: #38c9b0; color: #e2e8f0; }
@@ -2536,7 +2534,7 @@
 
       /* Hide mobile duplicate top-right action buttons since they live in the left rail on desktop */
       #header-avatar-btn,
-      #btn-header-lock,
+      #btn-header-notifs,
       #btn-header-theme,
       #btn-header-signout {
         display: none !important;
@@ -3098,6 +3096,123 @@
       color: #0f172a;
     }
 
+    /* v3.4.2 Notification Bell Badge, Neon Chat Status Ring & Status + Popup */
+    .hdr-bell-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .hdr-bell-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #f43f5e;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.72);
+      pointer-events: none;
+    }
+    .chat-status-ring-wrap {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chat-status-ring-wrap .avatar {
+      width: 44px !important;
+      height: 44px !important;
+      border: none !important;
+    }
+    .status-ring-svg.neon-glow {
+      filter: drop-shadow(0 0 5px rgba(255, 46, 147, 0.45));
+    }
+    body.theme-day .status-ring-svg.neon-glow {
+      filter: drop-shadow(0 0 3px rgba(219, 39, 119, 0.32));
+    }
+    .status-add-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .status-plus-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ff2e93 0%, #a855f7 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 46, 147, 0.42);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+    .status-plus-btn:active { transform: scale(0.92); }
+    .status-plus-btn.open { transform: rotate(45deg); }
+    .status-add-popup {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 178px;
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 90;
+      animation: reactPop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .status-collapse-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 4px 2px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .status-collapse-btn svg {
+      transition: transform 0.18s ease;
+    }
+    .status-collapse-btn.collapsed svg {
+      transform: rotate(-90deg);
+    }
+    .prof-row-badge {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #f43f5e;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.65);
+    }
+    .no-save-img {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      pointer-events: auto;
+    }
+
     .share-chip img {
       width: 100%;
       height: 100%;
@@ -3226,45 +3341,6 @@
     </div>
   </section>
 
-  <!-- ==================== 2. PIN LOCK SCREEN (MANUAL LOCK ONLY) ==================== -->
-  <section id="lock-screen" class="overlay-screen hidden">
-    <div class="glass-strong lock-card">
-      <div id="lock-avatar" class="avatar" style="width:62px;height:62px;font-size:22px;">FC</div>
-      <div style="text-align:center;">
-        <div id="lock-name" style="font-size:18px;font-weight:800;">Family Member</div>
-        <div id="lock-id" class="mono" style="font-size:12px;color:#38bdf8;margin-top:2px;">FAM-0000</div>
-      </div>
-      <div id="pin-msg" style="font-size:12px;color:#94a3b8;min-height:16px;">Enter your 4-digit personal PIN</div>
-      <div id="pin-dots" class="pin-dots">
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-      </div>
-
-      <div class="keypad" id="pin-keypad">
-        <button type="button" class="key-btn" data-key="1">1</button>
-        <button type="button" class="key-btn" data-key="2">2</button>
-        <button type="button" class="key-btn" data-key="3">3</button>
-        <button type="button" class="key-btn" data-key="4">4</button>
-        <button type="button" class="key-btn" data-key="5">5</button>
-        <button type="button" class="key-btn" data-key="6">6</button>
-        <button type="button" class="key-btn" data-key="7">7</button>
-        <button type="button" class="key-btn" data-key="8">8</button>
-        <button type="button" class="key-btn" data-key="9">9</button>
-        <button type="button" class="key-btn" data-key="clear" style="font-size:13px;color:#94a3b8;">CLR</button>
-        <button type="button" class="key-btn" data-key="0">0</button>
-        <button type="button" class="key-btn" data-key="back" style="color:#94a3b8;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
-        </button>
-      </div>
-
-      <button id="btn-lock-signout" type="button" class="btn btn-ghost" style="width:100%;font-size:12px;padding:9px;">Switch Account / Sign Out</button>
-      <button id="btn-lock-forgot-pin" type="button" style="font-size:11.5px;font-weight:700;color:#7dd3fc;padding:2px 0;">Forgot PIN? Reset here</button>
-      <div class="author-credit">Designed by <span class="author-name">Mohammad Firoz Alam</span></div>
-    </div>
-  </section>
-
   <!-- ==================== 3. MAIN APP SHELL ==================== -->
   <div id="app-shell" class="hidden">
     <!-- Desktop / Laptop Vertical Sidebar Rail (WhatsApp Desktop Style, >= 900px) -->
@@ -3289,11 +3365,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <span class="desk-rail-label">Calls</span>
         </button>
-        <button type="button" class="desk-rail-btn" data-desk-tab="requests" title="Requests &amp; Approvals">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-          <span class="desk-rail-label">Requests</span>
-          <span id="desk-badge-requests" class="desk-rail-badge hidden">0</span>
-        </button>
+
         <div class="desk-rail-divider"></div>
         <button id="btn-desk-new-msg" type="button" class="desk-rail-btn" title="New Message">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -3312,9 +3384,10 @@
           <svg id="desk-icon-moon" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <span class="desk-rail-label">Theme</span>
         </button>
-        <button id="btn-desk-lock" type="button" class="desk-rail-btn" title="Lock App">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span class="desk-rail-label">Lock App</span>
+        <button id="btn-desk-notifs" type="button" class="desk-rail-btn" title="Notifications &amp; Friend Requests">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="desk-rail-label">Notifications</span>
+          <span id="desk-badge-notifs" class="desk-rail-badge hidden">0</span>
         </button>
         <button id="btn-desk-profile" type="button" class="desk-rail-btn" data-desk-tab="profile" title="Profile &amp; Settings" style="padding-left:8px;">
           <span id="desk-avatar-btn" class="avatar" style="width:28px;height:28px;font-size:10.5px;">FC</span>
@@ -3346,8 +3419,9 @@
       <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
         <button id="btn-install-pwa" type="button" class="btn btn-cyan hidden" style="padding:6px 11px;font-size:11px;border-radius:999px;">Install</button>
         <button id="header-avatar-btn" type="button" class="avatar" style="width:34px;height:34px;font-size:12px;" title="Profile">FC</button>
-        <button id="btn-header-lock" type="button" class="icon-btn" style="width:34px;height:34px;" title="Lock App">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <button id="btn-header-notifs" type="button" class="icon-btn hdr-bell-wrap" style="width:34px;height:34px;color:#fbbf24;" title="Notifications &amp; Friend Requests">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="badge-header-notifs" class="hdr-bell-badge hidden">0</span>
         </button>
         <button id="btn-header-theme" type="button" class="icon-btn" style="width:34px;height:34px;color:#fbbf24;" title="Toggle Day / Night Theme">
           <svg id="icon-theme-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -3406,86 +3480,51 @@
 
       <!-- TAB 2: DEDICATED STATUS UPDATES (24H) -->
       <section id="pane-status" class="tab-pane hidden">
-        <div class="glass" style="border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:11px;">
-          <div id="my-status-row" style="display:flex;align-items:center;gap:12px;cursor:pointer;">
+        <div class="glass" style="border-radius:20px;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;overflow:visible;z-index:20;">
+          <div id="my-status-row" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer;">
             <div id="my-status-ring-box" class="status-ring-wrap"></div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:15px;font-weight:800;">My Status</div>
-              <div id="my-status-sub" style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">Tap to add a 24-hour status update</div>
+              <div id="my-status-sub" style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Tap + to add a 24h status</div>
             </div>
-            <button id="btn-status-privacy-shortcut" type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:11px;flex-shrink:0;" title="Status Privacy">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span>Privacy</span>
-            </button>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button id="btn-status-add-text" type="button" class="btn btn-cyan" style="flex:1;padding:9px 10px;font-size:12px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              <span>Text Status</span>
+          <div class="status-add-menu-wrap">
+            <button id="btn-status-privacy-shortcut" type="button" class="icon-btn" style="width:34px;height:34px;" title="Status Privacy">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </button>
-            <button id="btn-status-add-media" type="button" class="btn btn-ghost" style="flex:1;padding:9px 10px;font-size:12px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-              <span>Photo / Video</span>
+            <button id="btn-status-plus" type="button" class="status-plus-btn" title="Add Status (Text or Photo/Video)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
+            <!-- Status + Popup Options: Text / Photo or Video -->
+            <div id="status-add-popup" class="glass-strong status-add-popup hidden">
+              <button id="btn-status-add-text" type="button" class="chat-menu-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff2e93" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span>Text</span>
+              </button>
+              <button id="btn-status-add-media" type="button" class="chat-menu-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <span>Photo / Video</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <div id="status-recent-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-          <div class="status-section-hdr">Recent Updates</div>
+          <div class="status-section-hdr">Recent (<span id="status-recent-cnt">0</span>)</div>
           <div id="status-recent-list" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
         <div id="status-viewed-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-          <div class="status-section-hdr">Viewed Updates</div>
+          <button id="btn-toggle-viewed-status" type="button" class="status-collapse-btn">
+            <span>Viewed (<span id="status-viewed-cnt">0</span>)</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
           <div id="status-viewed-list" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
         <div id="status-empty-state" class="glass empty-state">
-          No family status updates yet.<br/>Share a <strong>Text</strong>, <strong>Photo</strong>, or <strong>Video</strong> update above — it automatically expires in 24 hours.
+          No family or group status updates yet.<br/>Tap the neon <strong>+</strong> icon above to post a <strong>Text</strong> or <strong>Photo / Video</strong> status (expires in 24h).
         </div>
-      </section>
-
-      <!-- TAB 3: REQUESTS -->
-      <section id="pane-requests" class="tab-pane hidden">
-        <div class="glass" style="border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <div>
-              <div style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:0.06em;">YOUR FAMILY ID</div>
-              <div id="req-my-id" class="mono" style="font-size:22px;font-weight:900;color:#38bdf8;margin-top:2px;">FAM-0000</div>
-            </div>
-            <button id="btn-copy-id" type="button" class="btn btn-ghost" style="padding:8px 13px;font-size:12px;">Copy ID</button>
-          </div>
-          <button id="btn-share-invite" type="button" class="btn btn-cyan" style="width:100%;">Share Invite Link</button>
-        </div>
-
-        <form id="form-send-request" class="glass" style="border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-          <div style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:0.06em;">ADD FRIEND OR REQUEST TO JOIN GROUP</div>
-          <div style="display:flex;gap:8px;">
-            <input id="input-req-id" type="text" class="field mono" placeholder="FAM-4821 OR GRP-1234" required />
-            <button type="submit" class="btn btn-cyan" style="flex-shrink:0;">Send</button>
-          </div>
-        </form>
-
-        <!-- Group Admin Member Approvals (v3.3.3) -->
-        <div id="group-approvals-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.06em;">GROUP ADMIN MEMBER APPROVALS</div>
-          <div id="group-approvals-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-
-        <!-- Guardian PIN Approvals (when a family member asks you to verify their PIN reset) -->
-        <div id="guardian-approvals-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:11px;font-weight:800;color:#38bdf8;letter-spacing:0.06em;">GUARDIAN PIN APPROVAL CODES</div>
-          <div id="guardian-approvals-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
-          <span style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;">INCOMING REQUESTS</span>
-          <span id="incoming-count-pill" class="mono" style="padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.45);">0</span>
-        </div>
-        <div id="incoming-requests-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-
-        <div style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;margin-top:4px;">OUTGOING PENDING REQUESTS</div>
-        <div id="outgoing-requests-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
 
       <!-- TAB 3: CALLS -->
@@ -3518,6 +3557,21 @@
 
         <!-- Grouped Settings Home List -->
         <div id="profile-settings-home" class="settings-group-list">
+          <button type="button" class="settings-row-btn" data-prof-sub="requests">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+              <span class="settings-row-icon emerald">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+              </span>
+              <div style="min-width:0;">
+                <div style="font-size:13.5px;font-weight:800;">Family Requests &amp; Invite</div>
+                <div id="sub-row-requests" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Your Family ID, add friend, join group &amp; approvals</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <span id="badge-profile-requests" class="prof-row-badge hidden">0</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </button>
           <button type="button" class="settings-row-btn" data-prof-sub="account">
             <div style="display:flex;align-items:center;gap:12px;min-width:0;">
               <span class="settings-row-icon">
@@ -3590,7 +3644,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.4.1 • AES-256 E2EE • Developer info</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.4.2 • AES-256 E2EE • Developer info</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -3606,6 +3660,49 @@
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
             <div id="profile-sub-title" style="font-size:14.5px;font-weight:800;">Settings</div>
+          </div>
+
+          <!-- GROUP 0: FAMILY REQUESTS & INVITE (Shifted from Requests Tab, v3.4.2) -->
+          <div id="prof-sub-requests" class="settings-sub-pane hidden">
+<div class="glass" style="border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:0.06em;">YOUR FAMILY ID</div>
+              <div id="req-my-id" class="mono" style="font-size:22px;font-weight:900;color:#38bdf8;margin-top:2px;">FAM-0000</div>
+            </div>
+            <button id="btn-copy-id" type="button" class="btn btn-ghost" style="padding:8px 13px;font-size:12px;">Copy ID</button>
+          </div>
+          <button id="btn-share-invite" type="button" class="btn btn-cyan" style="width:100%;">Share Invite Link</button>
+        </div>
+
+        <form id="form-send-request" class="glass" style="border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:0.06em;">ADD FRIEND OR REQUEST TO JOIN GROUP</div>
+          <div style="display:flex;gap:8px;">
+            <input id="input-req-id" type="text" class="field mono" placeholder="FAM-4821 OR GRP-1234" required />
+            <button type="submit" class="btn btn-cyan" style="flex-shrink:0;">Send</button>
+          </div>
+        </form>
+
+        <!-- Group Admin Member Approvals (v3.3.3) -->
+        <div id="group-approvals-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.06em;">GROUP ADMIN MEMBER APPROVALS</div>
+          <div id="group-approvals-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- Guardian PIN Approvals (when a family member asks you to verify their PIN reset) -->
+        <div id="guardian-approvals-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:11px;font-weight:800;color:#38bdf8;letter-spacing:0.06em;">GUARDIAN PIN APPROVAL CODES</div>
+          <div id="guardian-approvals-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+          <span style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;">INCOMING REQUESTS</span>
+          <span id="incoming-count-pill" class="mono" style="padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.45);">0</span>
+        </div>
+        <div id="incoming-requests-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <div style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.06em;margin-top:4px;">OUTGOING PENDING REQUESTS</div>
+        <div id="outgoing-requests-list" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
 
           <!-- GROUP 1: ACCOUNT & SECURITY -->
@@ -3775,7 +3872,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.4.1 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.4.2 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -3786,7 +3883,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.4.1</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.4.2</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -3813,7 +3910,7 @@
             <div class="glass" style="border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;">
               <div style="display:flex;align-items:center;justify-content:space-between;">
                 <span style="font-size:13.5px;font-weight:800;color:#38bdf8;">About FamCall HUD</span>
-                <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.4.1</span>
+                <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.4.2</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Built for families who value speed, privacy, and zero clutter. Every message, voice note, photo, status, and call is protected with <strong>AES-256 End-to-End Encryption</strong>, engineered to punch through strict networks and stay readable offline.
@@ -3865,11 +3962,7 @@
         <span>Status</span>
         <span id="badge-status-dot" class="nav-dot hidden"></span>
       </button>
-      <button type="button" class="nav-btn" data-tab="requests">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-        <span>Requests</span>
-        <span id="badge-requests" class="nav-badge hidden">0</span>
-      </button>
+
       <button type="button" class="nav-btn" data-tab="calls">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         <span>Calls</span>
@@ -4656,6 +4749,24 @@
     </div>
   </div>
 
+  <!-- Interactive Notifications Center Modal (Replaces App Lock, v3.4.2) -->
+  <div id="notifications-modal" class="modal-backdrop hidden" style="z-index:814;">
+    <div class="glass-strong modal-card" style="width:min(100%, 400px);max-height:88dvh;overflow-y:auto;gap:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span style="font-size:16px;font-weight:800;">Notifications</span>
+        </div>
+        <button id="btn-notifs-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div id="notifs-modal-body" style="display:flex;flex-direction:column;gap:9px;max-height:54dvh;overflow-y:auto;"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="btn-notifs-open-add" type="button" class="btn btn-cyan" style="flex:1;padding:9px 12px;font-size:12px;">Add Friend / Group ID</button>
+        <button id="btn-notifs-done" type="button" class="btn btn-ghost" style="padding:9px 14px;font-size:12px;">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Disappearing Messages Timer Modal (v3.4.0) -->
   <div id="disappearing-modal" class="modal-backdrop hidden" style="z-index:806;">
     <div class="glass-strong modal-card" style="width:min(100%, 350px);gap:10px;">
@@ -4716,8 +4827,17 @@
         <input id="input-story-caption" type="text" class="field" maxlength="160" placeholder="Add a caption (optional)..." style="padding:9px 12px;font-size:13px;" />
       </div>
 
+      <!-- Post Target: Personal vs Group Admin Status (v3.4.2) -->
+      <div id="story-post-target-wrap" class="hidden" style="display:flex;flex-direction:column;gap:5px;">
+        <label style="font-size:10.5px;font-weight:700;color:#34d399;">POST STATUS TO</label>
+        <select id="select-story-target" class="field" style="padding:9px 11px;font-size:12.5px;">
+          <option value="personal">My Personal Status</option>
+        </select>
+        <div id="story-group-target-note" class="hidden" style="font-size:11px;color:#7dd3fc;">Visible to all current members of this group for 24 hours.</div>
+      </div>
+
       <!-- Story Privacy Audience -->
-      <div style="display:flex;flex-direction:column;gap:6px;">
+      <div id="story-audience-section" style="display:flex;flex-direction:column;gap:6px;">
         <label style="font-size:10.5px;font-weight:700;color:#94a3b8;">WHO CAN SEE THIS STORY (24H)</label>
         <select id="select-story-audience" class="field" style="padding:9px 11px;font-size:12.5px;">
           <option value="everyone">Everyone</option>
@@ -4984,7 +5104,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.4.1';
+    const APP_WEB_VERSION = '3.4.2';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -5513,8 +5633,8 @@
       presenceTimer: null,
       myProfile: null,
       sessionPlainPin: null,
-      isLocked: false,
-      enteredPin: '',
+      lightboxAllowSave: false,
+      statusViewedCollapsed: false,
       activeTab: 'chats',
       chatFilter: 'all',
       search: '',
@@ -6702,7 +6822,7 @@
                 state.fbReady = true;
                 showConfigBanner('');
                 setP2PStatus('online', 'Online');
-                if (state.myProfile && !state.isLocked && !state.listenersStarted) {
+                if (state.myProfile && !state.listenersStarted) {
                   startFirestoreListeners();
                 }
               }
@@ -6713,7 +6833,7 @@
           state.fbReady = !!state.fbUser;
           if (state.fbReady) {
             setP2PStatus('online', 'Online');
-            if (state.myProfile && !state.isLocked && !state.listenersStarted) startFirestoreListeners();
+            if (state.myProfile && !state.listenersStarted) startFirestoreListeners();
             return true;
           }
           return false;
@@ -6863,6 +6983,10 @@
 
     function canSeeStoryDoc(st, myId) {
       if (!st || !myId) return false;
+      const gid = cleanId(st.groupId || (isGroupId(st.ownerId) ? st.ownerId : ''));
+      if (gid && isGroupId(gid)) {
+        return !!state.groupsMap[gid];
+      }
       const owner = cleanId(st.ownerId);
       if (!owner) return false;
       if (owner === myId) return true;
@@ -6955,7 +7079,7 @@
     async function setPresence(online) {
       if (!db || !state.fbUser || !state.myProfile) return;
       const myPriv = getUserPrivacy(state.myProfile);
-      const effectiveOnline = !!(online && myPriv.lastSeen.mode !== 'nobody' && hasRealNetwork() && !document.hidden && !state.isLocked);
+      const effectiveOnline = !!(online && myPriv.lastSeen.mode !== 'nobody' && hasRealNetwork() && !document.hidden);
       try {
         const patch = { online: effectiveOnline };
         if (myPriv.lastSeen.mode !== 'nobody') patch.lastSeen = Date.now();
@@ -7041,7 +7165,7 @@
         const grp = state.groupsMap[id] || {};
         const members = Array.isArray(grp.members) ? grp.members.map(cleanId) : [];
         const myId = state.myProfile?.id;
-        const onlineCount = members.filter((m) => (m === myId && !document.hidden && !state.isLocked) || isPeerOnline(m)).length;
+        const onlineCount = members.filter((m) => (m === myId && !document.hidden) || isPeerOnline(m)).length;
         return {
           id,
           isGroup: true,
@@ -7089,7 +7213,7 @@
     }
 
     async function markChatAsRead(peerId) {
-      if (!peerId || !state.myProfile || !db || !state.fbUser || document.hidden || state.isLocked) return;
+      if (!peerId || !state.myProfile || !db || !state.fbUser || document.hidden) return;
       const pid = cleanId(peerId);
       const myId = state.myProfile.id;
       const list = state.messagesByPeer[pid] || [];
@@ -7163,7 +7287,7 @@
           // Pre-decrypt latest 3 voice notes in background for instant playback
           const recentVoices = visible.filter((m) => m.mediaKind === 'voice' && ['supabase', 'r2'].includes(m.mediaStorage) && m.mediaPath).slice(-3);
           recentVoices.forEach((vm) => ensureCloudMediaLoaded(vm));
-          if (!document.hidden && !state.isLocked) markChatAsRead(pid);
+          if (!document.hidden) markChatAsRead(pid);
         } else {
           // Lazy mode: only decrypt the latest message for the Chats list preview
           const lastIdx = docs.length - 1;
@@ -7233,7 +7357,7 @@
       state.myProfile.id = cleanId(state.myProfile.id);
       const myId = state.myProfile.id;
 
-      if (!document.hidden && !state.isLocked) setPresence(true);
+      if (!document.hidden) setPresence(true);
       state.presenceTimer = setInterval(() => {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
           state.networkOnline = false;
@@ -7242,7 +7366,7 @@
           if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
           return;
         }
-        if (!document.hidden && !state.isLocked && state.networkOnline) setPresence(true);
+        if (!document.hidden && state.networkOnline) setPresence(true);
         if (state.call && state.call.status === 'IDLE' && directCallHist && directCallHist.length) {
           const latestInc = directCallHist
             .filter((item) => cleanId(item.calleeId) === myId && item.status === 'ringing' && !state.terminalCallIds.has(item._docId))
@@ -7265,7 +7389,7 @@
       state.unsubs.push(onSnapshot(pubCol('profiles'), (snap) => {
         if (snap.metadata && !snap.metadata.fromCache) {
           state.networkOnline = true;
-          if (!document.hidden && !state.isLocked) setP2PStatus('online', 'Online');
+          if (!document.hidden) setP2PStatus('online', 'Online');
         }
         const keyChangedPeers = [];
         snap.forEach((d) => {
@@ -7345,6 +7469,7 @@
         });
         state.groupsMap = nextGroups;
         if (groupPeersToRebuild.length) rebuildMessagesForPeers(groupPeersToRebuild);
+        if (typeof rebuildStoriesByOwner === 'function') rebuildStoriesByOwner();
         scheduleContactsRender();
         LocalCache.scheduleSave();
         if (state.activeChatId && isGroupId(state.activeChatId)) {
@@ -7449,7 +7574,7 @@
           if (!owner) return;
           const exp = st.expiresAt || ((st.ts || 0) + 86400000);
           if (nowTs >= exp) {
-            if (owner === myId) myExpired.push(st);
+            if (owner === myId || cleanId(st.postedBy) === myId) myExpired.push(st);
             return;
           }
           allValid.push(st);
@@ -7810,7 +7935,11 @@
         dBadge.classList.toggle('hidden', totalUnread === 0);
       }
 
-      const sig = activeFilter + '|' + (state.activeChatId || '') + '|' + JSON.stringify(items.map((i) => [i.id, i.name, i.avatar.length, i.online, i.favorite ? 1 : 0, i.lastTs, i.unread, i.previewSig, state.activeGroupCalls[i.id]?._docId || '', (state.activeGroupCalls[i.id]?.liveParticipants || []).length]));
+      const sig = activeFilter + '|' + (state.activeChatId || '') + '|' + JSON.stringify(items.map((i) => {
+        const stArr = state.storiesByOwner[i.id] || [];
+        const stUnseen = stArr.filter((s) => !(i.id === myId || cleanId(s.postedBy) === myId) && !isStorySeenByMe(s, myId)).length;
+        return [i.id, i.name, i.avatar.length, i.online, i.favorite ? 1 : 0, i.lastTs, i.unread, i.previewSig, stArr.length, stUnseen, state.activeGroupCalls[i.id]?._docId || '', (state.activeGroupCalls[i.id]?.liveParticipants || []).length];
+      }));
       if (sig === state.lastContactsSig) return;
       state.lastContactsSig = sig;
 
@@ -7841,13 +7970,21 @@
           : c.isGroup
           ? `<span class="group-badge">${SVG.group('#7dd3fc', 10)} ${(c.members || []).length}</span>` + (liveGcCount > 0 ? `<span class="live-call-pill"><span class="min-call-pulse" style="width:6px;height:6px;"></span> LIVE (${liveGcCount})</span>` : '')
           : '';
+        const cardStories = state.storiesByOwner[c.id] || [];
+        const hasStatusRing = cardStories.length > 0;
+        const isRingMine = c.id === myId || (c.isGroup && cardStories.every((s) => cleanId(s.postedBy) === myId));
+        const avatarBlockHtml = hasStatusRing
+          ? `<div class="avatar-wrap chat-status-ring-wrap" data-chat-ring-id="${esc(c.id)}" title="Tap to view status">
+               ${typeof window.buildStatusRingSvg === 'function' ? window.buildStatusRingSvg(cardStories, myId, isRingMine, 'c_' + c.id) : ''}
+               <div class="avatar" style="width:44px;height:44px;">${avatarInner}</div>
+               <span class="presence-dot ${c.online ? 'online' : ''}" style="right:2px;bottom:2px;"></span>
+             </div>`
+          : `<div class="avatar-wrap">
+               <div class="avatar" style="width:46px;height:46px;">${avatarInner}</div>
+               <span class="presence-dot ${c.online ? 'online' : ''}"></span>
+             </div>`;
         card.innerHTML = `
-          <div class="avatar-wrap">
-            <div class="avatar" style="width:46px;height:46px;">
-              ${avatarInner}
-            </div>
-            <span class="presence-dot ${c.online ? 'online' : ''}"></span>
-          </div>
+          ${avatarBlockHtml}
           <div style="flex:1;min-width:0;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div style="display:flex;align-items:center;gap:6px;min-width:0;">
@@ -7875,7 +8012,6 @@
       const grpAppWrap = $('group-approvals-wrap');
       const grpAppList = $('group-approvals-list');
       const pill = $('incoming-count-pill');
-      const navBadge = $('badge-requests');
       const inc = state.incomingRequests;
       const out = state.sentRequests;
       const guards = state.guardianApprovals;
@@ -7884,16 +8020,23 @@
         return g && isGroupAdmin(g, state.myProfile?.id);
       });
       const totalBadge = inc.length + guards.length + grpReqs.length;
+      const badgeTxt = totalBadge > 99 ? '99+' : String(totalBadge);
 
       if (pill) pill.textContent = String(inc.length);
-      if (navBadge) {
-        navBadge.textContent = String(totalBadge);
-        navBadge.classList.toggle('hidden', totalBadge === 0);
+      ['badge-header-notifs', 'desk-badge-notifs', 'badge-profile-requests'].forEach((bid) => {
+        const el = $(bid);
+        if (el) {
+          el.textContent = badgeTxt;
+          el.classList.toggle('hidden', totalBadge === 0);
+        }
+      });
+      if ($('sub-row-requests')) {
+        $('sub-row-requests').textContent = totalBadge > 0
+          ? `${totalBadge} pending request${totalBadge === 1 ? '' : 's'} / approval${totalBadge === 1 ? '' : 's'}`
+          : 'Your Family ID, add friend, join group & approvals';
       }
-      const dReqBadge = $('desk-badge-requests');
-      if (dReqBadge) {
-        dReqBadge.textContent = String(totalBadge);
-        dReqBadge.classList.toggle('hidden', totalBadge === 0);
+      if (typeof window.renderNotificationsModalBody === 'function' && !$('notifications-modal')?.classList.contains('hidden')) {
+        window.renderNotificationsModalBody();
       }
 
       if (grpAppWrap && grpAppList) {
@@ -11420,35 +11563,13 @@
 
     /* ---------- 12. AUTH, MANUAL LOCK SCREEN & 4-METHOD PIN RECOVERY ---------- */
     function showAuthScreen() {
-      state.isLocked = false;
       $('app-shell').classList.add('hidden');
       $('chat-view').classList.add('hidden');
-      $('lock-screen').classList.add('hidden');
       $('auth-screen').classList.remove('hidden');
     }
 
-    function showLockScreen(msg) {
-      if (!state.myProfile) { showAuthScreen(); return; }
-      state.isLocked = true;
-      setPresence(false);
-      state.enteredPin = '';
-      updatePinDots();
-      setAvatar($('lock-avatar'), state.myProfile.avatar, state.myProfile.name);
-      $('lock-name').textContent = state.myProfile.name;
-      $('lock-id').textContent = state.myProfile.id;
-      $('pin-msg').textContent = msg || 'Enter your 4-digit personal PIN';
-      $('pin-msg').style.color = '';
-      $('auth-screen').classList.add('hidden');
-      $('app-shell').classList.add('hidden');
-      $('chat-view').classList.add('hidden');
-      $('lock-screen').classList.remove('hidden');
-      if (state.call.status !== 'IDLE') updateCallUI();
-    }
-
     function unlockAndEnterApp() {
-      state.isLocked = false;
       $('auth-screen').classList.add('hidden');
-      $('lock-screen').classList.add('hidden');
       $('app-shell').classList.remove('hidden');
       renderProfile();
       if (db && state.fbUser && !state.listenersStarted) {
@@ -11462,47 +11583,6 @@
       }
       setTimeout(() => { if (typeof window._checkPendingNativeShare === 'function') window._checkPendingNativeShare(); }, 450);
       setTimeout(() => { if (typeof OtaManager !== 'undefined') OtaManager.checkForUpdate(false); }, 3500);
-    }
-
-    function updatePinDots() {
-      const dots = document.querySelectorAll('#pin-dots .pin-dot');
-      dots.forEach((d, idx) => d.classList.toggle('filled', idx < state.enteredPin.length));
-    }
-
-    async function pushPinDigit(digit) {
-      if (!state.isLocked || !state.myProfile || state.enteredPin.length >= 4) return;
-      state.enteredPin += String(digit);
-      updatePinDots();
-      if (state.enteredPin.length === 4) {
-        const pin = state.enteredPin;
-        const check = await verifyPin(pin, state.myProfile);
-        if (check.ok) {
-          state.sessionPlainPin = pin;
-          if (db && state.fbUser) {
-            const snap = await getDoc(pubDoc('profiles', state.myProfile.id)).catch(() => null);
-            if (snap && snap.exists()) state.myProfile = { ...state.myProfile, ...snap.data() };
-            if (check.migrated) {
-              state.myProfile.pinHash = hashPin(pin);
-              await updateDoc(pubDoc('profiles', state.myProfile.id), { pinHash: state.myProfile.pinHash }).catch(() => {});
-            }
-          }
-          saveRememberedProfile(state.myProfile);
-          await ensureUserE2EEKeys(state.myProfile, pin);
-          unlockAndEnterApp();
-        } else {
-          $('pin-msg').textContent = 'Incorrect PIN — try again';
-          $('pin-msg').style.color = '#f87171';
-          const wrap = $('pin-dots');
-          wrap.classList.remove('shake');
-          void wrap.offsetWidth;
-          wrap.classList.add('shake');
-          setTimeout(() => {
-            state.enteredPin = '';
-            updatePinDots();
-            $('pin-msg').style.color = '';
-          }, 380);
-        }
-      }
     }
 
     async function signOutToAuth(msg) {
@@ -11564,7 +11644,7 @@
       $('btn-chats-fab')?.classList.toggle('open', open);
     }
 
-    function openProfilePhotoViewer(dataUrl, displayName, idLabel = '') {
+    function openProfilePhotoViewer(dataUrl, displayName, idLabel = '', allowSave = false) {
       if (!dataUrl) {
         toast('No profile photo set', 'info');
         return false;
@@ -11572,7 +11652,14 @@
       const safeName = String(displayName || idLabel || 'profile').replace(/[^a-zA-Z0-9._-]/g, '_');
       state.lightboxDataUrl = dataUrl;
       state.lightboxFilename = safeName + '_photo.jpg';
-      if ($('lightbox-img')) $('lightbox-img').src = dataUrl;
+      state.lightboxAllowSave = !!allowSave;
+      const imgEl = $('lightbox-img');
+      if (imgEl) {
+        imgEl.src = dataUrl;
+        imgEl.draggable = !!allowSave;
+        imgEl.classList.toggle('no-save-img', !allowSave);
+      }
+      $('btn-lightbox-save')?.classList.toggle('hidden', !allowSave);
       const cap = $('lightbox-caption');
       if (cap) {
         const label = displayName ? (idLabel ? `${displayName} (${idLabel})` : displayName) : idLabel;
@@ -11590,10 +11677,11 @@
         toast('Profile photo hidden by privacy settings', 'info');
         return false;
       }
-      const cv = (state.myProfile && id === state.myProfile.id)
+      const isMe = !!(state.myProfile && id === state.myProfile.id);
+      const cv = isMe
         ? { name: state.myProfile.name, id: state.myProfile.id, avatar: state.myProfile.avatar || '' }
         : getContactView(id);
-      return openProfilePhotoViewer(cv.avatar, cv.actualName || cv.name, cv.id);
+      return openProfilePhotoViewer(cv.avatar, cv.actualName || cv.name, cv.id, isMe);
     }
 
     async function exportSingleChatTxt(peerId) {
@@ -11689,6 +11777,7 @@
     }
 
     const PROFILE_SUB_TITLES = {
+      requests: 'Family Requests & Invite',
       account: 'Account & Security',
       privacy: 'Privacy',
       notifications: 'Notifications & Audio',
@@ -11719,7 +11808,20 @@
       state.activeTab = tab;
       setFabOpen(false);
       if (tab === 'profile') closeProfileSub();
-      ['chats', 'status', 'requests', 'calls', 'profile'].forEach((t) => {
+      if (tab === 'requests') {
+        tab = 'profile';
+        state.activeTab = 'profile';
+        ['chats', 'status', 'calls', 'profile'].forEach((t) => {
+          $('pane-' + t)?.classList.toggle('hidden', t !== 'profile');
+        });
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'profile'));
+        document.querySelectorAll('[data-desk-tab]').forEach((b) => b.classList.toggle('active', b.dataset.deskTab === 'profile'));
+        $('chats-fab-wrap')?.classList.add('hidden');
+        openProfileSub('requests');
+        if (state.call && state.call.status !== 'IDLE') updateCallUI();
+        return;
+      }
+      ['chats', 'status', 'calls', 'profile'].forEach((t) => {
         $('pane-' + t)?.classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach((b) => {
@@ -11752,15 +11854,15 @@
         if (!state.fbUser || !db) {
           initFirebase();
         } else {
-          if (!state.listenersStarted && state.myProfile && !state.isLocked) startFirestoreListeners();
-          if (!document.hidden && !state.isLocked) setPresence(true);
+          if (!state.listenersStarted && state.myProfile) startFirestoreListeners();
+          if (!document.hidden) setPresence(true);
         }
         scheduleContactsRender();
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
       });
       ['focus', 'pageshow'].forEach((evt) => {
         window.addEventListener(evt, () => {
-          if (!document.hidden && !state.isLocked && state.myProfile && db && state.fbUser) {
+          if (!document.hidden && state.myProfile && db && state.fbUser) {
             setPresence(true);
             if (state.activeChatId) markChatAsRead(state.activeChatId);
           }
@@ -11810,7 +11912,7 @@
           }
           const modalIds = [
             'photo-lightbox', 'photo-crop-modal', 'edit-msg-modal', 'delete-mode-modal',
-            'privacy-rule-modal', 'story-viewer-modal', 'story-create-modal', 'disappearing-modal', 'blocked-contacts-modal', 'incoming-share-modal', 'new-msg-modal', 'pdf-preview-modal', 'reactions-info-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
+            'notifications-modal', 'privacy-rule-modal', 'story-viewer-modal', 'story-create-modal', 'disappearing-modal', 'blocked-contacts-modal', 'incoming-share-modal', 'new-msg-modal', 'pdf-preview-modal', 'reactions-info-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
             'create-group-modal', 'group-info-modal', 'forgot-pin-modal', 'audio-route-modal'
           ];
           for (const mid of modalIds) {
@@ -11892,7 +11994,7 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.deskTab));
       });
       on('btn-desk-theme', 'click', () => $('btn-header-theme')?.click());
-      on('btn-desk-lock', 'click', () => $('btn-header-lock')?.click());
+      on('btn-desk-notifs', 'click', () => openNotificationsModal());
       on('btn-desk-signout', 'click', () => $('btn-header-signout')?.click());
       on('btn-desk-new-msg', 'click', () => $('fab-opt-new-msg')?.click());
       on('btn-desk-new-group', 'click', () => $('fab-opt-new-group')?.click());
@@ -12172,28 +12274,170 @@
         elapsedBeforePause: 0
       };
 
-      function buildStatusRingSvg(storiesList, myId, isMine) {
+      // v3.4.2 Interactive Notifications Center Modal (Friend Requests, Group Admin Approvals, Guardian Codes)
+      window.renderNotificationsModalBody = function() {
+        const body = $('notifs-modal-body');
+        if (!body || !state.myProfile) return;
+        const inc = state.incomingRequests || [];
+        const guards = state.guardianApprovals || [];
+        const grpReqs = (state.groupJoinRequests || []).filter((r) => {
+          const g = state.groupsMap[cleanId(r.groupId)];
+          return g && isGroupAdmin(g, state.myProfile?.id);
+        });
+        body.innerHTML = '';
+
+        if (!inc.length && !grpReqs.length && !guards.length) {
+          body.innerHTML = `<div class="empty-state" style="padding:20px 10px;">You’re all caught up — no pending friend requests or approvals.</div>`;
+          return;
+        }
+
+        if (inc.length) {
+          const hdr = document.createElement('div');
+          hdr.className = 'status-section-hdr';
+          hdr.style.color = '#38bdf8';
+          hdr.textContent = `Friend Requests (${inc.length})`;
+          body.appendChild(hdr);
+          inc.forEach((r) => {
+            const row = document.createElement('div');
+            row.className = 'glass';
+            row.style.cssText = 'border-radius:15px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;';
+            row.innerHTML = `
+              <div style="min-width:0;">
+                <div style="font-size:13.5px;font-weight:800;">${esc(r.fromName || r.fromId)}</div>
+                <div class="mono" style="font-size:11px;color:#38bdf8;">${esc(r.fromId)}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button type="button" data-notif-accept-req="${esc(r._docId)}" data-from-id="${esc(r.fromId)}" class="btn btn-emerald" style="padding:6px 11px;font-size:11px;">Accept</button>
+                <button type="button" data-notif-decline-req="${esc(r._docId)}" class="btn btn-danger" style="padding:6px 9px;font-size:11px;">Decline</button>
+              </div>
+            `;
+            body.appendChild(row);
+          });
+        }
+
+        if (grpReqs.length) {
+          const hdr = document.createElement('div');
+          hdr.className = 'status-section-hdr';
+          hdr.style.color = '#34d399';
+          hdr.textContent = `Group Admin Approvals (${grpReqs.length})`;
+          body.appendChild(hdr);
+          grpReqs.forEach((gr) => {
+            const gid = cleanId(gr.groupId);
+            const gName = state.groupsMap[gid]?.name || gr.groupName || gid;
+            const targetName = gr.targetUserName || getContactView(gr.targetUserId).name;
+            const subLine = cleanId(gr.requestedBy) === cleanId(gr.targetUserId)
+              ? `Wants to join ${gName}`
+              : `Recommended for ${gName} by ${gr.requestedByName || gr.requestedBy}`;
+            const row = document.createElement('div');
+            row.className = 'glass';
+            row.style.cssText = 'border-radius:15px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:rgba(52,211,153,0.4);';
+            row.innerHTML = `
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:800;">${esc(targetName)} <span class="mono" style="font-size:10.5px;color:#38bdf8;">(${esc(gr.targetUserId)})</span></div>
+                <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">${esc(subLine)}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button type="button" data-approve-grp-req="${esc(gr._docId)}" class="btn btn-emerald" style="padding:6px 10px;font-size:11px;">Approve</button>
+                <button type="button" data-decline-grp-req="${esc(gr._docId)}" class="btn btn-danger" style="padding:6px 8px;font-size:11px;">✕</button>
+              </div>
+            `;
+            body.appendChild(row);
+          });
+        }
+
+        if (guards.length) {
+          const hdr = document.createElement('div');
+          hdr.className = 'status-section-hdr';
+          hdr.style.color = '#fbbf24';
+          hdr.textContent = `Guardian PIN Codes (${guards.length})`;
+          body.appendChild(hdr);
+          guards.forEach((g) => {
+            const row = document.createElement('div');
+            row.className = 'glass';
+            row.style.cssText = 'border-radius:15px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;';
+            row.innerHTML = `
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:800;">${esc(g.requesterName || g.requesterId)}</div>
+                <div style="font-size:10.5px;color:#94a3b8;">PIN reset approval code</div>
+              </div>
+              <div class="mono" style="font-size:16px;font-weight:900;color:#fbbf24;padding:5px 10px;border-radius:10px;background:rgba(251,191,36,0.14);">${esc(g.code)}</div>
+            `;
+            body.appendChild(row);
+          });
+        }
+      };
+
+      function openNotificationsModal() {
+        window.renderNotificationsModalBody();
+        $('notifications-modal')?.classList.remove('hidden');
+      }
+      on('btn-notifs-close', 'click', () => $('notifications-modal')?.classList.add('hidden'));
+      on('btn-notifs-done', 'click', () => $('notifications-modal')?.classList.add('hidden'));
+      on('btn-notifs-open-add', 'click', () => {
+        $('notifications-modal')?.classList.add('hidden');
+        switchTab('profile');
+        openProfileSub('requests');
+        setTimeout(() => $('input-req-id')?.focus(), 140);
+      });
+      on('notifs-modal-body', 'click', async (e) => {
+        const acc = e.target.closest('[data-notif-accept-req]');
+        if (acc && state.myProfile && (await waitForFirebase())) {
+          const fid = cleanId(acc.dataset.fromId);
+          await setDoc(pubDoc('friendships', makePairId(state.myProfile.id, fid)), {
+            members: [state.myProfile.id, fid], ts: Date.now()
+          });
+          await deleteDoc(pubDoc('requests', acc.dataset.notifAcceptReq)).catch(() => {});
+          toast('Connected with ' + fid + '!', 'success');
+          window.renderNotificationsModalBody();
+          return;
+        }
+        const dec = e.target.closest('[data-notif-decline-req]');
+        if (dec && (await waitForFirebase())) {
+          await deleteDoc(pubDoc('requests', dec.dataset.notifDeclineReq)).catch(() => {});
+          toast('Request declined', 'info');
+          window.renderNotificationsModalBody();
+          return;
+        }
+        const gApp = e.target.closest('[data-approve-grp-req]');
+        if (gApp) { await approveGroupJoinRequest(gApp.dataset.approveGrpReq); window.renderNotificationsModalBody(); return; }
+        const gDec = e.target.closest('[data-decline-grp-req]');
+        if (gDec) { await declineGroupJoinRequest(gDec.dataset.declineGrpReq); window.renderNotificationsModalBody(); return; }
+      });
+
+      // v3.4.2 Stylish Neon Segmented SVG Ring (Non-Blue Magenta -> Violet -> Coral Gradient)
+      let neonRingCounter = 0;
+      window.buildStatusRingSvg = function(storiesList, myId, isMine, idHint = '') {
         const count = (storiesList || []).length;
         const r = 26;
         const cx = 30, cy = 30;
         const circ = 2 * Math.PI * r;
         if (count === 0) {
-          return `<svg class="status-ring-svg" viewBox="0 0 60 60" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(56,189,248,0.52)" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`;
+          return `<svg class="status-ring-svg" viewBox="0 0 60 60" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(168,85,247,0.52)" stroke-width="2.2" stroke-dasharray="5 4"/></svg>`;
         }
+        neonRingCounter = (neonRingCounter + 1) % 99999;
+        const gid = 'nr_' + String(idHint || '').replace(/[^a-zA-Z0-9_]/g, '') + '_' + neonRingCounter;
+        const isGroupRing = isGroupId(storiesList[0]?.groupId || storiesList[0]?.ownerId || '');
         const segCount = Math.min(count, 20);
         const gap = segCount === 1 ? 0 : (segCount > 12 ? 3.2 : segCount > 6 ? 4.2 : 5.5);
         const arcLen = Math.max(2, (circ / segCount) - gap);
         const stepDeg = 360 / segCount;
+
+        let hasAnyUnseen = false;
         let paths = '';
         for (let i = 0; i < segCount; i++) {
           const st = storiesList[i];
-          const seen = !isMine && isStorySeenByMe(st, myId);
-          const strokeColor = seen ? 'rgba(148,163,184,0.45)' : (isMine ? '#38bdf8' : '#10b981');
+          const postedByMe = cleanId(st.postedBy || st.ownerId) === myId;
+          const seen = !isMine && !postedByMe && isStorySeenByMe(st, myId);
+          if (!seen) hasAnyUnseen = true;
+          const strokePaint = seen ? 'rgba(148,163,184,0.42)' : `url(#${gid})`;
           const rot = -90 + (i * stepDeg) + (segCount > 1 ? (gap / circ) * 180 : 0);
-          paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="2.9" stroke-linecap="round" stroke-dasharray="${arcLen.toFixed(2)} ${(circ - arcLen).toFixed(2)}" transform="rotate(${rot.toFixed(2)} ${cx} ${cy})"/>`;
+          paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${strokePaint}" stroke-width="3.0" stroke-linecap="round" stroke-dasharray="${arcLen.toFixed(2)} ${(circ - arcLen).toFixed(2)}" transform="rotate(${rot.toFixed(2)} ${cx} ${cy})"/>`;
         }
-        return `<svg class="status-ring-svg" viewBox="0 0 60 60" aria-hidden="true">${paths}</svg>`;
-      }
+        const gradStops = isGroupRing
+          ? `<stop offset="0%" stop-color="#f59e0b"/><stop offset="50%" stop-color="#ff2e93"/><stop offset="100%" stop-color="#a855f7"/>`
+          : `<stop offset="0%" stop-color="#ff2e93"/><stop offset="52%" stop-color="#a855f7"/><stop offset="100%" stop-color="#fb7185"/>`;
+        return `<svg class="status-ring-svg${hasAnyUnseen ? ' neon-glow' : ''}" viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">${gradStops}</linearGradient></defs>${paths}</svg>`;
+      };
 
       function fmtRelativeStoryTime(ts) {
         const diff = Math.max(0, Math.floor((Date.now() - (ts || 0)) / 1000));
@@ -12213,7 +12457,7 @@
           if (nowTs >= exp) return;
           if (!canSeeStoryDoc(s, myId)) return;
           visible.push(s);
-          const oid = cleanId(s.ownerId);
+          const oid = cleanId(s.groupId || s.ownerId);
           if (!grouped[oid]) grouped[oid] = [];
           grouped[oid].push(s);
         });
@@ -12221,6 +12465,7 @@
         state.rawStories = visible;
         state.storiesByOwner = grouped;
         renderStatusPane();
+        scheduleContactsRender();
       };
 
       function renderStatusPane() {
@@ -12234,9 +12479,10 @@
         peerOwners.forEach((oid) => {
           const list = state.storiesByOwner[oid] || [];
           if (!list.length) return;
-          const unseenCnt = list.filter((s) => !isStorySeenByMe(s, myId)).length;
+          const unseenCnt = list.filter((s) => cleanId(s.postedBy || s.ownerId) !== myId && !isStorySeenByMe(s, myId)).length;
           const latestTs = list[list.length - 1]?.ts || 0;
-          const entry = { oid, cv: getContactView(oid), list, unseenCnt, latestTs };
+          const latestStory = list[list.length - 1];
+          const entry = { oid, cv: getContactView(oid), list, unseenCnt, latestTs, latestStory };
           if (unseenCnt > 0) recentPeers.push(entry);
           else viewedPeers.push(entry);
         });
@@ -12251,9 +12497,8 @@
         const myRingBox = $('my-status-ring-box');
         if (myRingBox) {
           myRingBox.innerHTML = `
-            ${buildStatusRingSvg(myStories, myId, true)}
+            ${window.buildStatusRingSvg(myStories, myId, true, 'my')}
             <div class="avatar">${state.myProfile.avatar ? `<img src="${state.myProfile.avatar}" alt="" />` : esc(initials(state.myProfile.name))}</div>
-            ${myStories.length === 0 ? `<span class="story-add-badge">+</span>` : ''}
           `;
         }
         if ($('my-status-sub')) {
@@ -12261,24 +12506,32 @@
             const latest = myStories[myStories.length - 1];
             $('my-status-sub').textContent = `${myStories.length} active update${myStories.length === 1 ? '' : 's'} • ${fmtRelativeStoryTime(latest.ts)}`;
           } else {
-            $('my-status-sub').textContent = 'Tap to add a 24-hour status update';
+            $('my-status-sub').textContent = 'Tap + to add a 24h status';
           }
         }
 
         const buildPeerStatusRow = (item) => {
-          const { oid, cv, list, unseenCnt, latestTs } = item;
+          const { oid, cv, list, unseenCnt, latestTs, latestStory } = item;
+          const isGrp = isGroupId(oid);
           const row = document.createElement('div');
           row.className = 'status-row-card';
           row.dataset.statusOpenOwner = oid;
-          const sub = `${list.length} update${list.length === 1 ? '' : 's'}${unseenCnt > 0 ? ` (${unseenCnt} new)` : ''} • ${fmtRelativeStoryTime(latestTs)}`;
+          const byAdmin = (isGrp && latestStory?.postedByName) ? `By ${latestStory.postedByName.split(' ')[0]} • ` : '';
+          const sub = `${byAdmin}${list.length} update${list.length === 1 ? '' : 's'}${unseenCnt > 0 ? ` (${unseenCnt} new)` : ''} • ${fmtRelativeStoryTime(latestTs)}`;
+          const avHtml = cv.avatar
+            ? `<img src="${cv.avatar}" alt="" />`
+            : (isGrp ? SVG.group('#bae6fd', 18) : esc(initials(cv.name)));
           row.innerHTML = `
             <div class="status-ring-wrap">
-              ${buildStatusRingSvg(list, myId, false)}
-              <div class="avatar">${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : esc(initials(cv.name))}</div>
+              ${window.buildStatusRingSvg(list, myId, false, 's_' + oid)}
+              <div class="avatar">${avHtml}</div>
             </div>
             <div style="flex:1;min-width:0;">
-              <div style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cv.name)}</div>
-              <div style="font-size:11.5px;color:${unseenCnt > 0 ? '#34d399' : 'var(--text-secondary)'};margin-top:2px;">${esc(sub)}</div>
+              <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                <span style="font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cv.name)}</span>
+                ${isGrp ? `<span class="group-badge">GROUP</span>` : ''}
+              </div>
+              <div style="font-size:11.5px;color:${unseenCnt > 0 ? '#f472b6' : 'var(--text-secondary)'};margin-top:2px;">${esc(sub)}</div>
             </div>
           `;
           return row;
@@ -12286,6 +12539,7 @@
 
         const recWrap = $('status-recent-wrap');
         const recList = $('status-recent-list');
+        if ($('status-recent-cnt')) $('status-recent-cnt').textContent = String(recentPeers.length);
         if (recWrap && recList) {
           recWrap.classList.toggle('hidden', recentPeers.length === 0);
           recList.innerHTML = '';
@@ -12294,10 +12548,13 @@
 
         const viewWrap = $('status-viewed-wrap');
         const viewList = $('status-viewed-list');
+        if ($('status-viewed-cnt')) $('status-viewed-cnt').textContent = String(viewedPeers.length);
         if (viewWrap && viewList) {
           viewWrap.classList.toggle('hidden', viewedPeers.length === 0);
           viewList.innerHTML = '';
           viewedPeers.forEach((it) => viewList.appendChild(buildPeerStatusRow(it)));
+          viewList.classList.toggle('hidden', !!state.statusViewedCollapsed);
+          $('btn-toggle-viewed-status')?.classList.toggle('collapsed', !!state.statusViewedCollapsed);
         }
 
         const emptyEl = $('status-empty-state');
@@ -12333,6 +12590,13 @@
         });
       }
 
+      function syncStoryTargetUI() {
+        const targetVal = $('select-story-target')?.value || 'personal';
+        const isGrpTarget = isGroupId(targetVal);
+        $('story-audience-section')?.classList.toggle('hidden', isGrpTarget);
+        $('story-group-target-note')?.classList.toggle('hidden', !isGrpTarget);
+      }
+
       function openStoryComposer(startMode = 'text') {
         const defaultStatusPriv = getUserPrivacy(state.myProfile).status || { mode: 'contacts', ids: [] };
         storyDraft.mode = startMode === 'media' ? 'media' : 'text';
@@ -12342,6 +12606,18 @@
         storyDraft.mediaKind = '';
         storyDraft.mediaPreviewUrl = '';
         storyDraft.audienceIds = new Set(defaultStatusPriv.ids || []);
+
+        // Populate Group Admin "Post To" dropdown if user is Admin of 1+ groups (#6)
+        const adminGroups = Object.values(state.groupsMap || {}).filter((g) => isGroupAdmin(g, state.myProfile?.id));
+        const targetWrap = $('story-post-target-wrap');
+        const targetSel = $('select-story-target');
+        if (targetWrap && targetSel) {
+          targetWrap.classList.toggle('hidden', adminGroups.length === 0);
+          targetSel.innerHTML = `<option value="personal">My Personal Status</option>` +
+            adminGroups.map((g) => `<option value="${esc(g.id)}">Group: ${esc(g.name || g.id)} (${(g.members || []).length} members)</option>`).join('');
+          targetSel.value = 'personal';
+        }
+        syncStoryTargetUI();
 
         const isMedia = storyDraft.mode === 'media';
         $('tab-story-text')?.classList.toggle('active', !isMedia);
@@ -12364,23 +12640,44 @@
         $('story-create-modal')?.classList.remove('hidden');
       }
 
-      // Dedicated Status Tab Click Handlers
-      on('my-status-row', 'click', (e) => {
-        if (e.target.closest('#btn-status-privacy-shortcut')) return;
+      // Status + Popup Menu & Tab Click Handlers (#4 & #5)
+      function setStatusPopupOpen(openFlag) {
+        const open = !!openFlag;
+        $('status-add-popup')?.classList.toggle('hidden', !open);
+        $('btn-status-plus')?.classList.toggle('open', open);
+      }
+      on('btn-status-plus', 'click', (e) => {
+        e.stopPropagation();
+        const isOpen = !$('status-add-popup')?.classList.contains('hidden');
+        setStatusPopupOpen(!isOpen);
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#status-add-popup') && !e.target.closest('#btn-status-plus')) {
+          setStatusPopupOpen(false);
+        }
+      });
+      on('my-status-row', 'click', () => {
+        setStatusPopupOpen(false);
         const myId = state.myProfile?.id;
         if (myId && (state.storiesByOwner[myId] || []).length > 0) {
           openStoryViewer(myId);
         } else {
-          openStoryComposer('text');
+          setStatusPopupOpen(true);
         }
       });
-      on('btn-status-add-text', 'click', () => openStoryComposer('text'));
-      on('btn-status-add-media', 'click', () => openStoryComposer('media'));
+      on('btn-status-add-text', 'click', () => { setStatusPopupOpen(false); openStoryComposer('text'); });
+      on('btn-status-add-media', 'click', () => { setStatusPopupOpen(false); openStoryComposer('media'); });
+      on('btn-toggle-viewed-status', 'click', () => {
+        state.statusViewedCollapsed = !state.statusViewedCollapsed;
+        $('status-viewed-list')?.classList.toggle('hidden', state.statusViewedCollapsed);
+        $('btn-toggle-viewed-status')?.classList.toggle('collapsed', state.statusViewedCollapsed);
+      });
       on('pane-status', 'click', (e) => {
         const card = e.target.closest('[data-status-open-owner]');
         if (card) openStoryViewer(card.dataset.statusOpenOwner);
       });
 
+      on('select-story-target', 'change', syncStoryTargetUI);
       on('btn-story-create-close', 'click', () => $('story-create-modal')?.classList.add('hidden'));
       on('tab-story-text', 'click', () => {
         storyDraft.mode = 'text';
@@ -12452,16 +12749,31 @@
       on('btn-story-post', 'click', async () => {
         if (!state.myProfile || !(await waitForFirebase())) return;
         const btn = $('btn-story-post');
-        const audience = $('select-story-audience')?.value || 'contacts';
-        const audienceIds = (audience === 'exclude' || audience === 'only') ? Array.from(storyDraft.audienceIds) : [];
-        if (audience === 'only' && !audienceIds.length) {
+        const targetVal = cleanId($('select-story-target')?.value || 'personal');
+        const isGrpPost = isGroupId(targetVal);
+        let grpObj = null;
+        if (isGrpPost) {
+          grpObj = state.groupsMap[targetVal];
+          if (!grpObj || !isGroupAdmin(grpObj, state.myProfile.id)) {
+            toast('Only group admins can post a group status', 'error');
+            return;
+          }
+        }
+
+        const audience = isGrpPost ? 'group' : ($('select-story-audience')?.value || 'contacts');
+        const audienceIds = (!isGrpPost && (audience === 'exclude' || audience === 'only')) ? Array.from(storyDraft.audienceIds) : [];
+        if (!isGrpPost && audience === 'only' && !audienceIds.length) {
           toast('Select at least 1 contact to share with', 'error');
           return;
         }
         const nowTs = Date.now();
+        const keyOwnerId = isGrpPost ? targetVal : state.myProfile.id;
         const baseDoc = {
-          ownerId: state.myProfile.id,
-          ownerName: state.myProfile.name,
+          ownerId: keyOwnerId,
+          ownerName: isGrpPost ? (grpObj.name || targetVal) : state.myProfile.name,
+          ...(isGrpPost ? { groupId: targetVal, groupName: grpObj.name || targetVal } : {}),
+          postedBy: state.myProfile.id,
+          postedByName: state.myProfile.name,
           audience,
           audienceIds,
           viewedBy: {},
@@ -12484,7 +12796,7 @@
               const dataUrl = await compressImageFile(storyDraft.mediaFile, 1280, 0.80);
               if (isSupabaseConfigured()) {
                 const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
-                const uploaded = await uploadEncryptedStoryBlob(state.myProfile.id, await blob.arrayBuffer());
+                const uploaded = await uploadEncryptedStoryBlob(keyOwnerId, await blob.arrayBuffer());
                 try { state.storyBlobCache.set(uploaded.path, URL.createObjectURL(blob)); } catch (e) {}
                 payloadToSave = {
                   ...baseDoc, kind: 'photo', caption,
@@ -12496,7 +12808,7 @@
               }
             } else {
               if (!isSupabaseConfigured()) { toast('Video statuses require Supabase/R2 storage configured', 'error'); return; }
-              const uploaded = await uploadEncryptedStoryBlob(state.myProfile.id, await storyDraft.mediaFile.arrayBuffer());
+              const uploaded = await uploadEncryptedStoryBlob(keyOwnerId, await storyDraft.mediaFile.arrayBuffer());
               try { state.storyBlobCache.set(uploaded.path, URL.createObjectURL(storyDraft.mediaFile)); } catch (e) {}
               payloadToSave = {
                 ...baseDoc, kind: 'video', caption,
@@ -12505,14 +12817,13 @@
             }
           }
           const ref = await addDoc(pubCol('stories'), payloadToSave);
-          // Optimistically add immediately so user sees status with zero latency
           if (!state.allStoriesDocs.some((s) => s._docId === ref.id)) {
             state.allStoriesDocs.push({ ...payloadToSave, _docId: ref.id });
             rebuildStoriesByOwner();
             LocalCache.scheduleSave();
           }
           $('story-create-modal')?.classList.add('hidden');
-          toast('Status posted for 24 hours!', 'success');
+          toast(isGrpPost ? `Group status posted to ${grpObj.name}!` : 'Status posted for 24 hours!', 'success');
         } catch (err) {
           console.error('Post story error:', err);
           toast('Could not post status: ' + (err?.message || 'error'), 'error');
@@ -12596,8 +12907,12 @@
         const { oid, list, story } = getCurrentViewedStory();
         if (!story || !state.myProfile) { closeStoryViewer(); return; }
         const myId = state.myProfile.id;
-        const isMine = oid === myId;
-        const cv = isMine ? { name: state.myProfile.name + ' (You)', avatar: state.myProfile.avatar } : getContactView(oid);
+        const isGrpStory = isGroupId(oid);
+        const isPersonalMine = !isGrpStory && oid === myId;
+        const canManageStory = isPersonalMine || (isGrpStory && (cleanId(story.postedBy) === myId || isGroupAdmin(state.groupsMap[oid], myId)));
+        const cv = isPersonalMine
+          ? { name: state.myProfile.name + ' (You)', avatar: state.myProfile.avatar }
+          : getContactView(oid);
 
         const progRow = $('sv-progress-row');
         if (progRow) {
@@ -12606,9 +12921,17 @@
           ).join('');
         }
 
-        setAvatar($('sv-owner-avatar'), cv.avatar, cv.name);
+        if (isGrpStory && !cv.avatar) {
+          $('sv-owner-avatar').innerHTML = SVG.group('#bae6fd', 18);
+        } else {
+          setAvatar($('sv-owner-avatar'), cv.avatar, cv.name);
+        }
         if ($('sv-owner-name')) $('sv-owner-name').textContent = cv.name;
-        if ($('sv-time-label')) $('sv-time-label').textContent = fmtRelativeStoryTime(story.ts);
+        if ($('sv-time-label')) {
+          $('sv-time-label').textContent = isGrpStory
+            ? `By ${story.postedByName || 'Admin'} • ${fmtRelativeStoryTime(story.ts)}`
+            : fmtRelativeStoryTime(story.ts);
+        }
 
         const txtEl = $('sv-text-canvas');
         const imgEl = $('sv-img');
@@ -12626,23 +12949,26 @@
           capEl.classList.toggle('hidden', !cap);
         }
 
-        $('sv-own-controls')?.classList.toggle('hidden', !isMine);
-        $('sv-peer-controls')?.classList.toggle('hidden', isMine);
+        $('sv-own-controls')?.classList.toggle('hidden', !canManageStory);
+        $('sv-peer-controls')?.classList.toggle('hidden', isPersonalMine || (isGrpStory && cleanId(story.postedBy) === myId));
+        if ($('input-sv-reply')) $('input-sv-reply').placeholder = isGrpStory ? 'Reply to group status...' : 'Reply to status...';
         $('sv-viewers-panel')?.classList.add('hidden');
 
         const myReadRec = getUserPrivacy(state.myProfile).readReceipts !== false;
-        if (isMine) {
-          const vEntries = Object.entries(story.viewedBy || {}).filter(([u]) => cleanId(u) !== myId);
-          if ($('btn-sv-viewers')) $('btn-sv-viewers').textContent = myReadRec ? `👁 Viewed by ${vEntries.length}` : '👁 Views hidden (Read Receipts off)';
-        } else if (!isStorySeenByMe(story, myId)) {
+        if (canManageStory) {
+          const vEntries = Object.entries(story.viewedBy || {}).filter(([u]) => cleanId(u) !== cleanId(story.postedBy || story.ownerId));
+          if ($('btn-sv-viewers')) $('btn-sv-viewers').textContent = (myReadRec || isGrpStory) ? `👁 Viewed by ${vEntries.length}` : '👁 Views hidden (Read Receipts off)';
+        }
+        if (!isPersonalMine && cleanId(story.postedBy || story.ownerId) !== myId && !isStorySeenByMe(story, myId)) {
           markLocalStorySeen(story._docId);
-          if (myReadRec) {
+          if (myReadRec || isGrpStory) {
             story.viewedBy = { ...(story.viewedBy || {}), [myId]: Date.now() };
             if (db && state.fbUser) {
               updateDoc(pubDoc('stories', story._docId), { ['viewedBy.' + myId]: Date.now() }).catch(() => {});
             }
           }
           renderStatusPane();
+          scheduleContactsRender();
         }
 
         svState.elapsedBeforePause = 0;
@@ -12696,12 +13022,13 @@
         svState.ownerOrder = ordered;
         svState.ownerIdx = 0;
         const list = state.storiesByOwner[oid] || [];
-        const firstUnseen = oid !== myId ? list.findIndex((s) => !isStorySeenByMe(s, myId)) : 0;
+        const firstUnseen = oid !== myId ? list.findIndex((s) => cleanId(s.postedBy || s.ownerId) !== myId && !isStorySeenByMe(s, myId)) : 0;
         svState.storyIdx = firstUnseen >= 0 ? firstUnseen : 0;
         svState.open = true;
         $('story-viewer-modal')?.classList.remove('hidden');
         renderActiveStoryFrame();
       }
+      window.openStoryViewerGlobal = openStoryViewer;
 
       // Hold-to-Pause (>160ms) + Quick Tap Prev/Next on #sv-stage
       function beginStoryHoldPause() {
@@ -12753,10 +13080,11 @@
       on('sv-stage', 'pointerleave', () => endStoryHoldPause());
 
       on('btn-sv-viewers', 'click', () => {
-        const { story } = getCurrentViewedStory();
+        const { oid, story } = getCurrentViewedStory();
         const panel = $('sv-viewers-panel');
         if (!story || !panel || !state.myProfile) return;
-        if (getUserPrivacy(state.myProfile).readReceipts === false) {
+        const isGrpStory = isGroupId(oid);
+        if (!isGrpStory && getUserPrivacy(state.myProfile).readReceipts === false) {
           toast('Turn on Read Receipts in Privacy to see who viewed your status', 'info');
           return;
         }
@@ -12768,8 +13096,9 @@
           if (svState.rafId) { cancelAnimationFrame(svState.rafId); svState.rafId = null; }
           const vid = $('sv-vid');
           if (vid && !vid.classList.contains('hidden')) { try { vid.pause(); } catch (e) {} }
+          const posterId = cleanId(story.postedBy || story.ownerId);
           const entries = Object.entries(story.viewedBy || {})
-            .filter(([u]) => cleanId(u) !== state.myProfile.id)
+            .filter(([u]) => cleanId(u) !== posterId)
             .sort((a, b) => (b[1] || 0) - (a[1] || 0));
           panel.innerHTML = entries.length
             ? entries.map(([uid, ts]) => {
@@ -12802,7 +13131,7 @@
         if (!oid || !story) return;
         const em = btn.dataset.svReact;
         const snippet = story.kind === 'text' ? (story.text || '').slice(0, 40) : (story.caption || (story.kind === 'video' ? 'Video Status' : 'Photo Status'));
-        await sendChatMessage(oid, `${em} Reacted to your status: "${snippet}"`);
+        await sendChatMessage(oid, `${em} Reacted to status: "${snippet}"`);
         toast(`Sent ${em} reaction!`, 'success');
       });
       on('input-sv-reply', 'focus', () => {
@@ -13413,16 +13742,7 @@
         }
       });
 
-      // Manual Lock Keypad
-      on('pin-keypad', 'click', (e) => {
-        const btn = e.target.closest('.key-btn');
-        if (!btn) return;
-        const k = btn.dataset.key;
-        if (k === 'clear') { state.enteredPin = ''; updatePinDots(); }
-        else if (k === 'back') { state.enteredPin = state.enteredPin.slice(0, -1); updatePinDots(); }
-        else pushPinDigit(k);
-      });
-      on('btn-lock-signout', 'click', () => signOutToAuth('Signed out'));
+
 
       // 4-Method Forgot PIN Modal Handlers
       document.querySelectorAll('.rec-tab').forEach((b) => {
@@ -13439,7 +13759,6 @@
         $('forgot-pin-modal').classList.remove('hidden');
       };
       on('btn-signin-forgot-pin', 'click', () => openForgotModal());
-      on('btn-lock-forgot-pin', 'click', () => openForgotModal(state.myProfile?.id || ''));
       on('btn-forgot-cancel', 'click', () => $('forgot-pin-modal').classList.add('hidden'));
 
       on('btn-request-guardian-code', 'click', async () => {
@@ -13577,7 +13896,7 @@
 
       // Header Actions
       on('header-avatar-btn', 'click', () => switchTab('profile'));
-      on('btn-header-lock', 'click', () => showLockScreen('App locked'));
+      on('btn-header-notifs', 'click', () => openNotificationsModal());
       on('btn-header-signout', 'click', () => showConfirm('Sign Out?', 'You can sign back in anytime with your Family ID and PIN.', () => signOutToAuth('Signed out')));
       on('status-pill', 'click', () => {
         if (!state.fbUser) initFirebase();
@@ -13598,11 +13917,16 @@
       on('contacts-list', 'click', (e) => {
         const card = e.target.closest('[data-open-chat]');
         if (!card) return;
-        const fid = card.dataset.openChat;
+        const fid = cleanId(card.dataset.openChat);
         if (e.target.closest('.avatar-wrap')) {
+          if ((state.storiesByOwner[fid] || []).length > 0 && typeof window.openStoryViewerGlobal === 'function') {
+            window.openStoryViewerGlobal(fid);
+            return;
+          }
           const cv = getContactView(fid);
           if (cv && cv.avatar) {
-            openProfilePhotoViewer(cv.avatar, cv.actualName || cv.name, cv.id);
+            const isMe = !!(state.myProfile && fid === state.myProfile.id);
+            openProfilePhotoViewer(cv.avatar, cv.actualName || cv.name, cv.id, isMe);
             return;
           }
         }
@@ -13902,7 +14226,7 @@
       on('btn-change-my-photo', 'click', () => openPhotoPicker('profile'));
       on('profile-avatar', 'click', () => {
         if (state.myProfile && state.myProfile.avatar) {
-          openProfilePhotoViewer(state.myProfile.avatar, state.myProfile.name, state.myProfile.id);
+          openProfilePhotoViewer(state.myProfile.avatar, state.myProfile.name, state.myProfile.id, true);
         } else {
           openPhotoPicker('profile');
         }
@@ -14499,7 +14823,7 @@
         if (!state.activeChatId) return;
         const cv = getContactView(state.activeChatId);
         if (cv && cv.avatar) {
-          openProfilePhotoViewer(cv.avatar, cv.actualName || cv.name, cv.id);
+          openProfilePhotoViewer(cv.avatar, cv.actualName || cv.name, cv.id, !!cv.isSelf);
         } else {
           openEditContact();
         }
@@ -14557,8 +14881,9 @@
       on('chats-fab-backdrop', 'click', () => setFabOpen(false));
       on('fab-opt-add-friend', 'click', () => {
         setFabOpen(false);
-        switchTab('requests');
-        setTimeout(() => $('input-req-id')?.focus(), 120);
+        switchTab('profile');
+        openProfileSub('requests');
+        setTimeout(() => $('input-req-id')?.focus(), 140);
       });
       on('fab-opt-new-group', 'click', () => {
         setFabOpen(false);
@@ -15693,7 +16018,11 @@
           if (msg && src) {
             state.lightboxDataUrl = src;
             state.lightboxFilename = msg.mediaName || 'famcall-photo.jpg';
+            state.lightboxAllowSave = true;
             $('lightbox-img').src = src;
+            $('lightbox-img').draggable = true;
+            $('lightbox-img').classList.remove('no-save-img');
+            $('btn-lightbox-save')?.classList.remove('hidden');
             if ($('lightbox-caption')) { $('lightbox-caption').textContent = ''; $('lightbox-caption').classList.add('hidden'); }
             $('photo-lightbox').classList.remove('hidden');
           }
@@ -15778,8 +16107,11 @@
 
       // Lightbox & Confirm Modals
       on('btn-lightbox-close', 'click', () => $('photo-lightbox').classList.add('hidden'));
+      on('lightbox-img', 'contextmenu', (e) => {
+        if (!state.lightboxAllowSave) e.preventDefault();
+      });
       on('btn-lightbox-save', 'click', async () => {
-        if (!state.lightboxDataUrl) return;
+        if (!state.lightboxAllowSave || !state.lightboxDataUrl) return;
         try {
           const b = String(state.lightboxDataUrl).startsWith('data:')
             ? dataUrlToBlob(state.lightboxDataUrl, 'image/jpeg')
@@ -15968,7 +16300,7 @@
         if (!cleanFiles.length && !cleanText) return;
 
         // If user is locked or not signed in yet, hold until unlocked
-        if (!state.myProfile || state.isLocked) {
+        if (!state.myProfile) {
           state.pendingShareData = { files: cleanFiles, text: cleanText, preselectTargetId, fromNative, previewUrls: [] };
           toast('Unlock FamCall HUD to finish sharing', 'info');
           return;
@@ -16049,7 +16381,7 @@
 
       async function checkPendingNativeShare() {
         // First reopen any queued share that arrived while PIN-locked
-        if (state.pendingShareData && state.myProfile && !state.isLocked && $('incoming-share-modal')?.classList.contains('hidden')) {
+        if (state.pendingShareData && state.myProfile && $('incoming-share-modal')?.classList.contains('hidden')) {
           const d = state.pendingShareData;
           state.pendingShareData = null;
           openIncomingShareModal(d.files, d.text, d.preselectTargetId || '', !!d.fromNative);
@@ -16130,7 +16462,7 @@
       };
 
       window.addEventListener('dragenter', (e) => {
-        if (!isFileDrag(e) || !state.myProfile || state.isLocked) return;
+        if (!isFileDrag(e) || !state.myProfile) return;
         e.preventDefault();
         dragDepth++;
         if (state.activeChatId && !$('chat-view').classList.contains('hidden')) {
@@ -16141,7 +16473,7 @@
         if (!isFileDrag(e)) return;
         e.preventDefault();
         if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-        if (!state.myProfile || state.isLocked) return;
+        if (!state.myProfile) return;
         if (state.activeChatId && !$('chat-view').classList.contains('hidden')) {
           $('chat-drop-overlay')?.classList.remove('hidden');
         } else {
@@ -16163,7 +16495,7 @@
         e.preventDefault();
         const droppedOnCardId = hoveredDropCard?.dataset?.openChat || e.target?.closest?.('.contact-card[data-open-chat]')?.dataset?.openChat || '';
         clearDropVisuals();
-        if (!state.myProfile || state.isLocked) return;
+        if (!state.myProfile) return;
         const files = Array.from(e.dataTransfer?.files || []);
         if (!files.length) return;
 
@@ -16177,7 +16509,7 @@
 
       // Clipboard Paste Image / File directly inside an open chat (WhatsApp Web style)
       window.addEventListener('paste', async (e) => {
-        if (!state.myProfile || state.isLocked || !state.activeChatId || $('chat-view').classList.contains('hidden')) return;
+        if (!state.myProfile || !state.activeChatId || $('chat-view').classList.contains('hidden')) return;
         const items = Array.from(e.clipboardData?.items || []);
         const pastedFiles = items
           .filter((it) => it.kind === 'file')
@@ -16320,7 +16652,10 @@
       OtaManager.confirmReady();
 
       const addParam = new URLSearchParams(location.search).get('add');
-      if (addParam && $('input-req-id')) $('input-req-id').value = cleanId(addParam);
+      if (addParam && $('input-req-id')) {
+        $('input-req-id').value = cleanId(addParam);
+        setTimeout(() => { if (state.myProfile) { switchTab('profile'); openProfileSub('requests'); } }, 450);
+      }
 
       // Direct resume of remembered profile (NO splash screen & instant IndexedDB hydration for logged-in users)
       const remembered = loadRememberedProfile();
