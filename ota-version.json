@@ -1,7 +1,7 @@
 {
-  "webVersion": "3.4.2",
+  "webVersion": "3.4.3",
   "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "4-tab UI with Requests shifted into Profile, Notification Bell replacing App Lock with inline Accept/Approve, neon segmented status rings in Chats & Status, no-save protection on others' profile pics, Status + popup menu, collapsible Viewed statuses, Group Admin statuses, and clean borderless Online pill"
+  "notes": "Theme-matched emerald/teal status rings (no pink), snug green Online indicator, smooth mobile tab swipe navigation, active status ring on Profile avatar, major mobile lag/freeze fixes (delta profiles, idle IndexedDB cache, GPU scroll cleanup), and full FX-style About FamCall HUD feature showcase"
 }
