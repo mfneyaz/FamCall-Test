@@ -487,6 +487,7 @@
     }
 
     .app-header {
+      position: relative;
       padding: calc(10px + var(--safe-top)) 14px 10px;
       display: flex;
       align-items: center;
@@ -2553,10 +2554,10 @@
       }
 
       .chats-fab-wrap {
-        left: calc(var(--desk-rail-w) + var(--desk-list-w) - 70px);
-        right: auto;
-        bottom: 20px;
-        transition: left 0.2s ease;
+        display: none !important;
+      }
+      #btn-header-plus {
+        display: inline-flex !important;
       }
 
       .desktop-chat-placeholder {
@@ -2603,6 +2604,319 @@
         background: #e8f3fa !important;
         box-shadow: 0 4px 14px rgba(27, 53, 86, 0.10);
       }
+    }
+
+    /* v3.4.0 Desktop Header + Button & Dropdown */
+    #btn-header-plus {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(14, 96, 152, 0.92), rgba(7, 36, 68, 0.96));
+      border: 1.2px solid rgba(125, 211, 252, 0.72);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.30);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+    #btn-header-plus:hover {
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.50);
+    }
+    #btn-header-plus.open { transform: rotate(45deg); }
+    body.theme-day #btn-header-plus {
+      background: linear-gradient(145deg, #1b3556, #2589bd);
+      border-color: #1b3556;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(27, 53, 86, 0.24);
+    }
+    .header-plus-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 12px;
+      width: 210px;
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 80;
+      animation: reactPop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .desk-unseen-dot {
+      position: absolute;
+      top: 8px;
+      left: 28px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+    body.sidebar-expanded .desk-unseen-dot {
+      left: auto;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* v3.4.0 Stories Horizontal Strip & Glowing Rings */
+    .stories-strip {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      scrollbar-width: none;
+    }
+    .stories-strip::-webkit-scrollbar { display: none; }
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 60px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .story-ring {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      padding: 2.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(148, 163, 184, 0.26);
+      transition: transform 0.14s ease;
+    }
+    .story-item:active .story-ring { transform: scale(0.93); }
+    .story-ring.unseen {
+      background: linear-gradient(135deg, #38bdf8 0%, #10b981 55%, #38bdf8 100%);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.42);
+    }
+    .story-ring.seen {
+      background: linear-gradient(135deg, rgba(148, 163, 184, 0.48), rgba(100, 116, 139, 0.48));
+    }
+    .story-ring.mine-empty {
+      background: transparent;
+      border: 1.5px dashed rgba(56, 189, 248, 0.55);
+    }
+    .story-ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      padding: 2px;
+      background: var(--bg-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.theme-day .story-ring-inner { background: #f3f6fb; }
+    .story-add-badge {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      border: 2px solid var(--bg-deep);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      z-index: 3;
+    }
+    body.theme-day .story-add-badge { border-color: #f3f6fb; background: #1b3556; }
+    .story-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      width: 100%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .story-item.has-unseen .story-name { color: var(--text-primary); }
+
+    /* Story Composer & Full-Screen Story Viewer */
+    .story-bg-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease;
+    }
+    .story-bg-swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.14);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+    }
+    .story-text-preview {
+      width: 100%;
+      min-height: 170px;
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .story-text-preview textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      resize: none;
+      line-height: 1.4;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    .story-text-preview textarea::placeholder { color: rgba(255, 255, 255, 0.62); }
+
+    #story-viewer-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 860;
+      background: #020612;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .sv-progress-row {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      gap: 4px;
+      padding: calc(10px + var(--safe-top)) 12px 6px;
+    }
+    .sv-progress-track {
+      flex: 1;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      overflow: hidden;
+    }
+    .sv-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+    }
+    .sv-header {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 14px;
+    }
+    .sv-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .sv-stage img,
+    .sv-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    .sv-text-canvas {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 28px 120px;
+      text-align: center;
+      font-size: clamp(22px, 6vw, 34px);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.4;
+      word-break: break-word;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.42);
+    }
+    .sv-caption-overlay {
+      position: relative;
+      z-index: 6;
+      margin: 0 auto 8px;
+      max-width: min(92vw, 480px);
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(4, 10, 24, 0.62);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      font-size: 13px;
+      text-align: center;
+    }
+    .sv-footer {
+      position: relative;
+      z-index: 6;
+      padding: 10px 14px calc(14px + var(--safe-bottom));
+      background: linear-gradient(180deg, transparent 0%, rgba(2, 6, 18, 0.82) 38%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Privacy Settings, Disappearing Badge & Blocked Composer Banner */
+    .disappear-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+      margin-left: 4px;
+    }
+    body.theme-day .disappear-pill {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #1b3556;
+    }
+    .chat-blocked-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: rgba(136, 19, 55, 0.30);
+      border: 1px solid rgba(251, 113, 133, 0.52);
+      font-size: 12px;
+      color: #ffe4e6;
+    }
+    body.theme-day .chat-blocked-banner {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      color: #9f1239;
     }
 
     .share-chip img {
@@ -2665,6 +2979,7 @@
   <input id="chat-doc-picker" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.csv,application/*" multiple class="hidden" />
   <input id="chat-file-picker" type="file" multiple class="hidden" />
   <input id="backup-import-picker" type="file" accept=".enc,.json,application/octet-stream" class="hidden" />
+  <input id="story-media-picker" type="file" accept="image/*,video/*" class="hidden" />
 
   <!-- ==================== 1. AUTH SCREEN (SIGN IN / CREATE PROFILE) ==================== -->
   <section id="auth-screen" class="overlay-screen">
@@ -2786,6 +3101,11 @@
           <span class="desk-rail-label">Chats</span>
           <span id="desk-badge-chats" class="desk-rail-badge hidden">0</span>
         </button>
+        <button id="btn-desk-stories" type="button" class="desk-rail-btn" title="24h Stories">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="14 5"/><circle cx="12" cy="12" r="4.5"/></svg>
+          <span class="desk-rail-label">Stories</span>
+          <span id="desk-stories-dot" class="desk-unseen-dot hidden"></span>
+        </button>
         <button type="button" class="desk-rail-btn" data-desk-tab="calls" title="Calls">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <span class="desk-rail-label">Calls</span>
@@ -2857,6 +3177,30 @@
         <button id="btn-header-signout" type="button" class="icon-btn" style="width:34px;height:34px;color:#fda4af;" title="Sign Out">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
+        <!-- Desktop Top-Right Quick + Button (v3.4.0) -->
+        <button id="btn-header-plus" type="button" title="New Message, Friend, Group or Story">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <!-- Desktop Header + Dropdown Menu -->
+      <div id="header-plus-dropdown" class="glass-strong header-plus-dropdown hidden">
+        <button id="hdr-opt-new-msg" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>New Message</span>
+        </button>
+        <button id="hdr-opt-add-friend" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <span>Add Friend / Group ID</span>
+        </button>
+        <button id="hdr-opt-new-group" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>New Family Group</span>
+        </button>
+        <button id="hdr-opt-new-story" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="14 5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>Add 24h Story</span>
+        </button>
       </div>
     </header>
 
@@ -2878,6 +3222,8 @@
           <button type="button" class="filter-chip" data-chat-filter="favorites">Favourites</button>
           <button type="button" class="filter-chip" data-chat-filter="groups">Groups</button>
         </div>
+        <!-- 24-Hour Family Stories Strip (v3.4.0) -->
+        <div id="stories-strip" class="stories-strip"></div>
         <div id="contacts-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
 
@@ -3040,6 +3386,46 @@
           </div>
         </div>
 
+        <!-- WhatsApp-Style Privacy Controls (v3.4.0) -->
+        <div class="glass" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:11px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11.5px;font-weight:800;color:#38bdf8;letter-spacing:0.04em;">PRIVACY SETTINGS</span>
+            <span style="font-size:10.5px;color:#94a3b8;">Synced across devices</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label style="font-size:10px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">LAST SEEN &amp; ONLINE</label>
+              <select id="priv-last-seen" class="field" style="padding:8px 10px;font-size:12px;">
+                <option value="everyone">Everyone</option>
+                <option value="contacts">My Family Only</option>
+                <option value="nobody">Nobody</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">PROFILE PHOTO</label>
+              <select id="priv-profile-photo" class="field" style="padding:8px 10px;font-size:12px;">
+                <option value="everyone">Everyone</option>
+                <option value="contacts">My Family Only</option>
+                <option value="nobody">Nobody</option>
+              </select>
+            </div>
+          </div>
+          <label class="admin-toggle-row">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;">Read Receipts (Blue Ticks ✓✓)</div>
+              <div style="font-size:10.5px;color:#94a3b8;font-weight:500;">If off, you won't send or see 1-to-1 blue ticks</div>
+            </div>
+            <input id="priv-read-receipts" type="checkbox" checked style="accent-color:#38bdf8;width:17px;height:17px;flex-shrink:0;" />
+          </label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;">Blocked Contacts</div>
+              <div id="priv-blocked-sub" style="font-size:10.5px;color:#94a3b8;">0 contacts blocked</div>
+            </div>
+            <button id="btn-open-blocked-modal" type="button" class="btn btn-ghost" style="padding:7px 11px;font-size:11px;">Manage</button>
+          </div>
+        </div>
+
         <!-- Ringtone Controls -->
         <div class="glass" style="border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
@@ -3089,7 +3475,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div>
               <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-              <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.3.4 • Checking status...</div>
+              <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.4.0 • Checking status...</div>
             </div>
             <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
           </div>
@@ -3103,7 +3489,7 @@
         <div class="glass" style="border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:13.5px;font-weight:800;color:#38bdf8;">About FamCall HUD</span>
-            <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.3.4</span>
+            <span id="about-version-label" class="mono" style="font-size:10.5px;color:#94a3b8;">v3.4.0</span>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
             Built for families who value speed, privacy, and zero clutter. Every message, voice note, photo, and call is protected with <strong>AES-256 End-to-End Encryption</strong>, engineered to punch through strict networks and stay readable offline.
@@ -3134,6 +3520,10 @@
         <button id="fab-opt-new-group" type="button" class="fab-menu-item">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>New Family Group</span>
+        </button>
+        <button id="fab-opt-new-story" type="button" class="fab-menu-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="14 5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>Add 24h Story</span>
         </button>
       </div>
       <button id="btn-chats-fab" type="button" class="fab-main-btn" title="New Message, Friend, or Group">
@@ -3233,6 +3623,14 @@
         <button id="menu-export-chat-txt" type="button" class="chat-menu-item">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>Export Chat (.txt)</span>
+        </button>
+        <button id="menu-disappearing" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span id="lbl-menu-disappear">Disappearing: Off</span>
+        </button>
+        <button id="menu-block-contact" type="button" class="chat-menu-item danger">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          <span id="lbl-menu-block">Block Contact</span>
         </button>
         <button id="menu-clear-chat" type="button" class="chat-menu-item danger">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
@@ -3370,6 +3768,12 @@
           <div id="reply-bar-preview" style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;"></div>
         </div>
         <button id="btn-reply-cancel" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;" title="Cancel Reply">×</button>
+      </div>
+
+      <!-- Blocked Contact Composer Banner (v3.4.0) -->
+      <div id="chat-blocked-banner" class="chat-blocked-banner hidden">
+        <span id="chat-blocked-text">You blocked this contact. Unblock to send messages or calls.</span>
+        <button id="btn-chat-unblock-inline" type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:11px;flex-shrink:0;">Unblock</button>
       </div>
 
       <!-- Input Row (SwiftKey & Multilingual IME Friendly) -->
@@ -3814,9 +4218,12 @@
         <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">NICKNAME (OPTIONAL)</label>
         <input id="input-contact-nickname" type="text" class="field" placeholder="Add custom nickname..." />
       </div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;">
-        <button id="btn-edit-contact-cancel" type="button" class="btn btn-ghost">Close</button>
-        <button id="btn-edit-contact-save" type="button" class="btn btn-cyan">Save Nickname</button>
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;">
+        <button id="btn-contact-block-toggle" type="button" class="btn btn-danger" style="padding:9px 12px;font-size:11.5px;">Block</button>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-edit-contact-cancel" type="button" class="btn btn-ghost">Close</button>
+          <button id="btn-edit-contact-save" type="button" class="btn btn-cyan">Save</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3921,6 +4328,131 @@
       <button id="btn-lightbox-close" type="button" class="btn btn-ghost">Close</button>
     </div>
   </div>
+
+  <!-- Disappearing Messages Timer Modal (v3.4.0) -->
+  <div id="disappearing-modal" class="modal-backdrop hidden" style="z-index:806;">
+    <div class="glass-strong modal-card" style="width:min(100%, 350px);gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15.5px;font-weight:800;">Disappearing Messages</div>
+        <button id="btn-disappear-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">
+        New messages sent in this chat will automatically disappear after the selected time.
+      </div>
+      <div id="disappear-options" style="display:flex;flex-direction:column;gap:7px;">
+        <button type="button" class="audio-route-opt" data-disappear-sec="0"><span>Off</span><span class="route-check mono" style="font-size:11px;color:#38bdf8;"></span></button>
+        <button type="button" class="audio-route-opt" data-disappear-sec="86400"><span>24 Hours</span><span class="route-check mono" style="font-size:11px;color:#38bdf8;"></span></button>
+        <button type="button" class="audio-route-opt" data-disappear-sec="604800"><span>7 Days</span><span class="route-check mono" style="font-size:11px;color:#38bdf8;"></span></button>
+        <button type="button" class="audio-route-opt" data-disappear-sec="2592000"><span>30 Days</span><span class="route-check mono" style="font-size:11px;color:#38bdf8;"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blocked Contacts Manager Modal (v3.4.0) -->
+  <div id="blocked-contacts-modal" class="modal-backdrop hidden" style="z-index:806;">
+    <div class="glass-strong modal-card" style="width:min(100%, 370px);gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15.5px;font-weight:800;">Blocked Contacts</div>
+        <button id="btn-blocked-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div id="blocked-contacts-list" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+  </div>
+
+  <!-- 24h Story Composer Modal (v3.4.0) -->
+  <div id="story-create-modal" class="modal-backdrop hidden" style="z-index:812;">
+    <div class="glass-strong modal-card" style="width:min(100%, 400px);max-height:92dvh;overflow-y:auto;gap:11px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:16px;font-weight:800;">Add 24-Hour Story</div>
+        <button id="btn-story-create-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div class="seg-tabs">
+        <button id="tab-story-text" type="button" class="seg-tab active">Text Story</button>
+        <button id="tab-story-media" type="button" class="seg-tab">Photo / Video</button>
+      </div>
+
+      <!-- Text Story Pane -->
+      <div id="story-pane-text" style="display:flex;flex-direction:column;gap:9px;">
+        <div id="story-text-preview-box" class="story-text-preview" style="background:linear-gradient(135deg,#0f2b5c,#0284c7);">
+          <textarea id="input-story-text" rows="4" maxlength="320" placeholder="Share a family moment or update..."></textarea>
+        </div>
+        <div id="story-bg-swatches" style="display:flex;align-items:center;justify-content:center;gap:10px;"></div>
+      </div>
+
+      <!-- Photo / Video Story Pane -->
+      <div id="story-pane-media" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+        <button id="btn-story-pick-media" type="button" class="btn btn-ghost" style="width:100%;">Choose Photo or Short Video (≤30s)</button>
+        <div id="story-media-preview-wrap" class="hidden" style="position:relative;border-radius:16px;overflow:hidden;background:#000;max-height:230px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(56,189,248,0.4);">
+          <img id="story-media-prev-img" class="hidden" style="max-width:100%;max-height:230px;object-fit:contain;" />
+          <video id="story-media-prev-vid" class="hidden" controls playsinline muted style="max-width:100%;max-height:230px;"></video>
+        </div>
+        <input id="input-story-caption" type="text" class="field" maxlength="160" placeholder="Add a caption (optional)..." style="padding:9px 12px;font-size:13px;" />
+      </div>
+
+      <!-- Story Privacy Audience -->
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <label style="font-size:10.5px;font-weight:700;color:#94a3b8;">WHO CAN SEE THIS STORY (24H)</label>
+        <select id="select-story-audience" class="field" style="padding:9px 11px;font-size:12.5px;">
+          <option value="all">All Connected Family</option>
+          <option value="exclude">My Family Except...</option>
+          <option value="only">Only Share With...</option>
+        </select>
+        <div id="story-audience-picker" class="hidden" style="max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;"></div>
+      </div>
+
+      <button id="btn-story-post" type="button" class="btn btn-cyan" style="width:100%;">Post Story (Expires in 24h)</button>
+    </div>
+  </div>
+
+  <!-- Full-Screen 24h Story Viewer Modal (v3.4.0) -->
+  <section id="story-viewer-modal" class="hidden">
+    <div id="sv-progress-row" class="sv-progress-row"></div>
+    <div class="sv-header">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div id="sv-owner-avatar" class="avatar" style="width:38px;height:38px;font-size:13px;">FC</div>
+        <div style="min-width:0;">
+          <div id="sv-owner-name" style="font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Name</div>
+          <div id="sv-time-label" style="font-size:11px;color:rgba(226,232,240,0.8);">Just now</div>
+        </div>
+      </div>
+      <button id="btn-sv-close" type="button" class="icon-btn" style="width:34px;height:34px;background:rgba(4,10,24,0.65);color:#fff;">×</button>
+    </div>
+
+    <div id="sv-stage" class="sv-stage">
+      <div id="sv-text-canvas" class="sv-text-canvas hidden"></div>
+      <img id="sv-img" class="hidden" alt="Story" />
+      <video id="sv-vid" class="hidden" playsinline autoplay></video>
+    </div>
+
+    <div class="sv-footer">
+      <div id="sv-caption" class="sv-caption-overlay hidden"></div>
+
+      <!-- Own Story Controls (Viewers + Delete) -->
+      <div id="sv-own-controls" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <div id="sv-viewers-panel" class="glass-strong hidden" style="border-radius:16px;padding:10px;max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <button id="btn-sv-viewers" type="button" class="btn btn-ghost" style="flex:1;padding:9px 12px;font-size:12px;">👁 Viewed by 0</button>
+          <button id="btn-sv-delete" type="button" class="btn btn-danger" style="padding:9px 14px;font-size:12px;">Delete</button>
+        </div>
+      </div>
+
+      <!-- Friend's Story Controls (Quick Reactions + Reply to Chat) -->
+      <div id="sv-peer-controls" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <div id="sv-quick-reacts" class="react-dock" style="justify-content:space-evenly;">
+          <button type="button" class="react-pick-btn" data-sv-react="❤️">❤️</button>
+          <button type="button" class="react-pick-btn" data-sv-react="😂">😂</button>
+          <button type="button" class="react-pick-btn" data-sv-react="🔥">🔥</button>
+          <button type="button" class="react-pick-btn" data-sv-react="😮">😮</button>
+          <button type="button" class="react-pick-btn" data-sv-react="👏">👏</button>
+          <button type="button" class="react-pick-btn" data-sv-react="🙏">🙏</button>
+        </div>
+        <form id="form-sv-reply" style="display:flex;gap:7px;">
+          <input id="input-sv-reply" type="text" class="field" placeholder="Reply to story..." style="padding:9px 13px;border-radius:999px;font-size:13px;" />
+          <button type="submit" class="btn btn-cyan" style="padding:9px 15px;border-radius:999px;flex-shrink:0;">Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
 
   <!-- Profile Photo Cropper Modal -->
   <div id="photo-crop-modal" class="modal-backdrop hidden" style="z-index:760;">
@@ -4093,7 +4625,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.3.4';
+    const APP_WEB_VERSION = '3.4.0';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -4632,6 +5164,11 @@
       groupsMap: {},
       groupJoinRequests: [],
       myGroupJoinRequests: [],
+      chatSettingsMap: {},
+      storiesByOwner: {},
+      rawStories: [],
+      storyBlobCache: new Map(),
+      storyFetchInFlight: new Map(),
       activeGroupCalls: {},
       selectedNewGroupMembers: new Set(),
       contactMeta: {},
@@ -4830,6 +5367,17 @@
         const raw = await crypto.subtle.digest('SHA-256', textEnc.encode('famcall-pair-aes::' + pair));
         const aes = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
         state.e2ee.pairKeys.set(pair, aes);
+        return aes;
+      } catch (e) { return null; }
+    }
+    async function getStoryAesKey(ownerId) {
+      if (!hasWebCrypto || !ownerId) return null;
+      const keyName = 'story::' + cleanId(ownerId);
+      if (state.e2ee.pairKeys.has(keyName)) return state.e2ee.pairKeys.get(keyName);
+      try {
+        const raw = await crypto.subtle.digest('SHA-256', textEnc.encode('famcall-story-aes::' + cleanId(ownerId)));
+        const aes = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        state.e2ee.pairKeys.set(keyName, aes);
         return aes;
       } catch (e) { return null; }
     }
@@ -5471,6 +6019,75 @@
       });
     }
 
+    async function uploadEncryptedStoryBlob(ownerId, arrayBuffer) {
+      const { url, bucket } = getSupabaseConfig();
+      const aes = await getStoryAesKey(ownerId);
+      if (!aes) throw new Error('Story encryption unavailable');
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, arrayBuffer);
+      const path = `stories/${cleanId(ownerId)}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.enc`;
+
+      try {
+        const signedPut = await getR2SignedUrl('put', path);
+        if (signedPut) {
+          const r2Res = await fetch(signedPut, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/octet-stream' },
+            body: cipherBuf
+          });
+          if (r2Res.ok) return { path, iv: b64Enc(iv), storage: 'r2' };
+        }
+      } catch (e) {}
+
+      const res = await fetch(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${path}`, {
+        method: 'POST',
+        headers: getSupabaseHeaders({ 'Content-Type': 'application/octet-stream' }),
+        body: cipherBuf
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return { path, iv: b64Enc(iv), storage: 'supabase' };
+    }
+
+    async function downloadAndDecryptStoryMedia(ownerId, mediaPath, mediaIv, mediaMime, mediaStorage = 'supabase') {
+      if (state.storyBlobCache.has(mediaPath)) return state.storyBlobCache.get(mediaPath);
+      if (state.storyFetchInFlight.has(mediaPath)) return state.storyFetchInFlight.get(mediaPath);
+      const job = (async () => {
+        const myUid = state.myProfile?.id;
+        if (myUid) {
+          const cached = await LocalCache.getMediaBlob(myUid, mediaPath);
+          if (cached && cached.blob) {
+            const u = URL.createObjectURL(cached.blob);
+            state.storyBlobCache.set(mediaPath, u);
+            return u;
+          }
+        }
+        let res = null;
+        if (mediaStorage === 'r2') {
+          const signedGet = await getR2SignedUrl('get', mediaPath);
+          if (!signedGet) throw new Error('R2 sign failed');
+          res = await fetchWithTimeout(signedGet, { method: 'GET' }, 20000);
+        } else {
+          const { url, bucket } = getSupabaseConfig();
+          res = await fetchWithTimeout(`${url}/storage/v1/object/${encodeURIComponent(bucket)}/${mediaPath}`, {
+            method: 'GET',
+            headers: getSupabaseHeaders()
+          }, 20000);
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const encBuf = await res.arrayBuffer();
+        const aes = await getStoryAesKey(ownerId);
+        if (!aes) throw new Error('Story key unavailable');
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(mediaIv) }, aes, encBuf);
+        const blob = new Blob([plainBuf], { type: mediaMime || 'application/octet-stream' });
+        const blobUrl = URL.createObjectURL(blob);
+        state.storyBlobCache.set(mediaPath, blobUrl);
+        if (myUid) LocalCache.putMediaBlob(myUid, mediaPath, blob, mediaMime).catch(() => {});
+        return blobUrl;
+      })();
+      state.storyFetchInFlight.set(mediaPath, job);
+      try { return await job; } finally { state.storyFetchInFlight.delete(mediaPath); }
+    }
+
     function ensureCloudMediaLoaded(msg, forceRetry = false) {
       if (!msg || !['supabase', 'r2'].includes(msg.mediaStorage) || !msg.mediaPath || !state.myProfile) return;
       if (!forceRetry && state.mediaFailedMap.has(msg.mediaPath)) return;
@@ -5770,14 +6387,143 @@
     }
 
     /* Smart Presence: Never show 24/7 fake online when offline, screen is off/locked, or app is backgrounded */
+    function getUserPrivacy(prof) {
+      const p = (prof && prof.privacy && typeof prof.privacy === 'object') ? prof.privacy : {};
+      return {
+        lastSeen: p.lastSeen || 'everyone',
+        profilePhoto: p.profilePhoto || 'everyone',
+        readReceipts: p.readReceipts !== false
+      };
+    }
+
+    function isBlockedByMe(fid) {
+      const id = cleanId(fid);
+      if (!id || !state.myProfile || id === state.myProfile.id) return false;
+      const arr = Array.isArray(state.myProfile.blockedIds) ? state.myProfile.blockedIds.map(cleanId) : [];
+      return arr.includes(id);
+    }
+
+    function amBlockedByPeer(fid) {
+      const id = cleanId(fid);
+      if (!id || !state.myProfile || id === state.myProfile.id) return false;
+      const prof = state.profilesMap[id];
+      const arr = Array.isArray(prof?.blockedIds) ? prof.blockedIds.map(cleanId) : [];
+      return arr.includes(state.myProfile.id);
+    }
+
+    function isEitherBlocked(fid) {
+      return isBlockedByMe(fid) || amBlockedByPeer(fid);
+    }
+
+    function canSeePeerLastSeen(fid) {
+      const id = cleanId(fid);
+      if (!id || !state.myProfile) return false;
+      if (id === state.myProfile.id) return true;
+      if (isEitherBlocked(id)) return false;
+      const myPriv = getUserPrivacy(state.myProfile);
+      if (myPriv.lastSeen === 'nobody') return false;
+      const peerPriv = getUserPrivacy(state.profilesMap[id]);
+      if (peerPriv.lastSeen === 'nobody') return false;
+      if (peerPriv.lastSeen === 'contacts' && !state.friendIds.has(id)) return false;
+      return true;
+    }
+
+    function canSeePeerPhoto(fid) {
+      const id = cleanId(fid);
+      if (!id || !state.myProfile) return false;
+      if (id === state.myProfile.id || isGroupId(id)) return true;
+      if (isEitherBlocked(id)) return false;
+      const peerPriv = getUserPrivacy(state.profilesMap[id]);
+      if (peerPriv.profilePhoto === 'nobody') return false;
+      if (peerPriv.profilePhoto === 'contacts' && !state.friendIds.has(id)) return false;
+      return true;
+    }
+
+    function canShowBlueTicks(peerId) {
+      const id = cleanId(peerId);
+      if (!id || !state.myProfile) return true;
+      if (isGroupId(id) || isSelfChat(id)) return true;
+      const myPriv = getUserPrivacy(state.myProfile);
+      const peerPriv = getUserPrivacy(state.profilesMap[id]);
+      return myPriv.readReceipts !== false && peerPriv.readReceipts !== false;
+    }
+
+    function getDisappearingSec(peerId) {
+      const id = cleanId(peerId);
+      if (!id || !state.myProfile) return 0;
+      const key = makePairId(state.myProfile.id, id);
+      return Number(state.chatSettingsMap[key]?.disappearingSec || 0);
+    }
+
+    function formatDisappearingLabel(sec) {
+      if (!sec) return 'Off';
+      if (sec <= 86400) return '24h';
+      if (sec <= 604800) return '7d';
+      return '30d';
+    }
+
+    async function toggleBlockContact(fid) {
+      const id = cleanId(fid);
+      if (!id || !state.myProfile || isGroupId(id) || isSelfChat(id) || !(await waitForFirebase())) return;
+      const cur = Array.isArray(state.myProfile.blockedIds) ? state.myProfile.blockedIds.map(cleanId) : [];
+      const blocked = cur.includes(id);
+      const next = blocked ? cur.filter((x) => x !== id) : Array.from(new Set([...cur, id]));
+      state.myProfile.blockedIds = next;
+      saveRememberedProfile(state.myProfile);
+      await updateDoc(pubDoc('profiles', state.myProfile.id), { blockedIds: next }).catch(() => {});
+      state.lastContactsSig = '';
+      renderContacts();
+      renderStoriesStrip();
+      renderProfile();
+      syncChatPrivacyUI(id);
+      toast(blocked ? 'Contact unblocked' : 'Contact blocked', 'info');
+    }
+
+    function syncChatPrivacyUI(fid) {
+      const id = cleanId(fid || state.activeChatId || '');
+      if (!id) return;
+      const is1to1 = !isGroupId(id) && !isSelfChat(id);
+      const blocked = is1to1 && isBlockedByMe(id);
+      const blockedByThem = is1to1 && amBlockedByPeer(id);
+
+      if ($('menu-block-contact')) $('menu-block-contact').classList.toggle('hidden', !is1to1);
+      if ($('lbl-menu-block')) $('lbl-menu-block').textContent = blocked ? 'Unblock Contact' : 'Block Contact';
+      if ($('btn-contact-block-toggle')) {
+        $('btn-contact-block-toggle').classList.toggle('hidden', !is1to1);
+        $('btn-contact-block-toggle').textContent = blocked ? 'Unblock' : 'Block';
+      }
+
+      const disSec = getDisappearingSec(id);
+      if ($('lbl-menu-disappear')) $('lbl-menu-disappear').textContent = 'Disappearing: ' + formatDisappearingLabel(disSec);
+
+      if (state.activeChatId === id) {
+        const cv = getContactView(id);
+        updateChatHeaderStatus(cv);
+        const bBanner = $('chat-blocked-banner');
+        const formSend = $('form-chat-send');
+        const unblockBtn = $('btn-chat-unblock-inline');
+        if (bBanner && formSend) {
+          const hideComposer = blocked || blockedByThem;
+          bBanner.classList.toggle('hidden', !hideComposer);
+          formSend.classList.toggle('hidden', hideComposer);
+          if ($('chat-blocked-text')) {
+            $('chat-blocked-text').textContent = blocked
+              ? 'You blocked this contact. Unblock to send messages or calls.'
+              : 'You cannot message or call this contact right now.';
+          }
+          if (unblockBtn) unblockBtn.classList.toggle('hidden', !blocked);
+        }
+      }
+    }
+
     async function setPresence(online) {
       if (!db || !state.fbUser || !state.myProfile) return;
-      const effectiveOnline = !!(online && hasRealNetwork() && !document.hidden && !state.isLocked);
+      const myPriv = getUserPrivacy(state.myProfile);
+      const effectiveOnline = !!(online && myPriv.lastSeen !== 'nobody' && hasRealNetwork() && !document.hidden && !state.isLocked);
       try {
-        await updateDoc(pubDoc('profiles', state.myProfile.id), {
-          online: effectiveOnline,
-          lastSeen: Date.now()
-        });
+        const patch = { online: effectiveOnline };
+        if (myPriv.lastSeen !== 'nobody') patch.lastSeen = Date.now();
+        await updateDoc(pubDoc('profiles', state.myProfile.id), patch);
       } catch (e) {}
     }
 
@@ -5834,7 +6580,9 @@
     }
 
     function isPeerOnline(fid) {
-      const p = state.profilesMap[cleanId(fid)];
+      const id = cleanId(fid);
+      if (!canSeePeerLastSeen(id)) return false;
+      const p = state.profilesMap[id];
       if (!p) return false;
       return !!(p.online === true && (Date.now() - (p.lastSeen || 0) < 50000));
     }
@@ -5878,6 +6626,8 @@
       const meta = state.contactMeta[id] || {};
       const callFallbackAvatar = (state.call && state.call.remoteId === id) ? (state.call.callerAvatarFallback || '') : '';
       const callFallbackName = (state.call && state.call.remoteId === id) ? (state.call.callerNameFallback || '') : '';
+      const showPhoto = canSeePeerPhoto(id);
+      const showSeen = canSeePeerLastSeen(id);
       return {
         id,
         isGroup: false,
@@ -5885,9 +6635,12 @@
         actualName: prof.name || callFallbackName || id,
         nickname: meta.nickname || '',
         favorite: !!meta.favorite,
-        avatar: prof.avatar || callFallbackAvatar || '',
-        online: isPeerOnline(id),
-        lastSeen: prof.lastSeen || 0
+        blocked: isBlockedByMe(id),
+        photoHidden: !showPhoto,
+        lastSeenHidden: !showSeen,
+        avatar: showPhoto ? (prof.avatar || callFallbackAvatar || '') : '',
+        online: showSeen ? isPeerOnline(id) : false,
+        lastSeen: showSeen ? (prof.lastSeen || 0) : 0
       };
     }
 
@@ -5938,11 +6691,27 @@
       const touched = new Set(peerIds);
       for (const pid of touched) {
         const docs = [];
+        const nowTs = Date.now();
+        const expiredToPrune = [];
         state.rawMsgById.forEach((raw, docId) => {
           if (Array.isArray(raw.deletedFor) && raw.deletedFor.includes(myId)) return;
+          if (raw.expiresAt && nowTs >= raw.expiresAt) {
+            expiredToPrune.push({ id: docId, path: raw.storagePath || '', storage: raw.storageProvider || 'supabase' });
+            return;
+          }
           const p = isGroupId(raw.toId) ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? cleanId(raw.toId) : cleanId(raw.fromId));
           if (p === pid) docs.push([docId, raw]);
         });
+        if (expiredToPrune.length) {
+          expiredToPrune.forEach((x) => {
+            state.rawMsgById.delete(x.id);
+            state.decryptedCache.delete(x.id);
+            if (db && state.fbUser) deleteDoc(pubDoc('messages', x.id)).catch(() => {});
+          });
+          const cloudExp = expiredToPrune.filter((x) => x.path);
+          if (cloudExp.length) deleteCloudFiles(cloudExp).catch(() => {});
+          LocalCache.scheduleSave();
+        }
         docs.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
         if (state.activeChatId === pid) {
           const winSize = state.chatRenderLimit || 50;
@@ -6069,7 +6838,7 @@
           const next = d.data() || {};
           state.profilesMap[pid] = { ...next, id: pid };
           if (pid === myId) {
-            const myChanged = !prev || prev.name !== next.name || prev.avatar !== next.avatar || prev.pinHash !== next.pinHash || prev.guardianId !== next.guardianId || prev.recoveryEmail !== next.recoveryEmail;
+            const myChanged = !prev || prev.name !== next.name || prev.avatar !== next.avatar || prev.pinHash !== next.pinHash || prev.guardianId !== next.guardianId || prev.recoveryEmail !== next.recoveryEmail || JSON.stringify(prev.privacy || {}) !== JSON.stringify(next.privacy || {}) || JSON.stringify(prev.blockedIds || []) !== JSON.stringify(next.blockedIds || []);
             state.myProfile = { ...state.myProfile, ...next, id: myId };
             if (myChanged) {
               saveRememberedProfile(state.myProfile);
@@ -6116,6 +6885,7 @@
         state.friendIds = nextFriends;
         scheduleContactsRender();
         renderProfile();
+        if (typeof rebuildStoriesByOwner === 'function') rebuildStoriesByOwner();
         LocalCache.scheduleSave();
         if (state.pendingShareData && !$('incoming-share-modal')?.classList.contains('hidden')) {
           if (typeof window._renderShareTargetsList === 'function') window._renderShareTargetsList();
@@ -6220,6 +6990,49 @@
         renderRequests();
         if (state.activeChatId && isGroupId(state.activeChatId) && !$('group-info-modal')?.classList.contains('hidden')) {
           renderGroupInfoModal(state.activeChatId);
+        }
+      }));
+
+      // 4D. Per-Chat Disappearing Messages Settings (v3.4.0)
+      state.unsubs.push(onSnapshot(pubCol('chatSettings'), (snap) => {
+        const nextMap = {};
+        snap.forEach((d) => { nextMap[d.id] = d.data() || {}; });
+        state.chatSettingsMap = nextMap;
+        if (state.activeChatId) syncChatPrivacyUI(state.activeChatId);
+      }));
+
+      // 4E. 24-Hour Family Stories Listener & Auto-Pruning (v3.4.0)
+      state.unsubs.push(onSnapshot(pubCol('stories'), (snap) => {
+        const nowTs = Date.now();
+        const active = [];
+        const myExpired = [];
+        snap.forEach((d) => {
+          const st = { ...d.data(), _docId: d.id };
+          const owner = cleanId(st.ownerId);
+          if (!owner) return;
+          const exp = st.expiresAt || ((st.ts || 0) + 86400000);
+          if (nowTs >= exp) {
+            if (owner === myId) myExpired.push(st);
+            return;
+          }
+          if (owner === myId) {
+            active.push(st);
+            return;
+          }
+          if (!state.friendIds.has(owner) || isEitherBlocked(owner)) return;
+          const aud = st.audience || 'all';
+          const audIds = Array.isArray(st.audienceIds) ? st.audienceIds.map(cleanId) : [];
+          if (aud === 'exclude' && audIds.includes(myId)) return;
+          if (aud === 'only' && !audIds.includes(myId)) return;
+          active.push(st);
+        });
+        state.rawStories = active.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        rebuildStoriesByOwner();
+
+        if (myExpired.length) {
+          const cloudItems = myExpired.filter((s) => s.mediaPath).map((s) => ({ path: s.mediaPath, storage: s.mediaStorage || 'supabase' }));
+          if (cloudItems.length) deleteCloudFiles(cloudItems).catch(() => {});
+          myExpired.forEach((s) => deleteDoc(pubDoc('stories', s._docId)).catch(() => {}));
         }
       }));
 
@@ -6890,6 +7703,12 @@
       const isAdminUser = cleanId(p.id) === 'FAM-5830';
       if ($('card-app-icon')) $('card-app-icon').classList.toggle('hidden', !isAdminUser);
       if ($('form-custom-turn')) $('form-custom-turn').classList.toggle('hidden', !isAdminUser);
+      const priv = getUserPrivacy(p);
+      if ($('priv-last-seen')) $('priv-last-seen').value = priv.lastSeen;
+      if ($('priv-profile-photo')) $('priv-profile-photo').value = priv.profilePhoto;
+      if ($('priv-read-receipts')) $('priv-read-receipts').checked = priv.readReceipts !== false;
+      const bCount = Array.isArray(p.blockedIds) ? p.blockedIds.length : 0;
+      if ($('priv-blocked-sub')) $('priv-blocked-sub').textContent = `${bCount} contact${bCount === 1 ? '' : 's'} blocked`;
       renderPushUI();
       if (typeof OtaManager !== 'undefined') OtaManager.refreshUi();
     }
@@ -6900,7 +7719,7 @@
       if (!el) return;
       const e2eeHtml = hasWebCrypto ? ` • ${SVG.lock('#34d399', 11)} E2EE` : '';
       if (cv.isSelf) {
-        el.innerHTML = `• Private Saved Notes${e2eeHtml}`;
+        const disS = getDisappearingSec(cv.id); el.innerHTML = `• Private Saved Notes${e2eeHtml}${disS ? `<span class="disappear-pill">⏱ ${esc(formatDisappearingLabel(disS))}</span>` : ''}`;
         el.style.color = '#10b981';
         return;
       }
@@ -6921,20 +7740,30 @@
         } else {
           const totalM = (cv.members || []).length;
           const onM = cv.onlineCount || 1;
-          el.innerHTML = `• ${totalM} members (${onM} online)${e2eeHtml}`;
+          const disG = getDisappearingSec(cv.id); el.innerHTML = `• ${totalM} members (${onM} online)${e2eeHtml}${disG ? `<span class="disappear-pill">⏱ ${esc(formatDisappearingLabel(disG))}</span>` : ''}`;
           el.style.color = onM > 1 ? '#10b981' : '#94a3b8';
         }
         return;
       }
+      const disSec = getDisappearingSec(cv.id);
+      const disBadge = disSec ? `<span class="disappear-pill">⏱ ${esc(formatDisappearingLabel(disSec))}</span>` : '';
+      if (cv.blocked) {
+        el.innerHTML = `• Blocked${disBadge}`;
+        el.style.color = '#fda4af';
+        return;
+      }
       const typingTs = state.typingMap[cv.id] || 0;
-      if (Date.now() - typingTs < 3000) {
-        el.innerHTML = `• typing...${e2eeHtml}`;
+      if (Date.now() - typingTs < 3000 && !isEitherBlocked(cv.id)) {
+        el.innerHTML = `• typing...${e2eeHtml}${disBadge}`;
         el.style.color = '#38bdf8';
+      } else if (cv.lastSeenHidden) {
+        el.innerHTML = `${SVG.lock('#34d399', 11)} Encrypted${disBadge}`;
+        el.style.color = '#94a3b8';
       } else if (cv.online) {
-        el.innerHTML = `• Online${e2eeHtml}`;
+        el.innerHTML = `• Online${e2eeHtml}${disBadge}`;
         el.style.color = '#10b981';
       } else {
-        el.innerHTML = `• ${esc(formatLastSeen(cv.lastSeen))}${e2eeHtml}`;
+        el.innerHTML = `• ${esc(formatLastSeen(cv.lastSeen))}${e2eeHtml}${disBadge}`;
         el.style.color = '#94a3b8';
       }
     }
@@ -6961,6 +7790,7 @@
       if ($('btn-chat-video')) $('btn-chat-video').classList.toggle('hidden', !!cv.isSelf);
       if ($('menu-edit-contact')) $('menu-edit-contact').classList.toggle('hidden', !!cv.isSelf);
       syncFavoriteButtonsUI(state.activeChatId);
+      syncChatPrivacyUI(state.activeChatId);
       const menuEditLabel = $('menu-edit-contact')?.querySelector('span');
       if (menuEditLabel) menuEditLabel.textContent = cv.isGroup ? 'Group Info & Members' : 'View Contact';
       updateChatHeaderStatus(cv);
@@ -7465,9 +8295,10 @@
       const groupReadCount = isGroupMsg && Array.isArray(m.readBy)
         ? m.readBy.map(cleanId).filter((id) => id !== myId).length
         : 0;
+      const showBlue = canShowBlueTicks(m.toId);
       const tickState = isGroupMsg
         ? (groupReadCount > 0 ? 'r' : m.delivered ? 'd' : 's')
-        : (m.read ? 'r' : m.delivered ? 'd' : 's');
+        : ((m.read && showBlue) ? 'r' : (m.delivered || m.read) ? 'd' : 's');
       const isCloud = ['supabase', 'r2'].includes(m.mediaStorage) && !!m.mediaPath;
       const mediaSrc = isCloud ? (state.mediaBlobUrlCache.get(m.mediaPath) || '') : (m.mediaData || '');
       const row = document.createElement('div');
@@ -7665,9 +8496,10 @@
         const groupDelivCount = isGroupMsg && Array.isArray(m.deliveredBy)
           ? m.deliveredBy.map(cleanId).filter((id) => id !== myId).length
           : 0;
+        const showBlue = canShowBlueTicks(m.toId);
         const tickState = isGroupMsg
           ? (groupReadCount > 0 ? 'r' : (m.delivered || groupDelivCount > 0) ? 'd' : 's')
-          : (m.read ? 'r' : m.delivered ? 'd' : 's');
+          : ((m.read && showBlue) ? 'r' : (m.delivered || m.read) ? 'd' : 's');
         const isCloud = ['supabase', 'r2'].includes(m.mediaStorage) && !!m.mediaPath;
         const hasMediaSrc = isCloud ? state.mediaBlobUrlCache.has(m.mediaPath) : !!m.mediaData;
         const isStarred = isMessageStarredByMe(m, myId);
@@ -7733,17 +8565,24 @@
     async function sendChatMessage(targetId, text, extraPayload = {}) {
       const clean = String(text || '').trim();
       if (!clean || !targetId || !(await waitForFirebase()) || !state.myProfile) return;
+      if (!isGroupId(targetId) && !isSelfChat(targetId) && isEitherBlocked(targetId)) {
+        toast(isBlockedByMe(targetId) ? 'Unblock this contact first to send messages' : 'Unable to send message to this contact', 'error');
+        return;
+      }
       try {
         const isSelf = isSelfChat(targetId);
         const delivered = isSelf;
         const readFlag = isSelf;
+        const nowTs = Date.now();
+        const disSec = getDisappearingSec(targetId);
+        const expPatch = disSec > 0 ? { expiresAt: nowTs + disSec * 1000 } : {};
         const replyData = (!extraPayload.forwarded && state.replyTarget) ? { ...state.replyTarget } : null;
         if (replyData) clearReplyTarget();
         const payloadObj = { text: clean, ...(replyData ? { replyTo: replyData } : {}), ...extraPayload };
         const enc = await encryptMessagePayload(targetId, payloadObj);
         const docBody = enc
-          ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: readFlag, ...enc }
-          : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: readFlag, ...payloadObj };
+          ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered, read: readFlag, ...expPatch, ...enc }
+          : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered, read: readFlag, ...expPatch, ...payloadObj };
         const ref = await addDoc(pubCol('messages'), docBody);
         notifyPeerMessage(targetId, ref.id, clean);
       } catch (e) { toast('Message failed to send', 'error'); }
@@ -7751,6 +8590,10 @@
 
     async function sendSparkMedia(targetId, kind, dataUrl, meta) {
       if (!targetId || !(await waitForFirebase()) || !state.myProfile) return;
+      if (!isGroupId(targetId) && !isSelfChat(targetId) && isEitherBlocked(targetId)) {
+        toast(isBlockedByMe(targetId) ? 'Unblock this contact first' : 'Unable to send media to this contact', 'error');
+        return;
+      }
       if (dataUrl.length > 720000) {
         toast('File is too large for free Spark E2EE (max ~520 KB)', 'error');
         return;
@@ -7772,9 +8615,12 @@
           ...(meta.forwarded ? { forwarded: true } : {})
         };
         const enc = await encryptMessagePayload(targetId, payload);
+        const nowTs = Date.now();
+        const disSec = getDisappearingSec(targetId);
+        const expPatch = disSec > 0 ? { expiresAt: nowTs + disSec * 1000 } : {};
         const docBody = enc
-          ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: readFlag, ...enc }
-          : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: Date.now(), delivered, read: readFlag, ...payload };
+          ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered, read: readFlag, ...expPatch, ...enc }
+          : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered, read: readFlag, ...expPatch, ...payload };
         const ref = await addDoc(pubCol('messages'), docBody);
         const lbl = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video Clip' : kind === 'voice' ? 'Voice Note' : 'Document';
         notifyPeerMessage(targetId, ref.id, 'Sent a ' + lbl);
@@ -7787,6 +8633,10 @@
 
     async function sendCloudEncryptedMedia(targetId, kind, blobOrFile, meta) {
       if (!targetId || !(await waitForFirebase()) || !state.myProfile) return;
+      if (!isGroupId(targetId) && !isSelfChat(targetId) && isEitherBlocked(targetId)) {
+        toast(isBlockedByMe(targetId) ? 'Unblock this contact first' : 'Unable to send media to this contact', 'error');
+        return;
+      }
       const MAX_CLOUD_BYTES = 100 * 1024 * 1024;
       if (blobOrFile.size > MAX_CLOUD_BYTES) {
         toast('File exceeds 100 MB limit', 'error');
@@ -7822,15 +8672,19 @@
           ...(meta.forwarded ? { forwarded: true } : {})
         };
         const enc = await encryptMessagePayload(targetId, payload);
+        const nowTs = Date.now();
+        const disSec = getDisappearingSec(targetId);
+        const expPatch = disSec > 0 ? { expiresAt: nowTs + disSec * 1000 } : {};
         const docBody = {
           chatId: makePairId(state.myProfile.id, targetId),
           fromId: state.myProfile.id,
           toId: targetId,
-          ts: Date.now(),
+          ts: nowTs,
           delivered,
           read: readFlag,
           storagePath: path,
           storageProvider: storage,
+          ...expPatch,
           ...(enc || payload)
         };
         const ref = await addDoc(pubCol('messages'), docBody);
@@ -8514,6 +9368,12 @@
         return;
       }
       const targetId = cleanId(peerId);
+      if (!isGroupId(targetId) && isEitherBlocked(targetId)) {
+        state.callStarting = false;
+        updateCallUI();
+        toast(isBlockedByMe(targetId) ? 'Unblock this contact to place a call' : 'Contact unavailable', 'error');
+        return;
+      }
       if (isGroupId(targetId)) {
         state.callStarting = false;
         return await startGroupMeshCall(targetId, isVideo);
@@ -8597,6 +9457,7 @@
 
     function handleIncomingCallDoc(c) {
       if (!c || !c._docId || state.terminalCallIds?.has(c._docId)) return;
+      if (isBlockedByMe(c.callerId)) return;
       state.callStarting = false;
       const callerFid = cleanId(c.callerId);
       if (callerFid) {
@@ -10282,6 +11143,10 @@
     function openProfilePhotoById(fid) {
       const id = cleanId(fid);
       if (!id) return false;
+      if (!canSeePeerPhoto(id)) {
+        toast('Profile photo hidden by privacy settings', 'info');
+        return false;
+      }
       const cv = (state.myProfile && id === state.myProfile.id)
         ? { name: state.myProfile.name, id: state.myProfile.id, avatar: state.myProfile.avatar || '' }
         : getContactView(id);
@@ -10473,7 +11338,7 @@
           }
           const modalIds = [
             'photo-lightbox', 'photo-crop-modal', 'edit-msg-modal', 'delete-mode-modal',
-            'incoming-share-modal', 'new-msg-modal', 'pdf-preview-modal', 'reactions-info-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
+            'story-viewer-modal', 'story-create-modal', 'disappearing-modal', 'blocked-contacts-modal', 'incoming-share-modal', 'new-msg-modal', 'pdf-preview-modal', 'reactions-info-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
             'create-group-modal', 'group-info-modal', 'forgot-pin-modal', 'audio-route-modal'
           ];
           for (const mid of modalIds) {
@@ -10557,6 +11422,695 @@
       on('btn-desk-new-group', 'click', () => $('fab-opt-new-group')?.click());
       on('btn-desk-ph-msg', 'click', () => $('fab-opt-new-msg')?.click());
       on('btn-desk-ph-group', 'click', () => $('fab-opt-new-group')?.click());
+
+      // v3.4.0 Desktop Header Top-Right + Button & Dropdown
+      function setHeaderPlusOpen(openFlag) {
+        const open = !!openFlag;
+        $('header-plus-dropdown')?.classList.toggle('hidden', !open);
+        $('btn-header-plus')?.classList.toggle('open', open);
+      }
+      on('btn-header-plus', 'click', (e) => {
+        e.stopPropagation();
+        const isOpen = !$('header-plus-dropdown')?.classList.contains('hidden');
+        setHeaderPlusOpen(!isOpen);
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#header-plus-dropdown') && !e.target.closest('#btn-header-plus')) {
+          setHeaderPlusOpen(false);
+        }
+      });
+      on('hdr-opt-new-msg', 'click', () => { setHeaderPlusOpen(false); $('fab-opt-new-msg')?.click(); });
+      on('hdr-opt-add-friend', 'click', () => { setHeaderPlusOpen(false); $('fab-opt-add-friend')?.click(); });
+      on('hdr-opt-new-group', 'click', () => { setHeaderPlusOpen(false); $('fab-opt-new-group')?.click(); });
+      on('hdr-opt-new-story', 'click', () => { setHeaderPlusOpen(false); openStoryComposer(); });
+      on('fab-opt-new-story', 'click', () => { setFabOpen(false); openStoryComposer(); });
+      on('btn-desk-stories', 'click', () => {
+        const myId = state.myProfile?.id;
+        const unseenOwner = Object.keys(state.storiesByOwner || {}).find((oid) =>
+          oid !== myId && (state.storiesByOwner[oid] || []).some((s) => !(s.viewedBy && s.viewedBy[myId]))
+        );
+        if (unseenOwner) { openStoryViewer(unseenOwner); return; }
+        const anyOwner = Object.keys(state.storiesByOwner || {})[0];
+        if (anyOwner) { openStoryViewer(anyOwner); return; }
+        openStoryComposer();
+      });
+
+      // v3.4.0 Privacy Settings Wiring (Profile, Disappearing Messages, Block/Unblock)
+      async function saveMyPrivacyPatch(patch) {
+        if (!state.myProfile || !(await waitForFirebase())) return;
+        const nextPriv = { ...getUserPrivacy(state.myProfile), ...patch };
+        state.myProfile.privacy = nextPriv;
+        saveRememberedProfile(state.myProfile);
+        await updateDoc(pubDoc('profiles', state.myProfile.id), { privacy: nextPriv }).catch(() => {});
+        if ('lastSeen' in patch) setPresence(nextPriv.lastSeen !== 'nobody');
+        state.lastContactsSig = '';
+        renderContacts();
+        if (state.activeChatId) {
+          renderMessages(state.activeChatId);
+          updateChatHeaderStatus(getContactView(state.activeChatId));
+        }
+        toast('Privacy setting updated', 'success');
+      }
+      on('priv-last-seen', 'change', (e) => saveMyPrivacyPatch({ lastSeen: e.target.value }));
+      on('priv-profile-photo', 'change', (e) => saveMyPrivacyPatch({ profilePhoto: e.target.value }));
+      on('priv-read-receipts', 'change', (e) => saveMyPrivacyPatch({ readReceipts: !!e.target.checked }));
+
+      function renderBlockedContactsModal() {
+        const box = $('blocked-contacts-list');
+        if (!box || !state.myProfile) return;
+        const ids = Array.isArray(state.myProfile.blockedIds) ? state.myProfile.blockedIds.map(cleanId) : [];
+        box.innerHTML = '';
+        if (!ids.length) {
+          box.innerHTML = `<div style="font-size:12px;color:var(--text-secondary);text-align:center;padding:14px;">No blocked contacts</div>`;
+          return;
+        }
+        ids.forEach((bid) => {
+          const prof = state.profilesMap[bid] || {};
+          const meta = state.contactMeta[bid] || {};
+          const name = meta.nickname || prof.name || bid;
+          const row = document.createElement('div');
+          row.className = 'member-pick-row';
+          row.style.cursor = 'default';
+          row.innerHTML = `
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(name)}</div>
+              <div class="mono" style="font-size:10.5px;color:#94a3b8;">${esc(bid)}</div>
+            </div>
+            <button type="button" data-unblock-fid="${esc(bid)}" class="btn btn-cyan" style="padding:6px 10px;font-size:11px;flex-shrink:0;">Unblock</button>
+          `;
+          box.appendChild(row);
+        });
+      }
+      on('btn-open-blocked-modal', 'click', () => {
+        renderBlockedContactsModal();
+        $('blocked-contacts-modal')?.classList.remove('hidden');
+      });
+      on('btn-blocked-close', 'click', () => $('blocked-contacts-modal')?.classList.add('hidden'));
+      on('blocked-contacts-list', 'click', async (e) => {
+        const btn = e.target.closest('[data-unblock-fid]');
+        if (!btn) return;
+        await toggleBlockContact(btn.dataset.unblockFid);
+        renderBlockedContactsModal();
+      });
+
+      on('menu-block-contact', 'click', () => {
+        $('chat-menu-dropdown').classList.add('hidden');
+        if (!state.activeChatId) return;
+        const target = state.activeChatId;
+        const isBlk = isBlockedByMe(target);
+        if (isBlk) { toggleBlockContact(target); return; }
+        showConfirm('Block Contact?', 'Blocked contacts cannot call you or see your online status and profile photo.', () => toggleBlockContact(target), 'Block');
+      });
+      on('btn-contact-block-toggle', 'click', () => {
+        if (!state.editContactTargetId) return;
+        const target = state.editContactTargetId;
+        if (isBlockedByMe(target)) { toggleBlockContact(target); return; }
+        showConfirm('Block Contact?', 'Blocked contacts cannot call you or see your online status and profile photo.', () => toggleBlockContact(target), 'Block');
+      });
+      on('btn-chat-unblock-inline', 'click', () => {
+        if (state.activeChatId) toggleBlockContact(state.activeChatId);
+      });
+
+      // Disappearing Messages Modal Wiring
+      on('menu-disappearing', 'click', () => {
+        $('chat-menu-dropdown').classList.add('hidden');
+        if (!state.activeChatId) return;
+        const curSec = getDisappearingSec(state.activeChatId);
+        document.querySelectorAll('#disappear-options [data-disappear-sec]').forEach((b) => {
+          const val = Number(b.dataset.disappearSec || 0);
+          const act = val === curSec;
+          b.classList.toggle('active', act);
+          const chk = b.querySelector('.route-check');
+          if (chk) chk.textContent = act ? 'ACTIVE' : '';
+        });
+        $('disappearing-modal')?.classList.remove('hidden');
+      });
+      on('btn-disappear-close', 'click', () => $('disappearing-modal')?.classList.add('hidden'));
+      on('disappear-options', 'click', async (e) => {
+        const opt = e.target.closest('[data-disappear-sec]');
+        if (!opt || !state.activeChatId || !state.myProfile || !(await waitForFirebase())) return;
+        const sec = Number(opt.dataset.disappearSec || 0);
+        const key = makePairId(state.myProfile.id, state.activeChatId);
+        state.chatSettingsMap[key] = { disappearingSec: sec, updatedBy: state.myProfile.id, updatedAt: Date.now() };
+        $('disappearing-modal')?.classList.add('hidden');
+        await setDoc(pubDoc('chatSettings', key), state.chatSettingsMap[key], { merge: true }).catch(() => {});
+        syncChatPrivacyUI(state.activeChatId);
+        toast(sec ? `Disappearing messages set to ${formatDisappearingLabel(sec)}` : 'Disappearing messages turned off', 'success');
+      });
+
+      // =========================================================================
+      // v3.4.0 24-HOUR STORIES / STATUS ENGINE
+      // =========================================================================
+      const STORY_GRADIENTS = [
+        'linear-gradient(135deg, #0f2b5c 0%, #0284c7 100%)',
+        'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
+        'linear-gradient(135deg, #4c1d95 0%, #9333ea 100%)',
+        'linear-gradient(135deg, #881337 0%, #e11d48 100%)',
+        'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
+        'linear-gradient(135deg, #0f172a 0%, #334155 100%)'
+      ];
+      let storyDraft = {
+        mode: 'text',
+        bgStyle: STORY_GRADIENTS[0],
+        mediaFile: null,
+        mediaKind: '',
+        mediaPreviewUrl: '',
+        audienceIds: new Set()
+      };
+      const svState = {
+        open: false,
+        ownerOrder: [],
+        ownerIdx: 0,
+        storyIdx: 0,
+        timerId: null,
+        rafId: null,
+        startedAt: 0,
+        durationMs: 5500,
+        paused: false,
+        elapsedBeforePause: 0
+      };
+
+      window.rebuildStoriesByOwner = function() {
+        const grouped = {};
+        const nowTs = Date.now();
+        (state.rawStories || []).forEach((s) => {
+          const exp = s.expiresAt || ((s.ts || 0) + 86400000);
+          if (nowTs >= exp) return;
+          const oid = cleanId(s.ownerId);
+          if (!grouped[oid]) grouped[oid] = [];
+          grouped[oid].push(s);
+        });
+        Object.keys(grouped).forEach((k) => grouped[k].sort((a, b) => (a.ts || 0) - (b.ts || 0)));
+        state.storiesByOwner = grouped;
+        renderStoriesStrip();
+      };
+
+      function fmtRelativeStoryTime(ts) {
+        const diff = Math.max(0, Math.floor((Date.now() - (ts || 0)) / 1000));
+        if (diff < 60) return 'Just now';
+        if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+        return Math.floor(diff / 3600) + 'h ago';
+      }
+
+      function renderStoriesStrip() {
+        const strip = $('stories-strip');
+        if (!strip || !state.myProfile) return;
+        const myId = state.myProfile.id;
+        const myStories = state.storiesByOwner[myId] || [];
+        const peerOwners = Object.keys(state.storiesByOwner || {}).filter((id) => id !== myId);
+
+        let anyUnseen = false;
+        const peerCards = peerOwners.map((oid) => {
+          const list = state.storiesByOwner[oid] || [];
+          const hasUnseen = list.some((s) => !(s.viewedBy && s.viewedBy[myId]));
+          if (hasUnseen) anyUnseen = true;
+          const latestTs = list[list.length - 1]?.ts || 0;
+          return { oid, cv: getContactView(oid), hasUnseen, latestTs };
+        }).sort((a, b) => (b.hasUnseen - a.hasUnseen) || (b.latestTs - a.latestTs));
+
+        $('desk-stories-dot')?.classList.toggle('hidden', !anyUnseen);
+
+        let html = `
+          <div class="story-item" data-story-owner="${esc(myId)}">
+            <div class="story-ring ${myStories.length ? 'unseen' : 'mine-empty'}">
+              <div class="story-ring-inner">
+                <div class="avatar" style="width:100%;height:100%;font-size:14px;border:none;">
+                  ${state.myProfile.avatar ? `<img src="${state.myProfile.avatar}" alt="" />` : esc(initials(state.myProfile.name))}
+                </div>
+              </div>
+              <button type="button" data-story-add-btn="1" class="story-add-badge" title="Add Story">+</button>
+            </div>
+            <div class="story-name">${myStories.length ? 'My Story' : 'Add Story'}</div>
+          </div>
+        `;
+
+        peerCards.forEach(({ oid, cv, hasUnseen }) => {
+          html += `
+            <div class="story-item ${hasUnseen ? 'has-unseen' : ''}" data-story-owner="${esc(oid)}">
+              <div class="story-ring ${hasUnseen ? 'unseen' : 'seen'}">
+                <div class="story-ring-inner">
+                  <div class="avatar" style="width:100%;height:100%;font-size:14px;border:none;">
+                    ${cv.avatar ? `<img src="${cv.avatar}" alt="" />` : esc(initials(cv.name))}
+                  </div>
+                </div>
+              </div>
+              <div class="story-name">${esc(cv.name.split(' ')[0])}</div>
+            </div>
+          `;
+        });
+        strip.innerHTML = html;
+      }
+
+      function renderStoryAudiencePicker() {
+        const box = $('story-audience-picker');
+        const aud = $('select-story-audience')?.value || 'all';
+        if (!box) return;
+        if (aud === 'all') { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        const friends = Array.from(state.friendIds);
+        if (!friends.length) {
+          box.innerHTML = `<div style="font-size:11px;color:var(--text-secondary);padding:6px;">No connected family members yet</div>`;
+          return;
+        }
+        box.innerHTML = '';
+        friends.forEach((fid) => {
+          const cv = getContactView(fid);
+          const sel = storyDraft.audienceIds.has(fid);
+          const row = document.createElement('div');
+          row.className = 'member-pick-row' + (sel ? ' selected' : '');
+          row.dataset.storyAudFid = fid;
+          row.style.padding = '6px 9px';
+          row.innerHTML = `
+            <span style="font-size:12px;font-weight:700;">${esc(cv.name)} <span class="mono" style="font-size:10px;color:#94a3b8;">(${esc(fid)})</span></span>
+            <span class="member-pick-check">${sel ? '✓' : ''}</span>
+          `;
+          box.appendChild(row);
+        });
+      }
+
+      function openStoryComposer() {
+        storyDraft.mode = 'text';
+        storyDraft.bgStyle = STORY_GRADIENTS[0];
+        if (storyDraft.mediaPreviewUrl) { try { URL.revokeObjectURL(storyDraft.mediaPreviewUrl); } catch (e) {} }
+        storyDraft.mediaFile = null;
+        storyDraft.mediaKind = '';
+        storyDraft.mediaPreviewUrl = '';
+        storyDraft.audienceIds.clear();
+
+        $('tab-story-text')?.classList.add('active');
+        $('tab-story-media')?.classList.remove('active');
+        $('story-pane-text')?.classList.remove('hidden');
+        $('story-pane-media')?.classList.add('hidden');
+        if ($('input-story-text')) $('input-story-text').value = '';
+        if ($('input-story-caption')) $('input-story-caption').value = '';
+        if ($('story-text-preview-box')) $('story-text-preview-box').style.background = storyDraft.bgStyle;
+        $('story-media-preview-wrap')?.classList.add('hidden');
+        if ($('select-story-audience')) $('select-story-audience').value = 'all';
+        $('story-audience-picker')?.classList.add('hidden');
+
+        const swBox = $('story-bg-swatches');
+        if (swBox) {
+          swBox.innerHTML = STORY_GRADIENTS.map((g, i) =>
+            `<button type="button" class="story-bg-swatch${i === 0 ? ' active' : ''}" data-story-bg-idx="${i}" style="background:${g};"></button>`
+          ).join('');
+        }
+        $('story-create-modal')?.classList.remove('hidden');
+      }
+
+      on('stories-strip', 'click', (e) => {
+        if (e.target.closest('[data-story-add-btn]')) { openStoryComposer(); return; }
+        const item = e.target.closest('[data-story-owner]');
+        if (!item) return;
+        const oid = cleanId(item.dataset.storyOwner);
+        if (oid === state.myProfile?.id && !(state.storiesByOwner[oid] || []).length) {
+          openStoryComposer();
+          return;
+        }
+        openStoryViewer(oid);
+      });
+
+      on('btn-story-create-close', 'click', () => $('story-create-modal')?.classList.add('hidden'));
+      on('tab-story-text', 'click', () => {
+        storyDraft.mode = 'text';
+        $('tab-story-text')?.classList.add('active');
+        $('tab-story-media')?.classList.remove('active');
+        $('story-pane-text')?.classList.remove('hidden');
+        $('story-pane-media')?.classList.add('hidden');
+      });
+      on('tab-story-media', 'click', () => {
+        storyDraft.mode = 'media';
+        $('tab-story-media')?.classList.add('active');
+        $('tab-story-text')?.classList.remove('active');
+        $('story-pane-media')?.classList.remove('hidden');
+        $('story-pane-text')?.classList.add('hidden');
+      });
+      on('story-bg-swatches', 'click', (e) => {
+        const sw = e.target.closest('[data-story-bg-idx]');
+        if (!sw) return;
+        const idx = Number(sw.dataset.storyBgIdx || 0);
+        storyDraft.bgStyle = STORY_GRADIENTS[idx] || STORY_GRADIENTS[0];
+        if ($('story-text-preview-box')) $('story-text-preview-box').style.background = storyDraft.bgStyle;
+        document.querySelectorAll('#story-bg-swatches .story-bg-swatch').forEach((b, i) => b.classList.toggle('active', i === idx));
+      });
+      on('select-story-audience', 'change', renderStoryAudiencePicker);
+      on('story-audience-picker', 'click', (e) => {
+        const row = e.target.closest('[data-story-aud-fid]');
+        if (!row) return;
+        const fid = cleanId(row.dataset.storyAudFid);
+        if (storyDraft.audienceIds.has(fid)) storyDraft.audienceIds.delete(fid);
+        else storyDraft.audienceIds.add(fid);
+        renderStoryAudiencePicker();
+      });
+      on('btn-story-pick-media', 'click', () => {
+        $('story-media-picker').value = '';
+        $('story-media-picker').click();
+      });
+      on('story-media-picker', 'change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const isVid = f.type.startsWith('video/');
+        const isImg = f.type.startsWith('image/');
+        if (!isVid && !isImg) { toast('Please pick a photo or video', 'error'); return; }
+        if (isVid && f.size > 25 * 1024 * 1024) { toast('Story video max size is 25 MB', 'error'); return; }
+        if (storyDraft.mediaPreviewUrl) { try { URL.revokeObjectURL(storyDraft.mediaPreviewUrl); } catch (err) {} }
+        const url = URL.createObjectURL(f);
+        storyDraft.mediaFile = f;
+        storyDraft.mediaKind = isVid ? 'video' : 'photo';
+        storyDraft.mediaPreviewUrl = url;
+
+        $('story-media-preview-wrap')?.classList.remove('hidden');
+        const imgEl = $('story-media-prev-img');
+        const vidEl = $('story-media-prev-vid');
+        if (isImg) {
+          imgEl.src = url; imgEl.classList.remove('hidden');
+          vidEl.src = ''; vidEl.classList.add('hidden');
+        } else {
+          vidEl.src = url; vidEl.classList.remove('hidden');
+          imgEl.src = ''; imgEl.classList.add('hidden');
+          vidEl.onloadedmetadata = () => {
+            if (vidEl.duration && vidEl.duration > 32) {
+              toast('Story videos should be 30 seconds or shorter', 'error');
+              storyDraft.mediaFile = null;
+              $('story-media-preview-wrap')?.classList.add('hidden');
+            }
+          };
+        }
+      });
+
+      on('btn-story-post', 'click', async () => {
+        if (!state.myProfile || !(await waitForFirebase())) return;
+        const btn = $('btn-story-post');
+        const audience = $('select-story-audience')?.value || 'all';
+        const audienceIds = Array.from(storyDraft.audienceIds);
+        if (audience === 'only' && !audienceIds.length) {
+          toast('Select at least 1 family member to share with', 'error');
+          return;
+        }
+        const nowTs = Date.now();
+        const baseDoc = {
+          ownerId: state.myProfile.id,
+          ownerName: state.myProfile.name,
+          audience,
+          audienceIds,
+          viewedBy: {},
+          ts: nowTs,
+          expiresAt: nowTs + 86400000
+        };
+
+        btn.disabled = true;
+        btn.textContent = 'Posting...';
+        try {
+          if (storyDraft.mode === 'text') {
+            const txt = ($('input-story-text')?.value || '').trim();
+            if (!txt) { toast('Type something for your story', 'error'); return; }
+            await addDoc(pubCol('stories'), { ...baseDoc, kind: 'text', text: txt, bgStyle: storyDraft.bgStyle });
+          } else {
+            if (!storyDraft.mediaFile) { toast('Pick a photo or video first', 'error'); return; }
+            const caption = ($('input-story-caption')?.value || '').trim();
+            if (storyDraft.mediaKind === 'photo') {
+              const dataUrl = await compressImageFile(storyDraft.mediaFile, 1280, 0.80);
+              if (isSupabaseConfigured()) {
+                const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
+                const uploaded = await uploadEncryptedStoryBlob(state.myProfile.id, await blob.arrayBuffer());
+                await addDoc(pubCol('stories'), {
+                  ...baseDoc, kind: 'photo', caption,
+                  mediaStorage: uploaded.storage, mediaPath: uploaded.path, mediaIv: uploaded.iv, mediaMime: 'image/jpeg'
+                });
+              } else {
+                const smallUrl = await compressImageFile(storyDraft.mediaFile, 900, 0.70);
+                await addDoc(pubCol('stories'), { ...baseDoc, kind: 'photo', caption, mediaData: smallUrl, mediaMime: 'image/jpeg' });
+              }
+            } else {
+              if (!isSupabaseConfigured()) { toast('Video stories require Supabase/R2 storage configured', 'error'); return; }
+              const uploaded = await uploadEncryptedStoryBlob(state.myProfile.id, await storyDraft.mediaFile.arrayBuffer());
+              await addDoc(pubCol('stories'), {
+                ...baseDoc, kind: 'video', caption,
+                mediaStorage: uploaded.storage, mediaPath: uploaded.path, mediaIv: uploaded.iv, mediaMime: storyDraft.mediaFile.type || 'video/mp4'
+              });
+            }
+          }
+          $('story-create-modal')?.classList.add('hidden');
+          toast('Story posted for 24 hours!', 'success');
+        } catch (err) {
+          console.error('Post story error:', err);
+          toast('Could not post story: ' + (err?.message || 'error'), 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Post Story (Expires in 24h)';
+        }
+      });
+
+      function stopStoryTimer() {
+        if (svState.timerId) { clearTimeout(svState.timerId); svState.timerId = null; }
+        if (svState.rafId) { cancelAnimationFrame(svState.rafId); svState.rafId = null; }
+      }
+
+      function closeStoryViewer() {
+        stopStoryTimer();
+        svState.open = false;
+        const vid = $('sv-vid');
+        if (vid) { try { vid.pause(); } catch (e) {} vid.src = ''; }
+        $('story-viewer-modal')?.classList.add('hidden');
+        $('sv-viewers-panel')?.classList.add('hidden');
+      }
+
+      function getCurrentViewedStory() {
+        const oid = svState.ownerOrder[svState.ownerIdx];
+        const list = oid ? (state.storiesByOwner[oid] || []) : [];
+        return { oid, list, story: list[svState.storyIdx] || null };
+      }
+
+      function startStoryProgress(durationMs) {
+        stopStoryTimer();
+        svState.durationMs = Math.max(2500, durationMs || 5500);
+        svState.startedAt = performance.now() - svState.elapsedBeforePause;
+        const bars = document.querySelectorAll('#sv-progress-row .sv-progress-fill');
+        const activeBar = bars[svState.storyIdx];
+
+        const tick = () => {
+          if (!svState.open || svState.paused) return;
+          const elapsed = performance.now() - svState.startedAt;
+          const pct = Math.min(100, (elapsed / svState.durationMs) * 100);
+          if (activeBar) activeBar.style.width = pct + '%';
+          if (pct >= 100) {
+            advanceStory(1);
+            return;
+          }
+          svState.rafId = requestAnimationFrame(tick);
+        };
+        svState.rafId = requestAnimationFrame(tick);
+      }
+
+      function advanceStory(delta) {
+        stopStoryTimer();
+        svState.elapsedBeforePause = 0;
+        svState.paused = false;
+        const { list } = getCurrentViewedStory();
+        const nextIdx = svState.storyIdx + delta;
+        if (nextIdx >= 0 && nextIdx < list.length) {
+          svState.storyIdx = nextIdx;
+          renderActiveStoryFrame();
+        } else if (delta > 0 && svState.ownerIdx + 1 < svState.ownerOrder.length) {
+          svState.ownerIdx += 1;
+          svState.storyIdx = 0;
+          renderActiveStoryFrame();
+        } else if (delta < 0 && svState.ownerIdx - 1 >= 0) {
+          svState.ownerIdx -= 1;
+          const prevList = state.storiesByOwner[svState.ownerOrder[svState.ownerIdx]] || [];
+          svState.storyIdx = Math.max(0, prevList.length - 1);
+          renderActiveStoryFrame();
+        } else {
+          closeStoryViewer();
+        }
+      }
+
+      async function renderActiveStoryFrame() {
+        const { oid, list, story } = getCurrentViewedStory();
+        if (!story || !state.myProfile) { closeStoryViewer(); return; }
+        const myId = state.myProfile.id;
+        const isMine = oid === myId;
+        const cv = isMine ? { name: state.myProfile.name + ' (You)', avatar: state.myProfile.avatar } : getContactView(oid);
+
+        // Progress bars
+        const progRow = $('sv-progress-row');
+        if (progRow) {
+          progRow.innerHTML = list.map((_, i) =>
+            `<div class="sv-progress-track"><div class="sv-progress-fill" style="width:${i < svState.storyIdx ? '100%' : '0%'};"></div></div>`
+          ).join('');
+        }
+
+        setAvatar($('sv-owner-avatar'), cv.avatar, cv.name);
+        if ($('sv-owner-name')) $('sv-owner-name').textContent = cv.name;
+        if ($('sv-time-label')) $('sv-time-label').textContent = fmtRelativeStoryTime(story.ts);
+
+        const txtEl = $('sv-text-canvas');
+        const imgEl = $('sv-img');
+        const vidEl = $('sv-vid');
+        txtEl.classList.add('hidden');
+        imgEl.classList.add('hidden');
+        vidEl.classList.add('hidden');
+        try { vidEl.pause(); } catch (e) {}
+        vidEl.src = '';
+
+        const capEl = $('sv-caption');
+        if (capEl) {
+          const cap = story.caption || '';
+          capEl.textContent = cap;
+          capEl.classList.toggle('hidden', !cap);
+        }
+
+        $('sv-own-controls')?.classList.toggle('hidden', !isMine);
+        $('sv-peer-controls')?.classList.toggle('hidden', isMine);
+        $('sv-viewers-panel')?.classList.add('hidden');
+
+        if (isMine) {
+          const vEntries = Object.entries(story.viewedBy || {}).filter(([u]) => cleanId(u) !== myId);
+          if ($('btn-sv-viewers')) $('btn-sv-viewers').textContent = `👁 Viewed by ${vEntries.length}`;
+        } else if (!(story.viewedBy && story.viewedBy[myId])) {
+          // Mark story viewed in Firestore
+          story.viewedBy = { ...(story.viewedBy || {}), [myId]: Date.now() };
+          if (db && state.fbUser) {
+            updateDoc(pubDoc('stories', story._docId), { ['viewedBy.' + myId]: Date.now() }).catch(() => {});
+          }
+          renderStoriesStrip();
+        }
+
+        svState.elapsedBeforePause = 0;
+        svState.paused = false;
+
+        if (story.kind === 'text') {
+          txtEl.style.background = story.bgStyle || STORY_GRADIENTS[0];
+          txtEl.textContent = story.text || '';
+          txtEl.classList.remove('hidden');
+          startStoryProgress(5500);
+        } else if (story.kind === 'photo') {
+          let srcUrl = story.mediaData || '';
+          if (!srcUrl && story.mediaPath) {
+            srcUrl = await downloadAndDecryptStoryMedia(oid, story.mediaPath, story.mediaIv, story.mediaMime, story.mediaStorage).catch(() => '');
+          }
+          if (!svState.open) return;
+          if (srcUrl) {
+            imgEl.src = srcUrl;
+            imgEl.classList.remove('hidden');
+          }
+          startStoryProgress(6000);
+        } else if (story.kind === 'video') {
+          let srcUrl = story.mediaData || '';
+          if (!srcUrl && story.mediaPath) {
+            srcUrl = await downloadAndDecryptStoryMedia(oid, story.mediaPath, story.mediaIv, story.mediaMime, story.mediaStorage).catch(() => '');
+          }
+          if (!svState.open) return;
+          if (srcUrl) {
+            vidEl.src = srcUrl;
+            vidEl.classList.remove('hidden');
+            vidEl.onloadedmetadata = () => {
+              const ms = (vidEl.duration && isFinite(vidEl.duration)) ? (vidEl.duration * 1000) : 12000;
+              startStoryProgress(Math.min(31000, Math.max(3000, ms)));
+            };
+            vidEl.onended = () => advanceStory(1);
+            vidEl.play().catch(() => startStoryProgress(8000));
+          } else {
+            startStoryProgress(4000);
+          }
+        }
+      }
+
+      function openStoryViewer(startOwnerId) {
+        const myId = state.myProfile?.id;
+        const oid = cleanId(startOwnerId);
+        const owners = Object.keys(state.storiesByOwner || {}).filter((id) => (state.storiesByOwner[id] || []).length > 0);
+        if (!owners.includes(oid)) return;
+        const ordered = [oid, ...owners.filter((id) => id !== oid)];
+        svState.ownerOrder = ordered;
+        svState.ownerIdx = 0;
+        const list = state.storiesByOwner[oid] || [];
+        const firstUnseen = oid !== myId ? list.findIndex((s) => !(s.viewedBy && s.viewedBy[myId])) : 0;
+        svState.storyIdx = firstUnseen >= 0 ? firstUnseen : 0;
+        svState.open = true;
+        $('story-viewer-modal')?.classList.remove('hidden');
+        renderActiveStoryFrame();
+      }
+
+      on('btn-sv-close', 'click', closeStoryViewer);
+      on('sv-stage', 'click', (e) => {
+        if (!svState.open) return;
+        const rect = $('sv-stage').getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        if (x < rect.width * 0.32) advanceStory(-1);
+        else advanceStory(1);
+      });
+      on('btn-sv-viewers', 'click', () => {
+        const { story } = getCurrentViewedStory();
+        const panel = $('sv-viewers-panel');
+        if (!story || !panel || !state.myProfile) return;
+        const willOpen = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden');
+        svState.paused = willOpen;
+        if (willOpen) {
+          svState.elapsedBeforePause = performance.now() - svState.startedAt;
+          stopStoryTimer();
+          const entries = Object.entries(story.viewedBy || {})
+            .filter(([u]) => cleanId(u) !== state.myProfile.id)
+            .sort((a, b) => (b[1] || 0) - (a[1] || 0));
+          panel.innerHTML = entries.length
+            ? entries.map(([uid, ts]) => {
+                const cv = getContactView(uid);
+                return `<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;"><strong>${esc(cv.name)}</strong><span class="mono" style="font-size:10.5px;color:#94a3b8;">${esc(fmtRelativeStoryTime(ts))}</span></div>`;
+              }).join('')
+            : `<div style="font-size:11.5px;color:#94a3b8;text-align:center;padding:6px;">No views yet</div>`;
+        } else {
+          startStoryProgress(svState.durationMs);
+        }
+      });
+      on('btn-sv-delete', 'click', async () => {
+        const { story } = getCurrentViewedStory();
+        if (!story || !(await waitForFirebase())) return;
+        stopStoryTimer();
+        if (story.mediaPath) await deleteCloudFiles([{ path: story.mediaPath, storage: story.mediaStorage || 'supabase' }]).catch(() => {});
+        await deleteDoc(pubDoc('stories', story._docId)).catch(() => {});
+        toast('Story deleted', 'info');
+        closeStoryViewer();
+      });
+      on('sv-quick-reacts', 'click', async (e) => {
+        const btn = e.target.closest('[data-sv-react]');
+        if (!btn) return;
+        const { oid, story } = getCurrentViewedStory();
+        if (!oid || !story) return;
+        const em = btn.dataset.svReact;
+        const snippet = story.kind === 'text' ? (story.text || '').slice(0, 40) : (story.caption || (story.kind === 'video' ? 'Video Story' : 'Photo Story'));
+        await sendChatMessage(oid, `${em} Reacted to your story: "${snippet}"`);
+        toast(`Sent ${em} reaction!`, 'success');
+      });
+      on('input-sv-reply', 'focus', () => {
+        svState.paused = true;
+        svState.elapsedBeforePause = performance.now() - svState.startedAt;
+        stopStoryTimer();
+      });
+      on('input-sv-reply', 'blur', () => {
+        if (svState.open && svState.paused) {
+          svState.paused = false;
+          startStoryProgress(svState.durationMs);
+        }
+      });
+      on('form-sv-reply', 'submit', async (e) => {
+        e.preventDefault();
+        const txt = ($('input-sv-reply')?.value || '').trim();
+        const { oid, story } = getCurrentViewedStory();
+        if (!txt || !oid || !story) return;
+        const snippet = story.kind === 'text' ? (story.text || '').slice(0, 40) : (story.caption || (story.kind === 'video' ? 'Video Story' : 'Photo Story'));
+        $('input-sv-reply').value = '';
+        await sendChatMessage(oid, `[Story Reply: "${snippet}"] ${txt}`);
+        toast('Reply sent to chat!', 'success');
+        svState.paused = false;
+        startStoryProgress(svState.durationMs);
+      });
+      // Periodic 60s expiry sweep for Stories & active chat Disappearing Messages
+      setInterval(() => {
+        if (state.myProfile) {
+          rebuildStoriesByOwner();
+          if (state.activeChatId) rebuildMessagesForPeers([state.activeChatId]);
+        }
+      }, 60000);
 
       // Feature 8: Video-Call-Only Screen Share Toggle
       on('btn-call-screen', 'click', () => startScreenShareTrack());
