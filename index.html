@@ -3273,6 +3273,29 @@
       pointer-events: auto;
     }
 
+    /* v3.5.0 Offline Outbox Queue Banner & Pending Message Style */
+    .chat-outbox-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(146, 64, 14, 0.26);
+      border: 1px solid rgba(251, 191, 36, 0.44);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    body.theme-day .chat-outbox-banner {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .msg-row.outbox-pending .msg-bubble {
+      opacity: 0.86;
+    }
+
     .share-chip img {
       width: 100%;
       height: 100%;
@@ -3710,7 +3733,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.4.3 • Features & developer info</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.5.0 • Features & developer info</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -3938,7 +3961,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.4.3 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.5.0 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -3949,7 +3972,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.4.3</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.5.0</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -3982,7 +4005,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.4.3</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.5.0</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -4048,7 +4071,7 @@
                 </span>
                 <div>
                   <div style="font-size:12.5px;font-weight:800;">Seamless Mobile &amp; Desktop Experience</div>
-                  <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;margin-top:2px;">Dark Neon Glass &amp; Executive Day themes, swipeable mobile tabs, auto-expanding desktop split-screen, interactive Notification Bell center, offline instant resume, and effortless over-the-air updates.</div>
+                  <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;margin-top:2px;">Dark Neon Glass &amp; Executive Day themes, swipeable mobile tabs, auto-expanding desktop split-screen, interactive Notification Bell center, offline instant resume with automatic message outbox queue, and effortless over-the-air updates.</div>
                 </div>
               </div>
             </div>
@@ -4329,6 +4352,15 @@
           <div id="reply-bar-preview" style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;"></div>
         </div>
         <button id="btn-reply-cancel" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;" title="Cancel Reply">×</button>
+      </div>
+
+      <!-- Offline Message Outbox Queue Banner (v3.5.0) -->
+      <div id="chat-outbox-banner" class="chat-outbox-banner hidden">
+        <span id="chat-outbox-text" style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span>Queued offline — will send automatically</span>
+        </span>
+        <button id="btn-outbox-retry" type="button" class="btn btn-ghost" style="padding:4px 9px;font-size:10.5px;flex-shrink:0;">Retry</button>
       </div>
 
       <!-- Blocked Contact Composer Banner (v3.4.0) -->
@@ -5174,7 +5206,7 @@
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       initializeFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, writeBatch
+      onSnapshot, writeBatch, query, where, documentId
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /* ---------- 1. CORE HELPERS & THEMED SVG KIT ---------- */
@@ -5189,6 +5221,7 @@
     const LS_FCM_TOKEN_KEY = 'famcall_fcm_token_v1';
     const LS_WEB_RING_TIP_KEY = 'famcall_web_ring_tip_v1';
     const LS_THEME_KEY = 'famcall_theme_v1';
+    const LS_OUTBOX_PREFIX = 'famcall_outbox_v1_';
 
     const SVG = {
       lock: (c = '#34d399', s = 12) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
@@ -5245,7 +5278,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.4.3';
+    const APP_WEB_VERSION = '3.5.0';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -5772,6 +5805,14 @@
       networkOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
       listenersStarted: false,
       unsubs: [],
+      scopedUnsubs: { profiles: [], groupMsgs: [], groupCalls: [], groupJoinReqs: [], chatSettings: [], activeTyping: [] },
+      scopedSigs: { profiles: '', groupMsgs: '', groupCalls: '', groupJoinReqs: '', chatSettings: '' },
+      liveMsgIdsBySource: {},
+      serverSyncedMsgSources: new Set(),
+      outboxQueue: [],
+      outboxFlushing: false,
+      lastPresenceOnline: null,
+      lastPresenceWriteTs: 0,
       presenceTimer: null,
       myProfile: null,
       sessionPlainPin: null,
@@ -7228,15 +7269,24 @@
       }
     }
 
-    async function setPresence(online) {
+    async function setPresence(online, force = false) {
       if (!db || !state.fbUser || !state.myProfile) return;
       const myPriv = getUserPrivacy(state.myProfile);
       const effectiveOnline = !!(online && myPriv.lastSeen.mode !== 'nobody' && hasRealNetwork() && !document.hidden);
+      const now = Date.now();
+      if (!force) {
+        if (!effectiveOnline && state.lastPresenceOnline === false) return;
+        if (effectiveOnline && state.lastPresenceOnline === true && (now - state.lastPresenceWriteTs < 75000)) return;
+      }
+      state.lastPresenceOnline = effectiveOnline;
+      state.lastPresenceWriteTs = now;
       try {
         const patch = { online: effectiveOnline };
-        if (myPriv.lastSeen.mode !== 'nobody') patch.lastSeen = Date.now();
+        if (myPriv.lastSeen.mode !== 'nobody') patch.lastSeen = now;
         await updateDoc(pubDoc('profiles', state.myProfile.id), patch);
-      } catch (e) {}
+      } catch (e) {
+        state.lastPresenceOnline = null;
+      }
     }
 
     /* ---------- 7. FIRESTORE REAL-TIME LISTENERS ---------- */
@@ -7296,7 +7346,7 @@
       if (!canSeePeerLastSeen(id)) return false;
       const p = state.profilesMap[id];
       if (!p) return false;
-      return !!(p.online === true && (Date.now() - (p.lastSeen || 0) < 70000));
+      return !!(p.online === true && (Date.now() - (p.lastSeen || 0) < 150000));
     }
     function getContactView(fid) {
       const id = cleanId(fid);
@@ -7453,8 +7503,146 @@
           }
           state.messagesByPeer[pid] = lightList;
         }
+        // Merge persisted offline outbox messages for this peer so they display immediately with clock icon
+        const queuedForPeer = (state.outboxQueue || []).filter((q) => cleanId(q.targetId) === pid);
+        if (queuedForPeer.length) {
+          const synth = queuedForPeer.map((q) => ({
+            _docId: q.localId,
+            _outbox: true,
+            _outboxStatus: q.status || 'pending',
+            chatId: makePairId(myId, pid),
+            fromId: myId,
+            toId: pid,
+            ts: q.ts,
+            text: q.text,
+            ...(q.replyData ? { replyTo: q.replyData } : {}),
+            ...(q.extraPayload || {}),
+            delivered: false,
+            read: false
+          }));
+          const existing = state.messagesByPeer[pid] || [];
+          state.messagesByPeer[pid] = [...existing, ...synth].sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          if (state.activeChatId === pid) renderMessages(pid);
+        }
       }
+      updateOutboxBannerUI();
       scheduleContactsRender();
+    }
+
+    /* ---------- 7A. OFFLINE MESSAGE OUTBOX QUEUE (v3.5.0) ---------- */
+    function getOutboxStorageKey(uid) {
+      return LS_OUTBOX_PREFIX + cleanId(uid || state.myProfile?.id || '');
+    }
+
+    function loadOutboxQueue(uid) {
+      const id = cleanId(uid || state.myProfile?.id || '');
+      if (!id) { state.outboxQueue = []; return; }
+      try {
+        const raw = JSON.parse(localStorage.getItem(getOutboxStorageKey(id)) || '[]');
+        state.outboxQueue = Array.isArray(raw) ? raw.filter((q) => q && q.localId && q.targetId && q.text) : [];
+      } catch (e) {
+        state.outboxQueue = [];
+      }
+      if (state.outboxQueue.length) {
+        const peers = new Set(state.outboxQueue.map((q) => cleanId(q.targetId)));
+        rebuildMessagesForPeers(peers);
+      }
+      updateOutboxBannerUI();
+    }
+
+    function saveOutboxQueue() {
+      if (!state.myProfile?.id) return;
+      try {
+        if (state.outboxQueue.length) {
+          localStorage.setItem(getOutboxStorageKey(state.myProfile.id), JSON.stringify(state.outboxQueue.slice(-100)));
+        } else {
+          localStorage.removeItem(getOutboxStorageKey(state.myProfile.id));
+        }
+      } catch (e) {}
+      updateOutboxBannerUI();
+    }
+
+    function updateOutboxBannerUI() {
+      const banner = $('chat-outbox-banner');
+      const txtEl = $('chat-outbox-text');
+      if (!banner || !txtEl) return;
+      const cid = cleanId(state.activeChatId || '');
+      const pendingHere = cid ? (state.outboxQueue || []).filter((q) => cleanId(q.targetId) === cid) : [];
+      banner.classList.toggle('hidden', pendingHere.length === 0);
+      if (pendingHere.length > 0) {
+        const offline = (typeof navigator !== 'undefined' && navigator.onLine === false) || state.networkOnline === false;
+        const msgStr = offline
+          ? `${pendingHere.length} message${pendingHere.length === 1 ? '' : 's'} queued offline — will send automatically`
+          : `Sending ${pendingHere.length} queued message${pendingHere.length === 1 ? '' : 's'}...`;
+        txtEl.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span>${esc(msgStr)}</span>`;
+      }
+    }
+
+    async function flushOutboxQueue(manual = false) {
+      if (state.outboxFlushing || !state.myProfile || !(state.outboxQueue && state.outboxQueue.length)) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (manual) toast('Still offline — messages will send automatically once reconnected', 'info');
+        updateOutboxBannerUI();
+        return;
+      }
+      if (!db || !state.fbUser) {
+        const ok = await initFirebase().catch(() => false);
+        if (!ok) return;
+      }
+      state.outboxFlushing = true;
+      updateOutboxBannerUI();
+      let sentCount = 0;
+      const myId = state.myProfile.id;
+
+      try {
+        while (state.outboxQueue.length > 0) {
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) break;
+          const item = state.outboxQueue[0];
+          const targetId = cleanId(item.targetId);
+          if (!targetId || (!isGroupId(targetId) && !isSelfChat(targetId) && isEitherBlocked(targetId))) {
+            state.outboxQueue.shift();
+            saveOutboxQueue();
+            await rebuildMessagesForPeers([targetId]);
+            continue;
+          }
+          try {
+            const isSelf = isSelfChat(targetId);
+            const disSec = item.disSec || getDisappearingSec(targetId);
+            const expPatch = disSec > 0 ? { expiresAt: item.ts + disSec * 1000 } : {};
+            const payloadObj = { text: item.text, ...(item.replyData ? { replyTo: item.replyData } : {}), ...(item.extraPayload || {}) };
+            const enc = await encryptMessagePayload(targetId, payloadObj);
+            const docBody = enc
+              ? { chatId: makePairId(myId, targetId), fromId: myId, toId: targetId, ts: item.ts, delivered: isSelf, read: isSelf, ...expPatch, ...enc }
+              : { chatId: makePairId(myId, targetId), fromId: myId, toId: targetId, ts: item.ts, delivered: isSelf, read: isSelf, ...expPatch, ...payloadObj };
+            const ref = await Promise.race([
+              addDoc(pubCol('messages'), docBody),
+              new Promise((_, rej) => setTimeout(() => rej(new Error('Send timeout')), 12000))
+            ]);
+            state.outboxQueue.shift();
+            state.rawMsgById.set(ref.id, docBody);
+            state.decryptedCache.set(ref.id, payloadObj);
+            if (!state.liveMsgIdsBySource.sent) state.liveMsgIdsBySource.sent = new Set();
+            state.liveMsgIdsBySource.sent.add(ref.id);
+            saveOutboxQueue();
+            await rebuildMessagesForPeers([targetId]);
+            LocalCache.scheduleSave();
+            notifyPeerMessage(targetId, ref.id, item.text);
+            sentCount++;
+          } catch (err) {
+            item.attempts = (item.attempts || 0) + 1;
+            item.status = 'retry';
+            saveOutboxQueue();
+            await rebuildMessagesForPeers([targetId]);
+            break;
+          }
+        }
+        if (sentCount > 0 && manual) {
+          toast(`Sent ${sentCount} queued message${sentCount === 1 ? '' : 's'}!`, 'success');
+        }
+      } finally {
+        state.outboxFlushing = false;
+        updateOutboxBannerUI();
+      }
     }
 
     let preDecryptTimer = null;
@@ -7490,9 +7678,54 @@
       }, 280);
     }
 
+    function chunkArray(arr, size = 30) {
+      const out = [];
+      for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+      return out;
+    }
+
+    function clearScopedGroup(groupName) {
+      const arr = state.scopedUnsubs[groupName] || [];
+      arr.forEach((u) => { try { u(); } catch (e) {} });
+      state.scopedUnsubs[groupName] = [];
+    }
+
+    function attachActiveChatTypingListener(fid) {
+      clearScopedGroup('activeTyping');
+      const target = cleanId(fid || '');
+      if (!target || !db || !state.fbUser || !state.myProfile || isSelfChat(target)) return;
+      const myId = state.myProfile.id;
+      if (isGroupId(target)) {
+        const q = query(pubCol('typing'), where('toId', '==', target));
+        state.scopedUnsubs.activeTyping.push(onSnapshot(q, (snap) => {
+          snap.forEach((d) => {
+            const data = d.data();
+            if (!data || !data.fromId) return;
+            const fromId = cleanId(data.fromId);
+            if (fromId !== myId) state.typingMap[target + '__' + fromId] = { ts: data.ts || 0, fromId };
+          });
+          if (state.activeChatId === target) updateChatHeaderStatus(getContactView(target));
+        }, () => {}));
+      } else {
+        // 1-to-1 typing: listen to ONLY 1 single document instead of the whole collection!
+        const docRef = pubDoc('typing', target + '__' + myId);
+        state.scopedUnsubs.activeTyping.push(onSnapshot(docRef, (d) => {
+          if (d.exists()) {
+            const data = d.data();
+            if (data && data.ts) state.typingMap[target] = data.ts;
+          }
+          if (state.activeChatId === target) updateChatHeaderStatus(getContactView(target));
+        }, () => {}));
+      }
+    }
+
     function stopFirestoreListeners() {
       state.unsubs.forEach((u) => { try { u(); } catch (e) {} });
       state.unsubs = [];
+      Object.keys(state.scopedUnsubs || {}).forEach((k) => clearScopedGroup(k));
+      state.scopedSigs = { profiles: '', groupMsgs: '', groupCalls: '', groupJoinReqs: '', chatSettings: '' };
+      state.liveMsgIdsBySource = {};
+      state.serverSyncedMsgSources = new Set();
       if (state.presenceTimer) { clearInterval(state.presenceTimer); state.presenceTimer = null; }
       state.listenersStarted = false;
     }
@@ -7509,36 +7742,139 @@
       state.myProfile.id = cleanId(state.myProfile.id);
       const myId = state.myProfile.id;
 
-      if (!document.hidden) setPresence(true);
-      state.presenceTimer = setInterval(() => {
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          state.networkOnline = false;
-          setP2PStatus('error', 'Offline');
-          scheduleContactsRender();
-          if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
-          return;
-        }
-        if (!document.hidden && state.networkOnline) setPresence(true);
-        if (state.call && state.call.status === 'IDLE' && directCallHist && directCallHist.length) {
-          const latestInc = directCallHist
-            .filter((item) => cleanId(item.calleeId) === myId && item.status === 'ringing' && !state.terminalCallIds.has(item._docId))
-            .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
-          if (latestInc) handleIncomingCallDoc(latestInc);
-        }
-        scheduleContactsRender();
-        if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
-      }, 28000);
+      const directCallsById = new Map();
+      const groupCallsById = new Map();
+      let directCallHist = [];
+      let groupCallHist = [];
+      let incomingReqDocs = [];
+      let outgoingReqDocs = [];
+      const adminGrpReqsBySource = {};
+      let mySentGrpReqs = [];
 
-      if (isNativeAndroid()) {
-        registerAndroidNativePush();
-        const pendingTok = window.__NATIVE_FCM_TOKEN__ || localStorage.getItem(LS_FCM_TOKEN_KEY);
-        if (pendingTok && typeof window.syncNativeFcmToken === 'function') {
-          window.syncNativeFcmToken(pendingTok);
-        }
-      }
+      const mergeAndRenderCalls = () => {
+        directCallHist = Array.from(directCallsById.values()).filter((c) => !Array.isArray(c.deletedFor) || !c.deletedFor.includes(myId));
+        groupCallHist = Array.from(groupCallsById.values()).filter((c) => !Array.isArray(c.deletedFor) || !c.deletedFor.includes(myId));
+        state.callHistory = [...directCallHist, ...groupCallHist]
+          .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+          .slice(0, 40);
+        renderCalls();
+        LocalCache.scheduleSave();
+      };
 
-      // 1. Profiles (Delta-Only docChanges — Zero Lag on Presence Heartbeats, v3.4.3)
-      state.unsubs.push(onSnapshot(pubCol('profiles'), (snap) => {
+      const mergeAndRenderGroupJoinReqs = () => {
+        const seen = new Map();
+        Object.values(adminGrpReqsBySource).forEach((arr) => {
+          (arr || []).forEach((r) => { if (r && r._docId) seen.set(r._docId, r); });
+        });
+        const forAdmins = Array.from(seen.values()).filter((r) => {
+          const g = state.groupsMap[cleanId(r.groupId)];
+          return r.status === 'pending' && g && isGroupAdmin(g, myId);
+        });
+        state.groupJoinRequests = forAdmins.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        state.myGroupJoinRequests = mySentGrpReqs.filter((r) => r.status === 'pending').sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        renderRequests();
+        syncScopedProfileListeners();
+        if (state.activeChatId && isGroupId(state.activeChatId) && !$('group-info-modal')?.classList.contains('hidden')) {
+          renderGroupInfoModal(state.activeChatId);
+        }
+      };
+
+      // Shared handler for Scoped Message Queries (sent, recv, group chunks) — ZERO composite indexes!
+      const handleMessagesSnapshot = (sourceKey, snap) => {
+        const touchedPeers = new Set();
+        const toDeliver = [];
+        const canAckDelivery = (typeof navigator === 'undefined' || navigator.onLine !== false) && state.networkOnline !== false;
+        const srcIds = new Set();
+        snap.forEach((d) => srcIds.add(d.id));
+        state.liveMsgIdsBySource[sourceKey] = srcIds;
+
+        snap.docChanges().forEach((chg) => {
+          const d = chg.doc;
+          const data = d.data();
+          if (!data) return;
+          const fromId = cleanId(data.fromId);
+          const toId = cleanId(data.toId);
+          const isMyGroup = isGroupId(toId) && !!state.groupsMap[toId];
+          if (!isMyGroup && fromId !== myId && toId !== myId) return;
+          const peerId = isMyGroup ? toId : (fromId === myId ? toId : fromId);
+          touchedPeers.add(peerId);
+          if (chg.type === 'removed') {
+            const stillElsewhere = Object.entries(state.liveMsgIdsBySource).some(([k, set]) => k !== sourceKey && set && set.has(d.id));
+            if (!stillElsewhere) {
+              state.rawMsgById.delete(d.id);
+              state.decryptedCache.delete(d.id);
+            }
+          } else {
+            const prevRaw = state.rawMsgById.get(d.id);
+            if (prevRaw && (prevRaw.ct !== data.ct || prevRaw.editedAt !== data.editedAt || prevRaw.text !== data.text || prevRaw.deleted !== data.deleted)) {
+              state.decryptedCache.delete(d.id);
+            }
+            state.rawMsgById.set(d.id, data);
+            if (canAckDelivery && fromId !== myId) {
+              if (!isMyGroup && toId === myId && !data.delivered) {
+                data.delivered = true;
+                toDeliver.push({ id: d.id, isGroup: false });
+              } else if (isMyGroup) {
+                const delivBy = Array.isArray(data.deliveredBy) ? data.deliveredBy.map(cleanId) : [];
+                if (!delivBy.includes(myId)) {
+                  delivBy.push(myId);
+                  data.deliveredBy = delivBy;
+                  data.delivered = true;
+                  toDeliver.push({ id: d.id, isGroup: true, deliveredBy: delivBy });
+                }
+              }
+            }
+          }
+        });
+
+        if (toDeliver.length && canAckDelivery) {
+          for (let i = 0; i < toDeliver.length; i += 400) {
+            const batch = writeBatch(db);
+            toDeliver.slice(i, i + 400).forEach((item) => {
+              if (item.isGroup) {
+                batch.update(pubDoc('messages', item.id), { delivered: true, deliveredBy: item.deliveredBy });
+              } else {
+                batch.update(pubDoc('messages', item.id), { delivered: true });
+              }
+            });
+            batch.commit().catch(() => {});
+          }
+        }
+
+        // Authoritative ghost pruning once all active scoped message sources have synced from server
+        if (snap.metadata && !snap.metadata.fromCache) {
+          state.serverSyncedMsgSources.add(sourceKey);
+          const expectedSources = ['sent', 'recv'];
+          const grpChunkCount = (state.scopedUnsubs.groupMsgs || []).length;
+          for (let gi = 0; gi < grpChunkCount; gi++) expectedSources.push('grp_' + gi);
+          const allReady = expectedSources.every((sk) => state.serverSyncedMsgSources.has(sk));
+          if (allReady) {
+            const liveUnion = new Set();
+            expectedSources.forEach((sk) => {
+              const s = state.liveMsgIdsBySource[sk];
+              if (s) s.forEach((id) => liveUnion.add(id));
+            });
+            state.rawMsgById.forEach((raw, docId) => {
+              if (!liveUnion.has(docId)) {
+                const fId = cleanId(raw?.fromId);
+                const tId = cleanId(raw?.toId);
+                const pId = isGroupId(tId) ? tId : (fId === myId ? tId : fId);
+                if (pId) touchedPeers.add(pId);
+                state.rawMsgById.delete(docId);
+                state.decryptedCache.delete(docId);
+              }
+            });
+          }
+        }
+
+        if (touchedPeers.size) {
+          rebuildMessagesForPeers(touchedPeers).then(() => scheduleBackgroundPreDecrypt(touchedPeers));
+          LocalCache.scheduleSave();
+        }
+      };
+
+      // Shared handler for Scoped Profile Listeners (docChanges delta — zero lag)
+      const handleProfilesSnapshot = (snap) => {
         if (snap.metadata && !snap.metadata.fromCache) {
           state.networkOnline = true;
           if (!document.hidden) setP2PStatus('online', 'Online');
@@ -7559,8 +7895,8 @@
           }
           const prev = state.profilesMap[pid];
           const next = d.data() || {};
-          const wasOnline = prev ? !!(prev.online === true && (Date.now() - (prev.lastSeen || 0) < 70000)) : false;
-          const nowOnline = !!(next.online === true && (Date.now() - (next.lastSeen || 0) < 70000));
+          const wasOnline = prev ? !!(prev.online === true && (Date.now() - (prev.lastSeen || 0) < 150000)) : false;
+          const nowOnline = !!(next.online === true && (Date.now() - (next.lastSeen || 0) < 150000));
           const infoChanged = !prev ||
             prev.name !== next.name ||
             prev.avatar !== next.avatar ||
@@ -7614,284 +7950,190 @@
         if (anyMeaningfulChange && state.call && state.call.status !== 'IDLE') {
           updateCallUI();
         }
-      }, () => {
-        state.networkOnline = false;
-        setP2PStatus('error', 'Offline');
-        scheduleContactsRender();
-        if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
-      }));
-
-      // 2. Friendships
-      state.unsubs.push(onSnapshot(pubCol('friendships'), (snap) => {
-        const nextFriends = new Set();
-        snap.forEach((d) => {
-          const mem = d.data()?.members || [];
-          if (mem.includes(myId)) {
-            const other = mem.find((m) => m !== myId);
-            if (other) nextFriends.add(cleanId(other));
-          }
-        });
-        state.friendIds = nextFriends;
-        scheduleContactsRender();
-        renderProfile();
-        if (typeof rebuildStoriesByOwner === 'function') rebuildStoriesByOwner();
-        LocalCache.scheduleSave();
-        if (state.pendingShareData && !$('incoming-share-modal')?.classList.contains('hidden')) {
-          if (typeof window._renderShareTargetsList === 'function') window._renderShareTargetsList();
-        }
-      }));
-
-      // 2B. Family Groups (GRP-XXXX)
-      state.unsubs.push(onSnapshot(pubCol('groups'), (snap) => {
-        const nextGroups = {};
-        const groupPeersToRebuild = [];
-        snap.forEach((d) => {
-          const data = d.data();
-          const gid = cleanId(data?.id || d.id);
-          const members = Array.isArray(data?.members) ? data.members.map(cleanId) : [];
-          if (isGroupId(gid) && members.includes(myId)) {
-            const wasMember = !!state.groupsMap[gid];
-            nextGroups[gid] = { ...data, id: gid, members };
-            if (!wasMember) groupPeersToRebuild.push(gid);
-          }
-        });
-        state.groupsMap = nextGroups;
-        if (groupPeersToRebuild.length) rebuildMessagesForPeers(groupPeersToRebuild);
-        if (typeof rebuildStoriesByOwner === 'function') rebuildStoriesByOwner();
-        scheduleContactsRender();
-        LocalCache.scheduleSave();
-        if (state.activeChatId && isGroupId(state.activeChatId)) {
-          if (!state.groupsMap[state.activeChatId]) {
-            closeChat();
-          } else {
-            const gv = getContactView(state.activeChatId);
-            setAvatar($('chat-peer-avatar'), gv.avatar, gv.name);
-            $('chat-peer-name').textContent = gv.name;
-            updateChatHeaderStatus(gv);
-          }
-        }
-      }));
-
-      // 3. Contact Meta
-      state.unsubs.push(onSnapshot(pubCol('contactMeta'), (snap) => {
-        const nextMeta = {};
-        snap.forEach((d) => {
-          const data = d.data();
-          if (data && data.ownerId === myId && data.contactId) {
-            nextMeta[cleanId(data.contactId)] = data;
-          }
-        });
-        state.contactMeta = nextMeta;
-        scheduleContactsRender();
-        LocalCache.scheduleSave();
-        if (state.activeChatId) {
-          const cv = getContactView(state.activeChatId);
-          setAvatar($('chat-peer-avatar'), cv.avatar, cv.name);
-          $('chat-peer-name').textContent = cv.name;
-        }
-      }));
-
-      // 4. Friend Requests
-      state.unsubs.push(onSnapshot(pubCol('requests'), (snap) => {
-        const inc = [], out = [];
-        snap.forEach((d) => {
-          const data = { ...d.data(), _docId: d.id };
-          if (data.status !== 'pending') return;
-          if (cleanId(data.toId) === myId) inc.push(data);
-          else if (cleanId(data.fromId) === myId) out.push(data);
-        });
-        state.incomingRequests = inc.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        state.sentRequests = out.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        renderRequests();
-      }));
-
-      // 4B. Guardian PIN Approval Requests
-      state.unsubs.push(onSnapshot(pubCol('guardianRequests'), (snap) => {
-        const list = [];
-        const now = Date.now();
-        snap.forEach((d) => {
-          const data = { ...d.data(), _docId: d.id };
-          if (cleanId(data.guardianId) === myId && (now - (data.ts || 0) < 900000)) {
-            list.push(data);
-          }
-        });
-        state.guardianApprovals = list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        renderRequests();
-      }));
-
-      // 4C. Group Admin Member Join/Add Approval Requests (v3.3.3)
-      state.unsubs.push(onSnapshot(pubCol('groupJoinRequests'), (snap) => {
-        const forAdmins = [];
-        const mySent = [];
-        snap.forEach((d) => {
-          const data = { ...d.data(), _docId: d.id };
-          if (data.status !== 'pending') return;
-          const gid = cleanId(data.groupId);
-          const grp = state.groupsMap[gid];
-          if (grp && isGroupAdmin(grp, myId)) {
-            forAdmins.push(data);
-          }
-          if (cleanId(data.requestedBy) === myId || cleanId(data.targetUserId) === myId) {
-            mySent.push(data);
-          }
-        });
-        state.groupJoinRequests = forAdmins.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        state.myGroupJoinRequests = mySent.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        renderRequests();
-        if (state.activeChatId && isGroupId(state.activeChatId) && !$('group-info-modal')?.classList.contains('hidden')) {
-          renderGroupInfoModal(state.activeChatId);
-        }
-      }));
-
-      // 4D. Per-Chat Disappearing Messages Settings (v3.4.0)
-      state.unsubs.push(onSnapshot(pubCol('chatSettings'), (snap) => {
-        const nextMap = {};
-        snap.forEach((d) => { nextMap[d.id] = d.data() || {}; });
-        state.chatSettingsMap = nextMap;
-        if (state.activeChatId) syncChatPrivacyUI(state.activeChatId);
-      }));
-
-      // 4E. 24-Hour Family Stories Listener (Zero-Delay Architecture + Auto-Pruning, v3.4.1)
-      state.unsubs.push(onSnapshot(pubCol('stories'), (snap) => {
-        const nowTs = Date.now();
-        const allValid = [];
-        const myExpired = [];
-        snap.forEach((d) => {
-          const st = { ...d.data(), _docId: d.id };
-          const owner = cleanId(st.ownerId);
-          if (!owner) return;
-          const exp = st.expiresAt || ((st.ts || 0) + 86400000);
-          if (nowTs >= exp) {
-            if (owner === myId || cleanId(st.postedBy) === myId) myExpired.push(st);
-            return;
-          }
-          allValid.push(st);
-        });
-        state.allStoriesDocs = allValid.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-        if (typeof rebuildStoriesByOwner === 'function') rebuildStoriesByOwner();
-        LocalCache.scheduleSave();
-
-        if (myExpired.length) {
-          const cloudItems = myExpired.filter((s) => s.mediaPath).map((s) => ({ path: s.mediaPath, storage: s.mediaStorage || 'supabase' }));
-          if (cloudItems.length) deleteCloudFiles(cloudItems).catch(() => {});
-          myExpired.forEach((s) => deleteDoc(pubDoc('stories', s._docId)).catch(() => {}));
-        }
-      }));
-
-      // 5. Typing Indicators (1-to-1 + Group Chats)
-      state.unsubs.push(onSnapshot(pubCol('typing'), (snap) => {
-        snap.forEach((d) => {
-          const data = d.data();
-          if (!data || !data.fromId) return;
-          const tid = cleanId(data.toId);
-          const fid = cleanId(data.fromId);
-          if (tid === myId) {
-            state.typingMap[fid] = data.ts || 0;
-          } else if (isGroupId(tid) && state.groupsMap[tid] && fid !== myId) {
-            state.typingMap[tid + '__' + fid] = { ts: data.ts || 0, fromId: fid };
-          }
-        });
-        if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
-      }));
-
-      // 6. Messages (1-to-1 + Group Chats)
-      state.unsubs.push(onSnapshot(pubCol('messages'), (snap) => {
-        const touchedPeers = new Set();
-        const toDeliver = [];
-        const canAckDelivery = (typeof navigator === 'undefined' || navigator.onLine !== false) && state.networkOnline !== false;
-        snap.docChanges().forEach((chg) => {
-          const d = chg.doc;
-          const data = d.data();
-          if (!data) return;
-          const fromId = cleanId(data.fromId);
-          const toId = cleanId(data.toId);
-          const isMyGroup = isGroupId(toId) && !!state.groupsMap[toId];
-          if (!isMyGroup && fromId !== myId && toId !== myId) return;
-          const peerId = isMyGroup ? toId : (fromId === myId ? toId : fromId);
-          touchedPeers.add(peerId);
-          if (chg.type === 'removed') {
-            state.rawMsgById.delete(d.id);
-            state.decryptedCache.delete(d.id);
-          } else {
-            const prevRaw = state.rawMsgById.get(d.id);
-            if (prevRaw && (prevRaw.ct !== data.ct || prevRaw.editedAt !== data.editedAt || prevRaw.text !== data.text || prevRaw.deleted !== data.deleted)) {
-              state.decryptedCache.delete(d.id);
-            }
-            state.rawMsgById.set(d.id, data);
-            // Acknowledge delivery to sender once received on this device (1-to-1 and group)
-            if (canAckDelivery && fromId !== myId) {
-              if (!isMyGroup && toId === myId && !data.delivered) {
-                data.delivered = true;
-                toDeliver.push({ id: d.id, isGroup: false });
-              } else if (isMyGroup) {
-                const delivBy = Array.isArray(data.deliveredBy) ? data.deliveredBy.map(cleanId) : [];
-                if (!delivBy.includes(myId)) {
-                  delivBy.push(myId);
-                  data.deliveredBy = delivBy;
-                  data.delivered = true;
-                  toDeliver.push({ id: d.id, isGroup: true, deliveredBy: delivBy });
-                }
-              }
-            }
-          }
-        });
-        if (toDeliver.length && canAckDelivery) {
-          for (let i = 0; i < toDeliver.length; i += 400) {
-            const batch = writeBatch(db);
-            toDeliver.slice(i, i + 400).forEach((item) => {
-              if (item.isGroup) {
-                batch.update(pubDoc('messages', item.id), { delivered: true, deliveredBy: item.deliveredBy });
-              } else {
-                batch.update(pubDoc('messages', item.id), { delivered: true });
-              }
-            });
-            batch.commit().catch(() => {});
-          }
-        }
-        // Authoritative server sync: prune ghost messages hydrated from IndexedDB that were hard-deleted on server
-        if (snap.metadata && !snap.metadata.fromCache) {
-          const liveIds = new Set();
-          snap.forEach((d) => liveIds.add(d.id));
-          state.rawMsgById.forEach((raw, docId) => {
-            if (!liveIds.has(docId)) {
-              const fId = cleanId(raw?.fromId);
-              const tId = cleanId(raw?.toId);
-              const pId = isGroupId(tId) ? tId : (fId === myId ? tId : fId);
-              if (pId) touchedPeers.add(pId);
-              state.rawMsgById.delete(docId);
-              state.decryptedCache.delete(docId);
-            }
-          });
-        }
-        if (touchedPeers.size) {
-          rebuildMessagesForPeers(touchedPeers).then(() => scheduleBackgroundPreDecrypt(touchedPeers));
-          LocalCache.scheduleSave();
-        }
-      }));
-
-      // 7. Calls & Incoming Ringing (1-to-1 + Group Mesh Calls, 65s ring window)
-      state.terminalCallIds = state.terminalCallIds || new Set();
-      let directCallHist = [];
-      let groupCallHist = [];
-      const mergeAndRenderCalls = () => {
-        state.callHistory = [...directCallHist, ...groupCallHist]
-          .sort((a, b) => (b.ts || 0) - (a.ts || 0))
-          .slice(0, 40);
-        renderCalls();
-        LocalCache.scheduleSave();
       };
 
-      state.unsubs.push(onSnapshot(pubCol('calls'), (snap) => {
-        const hist = [];
+      // Dynamic Scoped Listener Syncers (re-subscribe ONLY when relevant IDs change!)
+      const syncScopedProfileListeners = () => {
+        const idSet = new Set([myId]);
+        state.friendIds.forEach((id) => idSet.add(cleanId(id)));
+        Object.values(state.groupsMap || {}).forEach((g) => {
+          (g.members || []).forEach((m) => idSet.add(cleanId(m)));
+        });
+        (state.incomingRequests || []).forEach((r) => { if (r.fromId) idSet.add(cleanId(r.fromId)); });
+        (state.sentRequests || []).forEach((r) => { if (r.toId) idSet.add(cleanId(r.toId)); });
+        (state.guardianApprovals || []).forEach((g) => { if (g.requesterId) idSet.add(cleanId(g.requesterId)); });
+        (state.groupJoinRequests || []).forEach((r) => {
+          if (r.targetUserId) idSet.add(cleanId(r.targetUserId));
+          if (r.requestedBy) idSet.add(cleanId(r.requestedBy));
+        });
+        (state.callHistory || []).forEach((c) => {
+          if (c.callerId) idSet.add(cleanId(c.callerId));
+          if (c.calleeId) idSet.add(cleanId(c.calleeId));
+        });
+        if (state.myProfile?.guardianId) idSet.add(cleanId(state.myProfile.guardianId));
+        const ids = Array.from(idSet).filter((id) => id && !isGroupId(id)).sort();
+        const sig = ids.join(',');
+        if (sig === state.scopedSigs.profiles) return;
+        state.scopedSigs.profiles = sig;
+        clearScopedGroup('profiles');
+        chunkArray(ids, 30).forEach((chunk) => {
+          const q = query(pubCol('profiles'), where(documentId(), 'in', chunk));
+          state.scopedUnsubs.profiles.push(onSnapshot(q, handleProfilesSnapshot, () => {
+            state.networkOnline = false;
+            setP2PStatus('error', 'Offline');
+            scheduleContactsRender();
+            if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
+          }));
+        });
+      };
+
+      const syncScopedChatSettingsListeners = () => {
+        const pairKeys = new Set([makePairId(myId, myId)]);
+        state.friendIds.forEach((fid) => pairKeys.add(makePairId(myId, fid)));
+        Object.keys(state.groupsMap || {}).forEach((gid) => pairKeys.add(cleanId(gid)));
+        const keys = Array.from(pairKeys).filter(Boolean).sort();
+        const sig = keys.join(',');
+        if (sig === state.scopedSigs.chatSettings) return;
+        state.scopedSigs.chatSettings = sig;
+        clearScopedGroup('chatSettings');
+        const settingsByChunk = {};
+        chunkArray(keys, 30).forEach((chunk, idx) => {
+          const q = query(pubCol('chatSettings'), where(documentId(), 'in', chunk));
+          state.scopedUnsubs.chatSettings.push(onSnapshot(q, (snap) => {
+            const sub = {};
+            snap.forEach((d) => { sub[d.id] = d.data() || {}; });
+            settingsByChunk[idx] = sub;
+            const merged = {};
+            Object.values(settingsByChunk).forEach((m) => Object.assign(merged, m));
+            state.chatSettingsMap = merged;
+            if (state.activeChatId) syncChatPrivacyUI(state.activeChatId);
+          }, () => {}));
+        });
+      };
+
+      const syncScopedGroupListeners = () => {
+        const myGids = Object.keys(state.groupsMap || {}).sort();
+        const grpSig = myGids.join(',');
+        if (grpSig !== state.scopedSigs.groupMsgs) {
+          state.scopedSigs.groupMsgs = grpSig;
+          clearScopedGroup('groupMsgs');
+          Object.keys(state.liveMsgIdsBySource).forEach((k) => {
+            if (k.startsWith('grp_')) {
+              delete state.liveMsgIdsBySource[k];
+              state.serverSyncedMsgSources.delete(k);
+            }
+          });
+          chunkArray(myGids, 30).forEach((chunk, idx) => {
+            const q = query(pubCol('messages'), where('toId', 'in', chunk));
+            state.scopedUnsubs.groupMsgs.push(onSnapshot(q, (snap) => handleMessagesSnapshot('grp_' + idx, snap), () => {}));
+          });
+        }
+
+        if (grpSig !== state.scopedSigs.groupCalls) {
+          state.scopedSigs.groupCalls = grpSig;
+          clearScopedGroup('groupCalls');
+          groupCallsById.clear();
+          const activeByChunk = {};
+          const rebuildActiveGroupCalls = () => {
+            const merged = {};
+            Object.values(activeByChunk).forEach((m) => {
+              Object.entries(m || {}).forEach(([gid, gc]) => {
+                if (!merged[gid] || (gc.ts || 0) > (merged[gid].ts || 0)) merged[gid] = gc;
+              });
+            });
+            state.activeGroupCalls = merged;
+            mergeAndRenderCalls();
+            scheduleContactsRender();
+            renderActiveGroupCallBanner();
+      attachActiveChatTypingListener(state.activeChatId);
+      updateOutboxBannerUI();
+          };
+          if (!myGids.length) {
+            state.activeGroupCalls = {};
+            mergeAndRenderCalls();
+            renderActiveGroupCallBanner();
+          } else {
+            chunkArray(myGids, 30).forEach((chunk, idx) => {
+              const q = query(pubCol('groupCalls'), where('groupId', 'in', chunk));
+              state.scopedUnsubs.groupCalls.push(onSnapshot(q, (snap) => {
+                const nextActive = {};
+                const now = Date.now();
+                const seenIds = new Set();
+                snap.forEach((d) => {
+                  seenIds.add(d.id);
+                  const gc = { ...d.data(), _docId: d.id, isGroupCall: true };
+                  const gid = cleanId(gc.groupId);
+                  groupCallsById.set(d.id, gc);
+                  const invited = Array.isArray(gc.invitedMembers) ? gc.invitedMembers.map(cleanId) : [];
+                  const declined = Array.isArray(gc.declinedBy) ? gc.declinedBy.map(cleanId) : [];
+                  const active = getLiveGroupParticipants(gc, now);
+                  const isOpenRoom = ['ringing', 'connected'].includes(gc.status);
+
+                  if (!isOpenRoom || declined.includes(myId) || active.includes(myId)) {
+                    if (now - (gc.ts || 0) < 600000) dismissIncomingCallBanner(gc._docId);
+                  }
+                  if (isOpenRoom) {
+                    if (active.length === 0 && (now - (gc.ts || 0) > 75000)) {
+                      updateDoc(pubDoc('groupCalls', gc._docId), { status: 'ended', activeParticipants: [], endedAt: now }).catch(() => {});
+                    } else if (active.length > 0) {
+                      const prevBest = nextActive[gid];
+                      if (!prevBest || (gc.ts || 0) > (prevBest.ts || 0)) nextActive[gid] = { ...gc, liveParticipants: active };
+                    }
+                  }
+                  if (
+                    cleanId(gc.callerId) !== myId &&
+                    invited.includes(myId) &&
+                    !declined.includes(myId) &&
+                    !active.includes(myId) &&
+                    gc.status === 'ringing' &&
+                    (now - (gc.ts || 0) < 65000) &&
+                    state.call.status === 'IDLE'
+                  ) {
+                    handleIncomingGroupCallDoc(gc);
+                  }
+                });
+                groupCallsById.forEach((val, key) => {
+                  if (chunk.includes(cleanId(val.groupId)) && !seenIds.has(key)) groupCallsById.delete(key);
+                });
+                activeByChunk[idx] = nextActive;
+                rebuildActiveGroupCalls();
+              }, () => {}));
+            });
+          }
+        }
+
+        const adminGids = myGids.filter((gid) => isGroupAdmin(state.groupsMap[gid], myId));
+        const adminSig = adminGids.join(',');
+        if (adminSig !== state.scopedSigs.groupJoinReqs) {
+          state.scopedSigs.groupJoinReqs = adminSig;
+          clearScopedGroup('groupJoinReqs');
+          Object.keys(adminGrpReqsBySource).forEach((k) => delete adminGrpReqsBySource[k]);
+          if (!adminGids.length) {
+            mergeAndRenderGroupJoinReqs();
+          } else {
+            chunkArray(adminGids, 30).forEach((chunk, idx) => {
+              const q = query(pubCol('groupJoinRequests'), where('groupId', 'in', chunk));
+              state.scopedUnsubs.groupJoinReqs.push(onSnapshot(q, (snap) => {
+                const list = [];
+                snap.forEach((d) => list.push({ ...d.data(), _docId: d.id }));
+                adminGrpReqsBySource['a_' + idx] = list;
+                mergeAndRenderGroupJoinReqs();
+              }, () => {}));
+            });
+          }
+        }
+      };
+
+      // Shared handler for Scoped 1-to-1 Calls (callerId == myId & calleeId == myId)
+      const handleDirectCallsSnapshot = (sourceKey, snap) => {
         const now = Date.now();
+        const seenIds = new Set();
         snap.forEach((d) => {
-          const c = { ...d.data(), _docId: d.id };
+          seenIds.add(d.id);
+          const c = { ...d.data(), _docId: d.id, _src: sourceKey };
+          directCallsById.set(d.id, c);
           const callerClean = cleanId(c.callerId);
           const calleeClean = cleanId(c.calleeId);
-          if (callerClean !== myId && calleeClean !== myId) return;
-          if (!Array.isArray(c.deletedFor) || !c.deletedFor.includes(myId)) {
-            hist.push(c);
-          }
           const isMyCurrentCall = !!(state.call && state.call.status !== 'IDLE' && state.call.callId === c._docId);
           const isStaleRinging = (c.status === 'ringing') && ((now - (c.ts || 0)) > 90000) && !isMyCurrentCall;
           const isTerm = ['ended', 'declined', 'missed', 'cancelled'].includes(c.status) || isStaleRinging;
@@ -7929,63 +8171,197 @@
             }
           }
         });
-        directCallHist = hist;
+        directCallsById.forEach((val, key) => {
+          if (val._src === sourceKey && !seenIds.has(key)) directCallsById.delete(key);
+        });
         mergeAndRenderCalls();
-      }));
+        syncScopedProfileListeners();
+      };
 
-      state.unsubs.push(onSnapshot(pubCol('groupCalls'), (snap) => {
-        const hist = [];
-        const nextActiveByGroup = {};
-        const now = Date.now();
+      // Optimized Presence Heartbeat (90s interval + cooldown dedupe — cuts Spark writes by ~75%!)
+      if (!document.hidden) setPresence(true, true);
+      state.presenceTimer = setInterval(() => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          state.networkOnline = false;
+          setP2PStatus('error', 'Offline');
+          scheduleContactsRender();
+          if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
+          return;
+        }
+        if (!document.hidden && state.networkOnline) setPresence(true);
+        if (state.outboxQueue && state.outboxQueue.length && state.networkOnline) flushOutboxQueue(false);
+        if (state.call && state.call.status === 'IDLE' && directCallHist && directCallHist.length) {
+          const latestInc = directCallHist
+            .filter((item) => cleanId(item.calleeId) === myId && item.status === 'ringing' && !state.terminalCallIds.has(item._docId))
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+          if (latestInc) handleIncomingCallDoc(latestInc);
+        }
+        scheduleContactsRender();
+        if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
+      }, 90000);
+
+      if (isNativeAndroid()) {
+        registerAndroidNativePush();
+        const pendingTok = window.__NATIVE_FCM_TOKEN__ || localStorage.getItem(LS_FCM_TOKEN_KEY);
+        if (pendingTok && typeof window.syncNativeFcmToken === 'function') {
+          window.syncNativeFcmToken(pendingTok);
+        }
+      }
+
+      // Start initial scoped profile & chatSettings listeners immediately (includes myId + cached friends/groups)
+      syncScopedProfileListeners();
+      syncScopedChatSettingsListeners();
+      syncScopedGroupListeners();
+      if (state.activeChatId) attachActiveChatTypingListener(state.activeChatId);
+
+      // 1. Scoped Friendships (ONLY my friendships — zero composite index!)
+      state.unsubs.push(onSnapshot(query(pubCol('friendships'), where('members', 'array-contains', myId)), (snap) => {
+        const nextFriends = new Set();
         snap.forEach((d) => {
-          const gc = { ...d.data(), _docId: d.id, isGroupCall: true };
-          const gid = cleanId(gc.groupId);
-          const invited = Array.isArray(gc.invitedMembers) ? gc.invitedMembers.map(cleanId) : [];
-          if (!invited.includes(myId) && !state.groupsMap[gid]) return;
-          if (!Array.isArray(gc.deletedFor) || !gc.deletedFor.includes(myId)) {
-            hist.push(gc);
-          }
-          const declined = Array.isArray(gc.declinedBy) ? gc.declinedBy.map(cleanId) : [];
-          const active = getLiveGroupParticipants(gc, now);
-          const isOpenRoom = ['ringing', 'connected'].includes(gc.status);
+          const mem = d.data()?.members || [];
+          const other = mem.find((m) => cleanId(m) !== myId);
+          if (other) nextFriends.add(cleanId(other));
+        });
+        state.friendIds = nextFriends;
+        syncScopedProfileListeners();
+        syncScopedChatSettingsListeners();
+        scheduleContactsRender();
+        renderProfile();
+        if (typeof rebuildStoriesByOwner === 'function') rebuildStoriesByOwner();
+        LocalCache.scheduleSave();
+        if (state.pendingShareData && !$('incoming-share-modal')?.classList.contains('hidden')) {
+          if (typeof window._renderShareTargetsList === 'function') window._renderShareTargetsList();
+        }
+      }, () => {}));
 
-          if (!isOpenRoom || declined.includes(myId) || active.includes(myId)) {
-            if (now - (gc.ts || 0) < 600000) dismissIncomingCallBanner(gc._docId);
-          }
-          if (isOpenRoom) {
-            if (active.length === 0 && (now - (gc.ts || 0) > 75000)) {
-              // Auto-dismiss abandoned / zombie group call room
-              updateDoc(pubDoc('groupCalls', gc._docId), {
-                status: 'ended',
-                activeParticipants: [],
-                endedAt: now
-              }).catch(() => {});
-            } else if (active.length > 0) {
-              const prevBest = nextActiveByGroup[gid];
-              if (!prevBest || (gc.ts || 0) > (prevBest.ts || 0)) {
-                nextActiveByGroup[gid] = { ...gc, liveParticipants: active };
-              }
-            }
-          }
-
-          if (
-            cleanId(gc.callerId) !== myId &&
-            invited.includes(myId) &&
-            !declined.includes(myId) &&
-            !active.includes(myId) &&
-            gc.status === 'ringing' &&
-            (now - (gc.ts || 0) < 65000) &&
-            state.call.status === 'IDLE'
-          ) {
-            handleIncomingGroupCallDoc(gc);
+      // 2. Scoped Family Groups (ONLY groups I belong to — zero composite index!)
+      state.unsubs.push(onSnapshot(query(pubCol('groups'), where('members', 'array-contains', myId)), (snap) => {
+        const nextGroups = {};
+        const groupPeersToRebuild = [];
+        snap.forEach((d) => {
+          const data = d.data();
+          const gid = cleanId(data?.id || d.id);
+          const members = Array.isArray(data?.members) ? data.members.map(cleanId) : [];
+          if (isGroupId(gid) && members.includes(myId)) {
+            const wasMember = !!state.groupsMap[gid];
+            nextGroups[gid] = { ...data, id: gid, members };
+            if (!wasMember) groupPeersToRebuild.push(gid);
           }
         });
-        state.activeGroupCalls = nextActiveByGroup;
-        groupCallHist = hist;
-        mergeAndRenderCalls();
+        state.groupsMap = nextGroups;
+        syncScopedProfileListeners();
+        syncScopedChatSettingsListeners();
+        syncScopedGroupListeners();
+        if (groupPeersToRebuild.length) rebuildMessagesForPeers(groupPeersToRebuild);
+        if (typeof rebuildStoriesByOwner === 'function') rebuildStoriesByOwner();
         scheduleContactsRender();
-        renderActiveGroupCallBanner();
-      }));
+        LocalCache.scheduleSave();
+        if (state.activeChatId && isGroupId(state.activeChatId)) {
+          if (!state.groupsMap[state.activeChatId]) {
+            closeChat();
+          } else {
+            const gv = getContactView(state.activeChatId);
+            setAvatar($('chat-peer-avatar'), gv.avatar, gv.name);
+            $('chat-peer-name').textContent = gv.name;
+            updateChatHeaderStatus(gv);
+          }
+        }
+      }, () => {}));
+
+      // 3. Scoped Contact Meta (ONLY my nicknames & favourites!)
+      state.unsubs.push(onSnapshot(query(pubCol('contactMeta'), where('ownerId', '==', myId)), (snap) => {
+        const nextMeta = {};
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data && data.contactId) nextMeta[cleanId(data.contactId)] = data;
+        });
+        state.contactMeta = nextMeta;
+        scheduleContactsRender();
+        LocalCache.scheduleSave();
+        if (state.activeChatId) {
+          const cv = getContactView(state.activeChatId);
+          setAvatar($('chat-peer-avatar'), cv.avatar, cv.name);
+          $('chat-peer-name').textContent = cv.name;
+        }
+      }, () => {}));
+
+      // 4. Scoped Friend Requests (Incoming toId == myId + Outgoing fromId == myId)
+      const syncReqUI = () => {
+        state.incomingRequests = incomingReqDocs.filter((r) => r.status === 'pending').sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        state.sentRequests = outgoingReqDocs.filter((r) => r.status === 'pending').sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        renderRequests();
+        syncScopedProfileListeners();
+      };
+      state.unsubs.push(onSnapshot(query(pubCol('requests'), where('toId', '==', myId)), (snap) => {
+        incomingReqDocs = [];
+        snap.forEach((d) => incomingReqDocs.push({ ...d.data(), _docId: d.id }));
+        syncReqUI();
+      }, () => {}));
+      state.unsubs.push(onSnapshot(query(pubCol('requests'), where('fromId', '==', myId)), (snap) => {
+        outgoingReqDocs = [];
+        snap.forEach((d) => outgoingReqDocs.push({ ...d.data(), _docId: d.id }));
+        syncReqUI();
+      }, () => {}));
+
+      // 4B. Scoped Guardian PIN Approval Requests (ONLY where I am guardian)
+      state.unsubs.push(onSnapshot(query(pubCol('guardianRequests'), where('guardianId', '==', myId)), (snap) => {
+        const list = [];
+        const now = Date.now();
+        snap.forEach((d) => {
+          const data = { ...d.data(), _docId: d.id };
+          if (now - (data.ts || 0) < 900000) list.push(data);
+        });
+        state.guardianApprovals = list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        renderRequests();
+        syncScopedProfileListeners();
+      }, () => {}));
+
+      // 4C. Scoped Group Join Requests Sent by Me (Admin group requests handled in syncScopedGroupListeners)
+      state.unsubs.push(onSnapshot(query(pubCol('groupJoinRequests'), where('requestedBy', '==', myId)), (snap) => {
+        mySentGrpReqs = [];
+        snap.forEach((d) => mySentGrpReqs.push({ ...d.data(), _docId: d.id }));
+        mergeAndRenderGroupJoinReqs();
+      }, () => {}));
+
+      // 4E. Scoped 24-Hour Family Stories (ONLY active non-expired stories — zero expired doc reads!)
+      const activeStoryWindowStart = Date.now() - 60000;
+      state.unsubs.push(onSnapshot(query(pubCol('stories'), where('expiresAt', '>', activeStoryWindowStart)), (snap) => {
+        const nowTs = Date.now();
+        const allValid = [];
+        const myExpired = [];
+        snap.forEach((d) => {
+          const st = { ...d.data(), _docId: d.id };
+          const owner = cleanId(st.ownerId);
+          if (!owner) return;
+          const exp = st.expiresAt || ((st.ts || 0) + 86400000);
+          if (nowTs >= exp) {
+            if (owner === myId || cleanId(st.postedBy) === myId) myExpired.push(st);
+            return;
+          }
+          allValid.push(st);
+        });
+        state.allStoriesDocs = allValid.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        if (typeof rebuildStoriesByOwner === 'function') rebuildStoriesByOwner();
+        LocalCache.scheduleSave();
+
+        if (myExpired.length) {
+          const cloudItems = myExpired.filter((s) => s.mediaPath).map((s) => ({ path: s.mediaPath, storage: s.mediaStorage || 'supabase' }));
+          if (cloudItems.length) deleteCloudFiles(cloudItems).catch(() => {});
+          myExpired.forEach((s) => deleteDoc(pubDoc('stories', s._docId)).catch(() => {}));
+        }
+      }, () => {}));
+
+      // 6. Scoped Messages (Sent by Me + Received by Me; Group Messages handled dynamically in syncScopedGroupListeners)
+      state.unsubs.push(onSnapshot(query(pubCol('messages'), where('fromId', '==', myId)), (snap) => handleMessagesSnapshot('sent', snap), () => {}));
+      state.unsubs.push(onSnapshot(query(pubCol('messages'), where('toId', '==', myId)), (snap) => handleMessagesSnapshot('recv', snap), () => {}));
+
+      // 7. Scoped 1-to-1 Calls (Outgoing callerId == myId + Incoming calleeId == myId)
+      state.terminalCallIds = state.terminalCallIds || new Set();
+      state.unsubs.push(onSnapshot(query(pubCol('calls'), where('callerId', '==', myId)), (snap) => handleDirectCallsSnapshot('out', snap), () => {}));
+      state.unsubs.push(onSnapshot(query(pubCol('calls'), where('calleeId', '==', myId)), (snap) => handleDirectCallsSnapshot('in', snap), () => {}));
+
+      // Flush any offline queued messages as soon as listeners come online
+      setTimeout(() => { flushOutboxQueue(false); }, 600);
 
       // Handle ?incomingCall= & ?chat= deep links from Native Web Push
       handlePushDeepLinks();
@@ -8617,6 +8993,7 @@
     function closeChat() {
       exitSelectMode();
       stopVoiceRecording(true);
+      clearScopedGroup('activeTyping');
       state.activeChatId = null;
       state.renderedChatId = null;
       const cv = $('chat-view');
@@ -9071,13 +9448,15 @@
         ? m.readBy.map(cleanId).filter((id) => id !== myId).length
         : 0;
       const showBlue = canShowBlueTicks(m.toId);
-      const tickState = isGroupMsg
+      const tickState = m._outbox
+        ? 'q'
+        : isGroupMsg
         ? (groupReadCount > 0 ? 'r' : m.delivered ? 'd' : 's')
         : ((m.read && showBlue) ? 'r' : (m.delivered || m.read) ? 'd' : 's');
       const isCloud = ['supabase', 'r2'].includes(m.mediaStorage) && !!m.mediaPath;
       const mediaSrc = isCloud ? (state.mediaBlobUrlCache.get(m.mediaPath) || '') : (m.mediaData || '');
       const row = document.createElement('div');
-      row.className = 'msg-row ' + (fromMe ? 'me' : 'them') + (state.chatSelectMode ? ' selectable' : '') + (isSel ? ' selected' : '');
+      row.className = 'msg-row ' + (fromMe ? 'me' : 'them') + (m._outbox ? ' outbox-pending' : '') + (state.chatSelectMode ? ' selectable' : '') + (isSel ? ' selected' : '');
       const isStarred = isMessageStarredByMe(m, myId);
       const isDeleted = !!m.deleted;
       const reactMap = (!isDeleted && m.reactions && typeof m.reactions === 'object') ? m.reactions : null;
@@ -9167,6 +9546,7 @@
       }
 
       const tickHtml = (!fromMe || isDeleted) ? ''
+        : tickState === 'q' ? `<span title="Queued offline — waiting for connection" style="color:#fbbf24;display:inline-flex;align-items:center;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span>`
         : tickState === 'r' ? `<span title="Read" style="color:#38bdf8;font-weight:800;letter-spacing:-1px;">✓✓</span>`
         : tickState === 'd' ? `<span title="Delivered" style="color:#94a3b8;font-weight:700;letter-spacing:-1px;">✓✓</span>`
         : `<span title="Sent" style="color:#94a3b8;font-weight:700;">✓</span>`;
@@ -9339,28 +9719,39 @@
 
     async function sendChatMessage(targetId, text, extraPayload = {}) {
       const clean = String(text || '').trim();
-      if (!clean || !targetId || !(await waitForFirebase()) || !state.myProfile) return;
-      if (!isGroupId(targetId) && !isSelfChat(targetId) && isEitherBlocked(targetId)) {
-        toast(isBlockedByMe(targetId) ? 'Unblock this contact first to send messages' : 'Unable to send message to this contact', 'error');
+      const tid = cleanId(targetId);
+      if (!clean || !tid || !state.myProfile) return;
+      if (!isGroupId(tid) && !isSelfChat(tid) && isEitherBlocked(tid)) {
+        toast(isBlockedByMe(tid) ? 'Unblock this contact first to send messages' : 'Unable to send message to this contact', 'error');
         return;
       }
-      try {
-        const isSelf = isSelfChat(targetId);
-        const delivered = isSelf;
-        const readFlag = isSelf;
-        const nowTs = Date.now();
-        const disSec = getDisappearingSec(targetId);
-        const expPatch = disSec > 0 ? { expiresAt: nowTs + disSec * 1000 } : {};
-        const replyData = (!extraPayload.forwarded && state.replyTarget) ? { ...state.replyTarget } : null;
-        if (replyData) clearReplyTarget();
-        const payloadObj = { text: clean, ...(replyData ? { replyTo: replyData } : {}), ...extraPayload };
-        const enc = await encryptMessagePayload(targetId, payloadObj);
-        const docBody = enc
-          ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered, read: readFlag, ...expPatch, ...enc }
-          : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered, read: readFlag, ...expPatch, ...payloadObj };
-        const ref = await addDoc(pubCol('messages'), docBody);
-        notifyPeerMessage(targetId, ref.id, clean);
-      } catch (e) { toast('Message failed to send', 'error'); }
+      const nowTs = Date.now();
+      const disSec = getDisappearingSec(tid);
+      const replyData = (!extraPayload.forwarded && state.replyTarget) ? { ...state.replyTarget } : null;
+      if (replyData) clearReplyTarget();
+
+      // Enqueue optimistically into persistent Outbox (0ms instant UI + 100% offline-safe!)
+      const localId = 'outbox_' + nowTs + '_' + Math.random().toString(36).slice(2, 7);
+      state.outboxQueue.push({
+        localId,
+        targetId: tid,
+        text: clean,
+        extraPayload: extraPayload || {},
+        replyData,
+        ts: nowTs,
+        disSec,
+        status: 'pending',
+        attempts: 0
+      });
+      saveOutboxQueue();
+      await rebuildMessagesForPeers([tid]);
+
+      const isOfflineNow = (typeof navigator !== 'undefined' && navigator.onLine === false) || state.networkOnline === false;
+      if (isOfflineNow) {
+        if (state.outboxQueue.length === 1) toast('Offline — message queued & will send automatically', 'info');
+        return;
+      }
+      flushOutboxQueue(false);
     }
 
     async function sendSparkMedia(targetId, kind, dataUrl, meta) {
@@ -9475,6 +9866,15 @@
       if (!ids || !ids.length || !state.myProfile) return;
       const targetChatId = cleanId(explicitChatId || state.activeChatId || '');
       const myId = state.myProfile.id;
+      const outboxIds = ids.filter((id) => String(id).startsWith('outbox_'));
+      if (outboxIds.length) {
+        const outSet = new Set(outboxIds);
+        state.outboxQueue = (state.outboxQueue || []).filter((q) => !outSet.has(q.localId));
+        saveOutboxQueue();
+        if (targetChatId) await rebuildMessagesForPeers([targetChatId]);
+        ids = ids.filter((id) => !outSet.has(id));
+        if (!ids.length) { toast('Queued message cancelled', 'info'); return; }
+      }
       const hardSelfDelete = mode === 'everyone' && isSelfChat(targetChatId);
 
       // Optimistically update local memory immediately so deleted Saved Notes vanish instantly
@@ -11761,6 +12161,7 @@
       $('auth-screen').classList.add('hidden');
       $('app-shell').classList.remove('hidden');
       renderProfile();
+      loadOutboxQueue(state.myProfile?.id);
       if (db && state.fbUser && !state.listenersStarted) {
         startFirestoreListeners();
       } else {
@@ -11781,7 +12182,12 @@
       await setPresence(false);
       stopFirestoreListeners();
       saveRememberedProfile(null);
-      if (prevId) LocalCache.wipeFor(prevId).catch(() => {});
+      state.outboxQueue = [];
+      state.lastPresenceOnline = null;
+      if (prevId) {
+        LocalCache.wipeFor(prevId).catch(() => {});
+        try { localStorage.removeItem(LS_OUTBOX_PREFIX + cleanId(prevId)); } catch (e) {}
+      }
       try { localStorage.removeItem(LS_E2EE_JWK_KEY); } catch (e) {}
       state.myProfile = null;
       state.sessionPlainPin = null;
@@ -12033,7 +12439,9 @@
       });
       window.addEventListener('offline', () => {
         state.networkOnline = false;
+        state.lastPresenceOnline = false;
         setP2PStatus('error', 'Offline');
+        updateOutboxBannerUI();
         scheduleContactsRender();
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
       });
@@ -12041,10 +12449,11 @@
         state.networkOnline = true;
         setP2PStatus('connecting', 'Connecting...');
         if (!state.fbUser || !db) {
-          initFirebase();
+          initFirebase().then((ok) => { if (ok) flushOutboxQueue(false); });
         } else {
           if (!state.listenersStarted && state.myProfile) startFirestoreListeners();
-          if (!document.hidden) setPresence(true);
+          if (!document.hidden) setPresence(true, true);
+          flushOutboxQueue(false);
         }
         scheduleContactsRender();
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
@@ -12060,7 +12469,7 @@
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           setPresence(false);
-        } else if (!state.isLocked && state.myProfile && db && state.fbUser) {
+        } else if (state.myProfile && db && state.fbUser) {
           setPresence(true);
           if (state.activeChatId) markChatAsRead(state.activeChatId);
         }
@@ -12081,7 +12490,7 @@
         nativeApp.addListener('appStateChange', ({ isActive }) => {
           if (!isActive) {
             setPresence(false);
-          } else if (!state.isLocked && state.myProfile && db && state.fbUser) {
+          } else if (state.myProfile && db && state.fbUser) {
             setPresence(true);
             if (state.activeChatId) markChatAsRead(state.activeChatId);
             sweepStaleCallBanners();
@@ -16418,7 +16827,7 @@
       on('input-chat-msg', 'input', () => {
         if (!state.activeChatId || !state.myProfile || !db || !state.fbUser) return;
         const now = Date.now();
-        if (now - lastTypingSent > 1800) {
+        if (hasRealNetwork() && !isSelfChat(state.activeChatId) && now - lastTypingSent > 2800) {
           lastTypingSent = now;
           setDoc(pubDoc('typing', state.myProfile.id + '__' + state.activeChatId), {
             fromId: state.myProfile.id, toId: state.activeChatId, ts: now
@@ -16426,6 +16835,7 @@
         }
       });
 
+      on('btn-outbox-retry', 'click', () => flushOutboxQueue(true));
       on('form-chat-send', 'submit', async (e) => {
         e.preventDefault();
         const inp = $('input-chat-msg');
