@@ -1,7 +1,7 @@
 {
-  "webVersion": "3.8.0",
+  "webVersion": "3.8.1",
   "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "True ECDH P-256 Default E2EE (v2): Private cryptographic key exchange for 1-to-1 chats, Saved Notes, Cloud Media (R2/Supabase), and per-member wrapped random AES-256 keys for Family Groups, plus verifiable Safety Codes and seamless backward compatibility with older v1 messages"
+  "notes": "Native Android @capacitor/geolocation integration with automatic indoor network fallback, exact GPS diagnostics, quick Maps helper button, and smart Google Maps link coordinate parser"
 }
