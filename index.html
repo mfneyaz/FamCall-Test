@@ -3296,6 +3296,173 @@
       opacity: 0.86;
     }
 
+    /* v3.6.0 Phase 2: In-Chat Search, Links, Scroll-to-Bottom, Unread Divider, Media Gallery & Voice Speed */
+    .chat-search-bar {
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(10, 26, 52, 0.96);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.34);
+      flex-shrink: 0;
+      z-index: 18;
+    }
+    body.theme-day .chat-search-bar {
+      background: #f1f5f9;
+      border-bottom-color: #cbd5e1;
+      color: #0f172a;
+    }
+    .chat-link {
+      color: #7dd3fc;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-all;
+    }
+    body.theme-day .msg-bubble.me .chat-link { color: #93c5fd; }
+    body.theme-day .msg-bubble.them .chat-link { color: #1e88b8; }
+    .msg-row.search-match .msg-bubble {
+      box-shadow: 0 0 0 2px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.45);
+    }
+    .unread-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 6px 0;
+      pointer-events: none;
+    }
+    .unread-divider::before,
+    .unread-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.48), transparent);
+    }
+    .unread-divider span {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #7dd3fc;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(14, 58, 98, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      letter-spacing: 0.03em;
+    }
+    body.theme-day .unread-divider span {
+      background: #e0f2fe;
+      color: #1b3556;
+      border-color: #bae6fd;
+    }
+    .btn-scroll-bottom {
+      position: absolute;
+      right: 14px;
+      bottom: calc(82px + var(--safe-bottom));
+      z-index: 35;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 22, 46, 0.94);
+      border: 1.5px solid rgba(56, 189, 248, 0.62);
+      color: #7dd3fc;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52);
+      transition: transform 0.14s ease, opacity 0.16s ease;
+    }
+    .btn-scroll-bottom:active { transform: scale(0.92); }
+    body.theme-day .btn-scroll-bottom {
+      background: #ffffff;
+      border-color: #2589bd;
+      color: #1b3556;
+      box-shadow: 0 6px 18px rgba(27, 53, 86, 0.18);
+    }
+    .scroll-bottom-badge {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #042f2e;
+      font-size: 9.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .voice-speed-btn {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      color: #7dd3fc;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .voice-speed-btn:active { transform: scale(0.92); }
+    body.theme-day .msg-bubble.me .voice-speed-btn { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.45); color: #ffffff; }
+    body.theme-day .msg-bubble.them .voice-speed-btn { background: #e0f2fe; border-color: #7dd3fc; color: #1b3556; }
+    .meta-flag-icon {
+      display: inline-flex;
+      align-items: center;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+    .meta-flag-icon.pin { color: #38bdf8; }
+    .draft-tag {
+      color: #34d399;
+      font-weight: 800;
+    }
+    body.theme-day .draft-tag { color: #059669; }
+    .shared-media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      max-height: 52dvh;
+      overflow-y: auto;
+    }
+    .shared-media-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .shared-media-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .shared-media-badge {
+      position: absolute;
+      bottom: 5px;
+      right: 5px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(4, 10, 24, 0.76);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .shared-list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 52dvh;
+      overflow-y: auto;
+    }
+
     .share-chip img {
       width: 100%;
       height: 100%;
@@ -3557,6 +3724,10 @@
           </button>
           <button type="button" class="filter-chip" data-chat-filter="favorites">Favourites</button>
           <button type="button" class="filter-chip" data-chat-filter="groups">Groups</button>
+          <button id="chip-filter-archived" type="button" class="filter-chip hidden" data-chat-filter="archived">
+            <span>Archived</span>
+            <span id="filter-archived-cnt" class="filter-chip-cnt">0</span>
+          </button>
         </div>
         <div id="contacts-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
@@ -3733,7 +3904,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.5.0 • Features & developer info</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.6.0 • Features & developer info</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -3961,7 +4132,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.5.0 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.6.0 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -3972,7 +4143,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.5.0</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.6.0</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -4005,7 +4176,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.5.0</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.6.0</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -4021,7 +4192,7 @@
                 </span>
                 <div>
                   <div style="font-size:12.5px;font-weight:800;">Encrypted Chats, Groups &amp; Saved Notes</div>
-                  <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;margin-top:2px;">1-to-1 chats, Family Groups with Admin approvals, personal Saved Notes, swipe-to-reply, emoji reactions, edit &amp; delete for everyone, starred messages, disappearing timers (24h / 7d / 30d), and chat export.</div>
+                  <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;margin-top:2px;">1-to-1 chats, Family Groups with Admin approvals, personal Saved Notes, swipe-to-reply, emoji reactions, edit &amp; delete for everyone, in-chat search, clickable links, pin/mute/archive chats, saved drafts, shared Media/Docs/Links gallery, starred messages, disappearing timers (24h / 7d / 30d), and chat export.</div>
                 </div>
               </div>
 
@@ -4051,7 +4222,7 @@
                 </span>
                 <div>
                   <div style="font-size:12.5px;font-weight:800;">Media, Voice Notes &amp; Built-In PDF Tools</div>
-                  <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;margin-top:2px;">Share encrypted photos, video clips, voice notes, and files up to 100 MB. Includes in-app live camera, multi-page Camera-to-PDF scanner, pinch-to-zoom PDF previewer, drag-and-drop, and direct Share-to-FamCall.</div>
+                  <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;margin-top:2px;">Share encrypted photos, video clips, voice notes with 1×/1.5×/2× playback speed, and files up to 100 MB. Includes in-app live camera, multi-page Camera-to-PDF scanner, pinch-to-zoom PDF previewer, drag-and-drop, and direct Share-to-FamCall.</div>
                 </div>
               </div>
 
@@ -4192,6 +4363,26 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <span>View Contact</span>
         </button>
+        <button id="menu-search-chat" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Search in Chat</span>
+        </button>
+        <button id="menu-shared-media" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Media, Docs &amp; Links</span>
+        </button>
+        <button id="menu-toggle-pin" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          <span id="lbl-menu-pin">Pin Chat</span>
+        </button>
+        <button id="menu-toggle-mute" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          <span id="lbl-menu-mute">Mute Notifications</span>
+        </button>
+        <button id="menu-toggle-archive" type="button" class="chat-menu-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          <span id="lbl-menu-archive">Archive Chat</span>
+        </button>
         <button id="menu-select-msgs" type="button" class="chat-menu-item">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>Select Messages</span>
@@ -4287,8 +4478,27 @@
       <div style="font-size:11.5px;color:var(--text-secondary);">Encrypted AES-256 upload straight to this chat</div>
     </div>
 
+    <!-- In-Chat Search Bar (v3.6.0) -->
+    <div id="chat-search-bar" class="chat-search-bar hidden">
+      <input id="input-chat-search" type="text" class="field" placeholder="Search in this chat..." style="padding:7px 11px;font-size:12.5px;border-radius:10px;flex:1;" autocomplete="off" />
+      <span id="chat-search-count" class="mono" style="font-size:11px;color:#94a3b8;min-width:34px;text-align:center;">0/0</span>
+      <button id="btn-chat-search-prev" type="button" class="icon-btn" style="width:30px;height:30px;" title="Previous Match">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+      <button id="btn-chat-search-next" type="button" class="icon-btn" style="width:30px;height:30px;" title="Next Match">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <button id="btn-chat-search-close" type="button" class="icon-btn" style="width:30px;height:30px;font-size:15px;" title="Close Search">×</button>
+    </div>
+
     <!-- Messages Container -->
     <div id="chat-messages"></div>
+
+    <!-- Floating Scroll-to-Bottom Button (v3.6.0) -->
+    <button id="btn-scroll-bottom" type="button" class="btn-scroll-bottom hidden" title="Jump to latest messages">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <span id="scroll-bottom-badge" class="scroll-bottom-badge hidden">0</span>
+    </button>
 
     <!-- Composer -->
     <div class="glass-strong chat-composer-wrap">
@@ -4714,6 +4924,25 @@
     </div>
   </div>
 
+  <!-- Shared Media, Docs & Links Gallery Modal (v3.6.0) -->
+  <div id="shared-media-modal" class="modal-backdrop hidden" style="z-index:807;">
+    <div class="glass-strong modal-card" style="width:min(100%, 420px);gap:11px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-size:15.5px;font-weight:800;">Media, Docs &amp; Links</div>
+          <div id="shared-media-subtitle" style="font-size:11px;color:var(--text-secondary);margin-top:1px;">Shared in this chat</div>
+        </div>
+        <button id="btn-shared-media-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div class="seg-tabs" style="grid-template-columns:repeat(3,1fr);">
+        <button type="button" class="seg-tab active" data-sm-tab="media">Media</button>
+        <button type="button" class="seg-tab" data-sm-tab="docs">Docs</button>
+        <button type="button" class="seg-tab" data-sm-tab="links">Links</button>
+      </div>
+      <div id="shared-media-body"></div>
+    </div>
+  </div>
+
   <!-- Feature 8: Starred Messages Modal (Inside Chat 3-Dot Menu) -->
   <div id="starred-msgs-modal" class="modal-backdrop hidden" style="z-index:807;">
     <div class="glass-strong modal-card" style="width:min(100%, 400px);">
@@ -4811,6 +5040,10 @@
         <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">NICKNAME (OPTIONAL)</label>
         <input id="input-contact-nickname" type="text" class="field" placeholder="Add custom nickname..." />
       </div>
+      <button id="btn-contact-open-gallery" type="button" class="btn btn-ghost" style="width:100%;padding:9px 12px;font-size:12px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Shared Media, Docs &amp; Links</span>
+      </button>
       <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;">
         <button id="btn-contact-block-toggle" type="button" class="btn btn-danger" style="padding:9px 12px;font-size:11.5px;">Block</button>
         <div style="display:flex;gap:8px;">
@@ -4906,6 +5139,10 @@
         </select>
         <button id="btn-group-add-member" type="button" class="btn btn-cyan" style="flex-shrink:0;padding:8px 12px;font-size:12px;">Add</button>
       </div>
+      <button id="btn-group-open-gallery" type="button" class="btn btn-ghost" style="width:100%;padding:9px 12px;font-size:12px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Shared Media, Docs &amp; Links</span>
+      </button>
       <div style="display:flex;gap:10px;justify-content:space-between;margin-top:2px;">
         <button id="btn-group-leave" type="button" class="btn btn-danger" style="font-size:12px;">Leave Group</button>
         <button id="btn-group-info-close" type="button" class="btn btn-ghost">Close</button>
@@ -5222,6 +5459,8 @@
     const LS_WEB_RING_TIP_KEY = 'famcall_web_ring_tip_v1';
     const LS_THEME_KEY = 'famcall_theme_v1';
     const LS_OUTBOX_PREFIX = 'famcall_outbox_v1_';
+    const LS_DRAFTS_PREFIX = 'famcall_drafts_v1_';
+    const LS_VOICE_SPEED_KEY = 'famcall_voice_speed_v1';
 
     const SVG = {
       lock: (c = '#34d399', s = 12) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
@@ -5278,7 +5517,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.5.0';
+    const APP_WEB_VERSION = '3.6.0';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -5561,6 +5800,42 @@
       return String(str || '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    const URL_EXTRACT_RE = /(?:https?:\/\/|www\.)[^\s<>"{}|\\^`\[\]]+/gi;
+    function linkifyEscapedText(rawStr) {
+      const safe = esc(rawStr);
+      const tokenRe = /(https?:\/\/[^\s<]+|www\.[^\s<]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|(?:\+?\d[\d\s().-]{7,16}\d))/gi;
+      return safe.replace(tokenRe, (match) => {
+        let trimmed = match;
+        let trail = '';
+        while (trimmed.length > 1 && /[.,!?;:)]$/.test(trimmed)) {
+          trail = trimmed.slice(-1) + trail;
+          trimmed = trimmed.slice(0, -1);
+        }
+        if (/^https?:\/\//i.test(trimmed)) {
+          return `<a class="chat-link" href="${trimmed}" target="_blank" rel="noopener noreferrer">${trimmed}</a>${trail}`;
+        }
+        if (/^www\./i.test(trimmed)) {
+          return `<a class="chat-link" href="https://${trimmed}" target="_blank" rel="noopener noreferrer">${trimmed}</a>${trail}`;
+        }
+        if (trimmed.includes('@') && trimmed.includes('.')) {
+          return `<a class="chat-link" href="mailto:${trimmed}">${trimmed}</a>${trail}`;
+        }
+        const digits = trimmed.replace(/[^\d+]/g, '');
+        const digitCount = digits.replace(/\D/g, '').length;
+        if (digitCount >= 8 && digitCount <= 15) {
+          return `<a class="chat-link" href="tel:${digits}">${trimmed}</a>${trail}`;
+        }
+        return match;
+      });
+    }
+    function extractLinksFromText(rawStr) {
+      const m = String(rawStr || '').match(URL_EXTRACT_RE);
+      if (!m) return [];
+      return m.map((u) => {
+        let clean = u.replace(/[.,!?;:)]+$/, '');
+        return /^https?:\/\//i.test(clean) ? clean : ('https://' + clean);
+      });
     }
     function initials(name) {
       const p = String(name || 'FC').trim().split(/\s+/);
@@ -5850,6 +6125,12 @@
       activeChatId: null,
       renderedChatId: null,
       chatRenderLimit: 50,
+      draftsMap: {},
+      voiceSpeed: Number(localStorage.getItem('famcall_voice_speed_v1') || 1) || 1,
+      chatSearch: { open: false, query: '', matches: [], idx: -1 },
+      firstUnreadMsgId: null,
+      unreadSinceScroll: 0,
+      sharedMediaTab: 'media',
       editingMsgId: null,
       replyTarget: null,
       actionModalMsgId: null,
@@ -7341,6 +7622,62 @@
       }
     }
 
+    function isContactPinned(fid) { return !!(state.contactMeta[cleanId(fid)]?.pinned); }
+    function isContactMuted(fid) { return !!(state.contactMeta[cleanId(fid)]?.muted); }
+    function isContactArchived(fid) { return !!(state.contactMeta[cleanId(fid)]?.archived); }
+
+    async function toggleContactMetaFlag(fid, fieldName, onMsg, offMsg) {
+      const tid = cleanId(fid);
+      if (!tid || !state.myProfile || !(await waitForFirebase())) return;
+      const myId = state.myProfile.id;
+      const existing = state.contactMeta[tid] || {};
+      const nextVal = !existing[fieldName];
+      state.contactMeta[tid] = { ...existing, ownerId: myId, contactId: tid, [fieldName]: nextVal };
+      await setDoc(pubDoc('contactMeta', myId + '__' + tid), {
+        ownerId: myId,
+        contactId: tid,
+        [fieldName]: nextVal
+      }, { merge: true }).catch(() => {});
+
+      // Sync mutedChatIds onto myProfile so senders skip push notifications for muted chats/groups
+      if (fieldName === 'muted') {
+        const mutedIds = Object.keys(state.contactMeta).filter((k) => state.contactMeta[k]?.muted).map(cleanId);
+        state.myProfile.mutedChatIds = mutedIds;
+        saveRememberedProfile(state.myProfile);
+        updateDoc(pubDoc('profiles', myId), { mutedChatIds: mutedIds }).catch(() => {});
+      }
+      state.lastContactsSig = '';
+      renderContacts();
+      syncChatMetaMenuUI(tid);
+      toast(nextVal ? onMsg : offMsg, 'success');
+    }
+
+    function syncChatMetaMenuUI(fid) {
+      const id = cleanId(fid || state.activeChatId || '');
+      if (!id) return;
+      if ($('lbl-menu-pin')) $('lbl-menu-pin').textContent = isContactPinned(id) ? 'Unpin Chat' : 'Pin Chat';
+      if ($('lbl-menu-mute')) $('lbl-menu-mute').textContent = isContactMuted(id) ? 'Unmute Notifications' : 'Mute Notifications';
+      if ($('lbl-menu-archive')) $('lbl-menu-archive').textContent = isContactArchived(id) ? 'Unarchive Chat' : 'Archive Chat';
+    }
+
+    function loadChatDrafts(uid) {
+      const id = cleanId(uid || state.myProfile?.id || '');
+      if (!id) { state.draftsMap = {}; return; }
+      try {
+        const obj = JSON.parse(localStorage.getItem(LS_DRAFTS_PREFIX + id) || '{}');
+        state.draftsMap = (obj && typeof obj === 'object') ? obj : {};
+      } catch (e) { state.draftsMap = {}; }
+    }
+
+    function saveChatDraft(fid, text) {
+      const cid = cleanId(fid || '');
+      if (!cid || !state.myProfile?.id) return;
+      const val = String(text || '');
+      if (val.trim()) state.draftsMap[cid] = val;
+      else delete state.draftsMap[cid];
+      try { localStorage.setItem(LS_DRAFTS_PREFIX + state.myProfile.id, JSON.stringify(state.draftsMap)); } catch (e) {}
+    }
+
     function isPeerOnline(fid) {
       const id = cleanId(fid);
       if (!canSeePeerLastSeen(id)) return false;
@@ -8045,8 +8382,6 @@
             mergeAndRenderCalls();
             scheduleContactsRender();
             renderActiveGroupCallBanner();
-      attachActiveChatTypingListener(state.activeChatId);
-      updateOutboxBannerUI();
           };
           if (!myGids.length) {
             state.activeGroupCalls = {};
@@ -8398,14 +8733,22 @@
       let totalUnread = 0;
       let unreadChatsCount = 0;
       const allChatIds = Array.from(new Set([myId, ...Array.from(state.friendIds), ...Object.keys(state.groupsMap)]));
+      let archivedCount = 0;
       const allItems = allChatIds.map((fid) => {
         const cv = getContactView(fid);
         const isFav = isContactFavorite(fid);
+        const isPinned = isContactPinned(fid);
+        const isMuted = isContactMuted(fid);
+        const isArchived = isContactArchived(fid);
+        if (isArchived) archivedCount += 1;
+        const draftText = String(state.draftsMap[fid] || '').trim();
         const msgs = state.messagesByPeer[fid] || [];
         const last = msgs[msgs.length - 1];
         const unread = msgs.filter((m) => !isMessageReadByMe(m, myId)).length;
-        totalUnread += unread;
-        if (unread > 0) unreadChatsCount += 1;
+        if (!isArchived) {
+          totalUnread += unread;
+          if (unread > 0) unreadChatsCount += 1;
+        }
 
         // Detect most recent emoji reaction (either on latest message or a newer reaction on a recent message)
         let latestReactInfo = null;
@@ -8471,7 +8814,12 @@
             previewSig = (last.fromId || '') + ':' + (last.text || '');
           }
         }
-        return { ...cv, favorite: isFav, lastTs: effectiveTs, previewHtml, previewSig, unread };
+        if (draftText) {
+          const shortDraft = draftText.length > 42 ? draftText.slice(0, 41) + '…' : draftText;
+          previewHtml = `<span class="draft-tag">Draft:</span> <span>${esc(shortDraft)}</span>`;
+          previewSig = 'draft:' + shortDraft;
+        }
+        return { ...cv, favorite: isFav, pinned: isPinned, muted: isMuted, archived: isArchived, lastTs: effectiveTs, previewHtml, previewSig, unread };
       });
 
       const unreadChipCnt = $('filter-unread-cnt');
@@ -8480,13 +8828,25 @@
         unreadChipCnt.classList.toggle('hidden', unreadChatsCount === 0);
       }
 
+      const archChip = $('chip-filter-archived');
+      const archCnt = $('filter-archived-cnt');
+      if (archChip && archCnt) {
+        archChip.classList.toggle('hidden', archivedCount === 0 && activeFilter !== 'archived');
+        archCnt.textContent = String(archivedCount);
+      }
+
       const items = allItems.filter((item) => {
+        if (activeFilter === 'archived') {
+          if (!item.archived) return false;
+        } else if (!q && item.archived) {
+          return false;
+        }
         if (activeFilter === 'unread' && item.unread === 0) return false;
         if (activeFilter === 'favorites' && !item.favorite) return false;
         if (activeFilter === 'groups' && !item.isGroup) return false;
         if (q && !item.name.toLowerCase().includes(q) && !item.id.toLowerCase().includes(q)) return false;
         return true;
-      }).sort((a, b) => (b.lastTs - a.lastTs) || a.name.localeCompare(b.name));
+      }).sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || (b.lastTs - a.lastTs) || a.name.localeCompare(b.name));
 
       const badge = $('badge-chats');
       if (badge) {
@@ -8502,7 +8862,7 @@
       const sig = activeFilter + '|' + (state.activeChatId || '') + '|' + JSON.stringify(items.map((i) => {
         const stArr = state.storiesByOwner[i.id] || [];
         const stUnseen = stArr.filter((s) => !(i.id === myId || cleanId(s.postedBy) === myId) && !isStorySeenByMe(s, myId)).length;
-        return [i.id, i.name, i.avatar.length, i.online, i.favorite ? 1 : 0, i.lastTs, i.unread, i.previewSig, stArr.length, stUnseen, state.activeGroupCalls[i.id]?._docId || '', (state.activeGroupCalls[i.id]?.liveParticipants || []).length];
+        return [i.id, i.name, i.avatar.length, i.online, i.favorite ? 1 : 0, i.pinned ? 1 : 0, i.muted ? 1 : 0, i.archived ? 1 : 0, i.lastTs, i.unread, i.previewSig, stArr.length, stUnseen, state.activeGroupCalls[i.id]?._docId || '', (state.activeGroupCalls[i.id]?.liveParticipants || []).length];
       }));
       if (sig === state.lastContactsSig) return;
       state.lastContactsSig = sig;
@@ -8560,7 +8920,11 @@
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px;">
               <span style="font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:5px;">${c.previewHtml}</span>
-              ${c.unread > 0 ? `<span style="min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#38bdf8;color:#040814;font-size:10.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${c.unread}</span>` : ''}
+              <div style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
+                ${c.pinned ? `<span class="meta-flag-icon pin" title="Pinned"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/></svg></span>` : ''}
+                ${c.muted ? `<span class="meta-flag-icon" title="Muted"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span>` : ''}
+                ${c.unread > 0 ? `<span style="min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:${c.muted ? '#64748b' : '#38bdf8'};color:${c.muted ? '#f8fafc' : '#040814'};font-size:10.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">${c.unread}</span>` : ''}
+              </div>
             </div>
           </div>
         `;
@@ -8940,12 +9304,28 @@
       if ($('btn-chat-audio')) $('btn-chat-audio').classList.toggle('hidden', !!cv.isSelf);
       if ($('btn-chat-video')) $('btn-chat-video').classList.toggle('hidden', !!cv.isSelf);
       if ($('menu-edit-contact')) $('menu-edit-contact').classList.toggle('hidden', !!cv.isSelf);
+      // Capture first unread incoming message BEFORE marking as read so we can show the "Unread Messages" divider
+      const preOpenList = state.messagesByPeer[state.activeChatId] || [];
+      const firstUnread = preOpenList.find((m) => !isMessageReadByMe(m, state.myProfile?.id));
+      state.firstUnreadMsgId = firstUnread ? firstUnread._docId : null;
+      state.unreadSinceScroll = 0;
+      closeChatSearch();
+      $('btn-scroll-bottom')?.classList.add('hidden');
+      if ($('scroll-bottom-badge')) $('scroll-bottom-badge').classList.add('hidden');
+
+      // Restore any unsaved draft for this chat
+      const inpEl = $('input-chat-msg');
+      if (inpEl) inpEl.value = state.draftsMap[state.activeChatId] || '';
+
       syncFavoriteButtonsUI(state.activeChatId);
+      syncChatMetaMenuUI(state.activeChatId);
       syncChatPrivacyUI(state.activeChatId);
       const menuEditLabel = $('menu-edit-contact')?.querySelector('span');
       if (menuEditLabel) menuEditLabel.textContent = cv.isGroup ? 'Group Info & Members' : 'View Contact';
       updateChatHeaderStatus(cv);
       renderActiveGroupCallBanner();
+      attachActiveChatTypingListener(state.activeChatId);
+      updateOutboxBannerUI();
 
       markChatAsRead(state.activeChatId);
       scheduleContactsRender();
@@ -8993,6 +9373,13 @@
     function closeChat() {
       exitSelectMode();
       stopVoiceRecording(true);
+      if (state.activeChatId && $('input-chat-msg')) {
+        saveChatDraft(state.activeChatId, $('input-chat-msg').value);
+      }
+      closeChatSearch();
+      state.firstUnreadMsgId = null;
+      state.unreadSinceScroll = 0;
+      $('btn-scroll-bottom')?.classList.add('hidden');
       clearScopedGroup('activeTyping');
       state.activeChatId = null;
       state.renderedChatId = null;
@@ -9509,13 +9896,18 @@
         }
       } else if (m.mediaKind === 'voice' && (mediaSrc || isCloud)) {
         if (mediaSrc) {
+          const spd = state.voiceSpeed || 1;
+          const spdLbl = spd === 1.5 ? '1.5×' : spd === 2 ? '2×' : '1×';
           bodyHtml = `
             <div class="media-voice-box">
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;color:#7dd3fc;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;color:#7dd3fc;">
                 <span style="display:inline-flex;align-items:center;gap:5px;">${SVG.voice('#7dd3fc', 13)} <span>Voice Note</span></span>
-                <span class="mono">${esc(fmtDur(m.duration || 0))}</span>
+                <div style="display:inline-flex;align-items:center;gap:6px;">
+                  <button type="button" class="voice-speed-btn" data-cycle-voice-speed="1" title="Playback Speed">${spdLbl}</button>
+                  <span class="mono">${esc(fmtDur(m.duration || 0))}</span>
+                </div>
               </div>
-              <audio controls preload="metadata" src="${mediaSrc}"></audio>
+              <audio controls preload="metadata" src="${mediaSrc}" data-voice-audio="1"></audio>
             </div>
           `;
         } else {
@@ -9556,7 +9948,7 @@
       const isPlainTextMsg = !isDeleted && !m._lazyRaw && !m.mediaKind && !!(m.text || m.message || m.body || m.msg);
       if (isPlainTextMsg) {
         const txt = m.text || m.message || m.body || m.msg || '';
-        bodyHtml = `<div class="msg-text-flow"><span>${esc(txt)}</span><span class="msg-meta-inline">${metaInnerHtml}</span></div>`;
+        bodyHtml = `<div class="msg-text-flow"><span>${linkifyEscapedText(txt)}</span><span class="msg-meta-inline">${metaInnerHtml}</span></div>`;
       }
       const replyHtml = (!isDeleted && m.replyTo && m.replyTo.preview) ? `
         <div class="reply-quote" data-jump-msg="${esc(m.replyTo.id || '')}">
@@ -9669,10 +10061,254 @@
         }
       });
 
-      if ((fullReset || appendedNew) && !state.chatSelectMode) {
-        box.scrollTop = box.scrollHeight;
+      // Apply saved voice playback speed to any rendered audio players
+      const curSpd = state.voiceSpeed || 1;
+      box.querySelectorAll('audio[data-voice-audio]').forEach((au) => {
+        if (au.playbackRate !== curSpd) au.playbackRate = curSpd;
+      });
+
+      // Render "Unread Messages" divider above the first unread message on chat open
+      box.querySelector('#unread-msgs-divider')?.remove();
+      if (state.firstUnreadMsgId) {
+        const targetRow = box.querySelector(`[data-msg-id="${CSS.escape(state.firstUnreadMsgId)}"]`);
+        if (targetRow) {
+          const div = document.createElement('div');
+          div.id = 'unread-msgs-divider';
+          div.className = 'unread-divider';
+          div.innerHTML = '<span>Unread Messages</span>';
+          box.insertBefore(div, targetRow);
+        }
       }
+
+      const distFromBottom = box.scrollHeight - box.scrollTop - box.clientHeight;
+      const isNearBottom = distFromBottom < 180;
+      if (fullReset && !state.chatSelectMode) {
+        const unreadDiv = box.querySelector('#unread-msgs-divider');
+        if (unreadDiv) {
+          unreadDiv.scrollIntoView({ behavior: 'auto', block: 'center' });
+        } else {
+          box.scrollTop = box.scrollHeight;
+        }
+      } else if (appendedNew && !state.chatSelectMode) {
+        const lastMsg = list[list.length - 1];
+        const sentByMe = lastMsg && cleanId(lastMsg.fromId) === myId;
+        if (isNearBottom || sentByMe) {
+          box.scrollTop = box.scrollHeight;
+          state.unreadSinceScroll = 0;
+        } else {
+          state.unreadSinceScroll = (state.unreadSinceScroll || 0) + 1;
+        }
+      }
+      updateScrollBottomBtnUI();
       if (state.chatSelectMode) updateSelectBar();
+    }
+
+    function updateScrollBottomBtnUI() {
+      const box = $('chat-messages');
+      const btn = $('btn-scroll-bottom');
+      const bdg = $('scroll-bottom-badge');
+      if (!box || !btn) return;
+      const dist = box.scrollHeight - box.scrollTop - box.clientHeight;
+      const show = dist > 220;
+      btn.classList.toggle('hidden', !show);
+      if (!show) state.unreadSinceScroll = 0;
+      if (bdg) {
+        bdg.textContent = String(state.unreadSinceScroll || 0);
+        bdg.classList.toggle('hidden', !show || !(state.unreadSinceScroll > 0));
+      }
+    }
+
+    /* ---------- 9B. IN-CHAT SEARCH ENGINE & SHARED MEDIA / DOCS / LINKS GALLERY (v3.6.0) ---------- */
+    function closeChatSearch() {
+      state.chatSearch = { open: false, query: '', matches: [], idx: -1 };
+      $('chat-search-bar')?.classList.add('hidden');
+      if ($('input-chat-search')) $('input-chat-search').value = '';
+      if ($('chat-search-count')) $('chat-search-count').textContent = '0/0';
+      document.querySelectorAll('#chat-messages .msg-row.search-match').forEach((el) => el.classList.remove('search-match'));
+    }
+
+    function openChatSearch() {
+      if (!state.activeChatId) return;
+      state.chatSearch.open = true;
+      $('chat-search-bar')?.classList.remove('hidden');
+      setTimeout(() => $('input-chat-search')?.focus(), 50);
+    }
+
+    async function runChatSearch(queryStr) {
+      const q = String(queryStr || '').trim().toLowerCase();
+      state.chatSearch.query = q;
+      document.querySelectorAll('#chat-messages .msg-row.search-match').forEach((el) => el.classList.remove('search-match'));
+      if (!q || !state.activeChatId) {
+        state.chatSearch.matches = [];
+        state.chatSearch.idx = -1;
+        if ($('chat-search-count')) $('chat-search-count').textContent = '0/0';
+        return;
+      }
+      const fid = state.activeChatId;
+      const list = state.messagesByPeer[fid] || [];
+      // Decrypt any older lazy messages in this chat on demand so search covers FULL history
+      for (let i = 0; i < list.length; i++) {
+        if (list[i] && list[i]._lazyRaw && list[i]._docId) {
+          const raw = state.rawMsgById.get(list[i]._docId);
+          if (raw && !raw.deleted) list[i] = await decryptMessageDoc(list[i]._docId, raw);
+        }
+      }
+      const matches = [];
+      list.forEach((m) => {
+        if (!m || m.deleted) return;
+        const hay = [m.text, m.message, m.mediaName].filter(Boolean).join(' ').toLowerCase();
+        if (hay.includes(q)) matches.push(m._docId);
+      });
+      state.chatSearch.matches = matches;
+      state.chatSearch.idx = matches.length ? matches.length - 1 : -1;
+      await focusChatSearchMatch();
+    }
+
+    async function focusChatSearchMatch() {
+      const { matches, idx } = state.chatSearch;
+      const cntEl = $('chat-search-count');
+      document.querySelectorAll('#chat-messages .msg-row.search-match').forEach((el) => el.classList.remove('search-match'));
+      if (!matches.length || idx < 0 || !state.activeChatId) {
+        if (cntEl) cntEl.textContent = '0/0';
+        return;
+      }
+      if (cntEl) cntEl.textContent = `${idx + 1}/${matches.length}`;
+      const targetId = matches[idx];
+      const box = $('chat-messages');
+      let row = box?.querySelector(`[data-msg-id="${CSS.escape(targetId)}"]`);
+      if (!row) {
+        // Expand chatRenderLimit to cover this older match
+        const fullList = state.messagesByPeer[state.activeChatId] || [];
+        const pos = fullList.findIndex((m) => m._docId === targetId);
+        if (pos >= 0) {
+          state.chatRenderLimit = Math.max(state.chatRenderLimit || 50, fullList.length - pos + 15);
+          state.renderedChatId = null;
+          renderMessages(state.activeChatId);
+          row = box?.querySelector(`[data-msg-id="${CSS.escape(targetId)}"]`);
+        }
+      }
+      if (row) {
+        row.classList.add('search-match');
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    async function openSharedMediaModal(tab = 'media') {
+      if (!state.activeChatId) return;
+      const fid = state.activeChatId;
+      state.sharedMediaTab = tab;
+      const cv = getContactView(fid);
+      if ($('shared-media-subtitle')) $('shared-media-subtitle').textContent = `Shared with ${cv.name}`;
+      document.querySelectorAll('#shared-media-modal [data-sm-tab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.smTab === tab);
+      });
+      $('shared-media-modal')?.classList.remove('hidden');
+      await renderSharedMediaBody(fid, tab);
+    }
+
+    async function renderSharedMediaBody(fid, tab) {
+      const body = $('shared-media-body');
+      if (!body || !fid) return;
+      const list = state.messagesByPeer[fid] || [];
+      // Ensure lazy messages are decrypted so gallery shows full history
+      for (let i = 0; i < list.length; i++) {
+        if (list[i] && list[i]._lazyRaw && list[i]._docId) {
+          const raw = state.rawMsgById.get(list[i]._docId);
+          if (raw && !raw.deleted) list[i] = await decryptMessageDoc(list[i]._docId, raw);
+        }
+      }
+
+      if (tab === 'media') {
+        const mediaItems = list.filter((m) => m && !m.deleted && (m.mediaKind === 'photo' || m.mediaKind === 'video')).slice().reverse();
+        if (!mediaItems.length) {
+          body.innerHTML = `<div class="empty-state" style="padding:20px;">No photos or videos shared in this chat yet.</div>`;
+          return;
+        }
+        const grid = document.createElement('div');
+        grid.className = 'shared-media-grid';
+        mediaItems.forEach((m) => {
+          const isCloud = ['supabase', 'r2'].includes(m.mediaStorage) && !!m.mediaPath;
+          const srcUrl = isCloud ? (state.mediaBlobUrlCache.get(m.mediaPath) || '') : (m.mediaData || '');
+          if (isCloud && !srcUrl && m.mediaKind === 'photo') ensureCloudMediaLoaded(m);
+          const tile = document.createElement('div');
+          tile.className = 'shared-media-tile';
+          tile.dataset.smJumpMsg = m._docId;
+          if (m.mediaKind === 'photo' && srcUrl) {
+            tile.dataset.smOpenPhoto = m._docId;
+            tile.innerHTML = `<img src="${srcUrl}" loading="lazy" alt="Shared photo" />`;
+          } else if (m.mediaKind === 'video') {
+            tile.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:#34d399;padding:6px;text-align:center;">${SVG.video('#34d399', 24)}<span style="font-size:9.5px;color:#cbd5e1;">Video</span></div><span class="shared-media-badge">${esc(fmtTime(m.ts))}</span>`;
+          } else {
+            tile.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:#38bdf8;">${SVG.photo('#38bdf8', 22)}<span style="font-size:9.5px;color:#94a3b8;">Tap to view</span></div>`;
+          }
+          grid.appendChild(tile);
+        });
+        body.innerHTML = '';
+        body.appendChild(grid);
+        return;
+      }
+
+      if (tab === 'docs') {
+        const docItems = list.filter((m) => m && !m.deleted && m.mediaKind === 'doc').slice().reverse();
+        if (!docItems.length) {
+          body.innerHTML = `<div class="empty-state" style="padding:20px;">No documents or files shared in this chat yet.</div>`;
+          return;
+        }
+        const box = document.createElement('div');
+        box.className = 'shared-list-box';
+        docItems.forEach((m) => {
+          const ext = getFileExt(m.mediaName, m.mediaMime);
+          const isPdf = ext === 'PDF' || String(m.mediaMime || '').toLowerCase().includes('pdf');
+          const row = document.createElement('div');
+          row.className = 'glass';
+          row.style.cssText = 'border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px;';
+          row.innerHTML = `
+            <div class="media-doc-badge">${esc(ext)}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.mediaName || 'Document')}</div>
+              <div class="mono" style="font-size:10px;color:#94a3b8;margin-top:2px;">${esc(fmtBytes(m.mediaSize))} • ${esc(fmtTime(m.ts))}</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              ${isPdf ? `<button type="button" data-sm-pdf="${esc(m._docId)}" class="btn btn-ghost" style="padding:5px 8px;font-size:10.5px;">Preview</button>` : ''}
+              <button type="button" data-sm-jump="${esc(m._docId)}" class="btn btn-cyan" style="padding:5px 8px;font-size:10.5px;">Jump</button>
+            </div>
+          `;
+          box.appendChild(row);
+        });
+        body.innerHTML = '';
+        body.appendChild(box);
+        return;
+      }
+
+      // Links tab
+      const linkItems = [];
+      list.forEach((m) => {
+        if (!m || m.deleted || m.mediaKind) return;
+        const urls = extractLinksFromText(m.text || m.message || '');
+        urls.forEach((u) => linkItems.push({ url: u, ts: m.ts, docId: m._docId, text: m.text || m.message || '' }));
+      });
+      linkItems.reverse();
+      if (!linkItems.length) {
+        body.innerHTML = `<div class="empty-state" style="padding:20px;">No web links shared in this chat yet.</div>`;
+        return;
+      }
+      const box = document.createElement('div');
+      box.className = 'shared-list-box';
+      linkItems.forEach((it) => {
+        const row = document.createElement('div');
+        row.className = 'glass';
+        row.style.cssText = 'border-radius:14px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;';
+        row.innerHTML = `
+          <div style="min-width:0;flex:1;">
+            <a class="chat-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.url)}</a>
+            <div class="mono" style="font-size:10px;color:#94a3b8;margin-top:2px;">${esc(fmtTime(it.ts))}</div>
+          </div>
+          <button type="button" data-sm-jump="${esc(it.docId)}" class="btn btn-ghost" style="padding:5px 9px;font-size:10.5px;flex-shrink:0;">Jump</button>
+        `;
+        box.appendChild(row);
+      });
+      body.innerHTML = '';
+      body.appendChild(box);
     }
 
     function notifyPeerMessage(targetId, msgDocId = '', previewText = '') {
@@ -9688,7 +10324,11 @@
         if (!grp) return;
         const recipients = (grp.members || [])
           .map(cleanId)
-          .filter((mid) => mid !== state.myProfile.id);
+          .filter((mid) => {
+            if (mid === state.myProfile.id) return false;
+            const muted = Array.isArray(state.profilesMap[mid]?.mutedChatIds) ? state.profilesMap[mid].mutedChatIds.map(cleanId) : [];
+            return !muted.includes(tid);
+          });
         if (recipients.length) {
           sendWebPushToUsers(recipients, {
             title: `${grp.name || tid} • ${state.myProfile.name}`,
@@ -9704,6 +10344,8 @@
         }
         return;
       }
+      const peerMuted = Array.isArray(state.profilesMap[tid]?.mutedChatIds) ? state.profilesMap[tid].mutedChatIds.map(cleanId) : [];
+      if (peerMuted.includes(state.myProfile.id)) return;
       sendWebPushToUsers([tid], {
         title: state.myProfile.name,
         body: bodyText,
@@ -11416,6 +12058,47 @@
       state.call.groupHeartbeatTimer = setInterval(beat, 18000);
     }
 
+    let lastMeshQualityTier = '';
+    async function applyAdaptiveMeshVideoQuality(peerCount) {
+      const c = state.call;
+      if (!c || !c.isGroup || c.status !== 'CONNECTED' || !c.localStream) return;
+      const tier = peerCount >= 4 ? 'low' : peerCount >= 2 ? 'med' : 'high';
+      if (tier === lastMeshQualityTier) return;
+      lastMeshQualityTier = tier;
+
+      const cfg = tier === 'low'
+        ? { maxBitrate: 220000, scaleDown: 2.0, maxFps: 15, maxH: 360 }
+        : tier === 'med'
+        ? { maxBitrate: 420000, scaleDown: 1.5, maxFps: 20, maxH: 480 }
+        : { maxBitrate: 900000, scaleDown: 1.0, maxFps: 30, maxH: 720 };
+
+      if (tier === 'low' && c.isVideo && !c.camOff) {
+        toast('5+ people on call — auto-optimizing video quality (turn Cam Off for best audio)', 'info');
+      }
+
+      let usedConstraintsFallback = false;
+      for (const pid of Object.keys(c.meshPeers || {})) {
+        const pc = c.meshPeers[pid]?.pc;
+        if (!pc) continue;
+        const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+        if (!sender || typeof sender.getParameters !== 'function') continue;
+        try {
+          const params = sender.getParameters();
+          if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+          params.encodings[0].maxBitrate = cfg.maxBitrate;
+          params.encodings[0].scaleResolutionDownBy = Math.max(cfg.scaleDown, 1.0);
+          params.encodings[0].maxFramerate = cfg.maxFps;
+          await sender.setParameters(params);
+          // Fallback for Safari/iOS WebKit where scaleResolutionDownBy remains 1
+          const after = sender.getParameters();
+          if (cfg.scaleDown > 1 && after?.encodings?.[0]?.scaleResolutionDownBy === 1 && !usedConstraintsFallback) {
+            usedConstraintsFallback = true;
+            sender.track.applyConstraints({ height: { ideal: cfg.maxH }, frameRate: { ideal: cfg.maxFps } }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+    }
+
     function renderMeshGrid() {
       const grid = $('group-call-grid');
       if (!grid) return;
@@ -11439,6 +12122,7 @@
       Array.from(grid.children).forEach((tile) => {
         if (!activeSet.has(tile.dataset.peerId)) tile.remove();
       });
+      applyAdaptiveMeshVideoQuality(peerIds.length);
 
       if (!peerIds.length) {
         if (!grid.querySelector('.mesh-waiting-note')) {
@@ -12162,6 +12846,7 @@
       $('app-shell').classList.remove('hidden');
       renderProfile();
       loadOutboxQueue(state.myProfile?.id);
+      loadChatDrafts(state.myProfile?.id);
       if (db && state.fbUser && !state.listenersStarted) {
         startFirestoreListeners();
       } else {
@@ -12186,7 +12871,8 @@
       state.lastPresenceOnline = null;
       if (prevId) {
         LocalCache.wipeFor(prevId).catch(() => {});
-        try { localStorage.removeItem(LS_OUTBOX_PREFIX + cleanId(prevId)); } catch (e) {}
+        state.draftsMap = {};
+        try { localStorage.removeItem(LS_OUTBOX_PREFIX + cleanId(prevId)); localStorage.removeItem(LS_DRAFTS_PREFIX + cleanId(prevId)); } catch (e) {}
       }
       try { localStorage.removeItem(LS_E2EE_JWK_KEY); } catch (e) {}
       state.myProfile = null;
@@ -12510,7 +13196,7 @@
           }
           const modalIds = [
             'photo-lightbox', 'photo-crop-modal', 'edit-msg-modal', 'delete-mode-modal',
-            'notifications-modal', 'privacy-rule-modal', 'story-viewer-modal', 'story-create-modal', 'disappearing-modal', 'blocked-contacts-modal', 'incoming-share-modal', 'new-msg-modal', 'pdf-preview-modal', 'reactions-info-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
+            'notifications-modal', 'privacy-rule-modal', 'story-viewer-modal', 'story-create-modal', 'disappearing-modal', 'blocked-contacts-modal', 'incoming-share-modal', 'new-msg-modal', 'pdf-preview-modal', 'reactions-info-modal', 'shared-media-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
             'create-group-modal', 'group-info-modal', 'forgot-pin-modal', 'audio-route-modal'
           ];
           for (const mid of modalIds) {
@@ -15542,6 +16228,132 @@
         $('chat-menu-dropdown').classList.add('hidden');
         if (state.activeChatId) toggleContactFavorite(state.activeChatId);
       });
+      on('menu-search-chat', 'click', () => {
+        $('chat-menu-dropdown').classList.add('hidden');
+        openChatSearch();
+      });
+      on('menu-shared-media', 'click', () => {
+        $('chat-menu-dropdown').classList.add('hidden');
+        openSharedMediaModal('media');
+      });
+      on('btn-contact-open-gallery', 'click', () => {
+        $('edit-contact-modal')?.classList.add('hidden');
+        openSharedMediaModal('media');
+      });
+      on('btn-group-open-gallery', 'click', () => {
+        $('group-info-modal')?.classList.add('hidden');
+        openSharedMediaModal('media');
+      });
+      on('menu-toggle-pin', 'click', () => {
+        $('chat-menu-dropdown').classList.add('hidden');
+        if (state.activeChatId) toggleContactMetaFlag(state.activeChatId, 'pinned', 'Chat pinned to top', 'Chat unpinned');
+      });
+      on('menu-toggle-mute', 'click', () => {
+        $('chat-menu-dropdown').classList.add('hidden');
+        if (state.activeChatId) toggleContactMetaFlag(state.activeChatId, 'muted', 'Chat notifications muted', 'Chat notifications unmuted');
+      });
+      on('menu-toggle-archive', 'click', () => {
+        $('chat-menu-dropdown').classList.add('hidden');
+        if (state.activeChatId) {
+          const wasArch = isContactArchived(state.activeChatId);
+          toggleContactMetaFlag(state.activeChatId, 'archived', 'Chat archived', 'Chat moved back to Chats');
+          if (!wasArch && !isDesktopSplitMode()) closeChat();
+        }
+      });
+
+      // In-Chat Search Wiring (+ Ctrl+F shortcut on Desktop)
+      let chatSearchDebounce = null;
+      on('input-chat-search', 'input', (e) => {
+        if (chatSearchDebounce) clearTimeout(chatSearchDebounce);
+        const val = e.target.value;
+        chatSearchDebounce = setTimeout(() => runChatSearch(val), 180);
+      });
+      on('input-chat-search', 'keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          $('btn-chat-search-prev')?.click();
+        } else if (e.key === 'Escape') {
+          closeChatSearch();
+        }
+      });
+      on('btn-chat-search-prev', 'click', () => {
+        const len = state.chatSearch.matches.length;
+        if (!len) return;
+        state.chatSearch.idx = (state.chatSearch.idx - 1 + len) % len;
+        focusChatSearchMatch();
+      });
+      on('btn-chat-search-next', 'click', () => {
+        const len = state.chatSearch.matches.length;
+        if (!len) return;
+        state.chatSearch.idx = (state.chatSearch.idx + 1) % len;
+        focusChatSearchMatch();
+      });
+      on('btn-chat-search-close', 'click', closeChatSearch);
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && state.activeChatId && !$('chat-view')?.classList.contains('hidden')) {
+          e.preventDefault();
+          openChatSearch();
+        }
+      });
+
+      // Shared Media / Docs / Links Modal Wiring
+      on('btn-shared-media-close', 'click', () => $('shared-media-modal')?.classList.add('hidden'));
+      document.querySelectorAll('#shared-media-modal [data-sm-tab]').forEach((b) => {
+        b.addEventListener('click', () => openSharedMediaModal(b.dataset.smTab));
+      });
+      on('shared-media-body', 'click', async (e) => {
+        const pdfBtn = e.target.closest('[data-sm-pdf]');
+        if (pdfBtn && state.activeChatId) {
+          const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === pdfBtn.dataset.smPdf);
+          if (msg) {
+            $('shared-media-modal')?.classList.add('hidden');
+            openPdfPreviewModal(msg);
+          }
+          return;
+        }
+        const photoTile = e.target.closest('[data-sm-open-photo]');
+        if (photoTile && state.activeChatId) {
+          const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === photoTile.dataset.smOpenPhoto);
+          if (msg) {
+            const isCloud = ['supabase', 'r2'].includes(msg.mediaStorage) && !!msg.mediaPath;
+            const url = isCloud ? state.mediaBlobUrlCache.get(msg.mediaPath) : msg.mediaData;
+            if (url) {
+              state.lightboxDataUrl = url;
+              state.lightboxFilename = msg.mediaName || ('famcall-photo-' + (msg.ts || Date.now()) + '.jpg');
+              state.lightboxAllowSave = true;
+              $('lightbox-img').src = url;
+              $('lightbox-img').draggable = true;
+              $('lightbox-img').classList.remove('no-save-img');
+              $('btn-lightbox-save')?.classList.remove('hidden');
+              if ($('lightbox-caption')) { $('lightbox-caption').textContent = ''; $('lightbox-caption').classList.add('hidden'); }
+              $('photo-lightbox')?.classList.remove('hidden');
+            }
+          }
+          return;
+        }
+        const jumpEl = e.target.closest('[data-sm-jump], [data-sm-jump-msg]');
+        if (jumpEl && state.activeChatId) {
+          const docId = jumpEl.dataset.smJump || jumpEl.dataset.smJumpMsg;
+          $('shared-media-modal')?.classList.add('hidden');
+          const box = $('chat-messages');
+          let row = box?.querySelector(`[data-msg-id="${CSS.escape(docId)}"]`);
+          if (!row) {
+            const fullList = state.messagesByPeer[state.activeChatId] || [];
+            const pos = fullList.findIndex((m) => m._docId === docId);
+            if (pos >= 0) {
+              state.chatRenderLimit = Math.max(state.chatRenderLimit || 50, fullList.length - pos + 15);
+              state.renderedChatId = null;
+              renderMessages(state.activeChatId);
+              row = box?.querySelector(`[data-msg-id="${CSS.escape(docId)}"]`);
+            }
+          }
+          if (row) {
+            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            row.classList.add('highlight-flash');
+            setTimeout(() => row.classList.remove('highlight-flash'), 1200);
+          }
+        }
+      });
       on('btn-edit-contact-save', 'click', async () => {
         if (!state.editContactTargetId || !state.myProfile || !(await waitForFirebase())) return;
         const nick = $('input-contact-nickname').value.trim();
@@ -16686,8 +17498,31 @@
       });
 
       let lastBubbleTapId = '', lastBubbleTapTs = 0;
+      on('chat-messages', 'scroll', () => updateScrollBottomBtnUI());
+      on('btn-scroll-bottom', 'click', () => {
+        const box = $('chat-messages');
+        if (box) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+        state.unreadSinceScroll = 0;
+        updateScrollBottomBtnUI();
+      });
+
       on('chat-messages', 'click', (e) => {
         if (Date.now() < (state.suppressClickUntil || 0)) return;
+        // Voice note 1x -> 1.5x -> 2x speed pill
+        const spdBtn = e.target.closest('[data-cycle-voice-speed]');
+        if (spdBtn && !state.chatSelectMode) {
+          e.stopPropagation();
+          const nextSpd = state.voiceSpeed === 1 ? 1.5 : state.voiceSpeed === 1.5 ? 2 : 1;
+          state.voiceSpeed = nextSpd;
+          try { localStorage.setItem(LS_VOICE_SPEED_KEY, String(nextSpd)); } catch (err) {}
+          const lbl = nextSpd === 1.5 ? '1.5×' : nextSpd === 2 ? '2×' : '1×';
+          document.querySelectorAll('#chat-messages [data-cycle-voice-speed]').forEach((b) => { b.textContent = lbl; });
+          document.querySelectorAll('#chat-messages audio[data-voice-audio]').forEach((au) => { au.playbackRate = nextSpd; });
+          toast(`Voice speed: ${lbl}`, 'info');
+          return;
+        }
+        // Allow clickable links inside bubbles to open directly when not in select mode
+        if (!state.chatSelectMode && e.target.closest('a.chat-link')) return;
         const reactChip = e.target.closest('[data-react-chip-msg]');
         if (reactChip && !state.chatSelectMode) {
           openReactionsInfoModal(reactChip.dataset.reactChipMsg);
@@ -16825,7 +17660,9 @@
       // Chat Send, Typing, Attachments & Voice
       let lastTypingSent = 0;
       on('input-chat-msg', 'input', () => {
-        if (!state.activeChatId || !state.myProfile || !db || !state.fbUser) return;
+        if (!state.activeChatId || !state.myProfile) return;
+        saveChatDraft(state.activeChatId, $('input-chat-msg')?.value || '');
+        if (!db || !state.fbUser) return;
         const now = Date.now();
         if (hasRealNetwork() && !isSelfChat(state.activeChatId) && now - lastTypingSent > 2800) {
           lastTypingSent = now;
@@ -16842,6 +17679,7 @@
         const txt = inp.value;
         if (!txt.trim() || !state.activeChatId) return;
         inp.value = '';
+        saveChatDraft(state.activeChatId, '');
         await sendChatMessage(state.activeChatId, txt);
       });
 
