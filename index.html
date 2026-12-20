@@ -4090,7 +4090,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.0 • Features & developer info</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.1 • Features & developer info</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4318,7 +4318,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.0 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.1 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -4329,7 +4329,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.8.0</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.8.1</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -4362,7 +4362,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.0</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.1</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -5157,11 +5157,12 @@
         </div>
       </div>
       <div id="loc-gps-status" style="font-size:12px;color:#7dd3fc;font-weight:700;text-align:center;">Detecting GPS coordinates...</div>
-      <input id="input-loc-coords" type="text" class="field mono" placeholder="24.7136, 46.6753 (or tap Detect GPS)" style="font-size:12.5px;padding:9px 12px;" />
+      <input id="input-loc-coords" type="text" class="field mono" placeholder="Paste coords (24.7136, 46.6753) or Maps link" style="font-size:12.5px;padding:9px 12px;" />
       <input id="input-loc-label" type="text" class="field" maxlength="80" placeholder="Optional label (e.g. Home, Airport Gate 4)" style="font-size:13px;padding:9px 12px;" />
-      <div style="display:flex;gap:8px;">
-        <button id="btn-loc-detect" type="button" class="btn btn-ghost" style="flex:1;padding:9px 10px;font-size:12px;">Detect GPS</button>
-        <button id="btn-loc-send" type="button" class="btn btn-emerald" style="flex:1;padding:9px 12px;font-size:12px;">Send Pin</button>
+      <div style="display:flex;gap:7px;">
+        <button id="btn-loc-detect" type="button" class="btn btn-ghost" style="flex:1;padding:9px 8px;font-size:11.5px;">Detect GPS</button>
+        <button id="btn-loc-open-maps" type="button" class="btn btn-ghost" style="padding:9px 10px;font-size:11.5px;" title="Open Google Maps to copy pin coordinates">Maps</button>
+        <button id="btn-loc-send" type="button" class="btn btn-emerald" style="flex:1;padding:9px 10px;font-size:12px;">Send Pin</button>
       </div>
     </div>
   </div>
@@ -5797,6 +5798,12 @@
       const cap = getCap();
       return (cap && cap.Plugins && cap.Plugins.App) ? cap.Plugins.App : null;
     }
+    function getNativeGeolocationPlugin() {
+      const cap = getCap();
+      if (!cap || !isNativeAndroid()) return null;
+      if (typeof cap.isPluginAvailable === 'function' && !cap.isPluginAvailable('Geolocation')) return null;
+      return (cap.Plugins && cap.Plugins.Geolocation) ? cap.Plugins.Geolocation : null;
+    }
     function getNativeScreenSharePlugin() {
       const cap = getCap();
       if (!cap) return null;
@@ -5809,7 +5816,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.8.0';
+    const APP_WEB_VERSION = '3.8.1';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -11109,26 +11116,134 @@
       detectCurrentGpsLocation();
     }
 
-    function detectCurrentGpsLocation() {
+    function parseCoordsFromInput(rawText) {
+      const s = String(rawText || '').trim();
+      if (!s) return null;
+      // 1. Google Maps !3dLAT!4dLNG format
+      let m = s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+      // 2. Google Maps @LAT,LNG or ?q=LAT,LNG or ll=LAT,LNG or query=LAT,LNG
+      if (!m) m = s.match(/(?:@|[?&](?:q|ll|query)=)(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)/i);
+      // 3. Plain coordinates: 24.7136, 46.6753 or 24.7136 46.6753
+      if (!m) m = s.match(/(-?\d{1,3}\.\d+)[\s,]+(-?\d{1,3}\.\d+)/);
+      if (!m) m = s.match(/^(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)$/);
+      if (!m) return null;
+      const lat = parseFloat(m[1]);
+      const lng = parseFloat(m[2]);
+      if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+      return { lat, lng };
+    }
+
+    function applyDetectedLocation(coords) {
+      const lat = Number(coords.latitude);
+      const lng = Number(coords.longitude);
+      state.pendingLocAcc = Number(coords.accuracy || 0);
+      if ($('input-loc-coords')) $('input-loc-coords').value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
       const st = $('loc-gps-status');
+      if (st) {
+        st.textContent = state.pendingLocAcc > 0
+          ? `GPS locked (±${Math.round(state.pendingLocAcc)}m accuracy)`
+          : 'GPS locked — ready to send';
+      }
+    }
+
+    function formatGpsErrorMsg(err, hasNativeGeo) {
+      const code = err?.code;
+      const msg = String(err?.message || '').toLowerCase();
+      if (msg.includes('os-plug-gloc-0007') || msg.includes('os-plug-gloc-0009') || msg.includes('not enabled') || msg.includes('location services') || msg.includes('disabled')) {
+        return 'Phone GPS / Location is OFF — turn on Location and tap Detect GPS';
+      }
+      if (code === 3 || msg.includes('os-plug-gloc-0010') || msg.includes('timeout') || msg.includes('in time')) {
+        return 'GPS signal timed out — tap Detect GPS again or paste from Maps';
+      }
+      if (code === 2 || msg.includes('unavailable')) {
+        return 'GPS signal unavailable indoors — tap Detect GPS again or paste from Maps';
+      }
+      if (code === 1 || msg.includes('os-plug-gloc-0003') || msg.includes('denied') || msg.includes('permission')) {
+        if (isNativeAndroid() && !hasNativeGeo) {
+          return 'APK needs Location permission (rebuild APK) — tap Maps to copy coords';
+        }
+        return 'Location permission denied — allow in App Settings or tap Maps';
+      }
+      return 'Could not detect GPS — tap Maps to copy coords or paste manually';
+    }
+
+    async function detectCurrentGpsLocation() {
+      const st = $('loc-gps-status');
+      const nativeGeo = getNativeGeolocationPlugin();
+      if (st) st.textContent = 'Acquiring GPS signal...';
+
+      // 1. Native Android Capacitor Geolocation Plugin (APK v3.4+ with @capacitor/geolocation)
+      if (nativeGeo && typeof nativeGeo.getCurrentPosition === 'function') {
+        try {
+          let perm = typeof nativeGeo.checkPermissions === 'function'
+            ? await nativeGeo.checkPermissions()
+            : { location: 'granted', coarseLocation: 'granted' };
+          let hasAny = perm?.location === 'granted' || perm?.coarseLocation === 'granted';
+          if (!hasAny && typeof nativeGeo.requestPermissions === 'function') {
+            perm = await nativeGeo.requestPermissions();
+            hasAny = perm?.location === 'granted' || perm?.coarseLocation === 'granted';
+          }
+          if (!hasAny) {
+            if (st) st.textContent = formatGpsErrorMsg({ code: 1, message: 'permission denied' }, true);
+            return;
+          }
+          const preciseGranted = perm?.location === 'granted';
+          let pos = null;
+          try {
+            pos = await nativeGeo.getCurrentPosition({
+              enableHighAccuracy: preciseGranted,
+              timeout: 12000,
+              maximumAge: 15000,
+              enableLocationFallback: true
+            });
+          } catch (firstErr) {
+            // If precise GPS timed out indoors, fall back once to fast network/coarse fix
+            const m = String(firstErr?.message || '').toLowerCase();
+            if (preciseGranted && (m.includes('timeout') || m.includes('0010') || m.includes('in time'))) {
+              if (st) st.textContent = 'Refining network location...';
+              pos = await nativeGeo.getCurrentPosition({
+                enableHighAccuracy: false,
+                timeout: 10000,
+                maximumAge: 30000,
+                enableLocationFallback: true
+              });
+            } else {
+              throw firstErr;
+            }
+          }
+          if (pos && pos.coords) {
+            applyDetectedLocation(pos.coords);
+            return;
+          }
+        } catch (nativeErr) {
+          if (st) st.textContent = formatGpsErrorMsg(nativeErr, true);
+          return;
+        }
+      }
+
+      // 2. Standard Web / PWA / WebView Geolocation API
       if (!navigator.geolocation) {
-        if (st) st.textContent = 'GPS unavailable — enter lat, lng manually below';
+        if (st) st.textContent = 'GPS unavailable — tap Maps to copy coords or paste manually';
         return;
       }
-      if (st) st.textContent = 'Acquiring GPS signal...';
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          state.pendingLocAcc = pos.coords.accuracy || 0;
-          if ($('input-loc-coords')) $('input-loc-coords').value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-          if (st) st.textContent = `GPS locked (±${Math.round(state.pendingLocAcc)}m accuracy)`;
-        },
-        (err) => {
-          if (st) st.textContent = 'Location permission denied — paste lat, lng manually';
-        },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
-      );
+      const getWebPos = (opts) => new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, opts));
+      try {
+        const pos = await getWebPos({ enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
+        applyDetectedLocation(pos.coords);
+      } catch (err) {
+        if (err && (err.code === 3 || err.code === 2)) {
+          try {
+            if (st) st.textContent = 'Retrying with network location...';
+            const pos2 = await getWebPos({ enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 });
+            applyDetectedLocation(pos2.coords);
+            return;
+          } catch (err2) {
+            if (st) st.textContent = formatGpsErrorMsg(err2, false);
+            return;
+          }
+        }
+        if (st) st.textContent = formatGpsErrorMsg(err, false);
+      }
     }
 
     async function sendLocationPinMessage() {
@@ -11138,15 +11253,12 @@
         toast('Unblock this contact first to share location', 'error');
         return;
       }
-      const rawCoord = String($('input-loc-coords')?.value || '').trim();
-      const m = rawCoord.match(/(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)/);
-      if (!m) { toast('Enter valid coordinates (lat, lng) or tap Detect GPS', 'error'); return; }
-      const lat = parseFloat(m[1]);
-      const lng = parseFloat(m[2]);
-      if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-        toast('Coordinates out of range', 'error');
+      const parsed = parseCoordsFromInput($('input-loc-coords')?.value || '');
+      if (!parsed) {
+        toast('Paste lat, lng (or Google Maps link) or tap Detect GPS', 'error');
         return;
       }
+      const { lat, lng } = parsed;
       const locLabel = String($('input-loc-label')?.value || '').trim() || 'Shared Location';
       $('location-share-modal')?.classList.add('hidden');
       try {
@@ -18770,6 +18882,18 @@
       // Location Pin Modal wiring
       on('btn-loc-close', 'click', () => $('location-share-modal')?.classList.add('hidden'));
       on('btn-loc-detect', 'click', detectCurrentGpsLocation);
+      on('btn-loc-open-maps', 'click', () => {
+        const parsed = parseCoordsFromInput($('input-loc-coords')?.value || '');
+        const url = parsed ? `https://maps.google.com/?q=${parsed.lat},${parsed.lng}` : 'https://maps.google.com/';
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+      on('input-loc-coords', 'input', (e) => {
+        const parsed = parseCoordsFromInput(e.target.value);
+        const st = $('loc-gps-status');
+        if (parsed && st) {
+          st.textContent = `Coordinates ready (${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)})`;
+        }
+      });
       on('btn-loc-send', 'click', sendLocationPinMessage);
 
       // Family Poll & Votes Modals wiring
