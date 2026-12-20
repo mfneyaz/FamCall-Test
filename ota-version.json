@@ -1,7 +1,7 @@
 {
-  "webVersion": "3.6.0",
+  "webVersion": "3.8.0",
   "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "Phase 2 daily-driver suite: In-Chat Search with Prev/Next navigation, clickable URLs/emails/phone numbers, Pin/Mute/Archive chats, persistent unsaved drafts, Shared Media/Docs/Links gallery, Unread Messages divider & floating Scroll-to-Bottom button, Voice Note 1x/1.5x/2x playback speed, and adaptive WebRTC group video quality"
+  "notes": "True ECDH P-256 Default E2EE (v2): Private cryptographic key exchange for 1-to-1 chats, Saved Notes, Cloud Media (R2/Supabase), and per-member wrapped random AES-256 keys for Family Groups, plus verifiable Safety Codes and seamless backward compatibility with older v1 messages"
 }
