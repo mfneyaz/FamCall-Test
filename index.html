@@ -847,8 +847,8 @@
     }
     .attach-tray {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
       padding: 8px;
       border-radius: 16px;
     }
@@ -3463,6 +3463,192 @@
       overflow-y: auto;
     }
 
+    /* v3.7.0 Phase 3: Group @Mentions, Message Info, Location Pin & Family Polls */
+    .attach-icon-badge.location {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.42), rgba(6, 62, 46, 0.92));
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.52);
+    }
+    .attach-icon-badge.poll {
+      background: linear-gradient(145deg, rgba(99, 102, 241, 0.42), rgba(30, 27, 75, 0.92));
+      color: #a5b4fc;
+      border-color: rgba(129, 140, 248, 0.52);
+    }
+    body.theme-day .attach-icon-badge.location { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
+    body.theme-day .attach-icon-badge.poll { background: #e0e7ff; color: #4338ca; border-color: #a5b4fc; }
+
+    .mention-popover {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px;
+      border-radius: 15px;
+      max-height: 175px;
+      overflow-y: auto;
+      animation: reactPop 0.16s ease;
+    }
+    .mention-opt-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      transition: background 0.12s ease;
+    }
+    .mention-opt-btn:hover { background: rgba(56, 189, 248, 0.18); color: #fff; }
+    body.theme-day .mention-opt-btn { color: #0f172a; }
+    body.theme-day .mention-opt-btn:hover { background: #e8f3fa; color: #1b3556; }
+
+    .mention-chip {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+      font-weight: 800;
+    }
+    .mention-chip.me {
+      background: rgba(251, 191, 36, 0.28);
+      color: #fde68a;
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
+    }
+    body.theme-day .msg-bubble.me .mention-chip { background: rgba(255, 255, 255, 0.22); color: #e0f2fe; }
+    body.theme-day .msg-bubble.them .mention-chip { background: #e0f2fe; color: #1b3556; }
+    body.theme-day .msg-bubble.them .mention-chip.me { background: #fef3c7; color: #92400e; }
+
+    /* Location Pin Card inside Chat Bubbles */
+    .media-loc-card {
+      width: 235px;
+      max-width: 100%;
+      border-radius: 13px;
+      overflow: hidden;
+      background: rgba(5, 13, 28, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      display: flex;
+      flex-direction: column;
+    }
+    body.theme-day .msg-bubble.them .media-loc-card { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+    body.theme-day .msg-bubble.me .media-loc-card { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); }
+    .media-loc-map {
+      position: relative;
+      height: 86px;
+      background-color: #0b2239;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.26) 0%, transparent 62%),
+        linear-gradient(rgba(56, 189, 248, 0.11) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.11) 1px, transparent 1px);
+      background-size: 100% 100%, 18px 18px, 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .media-loc-pin {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #10b981, #059669);
+      border: 2px solid #ecfdf5;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 18px rgba(16, 185, 129, 0.55);
+    }
+
+    /* Interactive Family Poll Card inside Chat Bubbles */
+    .media-poll-card {
+      width: 248px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .poll-opt-btn {
+      position: relative;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 11px;
+      overflow: hidden;
+      text-align: left;
+      background: rgba(5, 13, 28, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      color: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .poll-opt-btn:active { transform: scale(0.985); }
+    .poll-opt-btn.voted {
+      border-color: rgba(56, 189, 248, 0.78);
+    }
+    body.theme-day .msg-bubble.them .poll-opt-btn { background: #f1f5f9; border-color: #cbd5e1; }
+    body.theme-day .msg-bubble.me .poll-opt-btn { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.26); }
+    body.theme-day .msg-bubble.them .poll-opt-btn.voted { border-color: #1b3556; }
+    body.theme-day .msg-bubble.me .poll-opt-btn.voted { border-color: #38c9b0; }
+    .poll-opt-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(16, 185, 129, 0.26));
+      pointer-events: none;
+      transition: width 0.25s ease;
+    }
+    body.theme-day .msg-bubble.them .poll-opt-fill { background: rgba(37, 137, 189, 0.18); }
+    body.theme-day .msg-bubble.me .poll-opt-fill { background: rgba(56, 201, 176, 0.34); }
+    .poll-opt-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .poll-check-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(148, 163, 184, 0.65);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .poll-opt-btn.voted .poll-check-dot {
+      background: #38bdf8;
+      border-color: #7dd3fc;
+      color: #040814;
+    }
+    .poll-opt-meta {
+      position: relative;
+      z-index: 2;
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      opacity: 0.88;
+    }
+    .msg-info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    body.theme-day .msg-info-row { background: #f8fafc; border-color: #e2e8f0; color: #0f172a; }
+
     .share-chip img {
       width: 100%;
       height: 100%;
@@ -3904,7 +4090,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.6.0 • Features & developer info</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.0 • Features & developer info</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4132,7 +4318,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.6.0 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.0 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -4143,7 +4329,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.6.0</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.8.0</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -4176,10 +4362,10 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.6.0</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.0</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
-                Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>AES-256 End-to-End Encryption</strong> and stays accessible even offline.
+                Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
               </div>
             </div>
 
@@ -4192,7 +4378,7 @@
                 </span>
                 <div>
                   <div style="font-size:12.5px;font-weight:800;">Encrypted Chats, Groups &amp; Saved Notes</div>
-                  <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;margin-top:2px;">1-to-1 chats, Family Groups with Admin approvals, personal Saved Notes, swipe-to-reply, emoji reactions, edit &amp; delete for everyone, in-chat search, clickable links, pin/mute/archive chats, saved drafts, shared Media/Docs/Links gallery, starred messages, disappearing timers (24h / 7d / 30d), and chat export.</div>
+                  <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;margin-top:2px;">1-to-1 chats, Family Groups with Admin approvals, personal Saved Notes, swipe-to-reply, emoji reactions, edit &amp; delete for everyone, group @mentions, Message Info read/delivered timestamps, live Family Polls, one-tap Location pins, in-chat search, clickable links, pin/mute/archive chats, saved drafts, shared Media/Docs/Links gallery, starred messages, disappearing timers (24h / 7d / 30d), and chat export.</div>
                 </div>
               </div>
 
@@ -4433,6 +4619,9 @@
           <button id="btn-select-edit" type="button" class="ctx-icon-btn hidden" title="Edit Message">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </button>
+          <button id="btn-select-info" type="button" class="ctx-icon-btn hidden" title="Message Info (Delivered &amp; Read)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </button>
           <button id="btn-select-forward" type="button" class="ctx-icon-btn hidden" title="Forward">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg>
           </button>
@@ -4540,7 +4729,22 @@
           </span>
           <span>Files</span>
         </button>
+        <button id="btn-attach-location" type="button" class="attach-opt">
+          <span class="attach-icon-badge location">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <span>Location</span>
+        </button>
+        <button id="btn-attach-poll" type="button" class="attach-opt">
+          <span class="attach-icon-badge poll">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </span>
+          <span>Poll</span>
+        </button>
       </div>
+
+      <!-- Group @Mentions Autocomplete Popover (v3.7.0) -->
+      <div id="mention-popover" class="glass-strong mention-popover hidden"></div>
 
       <!-- Voice Recording HUD -->
       <div id="voice-hud" class="voice-hud hidden">
@@ -4892,6 +5096,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <span>Edit Message</span>
         </button>
+        <button id="btn-msg-act-info" type="button" class="msg-action-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Message Info (Delivered / Read)</span>
+        </button>
         <button id="btn-msg-act-select" type="button" class="msg-action-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>Select Multiple</span>
@@ -4921,6 +5129,81 @@
         <button id="btn-react-info-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
       </div>
       <div id="reactions-info-list" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+  </div>
+
+  <!-- Message Info Sheet Modal (Delivered & Read Timestamps, v3.7.0) -->
+  <div id="msg-info-modal" class="modal-backdrop hidden" style="z-index:808;">
+    <div class="glass-strong modal-card" style="width:min(100%, 400px);max-height:86dvh;overflow-y:auto;gap:11px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="font-size:15.5px;font-weight:800;">Message Info</div>
+        <button id="btn-msg-info-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div id="msg-info-preview" class="glass" style="border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.45;"></div>
+      <div id="msg-info-body" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- One-Tap Location Pin Sharing Modal (v3.7.0) -->
+  <div id="location-share-modal" class="modal-backdrop hidden" style="z-index:808;">
+    <div class="glass-strong modal-card" style="width:min(100%, 380px);gap:11px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15.5px;font-weight:800;">Share Location Pin</div>
+        <button id="btn-loc-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div class="media-loc-map" style="border-radius:14px;height:96px;border:1px solid rgba(52,211,153,0.4);">
+        <div class="media-loc-pin">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+      </div>
+      <div id="loc-gps-status" style="font-size:12px;color:#7dd3fc;font-weight:700;text-align:center;">Detecting GPS coordinates...</div>
+      <input id="input-loc-coords" type="text" class="field mono" placeholder="24.7136, 46.6753 (or tap Detect GPS)" style="font-size:12.5px;padding:9px 12px;" />
+      <input id="input-loc-label" type="text" class="field" maxlength="80" placeholder="Optional label (e.g. Home, Airport Gate 4)" style="font-size:13px;padding:9px 12px;" />
+      <div style="display:flex;gap:8px;">
+        <button id="btn-loc-detect" type="button" class="btn btn-ghost" style="flex:1;padding:9px 10px;font-size:12px;">Detect GPS</button>
+        <button id="btn-loc-send" type="button" class="btn btn-emerald" style="flex:1;padding:9px 12px;font-size:12px;">Send Pin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Family Poll Modal (v3.7.0) -->
+  <div id="poll-create-modal" class="modal-backdrop hidden" style="z-index:808;">
+    <div class="glass-strong modal-card" style="width:min(100%, 400px);max-height:90dvh;overflow-y:auto;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15.5px;font-weight:800;">Create Family Poll</div>
+        <button id="btn-poll-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div>
+        <label style="font-size:10.5px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">QUESTION</label>
+        <input id="input-poll-question" type="text" class="field" maxlength="160" placeholder="e.g. What should we have for Friday dinner?" />
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:10.5px;font-weight:700;color:#94a3b8;">OPTIONS (2–6)</span>
+          <button id="btn-poll-add-opt" type="button" style="font-size:11px;font-weight:800;color:#38bdf8;">+ Add Option</button>
+        </div>
+        <div id="poll-options-inputs" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+      <label class="admin-toggle-row">
+        <span>Allow multiple answers</span>
+        <input id="chk-poll-multi" type="checkbox" style="accent-color:#38bdf8;width:16px;height:16px;" />
+      </label>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="btn-poll-cancel" type="button" class="btn btn-ghost">Cancel</button>
+        <button id="btn-poll-send" type="button" class="btn btn-cyan">Send Poll</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Poll Votes Breakdown Modal (v3.7.0) -->
+  <div id="poll-votes-modal" class="modal-backdrop hidden" style="z-index:809;">
+    <div class="glass-strong modal-card" style="width:min(100%, 390px);max-height:84dvh;overflow-y:auto;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15.5px;font-weight:800;">Poll Votes</div>
+        <button id="btn-poll-votes-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div id="poll-votes-question" style="font-size:13px;font-weight:800;color:#7dd3fc;"></div>
+      <div id="poll-votes-body" style="display:flex;flex-direction:column;gap:9px;"></div>
     </div>
   </div>
 
@@ -5039,6 +5322,13 @@
       <div>
         <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">NICKNAME (OPTIONAL)</label>
         <input id="input-contact-nickname" type="text" class="field" placeholder="Add custom nickname..." />
+      </div>
+      <div id="contact-e2ee-card" class="glass" style="border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="contact-e2ee-mode" style="font-size:11.5px;font-weight:800;color:#34d399;display:inline-flex;align-items:center;gap:5px;">ECDH P-256 End-to-End Encrypted</span>
+          <span id="contact-e2ee-ver" class="mono" style="font-size:10px;font-weight:800;color:#7dd3fc;">v2</span>
+        </div>
+        <div id="contact-e2ee-fp" class="mono" style="font-size:11px;color:#94a3b8;letter-spacing:0.08em;">Safety Code: Checking...</div>
       </div>
       <button id="btn-contact-open-gallery" type="button" class="btn btn-ghost" style="width:100%;padding:9px 12px;font-size:12px;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
@@ -5468,6 +5758,8 @@
       video: (c = '#34d399', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="2.5"/><path d="M16 10l6-3v10l-6-3z"/></svg>`,
       voice: (c = '#7dd3fc', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>`,
       doc: (c = '#fbbf24', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+      pin: (c = '#34d399', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      poll: (c = '#a5b4fc', s = 13) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
       group: (c = '#38bdf8', s = 14) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
     };
 
@@ -5517,7 +5809,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.6.0';
+    const APP_WEB_VERSION = '3.8.0';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -5837,6 +6129,42 @@
         return /^https?:\/\//i.test(clean) ? clean : ('https://' + clean);
       });
     }
+    function fmtDateTimeFull(ts) {
+      if (!ts) return '—';
+      const d = new Date(ts);
+      const now = new Date();
+      const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (d.toDateString() === now.toDateString()) return 'Today, ' + time;
+      const yest = new Date(now);
+      yest.setDate(now.getDate() - 1);
+      if (d.toDateString() === yest.toDateString()) return 'Yesterday, ' + time;
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + time;
+    }
+    function formatRichMessageHtml(rawStr, msg, myId) {
+      let html = linkifyEscapedText(rawStr);
+      // Highlight @everyone and group @mentions cleanly without touching HTML tag attributes
+      const isGrp = msg && isGroupId(msg.toId);
+      const hasMentionTokens = /@[A-Za-z0-9_.-]/.test(String(rawStr || ''));
+      if (!isGrp || !hasMentionTokens) return html;
+      const mentionedIds = Array.isArray(msg.mentions) ? msg.mentions.map(cleanId) : [];
+      const mentionsMe = mentionedIds.includes(cleanId(myId)) || mentionedIds.includes('ALL');
+      const parts = html.split(/(<[^>]+>)/g);
+      let inAnchor = false;
+      return parts.map((seg) => {
+        if (seg.startsWith('<')) {
+          if (/^<a\b/i.test(seg)) inAnchor = true;
+          else if (/^<\/a>/i.test(seg)) inAnchor = false;
+          return seg;
+        }
+        if (inAnchor) return seg;
+        return seg.replace(/(^|\s)(@(?:everyone|all|[A-Za-z0-9_.-]{2,24}))/gi, (full, sp, tag) => {
+          const low = tag.toLowerCase();
+          const myFirst = String(state.myProfile?.name || '').trim().split(/\s+/)[0].toLowerCase();
+          const isMeTag = low === '@everyone' || low === '@all' || (myFirst && low === '@' + myFirst) || mentionsMe;
+          return `${sp}<span class="mention-chip${isMeTag ? ' me' : ''}">${tag}</span>`;
+        });
+      }).join('');
+    }
     function initials(name) {
       const p = String(name || 'FC').trim().split(/\s+/);
       return ((p[0]?.[0] || '') + (p[1]?.[0] || p[0]?.[1] || '')).toUpperCase() || 'FC';
@@ -6131,6 +6459,8 @@
       firstUnreadMsgId: null,
       unreadSinceScroll: 0,
       sharedMediaTab: 'media',
+      pendingMentions: [],
+      pendingLocAcc: 0,
       editingMsgId: null,
       replyTarget: null,
       actionModalMsgId: null,
@@ -6159,7 +6489,7 @@
       contactsRenderQueued: false,
       activeRecTab: 'word',
       pendingEmailOtp: null,
-      e2ee: { ready: false, privateKey: null, privateKeyJwk: null, sharedKeys: new Map(), pairKeys: new Map() },
+      e2ee: { ready: false, privateKey: null, privateKeyJwk: null, sharedKeys: new Map(), pairKeys: new Map(), groupKeys: new Map(), groupRawKeys: new Map() },
       voice: { recorder: null, chunks: [], stream: null, startTs: 0, timerId: null },
       deviceSessionId: 'DEV-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36),
       callStarting: false,
@@ -6272,39 +6602,80 @@
       const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(wrapped.iv) }, key, b64Dec(wrapped.ct));
       return JSON.parse(textDec.decode(pt));
     }
-    async function ensureUserE2EEKeys(prof, plainPin) {
+    async function ensureUserE2EEKeys(prof, plainPin, allowRotate = false) {
       if (!hasWebCrypto || !prof || !prof.id) return;
+      const myId = cleanId(prof.id);
       try {
         let privJwk = null;
         if (plainPin && prof.encPrivKey && prof.encPrivKey.iv && prof.encPrivKey.ct) {
-          privJwk = await unwrapPrivateJwk(prof.encPrivKey, plainPin, prof.id).catch(() => null);
+          privJwk = await unwrapPrivateJwk(prof.encPrivKey, plainPin, myId).catch(() => null);
         }
         if (!privJwk) {
           try {
             const cached = JSON.parse(localStorage.getItem(LS_E2EE_JWK_KEY) || 'null');
-            if (cached && cached.id === prof.id && cached.jwk) privJwk = cached.jwk;
+            if (cached && cleanId(cached.id) === myId && cached.jwk) privJwk = cached.jwk;
           } catch (e) {}
         }
-        if (!privJwk && !prof.pubKeyJwk) {
+
+        // Generate a fresh ECDH P-256 keypair if account has no key yet (or explicitly rotated after PIN reset on new device)
+        if (!privJwk && (!prof.pubKeyJwk || allowRotate)) {
           const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
           privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
           const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
           const patch = { pubKeyJwk: pubJwk };
-          if (plainPin) patch.encPrivKey = await wrapPrivateJwk(privJwk, plainPin, prof.id);
+          if (plainPin) patch.encPrivKey = await wrapPrivateJwk(privJwk, plainPin, myId);
           prof.pubKeyJwk = pubJwk;
           if (patch.encPrivKey) prof.encPrivKey = patch.encPrivKey;
-          if (db && state.fbUser) await updateDoc(pubDoc('profiles', prof.id), patch).catch(() => {});
+          if (state.profilesMap[myId]) state.profilesMap[myId] = { ...state.profilesMap[myId], ...patch };
+          if (db && state.fbUser) await updateDoc(pubDoc('profiles', myId), patch).catch(() => {});
           saveRememberedProfile(prof);
         }
+
         if (privJwk) {
+          // Ensure pubKeyJwk & PIN-wrapped encPrivKey are synced to Firestore for multi-device login
+          const syncPatch = {};
+          if (!prof.pubKeyJwk && privJwk.x && privJwk.y) {
+            const derivedPub = { kty: privJwk.kty || 'EC', crv: privJwk.crv || 'P-256', x: privJwk.x, y: privJwk.y, ext: true };
+            prof.pubKeyJwk = derivedPub;
+            syncPatch.pubKeyJwk = derivedPub;
+          }
+          if (plainPin && (!prof.encPrivKey || allowRotate)) {
+            const wrapped = await wrapPrivateJwk(privJwk, plainPin, myId);
+            prof.encPrivKey = wrapped;
+            syncPatch.encPrivKey = wrapped;
+          }
+          if (Object.keys(syncPatch).length) {
+            if (state.profilesMap[myId]) state.profilesMap[myId] = { ...state.profilesMap[myId], ...syncPatch };
+            if (db && state.fbUser) await updateDoc(pubDoc('profiles', myId), syncPatch).catch(() => {});
+            saveRememberedProfile(prof);
+          }
+
           const privateKey = await crypto.subtle.importKey('jwk', privJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
           state.e2ee.privateKey = privateKey;
           state.e2ee.privateKeyJwk = privJwk;
           state.e2ee.ready = true;
-          try { localStorage.setItem(LS_E2EE_JWK_KEY, JSON.stringify({ id: prof.id, jwk: privJwk })); } catch (e) {}
+          state.e2ee.sharedKeys.clear();
+          state.e2ee.groupKeys.clear();
+          state.e2ee.groupRawKeys.clear();
+          try { localStorage.setItem(LS_E2EE_JWK_KEY, JSON.stringify({ id: myId, jwk: privJwk })); } catch (e) {}
+
+          // Clear any cached pending-decrypt entries and re-decrypt them now that ECDH private key is ready
+          const retryPeers = new Set();
+          state.decryptedCache.forEach((val, docId) => {
+            if (val && val._pendingDecrypt) state.decryptedCache.delete(docId);
+          });
+          state.rawMsgById.forEach((raw) => {
+            if (raw && raw.e2eeVer === 2) {
+              const p = isGroupId(raw.toId) ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? cleanId(raw.toId) : cleanId(raw.fromId));
+              if (p) retryPeers.add(p);
+            }
+          });
+          if (retryPeers.size) rebuildMessagesForPeers(retryPeers);
+          if (typeof renderProfile === 'function') renderProfile();
         }
       } catch (e) {}
     }
+
     async function getPairAesKey(peerId) {
       if (!hasWebCrypto || !state.myProfile) return null;
       const pair = makePairId(state.myProfile.id, cleanId(peerId));
@@ -6316,6 +6687,7 @@
         return aes;
       } catch (e) { return null; }
     }
+
     async function getStoryAesKey(ownerId) {
       if (!hasWebCrypto || !ownerId) return null;
       const keyName = 'story::' + cleanId(ownerId);
@@ -6327,12 +6699,16 @@
         return aes;
       } catch (e) { return null; }
     }
+
     async function getEcdhAesKey(peerId) {
       if (!hasWebCrypto || !state.myProfile || !state.e2ee.ready || !state.e2ee.privateKey) return null;
       const pid = cleanId(peerId);
-      const peerProf = state.profilesMap[pid];
+      const myId = cleanId(state.myProfile.id);
+      const peerProf = (pid === myId)
+        ? (state.myProfile.pubKeyJwk ? state.myProfile : state.profilesMap[myId])
+        : state.profilesMap[pid];
       if (!peerProf || !peerProf.pubKeyJwk) return null;
-      const cacheKey = pid + ':' + (peerProf.pubKeyJwk.x || '');
+      const cacheKey = pid + ':' + (peerProf.pubKeyJwk.x || '') + ':' + (peerProf.pubKeyJwk.y || '');
       if (state.e2ee.sharedKeys.has(cacheKey)) return state.e2ee.sharedKeys.get(cacheKey);
       try {
         const peerPub = await crypto.subtle.importKey('jwk', peerProf.pubKeyJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
@@ -6347,15 +6723,153 @@
         return aes;
       } catch (e) { return null; }
     }
-    async function encryptMessagePayload(peerId, payloadObj) {
-      const aes = await getPairAesKey(peerId);
-      if (!aes) return null;
+
+    /* True Per-Group Random AES-256 Key Wrapped Per Member via ECDH P-256 (v3.8.0) */
+    async function wrapGroupRawKeyForMember(memberId, rawKeyBytes) {
+      const mid = cleanId(memberId);
+      const myId = cleanId(state.myProfile?.id || '');
+      if (!mid || !myId || !rawKeyBytes) return null;
+      const ecdhAes = await getEcdhAesKey(mid);
+      if (!ecdhAes) return null;
       try {
         const iv = crypto.getRandomValues(new Uint8Array(12));
-        const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, textEnc.encode(JSON.stringify(payloadObj)));
-        return { enc: true, e2eeVer: 1, iv: b64Enc(iv), ct: b64Enc(ct) };
+        const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, ecdhAes, rawKeyBytes);
+        return { by: myId, iv: b64Enc(iv), ct: b64Enc(ct), ts: Date.now() };
       } catch (e) { return null; }
     }
+
+    async function unwrapGroupRawKey(entry) {
+      if (!entry || !entry.by || !entry.iv || !entry.ct) return null;
+      const ecdhAes = await getEcdhAesKey(cleanId(entry.by));
+      if (!ecdhAes) return null;
+      try {
+        const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(entry.iv) }, ecdhAes, b64Dec(entry.ct));
+        return new Uint8Array(pt);
+      } catch (e) { return null; }
+    }
+
+    async function buildInitialGroupKeysMap(memberIds) {
+      if (!hasWebCrypto || !state.e2ee.ready || !state.myProfile) return null;
+      const rawBytes = crypto.getRandomValues(new Uint8Array(32));
+      const map = {};
+      const ids = Array.from(new Set([cleanId(state.myProfile.id), ...(memberIds || []).map(cleanId)])).filter(Boolean);
+      for (const mid of ids) {
+        const wrapped = await wrapGroupRawKeyForMember(mid, rawBytes);
+        if (wrapped) map[mid] = wrapped;
+      }
+      if (!map[cleanId(state.myProfile.id)]) return null;
+      return { rawBytes, groupKeys: map };
+    }
+
+    async function syncMissingGroupKeyWraps(gid) {
+      const id = cleanId(gid);
+      const grp = state.groupsMap[id];
+      if (!grp || !state.e2ee.ready || !db || !state.fbUser || !state.myProfile) return;
+      const rawBytes = state.e2ee.groupRawKeys.get(id);
+      if (!rawBytes) return;
+      const curMap = (grp.groupKeys && typeof grp.groupKeys === 'object') ? { ...grp.groupKeys } : {};
+      let added = false;
+      const members = Array.isArray(grp.members) ? grp.members.map(cleanId) : [];
+      for (const mid of members) {
+        if (!curMap[mid] && state.profilesMap[mid]?.pubKeyJwk) {
+          const wrapped = await wrapGroupRawKeyForMember(mid, rawBytes);
+          if (wrapped) { curMap[mid] = wrapped; added = true; }
+        }
+      }
+      if (added) {
+        grp.groupKeys = curMap;
+        updateDoc(pubDoc('groups', id), { groupKeys: curMap }).catch(() => {});
+      }
+    }
+
+    async function ensureGroupAesKey(gid, createIfMissing = false) {
+      const id = cleanId(gid);
+      if (!hasWebCrypto || !id || !isGroupId(id) || !state.myProfile || !state.e2ee.ready) return null;
+      const grp = state.groupsMap[id];
+      if (!grp) return null;
+      const myId = cleanId(state.myProfile.id);
+      const ver = grp.keyVer || 1;
+      const cacheKey = id + ':v' + ver;
+      if (state.e2ee.groupKeys.has(cacheKey)) {
+        syncMissingGroupKeyWraps(id).catch(() => {});
+        return state.e2ee.groupKeys.get(cacheKey);
+      }
+
+      const myEntry = grp.groupKeys && grp.groupKeys[myId];
+      if (myEntry) {
+        const rawBytes = await unwrapGroupRawKey(myEntry);
+        if (rawBytes) {
+          const aes = await crypto.subtle.importKey('raw', rawBytes, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+          state.e2ee.groupRawKeys.set(id, rawBytes);
+          state.e2ee.groupKeys.set(cacheKey, aes);
+          syncMissingGroupKeyWraps(id).catch(() => {});
+          return aes;
+        }
+      }
+
+      // Auto-upgrade legacy groups without groupKeys when sending
+      const hasAnyKeys = grp.groupKeys && typeof grp.groupKeys === 'object' && Object.keys(grp.groupKeys).length > 0;
+      if (createIfMissing && !hasAnyKeys && db && state.fbUser) {
+        const built = await buildInitialGroupKeysMap(grp.members || []);
+        if (built) {
+          const aes = await crypto.subtle.importKey('raw', built.rawBytes, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+          grp.groupKeys = built.groupKeys;
+          grp.keyVer = ver;
+          state.e2ee.groupRawKeys.set(id, built.rawBytes);
+          state.e2ee.groupKeys.set(cacheKey, aes);
+          updateDoc(pubDoc('groups', id), { groupKeys: built.groupKeys, keyVer: ver }).catch(() => {});
+          return aes;
+        }
+      }
+      return null;
+    }
+
+    async function getBestAesKeyForPeer(peerId) {
+      const pid = cleanId(peerId);
+      if (!hasWebCrypto || !pid || !state.myProfile) return null;
+      if (isGroupId(pid)) {
+        const grp = state.groupsMap[pid];
+        const members = Array.isArray(grp?.members) ? grp.members.map(cleanId) : [];
+        const allMembersHavePubKey = members.length > 0 && members.every((m) => (m === state.myProfile.id ? !!state.myProfile.pubKeyJwk : !!state.profilesMap[m]?.pubKeyJwk));
+        if (state.e2ee.ready && allMembersHavePubKey) {
+          const grpAes = await ensureGroupAesKey(pid, true);
+          if (grpAes) return { key: grpAes, ver: 2 };
+        } else if (state.e2ee.ready && grp?.groupKeys?.[state.myProfile.id]) {
+          // Only encrypt v2 if every current member already has a wrapped key (or can receive one now)
+          const grpAes = await ensureGroupAesKey(pid, false);
+          if (grpAes && members.every((m) => !!grp.groupKeys?.[m])) {
+            return { key: grpAes, ver: 2 };
+          }
+        }
+      } else {
+        const ecdhAes = await getEcdhAesKey(pid);
+        if (ecdhAes) return { key: ecdhAes, ver: 2 };
+      }
+      const fallback = await getPairAesKey(pid);
+      return fallback ? { key: fallback, ver: 1 } : null;
+    }
+
+    async function computeSafetyFingerprint(peerId) {
+      if (!hasWebCrypto || !state.myProfile) return '';
+      const pid = cleanId(peerId);
+      const myPub = state.myProfile.pubKeyJwk || state.profilesMap[state.myProfile.id]?.pubKeyJwk;
+      const peerPub = (pid === state.myProfile.id) ? myPub : state.profilesMap[pid]?.pubKeyJwk;
+      if (!myPub?.x || !peerPub?.x) return '';
+      const parts = [myPub.x + ':' + (myPub.y || ''), peerPub.x + ':' + (peerPub.y || '')].sort();
+      const hex = (await sha256Hex('famcall-fp::' + parts.join('|'))).toUpperCase().slice(0, 12);
+      return hex ? `${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}` : '';
+    }
+
+    async function encryptMessagePayload(peerId, payloadObj) {
+      const best = await getBestAesKeyForPeer(peerId);
+      if (!best || !best.key) return null;
+      try {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, best.key, textEnc.encode(JSON.stringify(payloadObj)));
+        return { enc: true, e2eeVer: best.ver, iv: b64Enc(iv), ct: b64Enc(ct) };
+      } catch (e) { return null; }
+    }
+
     async function decryptMessageDoc(docId, raw) {
       if (!raw) return { _docId: docId };
       const encObj = (raw.enc && typeof raw.enc === 'object') ? raw.enc : raw;
@@ -6372,10 +6886,11 @@
       }
 
       const myId = state.myProfile?.id;
-      const peerId = isGroupId(raw.toId) ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? raw.toId : raw.fromId);
-      const keysToTry = raw.e2eeVer === 2
-        ? [await getEcdhAesKey(peerId), await getPairAesKey(peerId)]
-        : [await getPairAesKey(peerId), await getEcdhAesKey(peerId)];
+      const isGrp = isGroupId(raw.toId);
+      const peerId = isGrp ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? cleanId(raw.toId) : cleanId(raw.fromId));
+      const v2Key = isGrp ? await ensureGroupAesKey(peerId, false) : await getEcdhAesKey(peerId);
+      const v1Key = await getPairAesKey(peerId);
+      const keysToTry = raw.e2eeVer === 2 ? [v2Key, v1Key] : [v1Key, v2Key];
 
       for (const aes of keysToTry) {
         if (!aes) continue;
@@ -6386,7 +6901,7 @@
           return { ...raw, ...parsed, _docId: docId };
         } catch (e) {}
       }
-      return { ...raw, text: 'Encrypted with a previous device key', _pendingDecrypt: true, _docId: docId };
+      return { ...raw, text: 'Waiting for secure ECDH key sync...', _pendingDecrypt: true, _docId: docId };
     }
 
     /* ---------- 4A. PER-USER INDEXEDDB LOCAL CACHE (SWIFT BOOT + OFFLINE CHATS & MEDIA) ---------- */
@@ -6853,8 +7368,10 @@
 
     async function uploadEncryptedBlobToCloud(peerId, arrayBuffer) {
       const { url, bucket } = getSupabaseConfig();
-      const aes = await getPairAesKey(peerId);
-      if (!aes) throw new Error('Encryption key unavailable');
+      const best = await getBestAesKeyForPeer(peerId);
+      if (!best || !best.key) throw new Error('Encryption key unavailable');
+      const aes = best.key;
+      const mediaE2eeVer = best.ver;
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, arrayBuffer);
       const pairId = makePairId(state.myProfile.id, peerId);
@@ -6870,7 +7387,7 @@
             body: cipherBuf
           });
           if (r2Res.ok) {
-            return { path, iv: b64Enc(iv), storage: 'r2' };
+            return { path, iv: b64Enc(iv), storage: 'r2', mediaE2eeVer };
           }
         }
       } catch (e) {}
@@ -6891,7 +7408,7 @@
         }
         throw new Error(`HTTP ${res.status}${detail ? ': ' + detail : ''}`);
       }
-      return { path, iv: b64Enc(iv), storage: 'supabase' };
+      return { path, iv: b64Enc(iv), storage: 'supabase', mediaE2eeVer };
     }
 
     async function downloadAndDecryptCloudMedia(peerId, mediaPath, mediaIv, mediaMime, mediaStorage = 'supabase') {
@@ -6928,9 +7445,19 @@
         }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const encBuf = await res.arrayBuffer();
-        const aes = await getPairAesKey(peerId);
-        if (!aes) throw new Error('Decryption key unavailable');
-        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(mediaIv) }, aes, encBuf);
+        const pid = cleanId(peerId);
+        const v2Key = isGroupId(pid) ? await ensureGroupAesKey(pid, false) : await getEcdhAesKey(pid);
+        const v1Key = await getPairAesKey(pid);
+        const candidateKeys = [v2Key, v1Key].filter(Boolean);
+        if (!candidateKeys.length) throw new Error('Decryption key unavailable');
+        let plainBuf = null;
+        for (const k of candidateKeys) {
+          try {
+            plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(mediaIv) }, k, encBuf);
+            break;
+          } catch (e) {}
+        }
+        if (!plainBuf) throw new Error('Could not decrypt media');
         const plainBlob = new Blob([plainBuf], { type: mediaMime || 'application/octet-stream' });
         const blobUrl = URL.createObjectURL(plainBlob);
         state.mediaBlobCache.set(mediaPath, plainBlob);
@@ -7759,13 +8286,17 @@
       const unreadMsgs = list.filter((m) => !isMessageReadByMe(m, myId) && m._docId);
       if (!unreadMsgs.length) return;
 
+      const nowReadTs = Date.now();
       if (isGroupId(pid)) {
         for (const m of unreadMsgs) {
           const raw = state.rawMsgById.get(m._docId);
           const cur = Array.isArray(raw?.readBy) ? raw.readBy.map(cleanId) : [];
           if (!cur.includes(myId)) cur.push(myId);
-          if (raw) { raw.readBy = cur; raw.delivered = true; }
-          updateDoc(pubDoc('messages', m._docId), { readBy: cur, delivered: true }).catch(() => {});
+          const rMap = { ...(raw?.readAtMap || {}), [myId]: nowReadTs };
+          const dMap = { ...(raw?.deliveredAtMap || {}) };
+          if (!dMap[myId]) dMap[myId] = nowReadTs;
+          if (raw) { raw.readBy = cur; raw.delivered = true; raw.readAtMap = rMap; raw.deliveredAtMap = dMap; }
+          updateDoc(pubDoc('messages', m._docId), { readBy: cur, delivered: true, readAtMap: rMap, deliveredAtMap: dMap }).catch(() => {});
         }
         return;
       }
@@ -7773,12 +8304,25 @@
       const unreadIds = unreadMsgs.map((m) => m._docId);
       unreadIds.forEach((id) => {
         const raw = state.rawMsgById.get(id);
-        if (raw) { raw.read = true; raw.delivered = true; }
+        if (raw) {
+          raw.read = true;
+          raw.delivered = true;
+          if (!raw.readAt) raw.readAt = nowReadTs;
+          if (!raw.deliveredAt) raw.deliveredAt = nowReadTs;
+        }
       });
       try {
         for (let i = 0; i < unreadIds.length; i += 400) {
           const batch = writeBatch(db);
-          unreadIds.slice(i, i + 400).forEach((id) => batch.update(pubDoc('messages', id), { read: true, delivered: true }));
+          unreadIds.slice(i, i + 400).forEach((id) => {
+            const raw = state.rawMsgById.get(id);
+            batch.update(pubDoc('messages', id), {
+              read: true,
+              delivered: true,
+              readAt: raw?.readAt || nowReadTs,
+              deliveredAt: raw?.deliveredAt || nowReadTs
+            });
+          });
           await batch.commit();
         }
       } catch (e) {}
@@ -7963,7 +8507,7 @@
             saveOutboxQueue();
             await rebuildMessagesForPeers([targetId]);
             LocalCache.scheduleSave();
-            notifyPeerMessage(targetId, ref.id, item.text);
+            notifyPeerMessage(targetId, ref.id, item.text, item.extraPayload?.mentions || []);
             sentCount++;
           } catch (err) {
             item.attempts = (item.attempts || 0) + 1;
@@ -8148,16 +8692,20 @@
             }
             state.rawMsgById.set(d.id, data);
             if (canAckDelivery && fromId !== myId) {
+              const delivNow = Date.now();
               if (!isMyGroup && toId === myId && !data.delivered) {
                 data.delivered = true;
-                toDeliver.push({ id: d.id, isGroup: false });
+                data.deliveredAt = delivNow;
+                toDeliver.push({ id: d.id, isGroup: false, deliveredAt: delivNow });
               } else if (isMyGroup) {
                 const delivBy = Array.isArray(data.deliveredBy) ? data.deliveredBy.map(cleanId) : [];
                 if (!delivBy.includes(myId)) {
                   delivBy.push(myId);
+                  const dMap = { ...(data.deliveredAtMap || {}), [myId]: delivNow };
                   data.deliveredBy = delivBy;
+                  data.deliveredAtMap = dMap;
                   data.delivered = true;
-                  toDeliver.push({ id: d.id, isGroup: true, deliveredBy: delivBy });
+                  toDeliver.push({ id: d.id, isGroup: true, deliveredBy: delivBy, deliveredAtMap: dMap });
                 }
               }
             }
@@ -8169,9 +8717,9 @@
             const batch = writeBatch(db);
             toDeliver.slice(i, i + 400).forEach((item) => {
               if (item.isGroup) {
-                batch.update(pubDoc('messages', item.id), { delivered: true, deliveredBy: item.deliveredBy });
+                batch.update(pubDoc('messages', item.id), { delivered: true, deliveredBy: item.deliveredBy, deliveredAtMap: item.deliveredAtMap });
               } else {
-                batch.update(pubDoc('messages', item.id), { delivered: true });
+                batch.update(pubDoc('messages', item.id), { delivered: true, deliveredAt: item.deliveredAt });
               }
             });
             batch.commit().catch(() => {});
@@ -8265,7 +8813,15 @@
           }
         });
 
-        if (keyChangedPeers.length) rebuildMessagesForPeers(keyChangedPeers);
+        if (keyChangedPeers.length) {
+          keyChangedPeers.forEach((kpId) => {
+            for (const k of Array.from(state.e2ee.sharedKeys.keys())) {
+              if (k.startsWith(kpId + ':')) state.e2ee.sharedKeys.delete(k);
+            }
+          });
+          Object.keys(state.groupsMap || {}).forEach((gid) => syncMissingGroupKeyWraps(gid).catch(() => {}));
+          rebuildMessagesForPeers(keyChangedPeers);
+        }
         if (anyMeaningfulChange || anyPresenceFlip) scheduleContactsRender();
         if (anyMeaningfulChange) {
           if (state.activeTab === 'calls') renderCalls();
@@ -8578,15 +9134,21 @@
           const gid = cleanId(data?.id || d.id);
           const members = Array.isArray(data?.members) ? data.members.map(cleanId) : [];
           if (isGroupId(gid) && members.includes(myId)) {
-            const wasMember = !!state.groupsMap[gid];
+            const prevGrp = state.groupsMap[gid];
+            const wasMember = !!prevGrp;
+            const hadMyKey = !!(prevGrp?.groupKeys?.[myId]);
+            const hasMyKeyNow = !!(data?.groupKeys?.[myId]);
             nextGroups[gid] = { ...data, id: gid, members };
-            if (!wasMember) groupPeersToRebuild.push(gid);
+            if (!wasMember || (!hadMyKey && hasMyKeyNow)) groupPeersToRebuild.push(gid);
           }
         });
         state.groupsMap = nextGroups;
         syncScopedProfileListeners();
         syncScopedChatSettingsListeners();
         syncScopedGroupListeners();
+        Object.keys(state.groupsMap || {}).forEach((gid) => {
+          ensureGroupAesKey(gid, false).catch(() => {});
+        });
         if (groupPeersToRebuild.length) rebuildMessagesForPeers(groupPeersToRebuild);
         if (typeof rebuildStoriesByOwner === 'function') rebuildStoriesByOwner();
         scheduleContactsRender();
@@ -8718,6 +9280,8 @@
       if (m.mediaKind === 'video') return `${SVG.video('#34d399', 12)} Video Clip`;
       if (m.mediaKind === 'voice') return `${SVG.voice('#7dd3fc', 12)} Voice Note`;
       if (m.mediaKind === 'doc') return `${SVG.doc('#fbbf24', 12)} ${esc(m.mediaName || 'File')}`;
+      if (m.mediaKind === 'location') return `${SVG.pin('#34d399', 12)} ${esc(m.locLabel || 'Location Pin')}`;
+      if (m.mediaKind === 'poll') return `${SVG.poll('#a5b4fc', 12)} Poll`;
       const txt = String(m.text || m.message || '').trim();
       const shortTxt = txt.length > 36 ? txt.slice(0, 35) + '…' : txt;
       return shortTxt ? `"${esc(shortTxt)}"` : 'a message';
@@ -8809,6 +9373,12 @@
           } else if (last.mediaKind === 'doc') {
             previewHtml = `${senderPrefix}${SVG.doc()} <span>${esc(last.mediaName || 'Document')}</span>`;
             previewSig = 'doc:' + (last.mediaName || '');
+          } else if (last.mediaKind === 'location') {
+            previewHtml = `${senderPrefix}${SVG.pin()} <span>${esc(last.locLabel || 'Location Pin')}</span>`;
+            previewSig = 'loc:' + (last.locLat || 0) + ':' + (last.locLng || 0);
+          } else if (last.mediaKind === 'poll') {
+            previewHtml = `${senderPrefix}${SVG.poll()} <span>Poll: ${esc(last.poll?.question || 'Family Poll')}</span>`;
+            previewSig = 'poll:' + (last.poll?.question || '');
           } else {
             previewHtml = `${senderPrefix}${esc(last.text || '')}`;
             previewSig = (last.fromId || '') + ':' + (last.text || '');
@@ -9184,8 +9754,9 @@
       }
 
       if ($('profile-e2ee-status')) {
+        const ecdhLbl = state.e2ee.ready ? 'ECDH P-256 + AES-256 E2EE' : 'AES-256 End-to-End Encrypted';
         $('profile-e2ee-status').innerHTML = `${SVG.lock('#34d399', 12)} <span>${
-          isSupabaseConfigured() ? 'AES-256 E2EE • Cloud Media (100 MB)' : 'AES-256 End-to-End Encrypted'
+          isSupabaseConfigured() ? `${ecdhLbl} • Cloud (100 MB)` : ecdhLbl
         }</span>`;
       }
       if ($('btn-toggle-ring')) {
@@ -9309,6 +9880,8 @@
       const firstUnread = preOpenList.find((m) => !isMessageReadByMe(m, state.myProfile?.id));
       state.firstUnreadMsgId = firstUnread ? firstUnread._docId : null;
       state.unreadSinceScroll = 0;
+      state.pendingMentions = [];
+      hideMentionPopover();
       closeChatSearch();
       $('btn-scroll-bottom')?.classList.add('hidden');
       if ($('scroll-bottom-badge')) $('scroll-bottom-badge').classList.add('hidden');
@@ -9377,6 +9950,8 @@
         saveChatDraft(state.activeChatId, $('input-chat-msg').value);
       }
       closeChatSearch();
+      hideMentionPopover();
+      state.pendingMentions = [];
       state.firstUnreadMsgId = null;
       state.unreadSinceScroll = 0;
       $('btn-scroll-bottom')?.classList.add('hidden');
@@ -9520,6 +10095,8 @@
       if (m.mediaKind === 'video') return 'Video: ' + (m.mediaName || 'Clip');
       if (m.mediaKind === 'voice') return 'Voice Note (' + fmtDur(m.duration || 0) + ')';
       if (m.mediaKind === 'doc') return 'File: ' + (m.mediaName || 'Document');
+      if (m.mediaKind === 'location') return 'Location: ' + (m.locLabel || `${Number(m.locLat || 0).toFixed(4)}, ${Number(m.locLng || 0).toFixed(4)}`);
+      if (m.mediaKind === 'poll') return 'Poll: ' + (m.poll?.question || 'Family Poll');
       return String(m.text || m.message || '').trim().slice(0, 90);
     }
 
@@ -9615,6 +10192,10 @@
       if (editBtn) {
         const showEdit = ids.length === 1 && canEditMessage(ids[0]);
         editBtn.classList.toggle('hidden', !showEdit);
+      }
+      const infoBtn = $('btn-select-info');
+      if (infoBtn) {
+        infoBtn.classList.toggle('hidden', !(ids.length === 1 && selMsgs.length === 1 && !selMsgs[0]._outbox));
       }
 
       const delBtn = $('btn-select-delete');
@@ -9850,7 +10431,7 @@
       const reactSig = getReactionSig(reactMap);
       if (reactSig) row.classList.add('has-reactions');
       row.dataset.msgId = m._docId || '';
-      row.dataset.renderedSig = (isDeleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length + '|' + reactSig;
+      row.dataset.renderedSig = (isDeleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length + '|' + reactSig + '|' + (m.pollVotes ? JSON.stringify(m.pollVotes) : '');
 
       let bodyHtml = '';
       const mediaErr = isCloud ? (state.mediaFailedMap.get(m.mediaPath) || '') : '';
@@ -9930,10 +10511,73 @@
             </div>
           </div>
         `;
+      } else if (m.mediaKind === 'location' && m.locLat != null && m.locLng != null) {
+        const lat = Number(m.locLat);
+        const lng = Number(m.locLng);
+        const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(lat + ',' + lng)}`;
+        const lbl = String(m.locLabel || '').trim() || 'Shared Location';
+        const accTxt = m.locAcc ? ` • ±${Math.round(m.locAcc)}m` : '';
+        bodyHtml = `
+          <div class="media-loc-card">
+            <div class="media-loc-map">
+              <div class="media-loc-pin">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+            </div>
+            <div style="padding:8px 10px;display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lbl)}</div>
+              <div class="mono" style="font-size:10px;opacity:0.78;">${lat.toFixed(5)}, ${lng.toFixed(5)}${esc(accTxt)}</div>
+              <a class="btn btn-emerald" href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="padding:6px 10px;font-size:11px;border-radius:10px;text-decoration:none;margin-top:2px;">Open in Maps</a>
+            </div>
+          </div>
+        `;
+      } else if (m.mediaKind === 'poll' && m.poll && Array.isArray(m.poll.options)) {
+        const votesMap = (m.pollVotes && typeof m.pollVotes === 'object') ? m.pollVotes : {};
+        const myVotes = Array.isArray(votesMap[myId]) ? votesMap[myId] : [];
+        const counts = m.poll.options.map(() => 0);
+        let totalVoters = 0;
+        Object.values(votesMap).forEach((arr) => {
+          if (Array.isArray(arr) && arr.length) {
+            totalVoters += 1;
+            arr.forEach((idx) => { if (counts[idx] !== undefined) counts[idx] += 1; });
+          }
+        });
+        const maxC = Math.max(1, totalVoters);
+        const optsHtml = m.poll.options.map((optTxt, idx) => {
+          const cnt = counts[idx] || 0;
+          const pct = totalVoters > 0 ? Math.round((cnt / maxC) * 100) : 0;
+          const isVoted = myVotes.includes(idx);
+          return `
+            <button type="button" class="poll-opt-btn${isVoted ? ' voted' : ''}" data-poll-msg="${esc(m._docId)}" data-poll-opt="${idx}">
+              <span class="poll-opt-fill" style="width:${pct}%;"></span>
+              <span class="poll-opt-content">
+                <span class="poll-check-dot">${isVoted ? '✓' : ''}</span>
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${esc(optTxt)}</span>
+              </span>
+              <span class="poll-opt-meta mono">${cnt}</span>
+            </button>
+          `;
+        }).join('');
+        bodyHtml = `
+          <div class="media-poll-card">
+            <div style="display:flex;align-items:flex-start;gap:6px;">
+              ${SVG.poll('#a5b4fc', 15)}
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13px;font-weight:800;line-height:1.35;">${esc(m.poll.question || 'Family Poll')}</div>
+                <div style="font-size:10px;opacity:0.75;margin-top:2px;">${m.poll.multi ? 'Select one or more' : 'Select one'}</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:5px;">${optsHtml}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:2px;font-size:10.5px;">
+              <span class="mono" style="opacity:0.78;">${totalVoters} vote${totalVoters === 1 ? '' : 's'}</span>
+              <button type="button" data-poll-view-votes="${esc(m._docId)}" style="font-size:11px;font-weight:800;color:#7dd3fc;">View Votes</button>
+            </div>
+          </div>
+        `;
       } else {
         const txt = m.text || m.message || m.body || m.msg || '';
         bodyHtml = txt
-          ? `<div>${esc(txt)}</div>`
+          ? `<div>${formatRichMessageHtml(txt, m, myId)}</div>`
           : `<div style="font-size:12px;color:#94a3b8;font-style:italic;display:flex;align-items:center;gap:5px;">${SVG.lock('#94a3b8', 12)} <span>Encrypted with an older version</span></div>`;
       }
 
@@ -9948,7 +10592,7 @@
       const isPlainTextMsg = !isDeleted && !m._lazyRaw && !m.mediaKind && !!(m.text || m.message || m.body || m.msg);
       if (isPlainTextMsg) {
         const txt = m.text || m.message || m.body || m.msg || '';
-        bodyHtml = `<div class="msg-text-flow"><span>${linkifyEscapedText(txt)}</span><span class="msg-meta-inline">${metaInnerHtml}</span></div>`;
+        bodyHtml = `<div class="msg-text-flow"><span>${formatRichMessageHtml(txt, m, myId)}</span><span class="msg-meta-inline">${metaInnerHtml}</span></div>`;
       }
       const replyHtml = (!isDeleted && m.replyTo && m.replyTo.preview) ? `
         <div class="reply-quote" data-jump-msg="${esc(m.replyTo.id || '')}">
@@ -10311,7 +10955,340 @@
       body.appendChild(box);
     }
 
-    function notifyPeerMessage(targetId, msgDocId = '', previewText = '') {
+    /* ---------- 9C. PHASE 3: GROUP @MENTIONS, MESSAGE INFO, LOCATION & POLLS (v3.7.0) ---------- */
+    function hideMentionPopover() {
+      $('mention-popover')?.classList.add('hidden');
+    }
+
+    function updateMentionAutocomplete() {
+      const pop = $('mention-popover');
+      const inp = $('input-chat-msg');
+      if (!pop || !inp || !state.activeChatId || !isGroupId(state.activeChatId) || !state.myProfile) {
+        hideMentionPopover();
+        return;
+      }
+      const val = inp.value || '';
+      const caret = inp.selectionStart != null ? inp.selectionStart : val.length;
+      const before = val.slice(0, caret);
+      const m = before.match(/(?:^|\s)@([A-Za-z0-9_.-]{0,20})$/);
+      if (!m) { hideMentionPopover(); return; }
+
+      const q = (m[1] || '').toLowerCase();
+      const grp = state.groupsMap[state.activeChatId];
+      if (!grp) { hideMentionPopover(); return; }
+      const myId = state.myProfile.id;
+      const nickMap = grp.memberNicknames || {};
+
+      const candidates = [
+        { id: 'ALL', tag: 'everyone', label: 'Everyone in group', sub: 'Notify all members', avatar: '' }
+      ];
+      (grp.members || []).map(cleanId).filter((mid) => mid && mid !== myId).forEach((mid) => {
+        const cv = getContactView(mid);
+        const disp = nickMap[mid] || cv.name || mid;
+        const firstToken = disp.trim().split(/\s+/)[0].replace(/[^A-Za-z0-9_.-]/g, '') || mid;
+        candidates.push({ id: mid, tag: firstToken, label: disp, sub: mid, avatar: cv.avatar || '' });
+      });
+
+      const filtered = candidates.filter((c) => !q || c.tag.toLowerCase().includes(q) || c.label.toLowerCase().includes(q)).slice(0, 6);
+      if (!filtered.length) { hideMentionPopover(); return; }
+
+      pop.innerHTML = '';
+      filtered.forEach((c) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mention-opt-btn';
+        const avHtml = c.id === 'ALL'
+          ? `<div class="avatar" style="width:28px;height:28px;font-size:11px;">@</div>`
+          : `<div class="avatar" style="width:28px;height:28px;font-size:10.5px;">${c.avatar ? `<img src="${c.avatar}" alt="Av" />` : esc(initials(c.label))}</div>`;
+        btn.innerHTML = `
+          ${avHtml}
+          <div style="min-width:0;flex:1;">
+            <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${esc(c.tag)} <span style="opacity:0.7;font-weight:500;">• ${esc(c.label)}</span></div>
+            <div class="mono" style="font-size:10px;color:#94a3b8;">${esc(c.sub)}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          const startIdx = before.lastIndexOf('@');
+          const after = val.slice(caret);
+          const nextVal = before.slice(0, startIdx) + '@' + c.tag + ' ' + after;
+          inp.value = nextVal;
+          const newPos = startIdx + c.tag.length + 2;
+          inp.focus();
+          try { inp.setSelectionRange(newPos, newPos); } catch (e) {}
+          if (!state.pendingMentions.includes(c.id)) state.pendingMentions.push(c.id);
+          saveChatDraft(state.activeChatId, nextVal);
+          hideMentionPopover();
+        });
+        pop.appendChild(btn);
+      });
+      pop.classList.remove('hidden');
+    }
+
+    function openMessageInfoModal(docId) {
+      if (!docId || !state.activeChatId || !state.myProfile) return;
+      const fid = state.activeChatId;
+      const msg = (state.messagesByPeer[fid] || []).find((m) => m._docId === docId);
+      if (!msg || msg.deleted) return;
+      const raw = state.rawMsgById.get(docId) || msg;
+      const myId = state.myProfile.id;
+      const isGrp = isGroupId(fid);
+
+      const prevEl = $('msg-info-preview');
+      if (prevEl) {
+        prevEl.innerHTML = `
+          <div style="font-weight:700;margin-bottom:4px;">${esc(getMessagePreviewText(msg) || 'Encrypted message')}</div>
+          <div class="mono" style="font-size:10.5px;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span>Sent: ${esc(fmtDateTimeFull(msg.ts))}</span>
+            <span style="color:${raw.e2eeVer === 2 ? '#34d399' : '#fbbf24'};">${SVG.lock(raw.e2eeVer === 2 ? '#34d399' : '#fbbf24', 11)} ${raw.e2eeVer === 2 ? (isGrp ? 'Group ECDH v2' : 'ECDH P-256 v2') : 'Legacy E2EE v1'}</span>
+          </div>
+        `;
+      }
+
+      const body = $('msg-info-body');
+      if (!body) return;
+
+      if (!isGrp) {
+        const readStr = raw.read ? (raw.readAt ? fmtDateTimeFull(raw.readAt) : 'Read') : 'Not read yet';
+        const delivStr = (raw.delivered || raw.read) ? (raw.deliveredAt ? fmtDateTimeFull(raw.deliveredAt) : (raw.readAt ? fmtDateTimeFull(raw.readAt) : 'Delivered')) : 'Pending';
+        body.innerHTML = `
+          <div class="msg-info-row">
+            <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;"><span style="color:#38bdf8;letter-spacing:-1px;">✓✓</span> Read</span>
+            <span class="mono" style="font-size:11.5px;color:#7dd3fc;">${esc(readStr)}</span>
+          </div>
+          <div class="msg-info-row">
+            <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;"><span style="color:#94a3b8;letter-spacing:-1px;">✓✓</span> Delivered</span>
+            <span class="mono" style="font-size:11.5px;color:#cbd5e1;">${esc(delivStr)}</span>
+          </div>
+        `;
+      } else {
+        const grp = state.groupsMap[fid] || {};
+        const senderId = cleanId(raw.fromId);
+        const members = (grp.members || []).map(cleanId).filter((mid) => mid && mid !== senderId);
+        const readSet = new Set((Array.isArray(raw.readBy) ? raw.readBy : []).map(cleanId));
+        const delivSet = new Set((Array.isArray(raw.deliveredBy) ? raw.deliveredBy : []).map(cleanId));
+        const readMap = raw.readAtMap || {};
+        const delivMap = raw.deliveredAtMap || {};
+
+        const readList = members.filter((mid) => readSet.has(mid));
+        const delivOnlyList = members.filter((mid) => !readSet.has(mid) && delivSet.has(mid));
+        const pendingList = members.filter((mid) => !readSet.has(mid) && !delivSet.has(mid));
+
+        const renderMemberRows = (arr, tsMap, fallbackLabel) => arr.map((mid) => {
+          const cv = getContactView(mid);
+          const av = cv.avatar ? `<img src="${cv.avatar}" alt="Av" />` : esc(initials(cv.name));
+          const tsLabel = tsMap[mid] ? fmtDateTimeFull(tsMap[mid]) : fallbackLabel;
+          return `
+            <div class="msg-info-row">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                <div class="avatar" style="width:30px;height:30px;font-size:11px;">${av}</div>
+                <span style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(mid === myId ? 'You' : cv.name)}</span>
+              </div>
+              <span class="mono" style="font-size:10.5px;color:#94a3b8;flex-shrink:0;">${esc(tsLabel)}</span>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="font-size:10.5px;font-weight:800;color:#38bdf8;letter-spacing:0.05em;">✓✓ READ BY (${readList.length})</div>
+          ${readList.length ? renderMemberRows(readList, readMap, 'Read') : '<div style="font-size:11.5px;color:#64748b;padding:2px 4px;">No one has read this yet</div>'}
+          <div style="font-size:10.5px;font-weight:800;color:#94a3b8;letter-spacing:0.05em;margin-top:4px;">✓✓ DELIVERED TO (${delivOnlyList.length})</div>
+          ${delivOnlyList.length ? renderMemberRows(delivOnlyList, delivMap, 'Delivered') : '<div style="font-size:11.5px;color:#64748b;padding:2px 4px;">—</div>'}
+          ${pendingList.length ? `<div style="font-size:10.5px;font-weight:800;color:#64748b;letter-spacing:0.05em;margin-top:4px;">PENDING (${pendingList.length})</div>${renderMemberRows(pendingList, {}, 'Waiting')}` : ''}
+        `;
+      }
+      $('msg-info-modal')?.classList.remove('hidden');
+    }
+
+    function openLocationShareModal() {
+      if (!state.activeChatId) return;
+      state.pendingLocAcc = 0;
+      if ($('input-loc-coords')) $('input-loc-coords').value = '';
+      if ($('input-loc-label')) $('input-loc-label').value = '';
+      if ($('loc-gps-status')) $('loc-gps-status').textContent = 'Detecting current GPS position...';
+      $('location-share-modal')?.classList.remove('hidden');
+      detectCurrentGpsLocation();
+    }
+
+    function detectCurrentGpsLocation() {
+      const st = $('loc-gps-status');
+      if (!navigator.geolocation) {
+        if (st) st.textContent = 'GPS unavailable — enter lat, lng manually below';
+        return;
+      }
+      if (st) st.textContent = 'Acquiring GPS signal...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          state.pendingLocAcc = pos.coords.accuracy || 0;
+          if ($('input-loc-coords')) $('input-loc-coords').value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+          if (st) st.textContent = `GPS locked (±${Math.round(state.pendingLocAcc)}m accuracy)`;
+        },
+        (err) => {
+          if (st) st.textContent = 'Location permission denied — paste lat, lng manually';
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
+      );
+    }
+
+    async function sendLocationPinMessage() {
+      if (!state.activeChatId || !state.myProfile || !(await waitForFirebase())) return;
+      const targetId = cleanId(state.activeChatId);
+      if (!isGroupId(targetId) && !isSelfChat(targetId) && isEitherBlocked(targetId)) {
+        toast('Unblock this contact first to share location', 'error');
+        return;
+      }
+      const rawCoord = String($('input-loc-coords')?.value || '').trim();
+      const m = rawCoord.match(/(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)/);
+      if (!m) { toast('Enter valid coordinates (lat, lng) or tap Detect GPS', 'error'); return; }
+      const lat = parseFloat(m[1]);
+      const lng = parseFloat(m[2]);
+      if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        toast('Coordinates out of range', 'error');
+        return;
+      }
+      const locLabel = String($('input-loc-label')?.value || '').trim() || 'Shared Location';
+      $('location-share-modal')?.classList.add('hidden');
+      try {
+        const isSelf = isSelfChat(targetId);
+        const nowTs = Date.now();
+        const disSec = getDisappearingSec(targetId);
+        const expPatch = disSec > 0 ? { expiresAt: nowTs + disSec * 1000 } : {};
+        const payloadObj = { mediaKind: 'location', locLat: lat, locLng: lng, locLabel, locAcc: state.pendingLocAcc || 0, text: locLabel };
+        const enc = await encryptMessagePayload(targetId, payloadObj);
+        const docBody = enc
+          ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered: isSelf, read: isSelf, ...expPatch, ...enc }
+          : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered: isSelf, read: isSelf, ...expPatch, ...payloadObj };
+        const ref = await addDoc(pubCol('messages'), docBody);
+        notifyPeerMessage(targetId, ref.id, 'Location: ' + locLabel);
+        toast('Location pin sent!', 'success');
+      } catch (e) { toast('Failed to send location', 'error'); }
+    }
+
+    function openPollCreateModal() {
+      if (!state.activeChatId) return;
+      if ($('input-poll-question')) $('input-poll-question').value = '';
+      if ($('chk-poll-multi')) $('chk-poll-multi').checked = false;
+      const box = $('poll-options-inputs');
+      if (box) {
+        box.innerHTML = '';
+        for (let i = 1; i <= 3; i++) appendPollOptionInput(i <= 2 ? `Option ${i}` : `Option ${i} (optional)`);
+      }
+      $('poll-create-modal')?.classList.remove('hidden');
+      setTimeout(() => $('input-poll-question')?.focus(), 50);
+    }
+
+    function appendPollOptionInput(placeholder = 'Another option...') {
+      const box = $('poll-options-inputs');
+      if (!box) return;
+      if (box.children.length >= 6) { toast('Maximum 6 poll options', 'info'); return; }
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'field poll-opt-input';
+      inp.maxLength = 80;
+      inp.placeholder = placeholder;
+      inp.style.cssText = 'padding:9px 12px;font-size:13px;';
+      box.appendChild(inp);
+    }
+
+    async function sendFamilyPollMessage() {
+      if (!state.activeChatId || !state.myProfile || !(await waitForFirebase())) return;
+      const targetId = cleanId(state.activeChatId);
+      if (!isGroupId(targetId) && !isSelfChat(targetId) && isEitherBlocked(targetId)) {
+        toast('Unblock this contact first to send a poll', 'error');
+        return;
+      }
+      const question = String($('input-poll-question')?.value || '').trim();
+      const options = Array.from(document.querySelectorAll('#poll-options-inputs .poll-opt-input'))
+        .map((el) => el.value.trim())
+        .filter(Boolean);
+      const multi = !!($('chk-poll-multi')?.checked);
+      if (!question) { toast('Enter a poll question', 'error'); return; }
+      if (options.length < 2) { toast('Enter at least 2 poll options', 'error'); return; }
+
+      $('poll-create-modal')?.classList.add('hidden');
+      try {
+        const isSelf = isSelfChat(targetId);
+        const nowTs = Date.now();
+        const disSec = getDisappearingSec(targetId);
+        const expPatch = disSec > 0 ? { expiresAt: nowTs + disSec * 1000 } : {};
+        const payloadObj = { mediaKind: 'poll', poll: { question, options, multi }, text: 'Poll: ' + question };
+        const enc = await encryptMessagePayload(targetId, payloadObj);
+        const docBody = enc
+          ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered: isSelf, read: isSelf, pollVotes: {}, ...expPatch, ...enc }
+          : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered: isSelf, read: isSelf, pollVotes: {}, ...expPatch, ...payloadObj };
+        const ref = await addDoc(pubCol('messages'), docBody);
+        notifyPeerMessage(targetId, ref.id, 'Poll: ' + question);
+        toast('Poll sent!', 'success');
+      } catch (e) { toast('Failed to send poll', 'error'); }
+    }
+
+    async function togglePollVote(docId, optIdx) {
+      if (!docId || !state.activeChatId || !state.myProfile || !(await waitForFirebase())) return;
+      const fid = state.activeChatId;
+      const msg = (state.messagesByPeer[fid] || []).find((m) => m._docId === docId);
+      const raw = state.rawMsgById.get(docId);
+      if (!msg || !msg.poll || !raw) return;
+      const myId = state.myProfile.id;
+      const idx = Number(optIdx);
+      const curVotes = { ...(raw.pollVotes || {}) };
+      let myArr = Array.isArray(curVotes[myId]) ? [...curVotes[myId]] : [];
+
+      if (msg.poll.multi) {
+        if (myArr.includes(idx)) myArr = myArr.filter((x) => x !== idx);
+        else myArr.push(idx);
+      } else {
+        myArr = myArr.includes(idx) ? [] : [idx];
+      }
+      if (myArr.length) curVotes[myId] = myArr;
+      else delete curVotes[myId];
+
+      // Optimistic local update
+      raw.pollVotes = curVotes;
+      msg.pollVotes = curVotes;
+      renderMessages(fid);
+
+      try {
+        await updateDoc(pubDoc('messages', docId), { pollVotes: curVotes });
+      } catch (e) {
+        toast('Could not save vote', 'error');
+      }
+    }
+
+    function openPollVotesModal(docId) {
+      if (!docId || !state.activeChatId || !state.myProfile) return;
+      const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === docId);
+      if (!msg || !msg.poll) return;
+      const myId = state.myProfile.id;
+      const votesMap = (msg.pollVotes && typeof msg.pollVotes === 'object') ? msg.pollVotes : {};
+      if ($('poll-votes-question')) $('poll-votes-question').textContent = msg.poll.question || 'Family Poll';
+      const body = $('poll-votes-body');
+      if (!body) return;
+      body.innerHTML = (msg.poll.options || []).map((optTxt, idx) => {
+        const voters = Object.entries(votesMap)
+          .filter(([, arr]) => Array.isArray(arr) && arr.includes(idx))
+          .map(([uid]) => cleanId(uid));
+        const voterRows = voters.length
+          ? voters.map((uid) => {
+              const cv = getContactView(uid);
+              const av = cv.avatar ? `<img src="${cv.avatar}" alt="Av" />` : esc(initials(cv.name));
+              return `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;"><div class="avatar" style="width:24px;height:24px;font-size:10px;">${av}</div><span style="font-size:12px;font-weight:700;">${esc(uid === myId ? 'You' : cv.name)}</span></div>`;
+            }).join('')
+          : '<div style="font-size:11px;color:#64748b;">No votes yet</div>';
+        return `
+          <div class="glass" style="border-radius:14px;padding:10px 12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
+              <span style="font-size:12.5px;font-weight:800;">${esc(optTxt)}</span>
+              <span class="mono" style="font-size:11px;color:#38bdf8;font-weight:800;">${voters.length}</span>
+            </div>
+            ${voterRows}
+          </div>
+        `;
+      }).join('');
+      $('poll-votes-modal')?.classList.remove('hidden');
+    }
+
+    function notifyPeerMessage(targetId, msgDocId = '', previewText = '', mentions = []) {
       if (!state.myProfile) return;
       const tid = cleanId(targetId);
       if (isSelfChat(tid)) return;
@@ -10322,10 +11299,13 @@
       if (isGroupId(tid)) {
         const grp = state.groupsMap[tid];
         if (!grp) return;
+        const mentionSet = new Set((Array.isArray(mentions) ? mentions : []).map(cleanId));
+        const mentionAll = mentionSet.has('ALL');
         const recipients = (grp.members || [])
           .map(cleanId)
           .filter((mid) => {
             if (mid === state.myProfile.id) return false;
+            if (mentionAll || mentionSet.has(mid)) return true;
             const muted = Array.isArray(state.profilesMap[mid]?.mutedChatIds) ? state.profilesMap[mid].mutedChatIds.map(cleanId) : [];
             return !muted.includes(tid);
           });
@@ -10454,7 +11434,7 @@
       if (blobOrFile.size > 400 * 1024) toast(`Encrypting & uploading ${lbl.toLowerCase()}...`, 'info');
       try {
         const arrBuf = await blobOrFile.arrayBuffer();
-        const { path, iv, storage } = await uploadEncryptedBlobToCloud(targetId, arrBuf);
+        const { path, iv, storage, mediaE2eeVer } = await uploadEncryptedBlobToCloud(targetId, arrBuf);
         try {
           const localUrl = URL.createObjectURL(blobOrFile);
           state.mediaBlobCache.set(path, blobOrFile);
@@ -10472,6 +11452,7 @@
           mediaStorage: storage,
           mediaPath: path,
           mediaIv: iv,
+          mediaE2eeVer: mediaE2eeVer || 1,
           mediaName: meta.name || 'file',
           mediaMime: meta.mime || blobOrFile.type || 'application/octet-stream',
           mediaSize: meta.size || blobOrFile.size || 0,
@@ -12890,7 +13871,7 @@
       state.mediaBlobCache.clear();
       state.mediaFailedMap.clear();
       state.mediaFetchInFlight.clear();
-      state.e2ee = { ready: false, privateKey: null, privateKeyJwk: null, sharedKeys: new Map(), pairKeys: new Map() };
+      state.e2ee = { ready: false, privateKey: null, privateKeyJwk: null, sharedKeys: new Map(), pairKeys: new Map(), groupKeys: new Map(), groupRawKeys: new Map() };
       state.lastContactsSig = '';
       state.renderedChatId = null;
       state.callHistory = [];
@@ -13196,7 +14177,7 @@
           }
           const modalIds = [
             'photo-lightbox', 'photo-crop-modal', 'edit-msg-modal', 'delete-mode-modal',
-            'notifications-modal', 'privacy-rule-modal', 'story-viewer-modal', 'story-create-modal', 'disappearing-modal', 'blocked-contacts-modal', 'incoming-share-modal', 'new-msg-modal', 'pdf-preview-modal', 'reactions-info-modal', 'shared-media-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
+            'notifications-modal', 'privacy-rule-modal', 'story-viewer-modal', 'story-create-modal', 'disappearing-modal', 'blocked-contacts-modal', 'incoming-share-modal', 'new-msg-modal', 'pdf-preview-modal', 'reactions-info-modal', 'poll-votes-modal', 'poll-create-modal', 'location-share-modal', 'msg-info-modal', 'shared-media-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
             'create-group-modal', 'group-info-modal', 'forgot-pin-modal', 'audio-route-modal'
           ];
           for (const mid of modalIds) {
@@ -15200,13 +16181,28 @@
             patch.backupCodeHash = '';
           }
 
+          if (hasWebCrypto) {
+            try {
+              const cached = JSON.parse(localStorage.getItem(LS_E2EE_JWK_KEY) || 'null');
+              if (cached && cleanId(cached.id) === id && cached.jwk) {
+                patch.encPrivKey = await wrapPrivateJwk(cached.jwk, newPin, id);
+              } else {
+                const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+                const privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+                const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
+                patch.pubKeyJwk = pubJwk;
+                patch.encPrivKey = await wrapPrivateJwk(privJwk, newPin, id);
+                try { localStorage.setItem(LS_E2EE_JWK_KEY, JSON.stringify({ id, jwk: privJwk })); } catch (e) {}
+              }
+            } catch (e) {}
+          }
           await updateDoc(pubDoc('profiles', id), patch);
           $('forgot-pin-modal').classList.add('hidden');
           if (state.myProfile && state.myProfile.id === id) {
             state.myProfile.pinHash = patch.pinHash;
             state.sessionPlainPin = newPin;
             saveRememberedProfile(state.myProfile);
-            await ensureUserE2EEKeys(state.myProfile, newPin);
+            await ensureUserE2EEKeys(state.myProfile, newPin, true);
             toast('PIN reset! Unlocking app...', 'success');
             unlockAndEnterApp();
           } else {
@@ -15819,6 +16815,7 @@
           return;
         }
         const gid = generateGroupId();
+        const initKeys = await buildInitialGroupKeysMap(members);
         await setDoc(pubDoc('groups', gid), {
           id: gid,
           name,
@@ -15827,6 +16824,7 @@
           requireAdminApproval: false,
           onlyAdminsCanEdit: false,
           createdBy: state.myProfile.id,
+          ...(initKeys ? { groupKeys: initKeys.groupKeys, keyVer: 1 } : {}),
           ts: Date.now(),
           updatedAt: Date.now()
         });
@@ -15849,7 +16847,14 @@
           }
           const targetUid = cleanId(r.targetUserId);
           const nextMembers = Array.from(new Set([...(grp.members || []).map(cleanId), targetUid]));
-          await updateDoc(pubDoc('groups', gid), { members: nextMembers, updatedAt: Date.now() });
+          await ensureGroupAesKey(gid, false);
+          const apprPatch = { members: nextMembers, updatedAt: Date.now() };
+          const curRawKey = state.e2ee.groupRawKeys.get(gid);
+          if (curRawKey && state.profilesMap[targetUid]?.pubKeyJwk) {
+            const wrapped = await wrapGroupRawKeyForMember(targetUid, curRawKey);
+            if (wrapped) apprPatch.groupKeys = { ...(grp.groupKeys || {}), [targetUid]: wrapped };
+          }
+          await updateDoc(pubDoc('groups', gid), apprPatch);
           await updateDoc(pubDoc('groupJoinRequests', reqDocId), {
             status: 'approved',
             resolvedBy: state.myProfile.id,
@@ -16112,7 +17117,14 @@
         }
 
         const next = Array.from(new Set([...grp.members, newMid]));
-        await updateDoc(pubDoc('groups', gid), { members: next, updatedAt: Date.now() });
+        await ensureGroupAesKey(gid, false);
+        const addPatch = { members: next, updatedAt: Date.now() };
+        const curRawKey = state.e2ee.groupRawKeys.get(gid);
+        if (curRawKey && state.profilesMap[newMid]?.pubKeyJwk) {
+          const wrapped = await wrapGroupRawKeyForMember(newMid, curRawKey);
+          if (wrapped) addPatch.groupKeys = { ...(grp.groupKeys || {}), [newMid]: wrapped };
+        }
+        await updateDoc(pubDoc('groups', gid), addPatch);
         sendWebPushToUsers([newMid], {
           title: `Added to ${grp.name || gid}`,
           body: `${state.myProfile.name} added you to ${grp.name || gid}`,
@@ -16197,6 +17209,31 @@
         $('input-contact-nickname').value = cv.nickname || '';
         setAvatar($('edit-contact-avatar'), cv.avatar, cv.actualName || cv.name);
         syncFavoriteButtonsUI(state.editContactTargetId);
+        const modeEl = $('contact-e2ee-mode');
+        const verEl = $('contact-e2ee-ver');
+        const fpEl = $('contact-e2ee-fp');
+        const targetUid = state.editContactTargetId;
+        const peerHasPub = !!(state.profilesMap[targetUid]?.pubKeyJwk);
+        if (modeEl && verEl && fpEl) {
+          if (state.e2ee.ready && peerHasPub) {
+            modeEl.innerHTML = `${SVG.lock('#34d399', 12)} <span>True ECDH P-256 + AES-256</span>`;
+            modeEl.style.color = '#34d399';
+            verEl.textContent = 'v2 ACTIVE';
+            verEl.style.color = '#34d399';
+            fpEl.textContent = 'Safety Code: Calculating...';
+            computeSafetyFingerprint(targetUid).then((fp) => {
+              if ($('contact-e2ee-fp') && state.editContactTargetId === targetUid) {
+                $('contact-e2ee-fp').textContent = fp ? ('Safety Code: ' + fp) : 'Safety Code: Verified';
+              }
+            });
+          } else {
+            modeEl.innerHTML = `${SVG.lock('#fbbf24', 12)} <span>Compatibility E2EE (Upgrades on peer login)</span>`;
+            modeEl.style.color = '#fbbf24';
+            verEl.textContent = 'v1';
+            verEl.style.color = '#fbbf24';
+            fpEl.textContent = 'Peer will upgrade automatically when they open v3.8.0+';
+          }
+        }
         $('edit-contact-modal').classList.remove('hidden');
       };
       on('menu-edit-contact', 'click', openEditContact);
@@ -16760,6 +17797,7 @@
         if ($('btn-msg-act-copy')) $('btn-msg-act-copy').classList.toggle('hidden', isDel || !!msg.mediaKind || !msg.text);
         if ($('btn-msg-act-forward')) $('btn-msg-act-forward').classList.toggle('hidden', isDel);
         if ($('btn-msg-act-edit')) $('btn-msg-act-edit').classList.toggle('hidden', isDel || !canEditMessage(docId));
+        if ($('btn-msg-act-info')) $('btn-msg-act-info').classList.toggle('hidden', isDel || !!msg._outbox);
         const reactWrap = $('msg-act-react-wrap');
         const reactDock = $('msg-act-react-dock');
         const reactDrawer = $('msg-act-react-drawer');
@@ -17523,6 +18561,19 @@
         }
         // Allow clickable links inside bubbles to open directly when not in select mode
         if (!state.chatSelectMode && e.target.closest('a.chat-link')) return;
+        if (!state.chatSelectMode && e.target.closest('a[href^="https://maps.google.com"]')) return;
+        const pollOptBtn = e.target.closest('[data-poll-msg][data-poll-opt]');
+        if (pollOptBtn && !state.chatSelectMode) {
+          e.stopPropagation();
+          togglePollVote(pollOptBtn.dataset.pollMsg, pollOptBtn.dataset.pollOpt);
+          return;
+        }
+        const pollViewBtn = e.target.closest('[data-poll-view-votes]');
+        if (pollViewBtn && !state.chatSelectMode) {
+          e.stopPropagation();
+          openPollVotesModal(pollViewBtn.dataset.pollViewVotes);
+          return;
+        }
         const reactChip = e.target.closest('[data-react-chip-msg]');
         if (reactChip && !state.chatSelectMode) {
           openReactionsInfoModal(reactChip.dataset.reactChipMsg);
@@ -17662,6 +18713,7 @@
       on('input-chat-msg', 'input', () => {
         if (!state.activeChatId || !state.myProfile) return;
         saveChatDraft(state.activeChatId, $('input-chat-msg')?.value || '');
+        updateMentionAutocomplete();
         if (!db || !state.fbUser) return;
         const now = Date.now();
         if (hasRealNetwork() && !isSelfChat(state.activeChatId) && now - lastTypingSent > 2800) {
@@ -17680,7 +18732,15 @@
         if (!txt.trim() || !state.activeChatId) return;
         inp.value = '';
         saveChatDraft(state.activeChatId, '');
-        await sendChatMessage(state.activeChatId, txt);
+        hideMentionPopover();
+        const extra = {};
+        if (isGroupId(state.activeChatId)) {
+          const mIds = Array.from(new Set(state.pendingMentions || []));
+          if (/@(?:everyone|all)\b/i.test(txt) && !mIds.includes('ALL')) mIds.push('ALL');
+          if (mIds.length) extra.mentions = mIds;
+        }
+        state.pendingMentions = [];
+        await sendChatMessage(state.activeChatId, txt, extra);
       });
 
       on('btn-toggle-attach', 'click', () => $('attach-tray').classList.toggle('hidden'));
@@ -17688,6 +18748,36 @@
       on('btn-attach-video', 'click', () => { $('attach-tray').classList.add('hidden'); $('chat-video-picker').value = ''; $('chat-video-picker').click(); });
       on('btn-attach-doc', 'click', () => { $('attach-tray').classList.add('hidden'); $('chat-doc-picker').value = ''; $('chat-doc-picker').click(); });
       on('btn-attach-files', 'click', () => { $('attach-tray').classList.add('hidden'); $('chat-file-picker').value = ''; $('chat-file-picker').click(); });
+      on('btn-attach-location', 'click', () => { $('attach-tray').classList.add('hidden'); openLocationShareModal(); });
+      on('btn-attach-poll', 'click', () => { $('attach-tray').classList.add('hidden'); openPollCreateModal(); });
+
+      // Message Info Modal wiring
+      on('btn-select-info', 'click', () => {
+        const ids = Array.from(state.selectedMsgIds);
+        if (ids.length === 1) {
+          const targetId = ids[0];
+          exitSelectMode();
+          openMessageInfoModal(targetId);
+        }
+      });
+      on('btn-msg-act-info', 'click', () => {
+        const id = state.actionModalMsgId;
+        $('msg-action-modal')?.classList.add('hidden');
+        if (id) openMessageInfoModal(id);
+      });
+      on('btn-msg-info-close', 'click', () => $('msg-info-modal')?.classList.add('hidden'));
+
+      // Location Pin Modal wiring
+      on('btn-loc-close', 'click', () => $('location-share-modal')?.classList.add('hidden'));
+      on('btn-loc-detect', 'click', detectCurrentGpsLocation);
+      on('btn-loc-send', 'click', sendLocationPinMessage);
+
+      // Family Poll & Votes Modals wiring
+      on('btn-poll-close', 'click', () => $('poll-create-modal')?.classList.add('hidden'));
+      on('btn-poll-cancel', 'click', () => $('poll-create-modal')?.classList.add('hidden'));
+      on('btn-poll-add-opt', 'click', () => appendPollOptionInput());
+      on('btn-poll-send', 'click', sendFamilyPollMessage);
+      on('btn-poll-votes-close', 'click', () => $('poll-votes-modal')?.classList.add('hidden'));
 
       on('chat-photo-picker', 'change', async (e) => {
         const files = Array.from(e.target.files || []);
