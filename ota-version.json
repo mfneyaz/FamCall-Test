@@ -1,7 +1,7 @@
 {
-  "webVersion": "3.5.0",
+  "webVersion": "3.6.0",
   "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "Phase 1 scale & reliability engine: 100% scoped zero-index Firestore queries (90-98% fewer Spark reads), persistent offline message outbox queue with auto-send & clock indicator, active-chat-only typing listener, and deduplicated 90s presence heartbeats"
+  "notes": "Phase 2 daily-driver suite: In-Chat Search with Prev/Next navigation, clickable URLs/emails/phone numbers, Pin/Mute/Archive chats, persistent unsaved drafts, Shared Media/Docs/Links gallery, Unread Messages divider & floating Scroll-to-Bottom button, Voice Note 1x/1.5x/2x playback speed, and adaptive WebRTC group video quality"
 }
