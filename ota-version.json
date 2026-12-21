@@ -1,8 +1,8 @@
 {
   "webVersion": "3.8.3",
-  "minNativeVersion": "3.8.1",
+  "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "releasedAt": "2026-12-21",
-  "notes": "Upgraded high-contrast dual-layer CARTO Night Maps (dark_nolabels + dark_only_labels) and WhatsApp dark slate-blue Google Maps Static API support with automatic CARTO/grid failover."
+  "notes": "Upgraded location previews with TomTom Night English maps, square Share Location Pin preview, Google Static API WhatsApp dark theme, and CARTO fallback."
 }
