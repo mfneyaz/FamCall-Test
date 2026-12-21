@@ -17,7 +17,7 @@
        ===================================================================== -->
   <script>
     window.FAMCALL_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
+     apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
       authDomain: "miv-reservation-system.firebaseapp.com",
       projectId: "miv-reservation-system",
       storageBucket: "miv-reservation-system.firebasestorage.app",
@@ -54,11 +54,18 @@
       autoApply: true
     };
 
-    // OPTIONAL — LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (FREE KEY AT carto.com/basemaps/apikey — 5M/MONTH FREE):
+    // LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (v3.8.3: HIGH-CONTRAST CARTO NIGHT + WHATSAPP-STYLE GOOGLE STATIC API):
     window.FAMCALL_MAP_CONFIG = {
-      provider: "carto", // "carto" (recommended) | "geoapify" | "osm" | "grid"
-      apiKey: "cb1_5tcz_1_a9f05191f329f26100217005",
-      zoom: 15
+      provider: "auto", // "auto" (Google if googleApiKey set, else High-Contrast CARTO) | "carto" | "google" | "geoapify" | "osm" | "grid"
+      cartoApiKey: "cb1_5tcz_1_a9f05191f329f26100217005", // Existing CARTO Basemaps key (5M/mo free non-commercial)
+      cartoDualLayerNight: true, // Dual-layer CARTO Night: graded dark_nolabels base + sharp dark_only_labels overlay
+      googleApiKey: "", // Paste Google Maps Static API key for WhatsApp dark slate-blue maps (auto-falls back to CARTO on error)
+      googleDarkMapId: "", // Optional Google Cloud Map ID for Night Mode
+      googleLightMapId: "", // Optional Google Cloud Map ID for Day Mode
+      geoapifyApiKey: "", // Optional Geoapify Static Maps API key
+      apiKey: "", // Legacy fallback key slot
+      zoom: 15,
+      modalZoom: 16
     };
   </script>
 
@@ -3545,15 +3552,16 @@
       position: relative;
       height: 118px;
       overflow: hidden;
-      background-color: #0b2239;
+      background-color: #17263c;
       background-image:
-        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.26) 0%, transparent 62%),
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.24) 0%, transparent 62%),
         linear-gradient(rgba(56, 189, 248, 0.11) 1px, transparent 1px),
         linear-gradient(90deg, rgba(56, 189, 248, 0.11) 1px, transparent 1px);
       background-size: 100% 100%, 18px 18px, 18px 18px;
       display: flex;
       align-items: center;
       justify-content: center;
+      isolation: isolate;
     }
     body.theme-day .media-loc-map {
       background-color: #dbeafe;
@@ -3569,6 +3577,26 @@
       pointer-events: none;
       z-index: 1;
     }
+    /* v3.8.3 High-Contrast Slate-Blue CARTO Night Grading (Dual-Layer Base + Crisp Labels) */
+    body:not(.theme-day) .loc-tile-layer.carto-night-base {
+      filter: brightness(1.48) contrast(1.46) saturate(1.38) sepia(0.20) hue-rotate(176deg);
+    }
+    body:not(.theme-day) .loc-tile-layer.carto-night-labels {
+      z-index: 2;
+      filter: brightness(1.65) contrast(1.32) drop-shadow(0 1px 2px rgba(4, 10, 24, 0.94));
+    }
+    body:not(.theme-day) .loc-tile-layer.carto-night-single {
+      filter: brightness(1.46) contrast(1.38) saturate(1.28) sepia(0.16) hue-rotate(178deg);
+    }
+    .loc-map-slate-wash {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: rgba(29, 48, 86, 0.16);
+      mix-blend-mode: screen;
+    }
+    body.theme-day .loc-map-slate-wash { display: none; }
     .loc-tile-grid {
       position: absolute;
       pointer-events: none;
@@ -3580,6 +3608,7 @@
       display: block;
       user-select: none;
       -webkit-user-drag: none;
+      image-rendering: -webkit-optimize-contrast;
     }
     .loc-static-img {
       position: absolute;
@@ -3594,16 +3623,16 @@
     .loc-map-vignette {
       position: absolute;
       inset: 0;
-      z-index: 2;
+      z-index: 3;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, transparent 38%, rgba(4, 10, 24, 0.34) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(8, 16, 30, 0.36) 100%);
     }
     body.theme-day .loc-map-vignette {
       background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(15, 23, 42, 0.12) 100%);
     }
     .media-loc-pin {
       position: relative;
-      z-index: 3;
+      z-index: 4;
       width: 34px;
       height: 34px;
       border-radius: 50%;
@@ -3619,11 +3648,11 @@
       position: absolute;
       right: 5px;
       bottom: 4px;
-      z-index: 3;
+      z-index: 4;
       padding: 1px 5px;
       border-radius: 6px;
-      background: rgba(4, 10, 24, 0.66);
-      color: rgba(226, 232, 240, 0.86);
+      background: rgba(11, 20, 38, 0.72);
+      color: rgba(226, 236, 248, 0.90);
       font-size: 8.5px;
       font-weight: 700;
       letter-spacing: 0.02em;
@@ -4164,7 +4193,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.2 • Features & developer info</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.3 • Features & developer info</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4392,7 +4421,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.2 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.3 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -4403,7 +4432,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.8.2</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.8.3</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -4436,7 +4465,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.2</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.3</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -5890,7 +5919,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.8.2';
+    const APP_WEB_VERSION = '3.8.3';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -11178,84 +11207,216 @@
       $('msg-info-modal')?.classList.remove('hidden');
     }
 
-    function getMapPreviewConfig() {
-      const cfg = window.FAMCALL_MAP_CONFIG || {};
-      const provider = String(cfg.provider || 'carto').trim().toLowerCase();
-      const rawKey = String(cfg.apiKey || '').trim();
-      const hasKey = !!(rawKey && rawKey !== 'xxxx' && !rawKey.startsWith('PASTE_'));
-      const zoom = Math.min(18, Math.max(11, parseInt(cfg.zoom, 10) || 15));
-      return { provider, apiKey: hasKey ? rawKey : '', hasKey, zoom };
+    // WhatsApp-inspired dark slate-blue theme for Google Maps Static API (0xRRGGBB format)
+    const WHATSAPP_DARK_GOOGLE_MAP_STYLES = [
+      'element:geometry|color:0x242f3e',
+      'element:labels.text.stroke|color:0x242f3e',
+      'element:labels.text.fill|color:0x8ea3b8',
+      'feature:administrative.locality|element:labels.text.fill|color:0xd59563',
+      'feature:administrative.neighborhood|element:labels.text.fill|color:0x9eb2c7',
+      'feature:poi|element:labels.text.fill|color:0x9bb0c4',
+      'feature:poi.business|visibility:off',
+      'feature:poi.park|element:geometry|color:0x263c3f',
+      'feature:poi.park|element:labels.text.fill|color:0x6b9a76',
+      'feature:road|element:geometry|color:0x38414e',
+      'feature:road|element:geometry.stroke|color:0x212a37',
+      'feature:road|element:labels.text.fill|color:0xa8b5c4',
+      'feature:road.highway|element:geometry|color:0x746855',
+      'feature:road.highway|element:geometry.stroke|color:0x1f2835',
+      'feature:road.highway|element:labels.text.fill|color:0xf3d19c',
+      'feature:transit|element:geometry|color:0x2f3948',
+      'feature:transit.station|element:labels.text.fill|color:0xd59563',
+      'feature:water|element:geometry|color:0x17263c',
+      'feature:water|element:labels.text.fill|color:0x515c6d',
+      'feature:water|element:labels.text.stroke|color:0x17263c'
+    ];
+
+    function cleanMapApiKey(raw) {
+      const k = String(raw || '').trim();
+      return (k && k !== 'xxxx' && !k.startsWith('PASTE_')) ? k : '';
     }
 
-    function buildStaticMapInnerHtml(lat, lng, isWideModal = false) {
-      const pinHtml = `<div class="media-loc-pin"><svg width="${isWideModal ? 18 : 17}" height="${isWideModal ? 18 : 17}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>`;
-      if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) return pinHtml;
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return pinHtml;
+    function getMapPreviewConfig() {
+      const cfg = window.FAMCALL_MAP_CONFIG || {};
+      const provider = String(cfg.provider || 'auto').trim().toLowerCase();
+      const legacyKey = cleanMapApiKey(cfg.apiKey);
+      const cartoApiKey = cleanMapApiKey(cfg.cartoApiKey) || ((provider === 'carto' || provider === 'auto') ? legacyKey : '');
+      const googleApiKey = cleanMapApiKey(cfg.googleApiKey || cfg.googleStaticApiKey) || (provider === 'google' ? legacyKey : '');
+      const geoapifyApiKey = cleanMapApiKey(cfg.geoapifyApiKey) || (provider === 'geoapify' ? legacyKey : '');
+      const googleDarkMapId = String(cfg.googleDarkMapId || '').trim();
+      const googleLightMapId = String(cfg.googleLightMapId || '').trim();
+      const cartoDualLayerNight = cfg.cartoDualLayerNight !== false;
+      const zoom = Math.min(18, Math.max(11, parseInt(cfg.zoom, 10) || 15));
+      const modalZoom = Math.min(18, Math.max(11, parseInt(cfg.modalZoom, 10) || Math.min(18, zoom + 1)));
+      return {
+        provider,
+        cartoApiKey,
+        googleApiKey,
+        geoapifyApiKey,
+        googleDarkMapId,
+        googleLightMapId,
+        cartoDualLayerNight,
+        zoom,
+        modalZoom
+      };
+    }
 
-      const { provider, apiKey, hasKey, zoom } = getMapPreviewConfig();
-      const isDay = document.body.classList.contains('theme-day');
-      const clampedLat = Math.max(-85.0511, Math.min(85.0511, Number(lat)));
-      const normLng = Number(lng);
+    function buildGoogleStaticMapUrl(lat, lng, isWideModal, isDay, cfg) {
+      if (!cfg.googleApiKey) return '';
+      const z = isWideModal ? cfg.modalZoom : cfg.zoom;
+      const size = isWideModal ? '640x280' : '480x240';
+      const base =
+        `https://maps.googleapis.com/maps/api/staticmap` +
+        `?center=${lat.toFixed(6)},${lng.toFixed(6)}` +
+        `&zoom=${z}&size=${size}&scale=2&maptype=roadmap` +
+        `&key=${encodeURIComponent(cfg.googleApiKey)}`;
 
-      // Provider 1: Geoapify Static Maps (Single pre-centered retina image)
-      if (provider === 'geoapify' && hasKey) {
-        const style = isDay ? 'osm-bright' : 'dark-matter-dark-grey';
-        const w = isWideModal ? 640 : 480;
-        const h = isWideModal ? 260 : 240;
-        const imgUrl = `https://maps.geoapify.com/v1/staticmap?style=${encodeURIComponent(style)}&width=${w}&height=${h}&center=lonlat:${encodeURIComponent(normLng.toFixed(6) + ',' + clampedLat.toFixed(6))}&zoom=${zoom}&scaleFactor=2&apiKey=${encodeURIComponent(apiKey)}`;
-        return `
-          <img class="loc-static-img" src="${imgUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="this.style.display='none'" />
-          <div class="loc-map-vignette"></div>
-          ${pinHtml}
-          <span class="loc-map-attr">© Geoapify © OSM</span>
-        `;
+      if (!isDay && cfg.googleDarkMapId) {
+        return `${base}&map_id=${encodeURIComponent(cfg.googleDarkMapId)}`;
       }
+      if (isDay && cfg.googleLightMapId) {
+        return `${base}&map_id=${encodeURIComponent(cfg.googleLightMapId)}`;
+      }
+      if (isDay) return base;
 
-      // Provider 2: CARTO Basemaps (Default, free API key, 5M/mo non-commercial) OR Direct OSM
-      const useCarto = (provider === 'carto' && hasKey);
-      const useOsm = (provider === 'osm');
-      if (!useCarto && !useOsm) return pinHtml;
+      const styleParams = WHATSAPP_DARK_GOOGLE_MAP_STYLES
+        .map((rule) => `&style=${encodeURIComponent(rule)}`)
+        .join('');
+      return base + styleParams;
+    }
 
-      // Exact Web Mercator tile centering (2x2 for chat cards, 3x2 for wide Share modal)
-      const n = Math.pow(2, zoom);
-      const latRad = (clampedLat * Math.PI) / 180;
-      const fx = ((normLng + 180) / 360) * n;
+    function buildCartoOrOsmLayersHtml(lat, lng, isWideModal, isDay, cfg, useCarto) {
+      const z = isWideModal ? cfg.modalZoom : cfg.zoom;
+      const n = Math.pow(2, z);
+      const latRad = (lat * Math.PI) / 180;
+      const fx = ((lng + 180) / 360) * n;
       const fy = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
       const tx = Math.floor(fx);
       const ty = Math.floor(fy);
       const px = (fx - tx) * 256;
       const py = (fy - ty) * 256;
 
+      // Exact Web Mercator tile centering (2x2 for chat cards, 3x2 for wide Share modal)
       const dxList = isWideModal ? [-1, 0, 1] : (px < 128 ? [-1, 0] : [0, 1]);
       const dyList = py < 128 ? [-1, 0] : [0, 1];
       const baseDx = dxList[0];
       const baseDy = dyList[0];
       const offsetX = Math.round((0 - baseDx) * 256 + px);
       const offsetY = Math.round((0 - baseDy) * 256 + py);
-      const cartoStyle = isDay ? 'rastertiles/voyager' : 'dark_all';
+      const subs = ['a', 'b', 'c', 'd'];
 
-      let tilesHtml = '';
-      for (const dy of dyList) {
-        const yIdx = ty + dy;
-        if (yIdx < 0 || yIdx >= n) continue;
-        for (const dx of dxList) {
-          const xIdx = ((tx + dx) % n + n) % n;
-          const leftPx = (dx - baseDx) * 256;
-          const topPx = (dy - baseDy) * 256;
-          const tileUrl = useCarto
-            ? `https://basemaps.cartocdn.com/${cartoStyle}/${zoom}/${xIdx}/${yIdx}@2x.png?key=${encodeURIComponent(apiKey)}`
-            : `https://tile.openstreetmap.org/${zoom}/${xIdx}/${yIdx}.png`;
-          tilesHtml += `<img class="loc-tile-img" style="left:${leftPx}px;top:${topPx}px;" src="${tileUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="" onerror="this.style.display='none'" />`;
+      const renderTileLayer = (stylePath, extraClass) => {
+        let tilesHtml = '';
+        for (const dy of dyList) {
+          const yIdx = ty + dy;
+          if (yIdx < 0 || yIdx >= n) continue;
+          for (const dx of dxList) {
+            const xIdx = ((tx + dx) % n + n) % n;
+            const leftPx = (dx - baseDx) * 256;
+            const topPx = (dy - baseDy) * 256;
+            const sub = subs[Math.abs(xIdx + yIdx) % 4];
+            const tileUrl = useCarto
+              ? `https://${sub}.basemaps.cartocdn.com/${stylePath}/${z}/${xIdx}/${yIdx}@2x.png?key=${encodeURIComponent(cfg.cartoApiKey)}`
+              : `https://tile.openstreetmap.org/${z}/${xIdx}/${yIdx}.png`;
+            tilesHtml += `<img class="loc-tile-img" style="left:${leftPx}px;top:${topPx}px;" src="${tileUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="" onerror="this.style.display='none'" />`;
+          }
         }
+        return `
+          <div class="loc-tile-layer ${extraClass}">
+            <div class="loc-tile-grid" style="left:calc(50% - ${offsetX}px);top:calc(50% - ${offsetY}px);width:${dxList.length * 256}px;height:${dyList.length * 256}px;">
+              ${tilesHtml}
+            </div>
+          </div>
+        `;
+      };
+
+      if (!useCarto) {
+        return renderTileLayer('', 'osm-base');
+      }
+      if (isDay) {
+        return renderTileLayer('rastertiles/voyager', 'carto-day-base');
+      }
+      if (cfg.cartoDualLayerNight) {
+        return (
+          renderTileLayer('dark_nolabels', 'carto-night-base') +
+          '<div class="loc-map-slate-wash"></div>' +
+          renderTileLayer('dark_only_labels', 'carto-night-labels')
+        );
+      }
+      return (
+        renderTileLayer('dark_all', 'carto-night-single') +
+        '<div class="loc-map-slate-wash"></div>'
+      );
+    }
+
+    // Live failover: if Google Maps Static API fails (billing/quota/referrer), swap in-place to High-Contrast CARTO
+    window.__famcallMapFallbackToCarto = function (imgEl, lat, lng, isWideModal) {
+      if (!imgEl) return;
+      const container = imgEl.parentElement;
+      imgEl.remove();
+      if (!container) return;
+      const cfg = getMapPreviewConfig();
+      const badge = container.querySelector('.loc-map-attr');
+      if (cfg.cartoApiKey) {
+        const isDay = document.body.classList.contains('theme-day');
+        const clampedLat = Math.max(-85.0511, Math.min(85.0511, Number(lat)));
+        const cartoHtml = buildCartoOrOsmLayersHtml(clampedLat, Number(lng), !!isWideModal, isDay, cfg, true);
+        container.insertAdjacentHTML('afterbegin', cartoHtml);
+        if (badge) badge.textContent = '© OSM © CARTO';
+      } else if (badge) {
+        badge.remove();
+      }
+    };
+
+    function buildStaticMapInnerHtml(lat, lng, isWideModal = false) {
+      const pinHtml = `<div class="media-loc-pin"><svg width="${isWideModal ? 18 : 17}" height="${isWideModal ? 18 : 17}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>`;
+      if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) return pinHtml;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return pinHtml;
+
+      const cfg = getMapPreviewConfig();
+      const { provider } = cfg;
+      if (provider === 'grid') return pinHtml;
+
+      const isDay = document.body.classList.contains('theme-day');
+      const clampedLat = Math.max(-85.0511, Math.min(85.0511, Number(lat)));
+      const normLng = Number(lng);
+
+      // Provider 1: Google Maps Static API (WhatsApp Dark Slate-Blue Theme in Night Mode + CARTO Failover)
+      const useGoogle = !!cfg.googleApiKey && (provider === 'google' || provider === 'auto');
+      if (useGoogle) {
+        const googleUrl = buildGoogleStaticMapUrl(clampedLat, normLng, isWideModal, isDay, cfg);
+        return `
+          <img class="loc-static-img" src="${googleUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'})" />
+          <div class="loc-map-vignette"></div>
+          ${pinHtml}
+          <span class="loc-map-attr">© Google Maps</span>
+        `;
       }
 
+      // Provider 2: Geoapify Static Maps (Single pre-centered retina image)
+      if (provider === 'geoapify' && cfg.geoapifyApiKey) {
+        const style = isDay ? 'osm-bright' : 'dark-matter-dark-grey';
+        const w = isWideModal ? 640 : 480;
+        const h = isWideModal ? 260 : 240;
+        const z = isWideModal ? cfg.modalZoom : cfg.zoom;
+        const imgUrl = `https://maps.geoapify.com/v1/staticmap?style=${encodeURIComponent(style)}&width=${w}&height=${h}&center=lonlat:${encodeURIComponent(normLng.toFixed(6) + ',' + clampedLat.toFixed(6))}&zoom=${z}&scaleFactor=2&apiKey=${encodeURIComponent(cfg.geoapifyApiKey)}`;
+        return `
+          <img class="loc-static-img" src="${imgUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'})" />
+          <div class="loc-map-vignette"></div>
+          ${pinHtml}
+          <span class="loc-map-attr">© Geoapify © OSM</span>
+        `;
+      }
+
+      // Provider 3: Upgraded High-Contrast CARTO Night / Voyager Day OR Direct OSM
+      const useCarto = !!cfg.cartoApiKey && (provider === 'carto' || provider === 'auto' || provider === 'google');
+      const useOsm = (provider === 'osm');
+      if (!useCarto && !useOsm) return pinHtml;
+
+      const layersHtml = buildCartoOrOsmLayersHtml(clampedLat, normLng, isWideModal, isDay, cfg, useCarto);
       const attrTxt = useCarto ? '© OSM © CARTO' : '© OpenStreetMap';
       return `
-        <div class="loc-tile-layer">
-          <div class="loc-tile-grid" style="left:calc(50% - ${offsetX}px);top:calc(50% - ${offsetY}px);width:${dxList.length * 256}px;height:${dyList.length * 256}px;">
-            ${tilesHtml}
-          </div>
-        </div>
+        ${layersHtml}
         <div class="loc-map-vignette"></div>
         ${pinHtml}
         <span class="loc-map-attr">${attrTxt}</span>
