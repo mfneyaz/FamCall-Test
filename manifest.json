@@ -1,18 +1,25 @@
 {
-  "name": "FamCall HUD",
-  "short_name": "FamCall",
-  "start_url": "./",
+  "id": "./index.html",
+  "name": "FamCall HUD — Family Connect",
+  "short_name": "FamCall HUD",
+  "description": "Private AES-256 End-to-End Encrypted Family Calls, Chats, Groups & 24h Status Updates.",
+  "version": "3.8.3",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#050a14",
-  "theme_color": "#050a14",
-  "orientation": "portrait",
+  "orientation": "portrait-primary",
+  "background_color": "#040814",
+  "theme_color": "#040814",
+  "categories": [
+    "communication",
+    "social"
+  ],
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./icon-512.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./icon-512.png",
