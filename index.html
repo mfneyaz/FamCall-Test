@@ -17,7 +17,7 @@
        ===================================================================== -->
   <script>
     window.FAMCALL_FIREBASE_CONFIG = {
-     apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
+      apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
       authDomain: "miv-reservation-system.firebaseapp.com",
       projectId: "miv-reservation-system",
       storageBucket: "miv-reservation-system.firebasestorage.app",
@@ -54,18 +54,18 @@
       autoApply: true
     };
 
-    // LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (v3.8.3: HIGH-CONTRAST CARTO NIGHT + WHATSAPP-STYLE GOOGLE STATIC API):
+    // LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (v3.8.3: GOOGLE STATIC API -> GEOAPIFY OSM-BRIGHT DARK -> HIGH-CONTRAST CARTO):
     window.FAMCALL_MAP_CONFIG = {
-      provider: "geoapify", // "auto" (Google if googleApiKey set, else High-Contrast CARTO) | "carto" | "google" | "geoapify" | "osm" | "grid"
+      provider: "auto", // "auto" (Google -> Geoapify -> CARTO) | "geoapify" | "carto" | "google" | "osm" | "grid"
       cartoApiKey: "cb1_5tcz_1_a9f05191f329f26100217005", // Existing CARTO Basemaps key (5M/mo free non-commercial)
-      cartoDualLayerNight: false, // Dual-layer CARTO Night: graded dark_nolabels base + sharp dark_only_labels overlay
-      googleApiKey: "", // Paste Google Maps Static API key for WhatsApp dark slate-blue maps (auto-falls back to CARTO on error)
+      cartoDualLayerNight: false, // Single-layer dark_all keeps CARTO street labels intact (set true only for dual-layer)
+      googleApiKey: "", // Optional Google Maps Static API key (WhatsApp dark slate-blue theme)
       googleDarkMapId: "", // Optional Google Cloud Map ID for Night Mode
       googleLightMapId: "", // Optional Google Cloud Map ID for Day Mode
-      geoapifyApiKey: "442ac9077c7245c48cfc73ffea5413d2", // Optional Geoapify Static Maps API key
+      geoapifyApiKey: "442ac9077c7245c48cfc73ffea5413d2", // Paste your Geoapify API key here (uses osm-bright + dark slate-blue Night filter)
       apiKey: "", // Legacy fallback key slot
-      zoom: 15,
-      modalZoom: 16
+      zoom: 14,
+      modalZoom: 15
     };
   </script>
 
@@ -3616,9 +3616,14 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center center;
       display: block;
       z-index: 1;
       pointer-events: none;
+    }
+    /* v3.8.3 Geoapify osm-bright Dark Slate-Blue Night Grading (keeps streets, buildings & POIs sharp) */
+    body:not(.theme-day) .loc-static-img.geoapify-night-bright {
+      filter: invert(93%) hue-rotate(180deg) brightness(0.92) contrast(1.06) saturate(1.18);
     }
     .loc-map-vignette {
       position: absolute;
@@ -11245,8 +11250,8 @@
       const geoapifyApiKey = cleanMapApiKey(cfg.geoapifyApiKey) || (provider === 'geoapify' ? legacyKey : '');
       const googleDarkMapId = String(cfg.googleDarkMapId || '').trim();
       const googleLightMapId = String(cfg.googleLightMapId || '').trim();
-      const cartoDualLayerNight = cfg.cartoDualLayerNight !== false;
-      const zoom = Math.min(18, Math.max(11, parseInt(cfg.zoom, 10) || 15));
+      const cartoDualLayerNight = cfg.cartoDualLayerNight === true;
+      const zoom = Math.min(18, Math.max(11, parseInt(cfg.zoom, 10) || 14));
       const modalZoom = Math.min(18, Math.max(11, parseInt(cfg.modalZoom, 10) || Math.min(18, zoom + 1)));
       return {
         provider,
@@ -11349,12 +11354,13 @@
       );
     }
 
-    // Live failover: if Google Maps Static API fails (billing/quota/referrer), swap in-place to High-Contrast CARTO
+    // Live failover: if Google or Geoapify Static API fails, swap in-place to High-Contrast CARTO
     window.__famcallMapFallbackToCarto = function (imgEl, lat, lng, isWideModal) {
       if (!imgEl) return;
       const container = imgEl.parentElement;
       imgEl.remove();
       if (!container) return;
+      container.querySelectorAll('.loc-map-slate-wash').forEach((el) => el.remove());
       const cfg = getMapPreviewConfig();
       const badge = container.querySelector('.loc-map-attr');
       if (cfg.cartoApiKey) {
@@ -11362,7 +11368,11 @@
         const clampedLat = Math.max(-85.0511, Math.min(85.0511, Number(lat)));
         const cartoHtml = buildCartoOrOsmLayersHtml(clampedLat, Number(lng), !!isWideModal, isDay, cfg, true);
         container.insertAdjacentHTML('afterbegin', cartoHtml);
-        if (badge) badge.textContent = '© OSM © CARTO';
+        if (badge) {
+          badge.textContent = '© OSM © CARTO';
+        } else {
+          container.insertAdjacentHTML('beforeend', '<span class="loc-map-attr">© OSM © CARTO</span>');
+        }
       } else if (badge) {
         badge.remove();
       }
@@ -11393,23 +11403,23 @@
         `;
       }
 
-      // Provider 2: Geoapify Static Maps (Single pre-centered retina image)
-      if (provider === 'geoapify' && cfg.geoapifyApiKey) {
-        const style = isDay ? 'osm-bright' : 'dark-matter-dark-grey';
+      // Provider 2: Geoapify Static Maps (osm-bright + dark slate-blue Night filter; single built-in watermark)
+      const useGeoapify = !!cfg.geoapifyApiKey && (provider === 'geoapify' || provider === 'auto');
+      if (useGeoapify) {
         const w = isWideModal ? 640 : 480;
-        const h = isWideModal ? 260 : 240;
+        const h = isWideModal ? 236 : 240;
         const z = isWideModal ? cfg.modalZoom : cfg.zoom;
-        const imgUrl = `https://maps.geoapify.com/v1/staticmap?style=${encodeURIComponent(style)}&width=${w}&height=${h}&center=lonlat:${encodeURIComponent(normLng.toFixed(6) + ',' + clampedLat.toFixed(6))}&zoom=${z}&scaleFactor=2&apiKey=${encodeURIComponent(cfg.geoapifyApiKey)}`;
+        const imgUrl = `https://maps.geoapify.com/v1/staticmap?style=osm-bright&format=jpeg&width=${w}&height=${h}&center=lonlat:${encodeURIComponent(normLng.toFixed(6) + ',' + clampedLat.toFixed(6))}&zoom=${z}&scaleFactor=2&apiKey=${encodeURIComponent(cfg.geoapifyApiKey)}`;
         return `
-          <img class="loc-static-img" src="${imgUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'})" />
+          <img class="loc-static-img geoapify-night-bright" src="${imgUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'})" />
+          <div class="loc-map-slate-wash"></div>
           <div class="loc-map-vignette"></div>
           ${pinHtml}
-          <span class="loc-map-attr">© Geoapify © OSM</span>
         `;
       }
 
       // Provider 3: Upgraded High-Contrast CARTO Night / Voyager Day OR Direct OSM
-      const useCarto = !!cfg.cartoApiKey && (provider === 'carto' || provider === 'auto' || provider === 'google');
+      const useCarto = !!cfg.cartoApiKey && (provider === 'carto' || provider === 'auto' || provider === 'google' || provider === 'geoapify');
       const useOsm = (provider === 'osm');
       if (!useCarto && !useOsm) return pinHtml;
 
