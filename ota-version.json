@@ -1,7 +1,8 @@
 {
-  "webVersion": "3.8.2",
-  "minNativeVersion": "3.3",
+  "webVersion": "3.8.3",
+  "minNativeVersion": "3.8.1",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "Live Dark Matter and Day Voyager static map thumbnails inside Location chat cards and Share Location modal with exact Web Mercator pin centering, automatic Day/Night theme switching, and offline grid fallback"
+  "releasedAt": "2026-12-21",
+  "notes": "Upgraded high-contrast dual-layer CARTO Night Maps (dark_nolabels + dark_only_labels) and WhatsApp dark slate-blue Google Maps Static API support with automatic CARTO/grid failover."
 }
