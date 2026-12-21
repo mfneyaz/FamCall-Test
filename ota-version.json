@@ -1,7 +1,7 @@
 {
-  "webVersion": "3.8.1",
+  "webVersion": "3.8.2",
   "minNativeVersion": "3.3",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "notes": "Native Android @capacitor/geolocation integration with automatic indoor network fallback, exact GPS diagnostics, quick Maps helper button, and smart Google Maps link coordinate parser"
+  "notes": "Live Dark Matter and Day Voyager static map thumbnails inside Location chat cards and Share Location modal with exact Web Mercator pin centering, automatic Day/Night theme switching, and offline grid fallback"
 }
