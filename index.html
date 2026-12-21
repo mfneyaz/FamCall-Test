@@ -56,13 +56,13 @@
 
     // LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (v3.8.3: HIGH-CONTRAST CARTO NIGHT + WHATSAPP-STYLE GOOGLE STATIC API):
     window.FAMCALL_MAP_CONFIG = {
-      provider: "auto", // "auto" (Google if googleApiKey set, else High-Contrast CARTO) | "carto" | "google" | "geoapify" | "osm" | "grid"
+      provider: "geoapify", // "auto" (Google if googleApiKey set, else High-Contrast CARTO) | "carto" | "google" | "geoapify" | "osm" | "grid"
       cartoApiKey: "cb1_5tcz_1_a9f05191f329f26100217005", // Existing CARTO Basemaps key (5M/mo free non-commercial)
       cartoDualLayerNight: false, // Dual-layer CARTO Night: graded dark_nolabels base + sharp dark_only_labels overlay
       googleApiKey: "", // Paste Google Maps Static API key for WhatsApp dark slate-blue maps (auto-falls back to CARTO on error)
       googleDarkMapId: "", // Optional Google Cloud Map ID for Night Mode
       googleLightMapId: "", // Optional Google Cloud Map ID for Day Mode
-      geoapifyApiKey: "", // Optional Geoapify Static Maps API key
+      geoapifyApiKey: "442ac9077c7245c48cfc73ffea5413d2", // Optional Geoapify Static Maps API key
       apiKey: "", // Legacy fallback key slot
       zoom: 15,
       modalZoom: 16
