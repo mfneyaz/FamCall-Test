@@ -53,6 +53,13 @@
       manifestUrl: "https://mfneyaz.github.io/FamCall-Test/ota-version.json",
       autoApply: true
     };
+
+    // OPTIONAL — LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (FREE KEY AT carto.com/basemaps/apikey — 5M/MONTH FREE):
+    window.FAMCALL_MAP_CONFIG = {
+      provider: "carto", // "carto" (recommended) | "geoapify" | "osm" | "grid"
+      apiKey: "cb1_5tcz_1_a9f05191f329f26100217005",
+      zoom: 15
+    };
   </script>
 
   <style>
@@ -3536,7 +3543,8 @@
     body.theme-day .msg-bubble.me .media-loc-card { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); }
     .media-loc-map {
       position: relative;
-      height: 86px;
+      height: 118px;
+      overflow: hidden;
       background-color: #0b2239;
       background-image:
         radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.26) 0%, transparent 62%),
@@ -3547,9 +3555,57 @@
       align-items: center;
       justify-content: center;
     }
+    body.theme-day .media-loc-map {
+      background-color: #dbeafe;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.18) 0%, transparent 62%),
+        linear-gradient(rgba(37, 137, 189, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 137, 189, 0.12) 1px, transparent 1px);
+    }
+    .loc-tile-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .loc-tile-grid {
+      position: absolute;
+      pointer-events: none;
+    }
+    .loc-tile-img {
+      position: absolute;
+      width: 256px;
+      height: 256px;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .loc-static-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .loc-map-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 38%, rgba(4, 10, 24, 0.34) 100%);
+    }
+    body.theme-day .loc-map-vignette {
+      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(15, 23, 42, 0.12) 100%);
+    }
     .media-loc-pin {
-      width: 36px;
-      height: 36px;
+      position: relative;
+      z-index: 3;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: linear-gradient(145deg, #10b981, #059669);
       border: 2px solid #ecfdf5;
@@ -3557,7 +3613,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 18px rgba(16, 185, 129, 0.55);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.50), 0 0 18px rgba(16, 185, 129, 0.58);
+    }
+    .loc-map-attr {
+      position: absolute;
+      right: 5px;
+      bottom: 4px;
+      z-index: 3;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(4, 10, 24, 0.66);
+      color: rgba(226, 232, 240, 0.86);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+    body.theme-day .loc-map-attr {
+      background: rgba(255, 255, 255, 0.84);
+      color: #334155;
     }
 
     /* Interactive Family Poll Card inside Chat Bubbles */
@@ -4090,7 +4164,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.1 • Features & developer info</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.2 • Features & developer info</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4318,7 +4392,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.1 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.2 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -4329,7 +4403,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.8.1</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.8.2</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -4362,7 +4436,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.1</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.2</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -5151,7 +5225,7 @@
         <div style="font-size:15.5px;font-weight:800;">Share Location Pin</div>
         <button id="btn-loc-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
       </div>
-      <div class="media-loc-map" style="border-radius:14px;height:96px;border:1px solid rgba(52,211,153,0.4);">
+      <div id="loc-modal-map" class="media-loc-map" style="border-radius:14px;height:128px;border:1px solid rgba(52,211,153,0.4);">
         <div class="media-loc-pin">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         </div>
@@ -5816,7 +5890,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.8.1';
+    const APP_WEB_VERSION = '3.8.2';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -10438,7 +10512,7 @@
       const reactSig = getReactionSig(reactMap);
       if (reactSig) row.classList.add('has-reactions');
       row.dataset.msgId = m._docId || '';
-      row.dataset.renderedSig = (isDeleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length + '|' + reactSig + '|' + (m.pollVotes ? JSON.stringify(m.pollVotes) : '');
+      row.dataset.renderedSig = (isDeleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length + '|' + reactSig + '|' + (m.pollVotes ? JSON.stringify(m.pollVotes) : '') + '|' + (m.mediaKind === 'location' ? (document.body.classList.contains('theme-day') ? 'td' : 'tn') : '');
 
       let bodyHtml = '';
       const mediaErr = isCloud ? (state.mediaFailedMap.get(m.mediaPath) || '') : '';
@@ -10526,11 +10600,9 @@
         const accTxt = m.locAcc ? ` • ±${Math.round(m.locAcc)}m` : '';
         bodyHtml = `
           <div class="media-loc-card">
-            <div class="media-loc-map">
-              <div class="media-loc-pin">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              </div>
-            </div>
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="media-loc-map" style="text-decoration:none;" title="Open in Google Maps">
+              ${buildStaticMapInnerHtml(lat, lng, false)}
+            </a>
             <div style="padding:8px 10px;display:flex;flex-direction:column;gap:5px;">
               <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lbl)}</div>
               <div class="mono" style="font-size:10px;opacity:0.78;">${lat.toFixed(5)}, ${lng.toFixed(5)}${esc(accTxt)}</div>
@@ -11106,12 +11178,103 @@
       $('msg-info-modal')?.classList.remove('hidden');
     }
 
+    function getMapPreviewConfig() {
+      const cfg = window.FAMCALL_MAP_CONFIG || {};
+      const provider = String(cfg.provider || 'carto').trim().toLowerCase();
+      const rawKey = String(cfg.apiKey || '').trim();
+      const hasKey = !!(rawKey && rawKey !== 'xxxx' && !rawKey.startsWith('PASTE_'));
+      const zoom = Math.min(18, Math.max(11, parseInt(cfg.zoom, 10) || 15));
+      return { provider, apiKey: hasKey ? rawKey : '', hasKey, zoom };
+    }
+
+    function buildStaticMapInnerHtml(lat, lng, isWideModal = false) {
+      const pinHtml = `<div class="media-loc-pin"><svg width="${isWideModal ? 18 : 17}" height="${isWideModal ? 18 : 17}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>`;
+      if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) return pinHtml;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return pinHtml;
+
+      const { provider, apiKey, hasKey, zoom } = getMapPreviewConfig();
+      const isDay = document.body.classList.contains('theme-day');
+      const clampedLat = Math.max(-85.0511, Math.min(85.0511, Number(lat)));
+      const normLng = Number(lng);
+
+      // Provider 1: Geoapify Static Maps (Single pre-centered retina image)
+      if (provider === 'geoapify' && hasKey) {
+        const style = isDay ? 'osm-bright' : 'dark-matter-dark-grey';
+        const w = isWideModal ? 640 : 480;
+        const h = isWideModal ? 260 : 240;
+        const imgUrl = `https://maps.geoapify.com/v1/staticmap?style=${encodeURIComponent(style)}&width=${w}&height=${h}&center=lonlat:${encodeURIComponent(normLng.toFixed(6) + ',' + clampedLat.toFixed(6))}&zoom=${zoom}&scaleFactor=2&apiKey=${encodeURIComponent(apiKey)}`;
+        return `
+          <img class="loc-static-img" src="${imgUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="this.style.display='none'" />
+          <div class="loc-map-vignette"></div>
+          ${pinHtml}
+          <span class="loc-map-attr">© Geoapify © OSM</span>
+        `;
+      }
+
+      // Provider 2: CARTO Basemaps (Default, free API key, 5M/mo non-commercial) OR Direct OSM
+      const useCarto = (provider === 'carto' && hasKey);
+      const useOsm = (provider === 'osm');
+      if (!useCarto && !useOsm) return pinHtml;
+
+      // Exact Web Mercator tile centering (2x2 for chat cards, 3x2 for wide Share modal)
+      const n = Math.pow(2, zoom);
+      const latRad = (clampedLat * Math.PI) / 180;
+      const fx = ((normLng + 180) / 360) * n;
+      const fy = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+      const tx = Math.floor(fx);
+      const ty = Math.floor(fy);
+      const px = (fx - tx) * 256;
+      const py = (fy - ty) * 256;
+
+      const dxList = isWideModal ? [-1, 0, 1] : (px < 128 ? [-1, 0] : [0, 1]);
+      const dyList = py < 128 ? [-1, 0] : [0, 1];
+      const baseDx = dxList[0];
+      const baseDy = dyList[0];
+      const offsetX = Math.round((0 - baseDx) * 256 + px);
+      const offsetY = Math.round((0 - baseDy) * 256 + py);
+      const cartoStyle = isDay ? 'rastertiles/voyager' : 'dark_all';
+
+      let tilesHtml = '';
+      for (const dy of dyList) {
+        const yIdx = ty + dy;
+        if (yIdx < 0 || yIdx >= n) continue;
+        for (const dx of dxList) {
+          const xIdx = ((tx + dx) % n + n) % n;
+          const leftPx = (dx - baseDx) * 256;
+          const topPx = (dy - baseDy) * 256;
+          const tileUrl = useCarto
+            ? `https://basemaps.cartocdn.com/${cartoStyle}/${zoom}/${xIdx}/${yIdx}@2x.png?key=${encodeURIComponent(apiKey)}`
+            : `https://tile.openstreetmap.org/${zoom}/${xIdx}/${yIdx}.png`;
+          tilesHtml += `<img class="loc-tile-img" style="left:${leftPx}px;top:${topPx}px;" src="${tileUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="" onerror="this.style.display='none'" />`;
+        }
+      }
+
+      const attrTxt = useCarto ? '© OSM © CARTO' : '© OpenStreetMap';
+      return `
+        <div class="loc-tile-layer">
+          <div class="loc-tile-grid" style="left:calc(50% - ${offsetX}px);top:calc(50% - ${offsetY}px);width:${dxList.length * 256}px;height:${dyList.length * 256}px;">
+            ${tilesHtml}
+          </div>
+        </div>
+        <div class="loc-map-vignette"></div>
+        ${pinHtml}
+        <span class="loc-map-attr">${attrTxt}</span>
+      `;
+    }
+
+    function renderLocationModalMap(lat, lng) {
+      const box = $('loc-modal-map');
+      if (!box) return;
+      box.innerHTML = buildStaticMapInnerHtml(lat, lng, true);
+    }
+
     function openLocationShareModal() {
       if (!state.activeChatId) return;
       state.pendingLocAcc = 0;
       if ($('input-loc-coords')) $('input-loc-coords').value = '';
       if ($('input-loc-label')) $('input-loc-label').value = '';
       if ($('loc-gps-status')) $('loc-gps-status').textContent = 'Detecting current GPS position...';
+      renderLocationModalMap(null, null);
       $('location-share-modal')?.classList.remove('hidden');
       detectCurrentGpsLocation();
     }
@@ -11138,6 +11301,7 @@
       const lng = Number(coords.longitude);
       state.pendingLocAcc = Number(coords.accuracy || 0);
       if ($('input-loc-coords')) $('input-loc-coords').value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      renderLocationModalMap(lat, lng);
       const st = $('loc-gps-status');
       if (st) {
         st.textContent = state.pendingLocAcc > 0
@@ -14341,6 +14505,11 @@
         if ($('desk-icon-moon')) $('desk-icon-moon').classList.toggle('hidden', !isDay);
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) metaTheme.setAttribute('content', isDay ? '#f3f6fb' : '#040814');
+        if (state.activeChatId) renderMessages(state.activeChatId);
+        if (!$('location-share-modal')?.classList.contains('hidden')) {
+          const parsed = parseCoordsFromInput($('input-loc-coords')?.value || '');
+          renderLocationModalMap(parsed ? parsed.lat : null, parsed ? parsed.lng : null);
+        }
       }
       applyThemeUI();
       on('btn-header-theme', 'click', () => {
@@ -18890,8 +19059,11 @@
       on('input-loc-coords', 'input', (e) => {
         const parsed = parseCoordsFromInput(e.target.value);
         const st = $('loc-gps-status');
-        if (parsed && st) {
-          st.textContent = `Coordinates ready (${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)})`;
+        if (parsed) {
+          renderLocationModalMap(parsed.lat, parsed.lng);
+          if (st) st.textContent = `Coordinates ready (${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)})`;
+        } else {
+          renderLocationModalMap(null, null);
         }
       });
       on('btn-loc-send', 'click', sendLocationPinMessage);
