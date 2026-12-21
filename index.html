@@ -54,17 +54,19 @@
       autoApply: true
     };
 
-    // LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (v3.8.3: GOOGLE STATIC API -> GEOAPIFY OSM-BRIGHT DARK -> HIGH-CONTRAST CARTO):
+    // LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (v3.8.3: TOMTOM NIGHT ENGLISH -> GOOGLE -> GEOAPIFY -> CARTO):
     window.FAMCALL_MAP_CONFIG = {
-      provider: "auto", // "auto" (Google -> Geoapify -> CARTO) | "geoapify" | "carto" | "google" | "osm" | "grid"
+      provider: "auto", // "auto" (TomTom -> Google -> Geoapify -> CARTO) | "tomtom" | "google" | "geoapify" | "carto" | "osm" | "grid"
+      tomtomApiKey: "OkbOwWImLbI3eIwkcROZJQwxYakICWHD", // Paste your TomTom Map Display API key here (20k/mo free, native night/main styles)
+      tomtomLanguage: "en-US", // "NGT-Latn" (forces Latin/English transliteration across Saudi streets) or "en-US" / "en-GB" / "NGT-Latn"
       cartoApiKey: "cb1_5tcz_1_a9f05191f329f26100217005", // Existing CARTO Basemaps key (5M/mo free non-commercial)
-      cartoDualLayerNight: false, // Single-layer dark_all keeps CARTO street labels intact (set true only for dual-layer)
+      cartoDualLayerNight: false, // Single-layer dark_all keeps CARTO street labels intact
       googleApiKey: "", // Optional Google Maps Static API key (WhatsApp dark slate-blue theme)
       googleDarkMapId: "", // Optional Google Cloud Map ID for Night Mode
       googleLightMapId: "", // Optional Google Cloud Map ID for Day Mode
-      geoapifyApiKey: "442ac9077c7245c48cfc73ffea5413d2", // Paste your Geoapify API key here (uses osm-bright + dark slate-blue Night filter)
+      geoapifyApiKey: "442ac9077c7245c48cfc73ffea5413d2", // Optional Geoapify Static Maps API key
       apiKey: "", // Legacy fallback key slot
-      zoom: 14,
+      zoom: 15,
       modalZoom: 15
     };
   </script>
@@ -11245,16 +11247,20 @@
       const cfg = window.FAMCALL_MAP_CONFIG || {};
       const provider = String(cfg.provider || 'auto').trim().toLowerCase();
       const legacyKey = cleanMapApiKey(cfg.apiKey);
+      const tomtomApiKey = cleanMapApiKey(cfg.tomtomApiKey) || (provider === 'tomtom' ? legacyKey : '');
+      const tomtomLanguage = String(cfg.tomtomLanguage || 'NGT-Latn').trim() || 'NGT-Latn';
       const cartoApiKey = cleanMapApiKey(cfg.cartoApiKey) || ((provider === 'carto' || provider === 'auto') ? legacyKey : '');
       const googleApiKey = cleanMapApiKey(cfg.googleApiKey || cfg.googleStaticApiKey) || (provider === 'google' ? legacyKey : '');
       const geoapifyApiKey = cleanMapApiKey(cfg.geoapifyApiKey) || (provider === 'geoapify' ? legacyKey : '');
       const googleDarkMapId = String(cfg.googleDarkMapId || '').trim();
       const googleLightMapId = String(cfg.googleLightMapId || '').trim();
       const cartoDualLayerNight = cfg.cartoDualLayerNight === true;
-      const zoom = Math.min(18, Math.max(11, parseInt(cfg.zoom, 10) || 14));
-      const modalZoom = Math.min(18, Math.max(11, parseInt(cfg.modalZoom, 10) || Math.min(18, zoom + 1)));
+      const zoom = Math.min(18, Math.max(11, parseInt(cfg.zoom, 10) || 15));
+      const modalZoom = Math.min(18, Math.max(11, parseInt(cfg.modalZoom, 10) || zoom));
       return {
         provider,
+        tomtomApiKey,
+        tomtomLanguage,
         cartoApiKey,
         googleApiKey,
         geoapifyApiKey,
@@ -11391,7 +11397,24 @@
       const clampedLat = Math.max(-85.0511, Math.min(85.0511, Number(lat)));
       const normLng = Number(lng);
 
-      // Provider 1: Google Maps Static API (WhatsApp Dark Slate-Blue Theme in Night Mode + CARTO Failover)
+      // Provider 1: TomTom Static Image API (Native night/main styles + English/Latin labels + CARTO failover)
+      const useTomTom = !!cfg.tomtomApiKey && (provider === 'tomtom' || provider === 'auto');
+      if (useTomTom) {
+        const style = isDay ? 'main' : 'night';
+        const w = isWideModal ? 640 : 480;
+        const h = isWideModal ? 260 : 240;
+        const z = isWideModal ? cfg.modalZoom : cfg.zoom;
+        const lang = encodeURIComponent(cfg.tomtomLanguage || 'NGT-Latn');
+        const ttUrl = `https://api.tomtom.com/map/1/staticimage?key=${encodeURIComponent(cfg.tomtomApiKey)}&zoom=${z}&center=${normLng.toFixed(6)},${clampedLat.toFixed(6)}&width=${w}&height=${h}&format=jpeg&layer=basic&style=${style}&language=${lang}`;
+        return `
+          <img class="loc-static-img" src="${ttUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'})" />
+          <div class="loc-map-vignette"></div>
+          ${pinHtml}
+          <span class="loc-map-attr">© TomTom</span>
+        `;
+      }
+
+      // Provider 2: Google Maps Static API (WhatsApp Dark Slate-Blue Theme in Night Mode + CARTO Failover)
       const useGoogle = !!cfg.googleApiKey && (provider === 'google' || provider === 'auto');
       if (useGoogle) {
         const googleUrl = buildGoogleStaticMapUrl(clampedLat, normLng, isWideModal, isDay, cfg);
@@ -11403,7 +11426,7 @@
         `;
       }
 
-      // Provider 2: Geoapify Static Maps (osm-bright + dark slate-blue Night filter; single built-in watermark)
+      // Provider 3: Geoapify Static Maps (osm-bright + dark slate-blue Night filter; single built-in watermark)
       const useGeoapify = !!cfg.geoapifyApiKey && (provider === 'geoapify' || provider === 'auto');
       if (useGeoapify) {
         const w = isWideModal ? 640 : 480;
@@ -11418,8 +11441,8 @@
         `;
       }
 
-      // Provider 3: Upgraded High-Contrast CARTO Night / Voyager Day OR Direct OSM
-      const useCarto = !!cfg.cartoApiKey && (provider === 'carto' || provider === 'auto' || provider === 'google' || provider === 'geoapify');
+      // Provider 4: Upgraded High-Contrast CARTO Night / Voyager Day OR Direct OSM
+      const useCarto = !!cfg.cartoApiKey && (provider === 'carto' || provider === 'auto' || provider === 'tomtom' || provider === 'google' || provider === 'geoapify');
       const useOsm = (provider === 'osm');
       if (!useCarto && !useOsm) return pinHtml;
 
