@@ -66,8 +66,8 @@
       googleLightMapId: "", // Optional Google Cloud Map ID for Day Mode
       geoapifyApiKey: "442ac9077c7245c48cfc73ffea5413d2", // Optional Geoapify Static Maps API key
       apiKey: "", // Legacy fallback key slot
-      zoom: 14,
-      modalZoom: 13
+      zoom: 15,
+      modalZoom: 15
     };
   </script>
 
@@ -3627,12 +3627,19 @@
     body:not(.theme-day) .loc-static-img.geoapify-night-bright {
       filter: invert(93%) hue-rotate(180deg) brightness(0.92) contrast(1.06) saturate(1.18);
     }
+    .media-loc-map.loc-modal-square {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      max-height: 48dvh;
+      flex-shrink: 0;
+    }
     .loc-map-vignette {
       position: absolute;
       inset: 0;
       z-index: 3;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(8, 16, 30, 0.36) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(8, 16, 30, 0.22) 100%);
     }
     body.theme-day .loc-map-vignette {
       background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(15, 23, 42, 0.12) 100%);
@@ -5254,14 +5261,14 @@
     </div>
   </div>
 
-  <!-- One-Tap Location Pin Sharing Modal (v3.7.0) -->
+  <!-- One-Tap Location Pin Sharing Modal (v3.8.3 — Square Map Preview Matching Width) -->
   <div id="location-share-modal" class="modal-backdrop hidden" style="z-index:808;">
-    <div class="glass-strong modal-card" style="width:min(100%, 380px);gap:11px;">
+    <div class="glass-strong modal-card" style="width:min(100%, 380px);max-height:92dvh;overflow-y:auto;gap:11px;">
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <div style="font-size:15.5px;font-weight:800;">Share Location Pin</div>
         <button id="btn-loc-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
       </div>
-      <div id="loc-modal-map" class="media-loc-map" style="border-radius:14px;height:128px;border:1px solid rgba(52,211,153,0.4);">
+      <div id="loc-modal-map" class="media-loc-map loc-modal-square" style="border-radius:14px;border:1px solid rgba(52,211,153,0.4);">
         <div class="media-loc-pin">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         </div>
@@ -11275,7 +11282,7 @@
     function buildGoogleStaticMapUrl(lat, lng, isWideModal, isDay, cfg) {
       if (!cfg.googleApiKey) return '';
       const z = isWideModal ? cfg.modalZoom : cfg.zoom;
-      const size = isWideModal ? '640x280' : '480x240';
+      const size = isWideModal ? '640x640' : '480x240';
       const base =
         `https://maps.googleapis.com/maps/api/staticmap` +
         `?center=${lat.toFixed(6)},${lng.toFixed(6)}` +
@@ -11307,9 +11314,9 @@
       const px = (fx - tx) * 256;
       const py = (fy - ty) * 256;
 
-      // Exact Web Mercator tile centering (2x2 for chat cards, 3x2 for wide Share modal)
+      // Exact Web Mercator tile centering (2x2 for chat cards, 3x3 for square Share modal)
       const dxList = isWideModal ? [-1, 0, 1] : (px < 128 ? [-1, 0] : [0, 1]);
-      const dyList = py < 128 ? [-1, 0] : [0, 1];
+      const dyList = isWideModal ? [-1, 0, 1] : (py < 128 ? [-1, 0] : [0, 1]);
       const baseDx = dxList[0];
       const baseDy = dyList[0];
       const offsetX = Math.round((0 - baseDx) * 256 + px);
@@ -11402,10 +11409,10 @@
       if (useTomTom) {
         const style = isDay ? 'main' : 'night';
         const w = isWideModal ? 640 : 480;
-        const h = isWideModal ? 260 : 240;
+        const h = isWideModal ? 640 : 240;
         const z = isWideModal ? cfg.modalZoom : cfg.zoom;
         const lang = encodeURIComponent(cfg.tomtomLanguage || 'NGT-Latn');
-        const ttUrl = `https://api.tomtom.com/map/1/staticimage?key=${encodeURIComponent(cfg.tomtomApiKey)}&zoom=${z}&center=${normLng.toFixed(6)},${clampedLat.toFixed(6)}&width=${w}&height=${h}&format=jpeg&layer=basic&style=${style}&language=${lang}`;
+        const ttUrl = `https://api.tomtom.com/map/1/staticimage?key=${encodeURIComponent(cfg.tomtomApiKey)}&zoom=${z}&center=${normLng.toFixed(6)},${clampedLat.toFixed(6)}&width=${w}&height=${h}&format=jpg&layer=basic&style=${style}&language=${lang}`;
         return `
           <img class="loc-static-img" src="${ttUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'})" />
           <div class="loc-map-vignette"></div>
@@ -11429,8 +11436,8 @@
       // Provider 3: Geoapify Static Maps (osm-bright + dark slate-blue Night filter; single built-in watermark)
       const useGeoapify = !!cfg.geoapifyApiKey && (provider === 'geoapify' || provider === 'auto');
       if (useGeoapify) {
-        const w = isWideModal ? 640 : 480;
-        const h = isWideModal ? 236 : 240;
+        const w = isWideModal ? 600 : 480;
+        const h = isWideModal ? 600 : 240;
         const z = isWideModal ? cfg.modalZoom : cfg.zoom;
         const imgUrl = `https://maps.geoapify.com/v1/staticmap?style=osm-bright&format=jpeg&width=${w}&height=${h}&center=lonlat:${encodeURIComponent(normLng.toFixed(6) + ',' + clampedLat.toFixed(6))}&zoom=${z}&scaleFactor=2&apiKey=${encodeURIComponent(cfg.geoapifyApiKey)}`;
         return `
