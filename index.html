@@ -4463,7 +4463,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.7 • Features & developer info</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.8 • Features & developer info</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4691,7 +4691,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.7 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.8 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -4702,7 +4702,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.8.7</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.8.8</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -4735,7 +4735,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.7</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.8</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -4995,6 +4995,9 @@
           </button>
           <button id="btn-select-edit" type="button" class="ctx-icon-btn hidden" title="Edit Message">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
+          <button id="btn-select-gemini" type="button" class="ctx-icon-btn hidden" title="Ask Gemini AI" style="color:#d8b4fe;border-color:rgba(168,85,247,0.48);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/></svg>
           </button>
           <button id="btn-select-info" type="button" class="ctx-icon-btn hidden" title="Message Info (Delivered &amp; Read)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -5473,6 +5476,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <span>Edit Message</span>
         </button>
+        <button id="btn-msg-act-gemini" type="button" class="msg-action-btn" style="border-color:rgba(168,85,247,0.45);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#c084fc" stroke="none"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/></svg>
+          <span>Ask Gemini AI (Translate / Summarize)</span>
+        </button>
         <button id="btn-msg-act-info" type="button" class="msg-action-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           <span>Message Info (Delivered / Read)</span>
@@ -5506,6 +5513,37 @@
         <button id="btn-react-info-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
       </div>
       <div id="reactions-info-list" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+  </div>
+
+  <!-- Phase 2: One-Tap Ask Gemini AI Modal (Translate, Explain, Summarize Any Text / Photo / PDF / Voice) -->
+  <div id="ask-gemini-modal" class="modal-backdrop hidden" style="z-index:810;">
+    <div class="glass-strong modal-card" style="width:min(100%, 420px);max-height:88dvh;overflow-y:auto;gap:11px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="avatar ai-avatar" style="width:28px;height:28px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#ffffff" stroke="none"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/></svg>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:800;">Ask Gemini AI</div>
+            <div style="font-size:10.5px;color:#94a3b8;">Only this selected item is shared with AI</div>
+          </div>
+        </div>
+        <button id="btn-ask-gem-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div id="ask-gem-source-preview" class="glass" style="border-radius:12px;padding:8px 11px;font-size:11.5px;color:var(--text-secondary);max-height:66px;overflow:hidden;line-height:1.4;"></div>
+      <div id="ask-gem-presets" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      <form id="form-ask-gem-custom" style="display:flex;gap:7px;">
+        <input id="input-ask-gem-prompt" type="text" class="field" placeholder="Or ask anything about this message..." style="padding:9px 12px;font-size:12.5px;border-radius:12px;" />
+        <button id="btn-ask-gem-send" type="submit" class="btn btn-cyan" style="padding:9px 13px;font-size:12px;flex-shrink:0;">Ask</button>
+      </form>
+      <div id="ask-gem-result-wrap" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+        <div id="ask-gem-result-box" class="glass" style="border-radius:14px;padding:11px 12px;font-size:13px;line-height:1.48;border-color:rgba(168,85,247,0.48);max-height:36dvh;overflow-y:auto;"></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button id="btn-ask-gem-copy" type="button" class="btn btn-ghost" style="flex:1;padding:8px 10px;font-size:11.5px;">Copy</button>
+          <button id="btn-ask-gem-share" type="button" class="btn btn-cyan" style="flex:1;padding:8px 10px;font-size:11.5px;">Post to Chat</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -6201,7 +6239,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.8.7';
+    const APP_WEB_VERSION = '3.8.8';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -8976,12 +9014,20 @@
             const repliedToGemini = !!(item.replyData && isAiChat(item.replyData.fromId));
             const wantsGroupAi = isGroupId(targetId) && (/@gemini\b/i.test(item.text || '') || repliedToGemini);
             if (isAiEnabled() && (isAiChat(targetId) || wantsGroupAi)) {
-              let fullQuoted = item.replyData?.preview || '';
-              if (item.replyData?.id) {
-                const parentMsg = (state.messagesByPeer[targetId] || []).find((m) => m._docId === item.replyData.id);
-                if (parentMsg && parentMsg.text) fullQuoted = String(parentMsg.text).slice(0, 1600);
-              }
-              requestGeminiReplyForChat(targetId, item.text, { quotedText: fullQuoted, sourceMsgId: ref.id });
+              (async () => {
+                let fullQuoted = item.replyData?.preview || '';
+                let parentMedia = null;
+                if (item.replyData?.id) {
+                  const parentMsg = (state.messagesByPeer[targetId] || []).find((m) => m._docId === item.replyData.id);
+                  if (parentMsg) {
+                    if (parentMsg.text) fullQuoted = String(parentMsg.text).slice(0, 1600);
+                    if (parentMsg.mediaKind && ['photo', 'doc', 'voice'].includes(parentMsg.mediaKind)) {
+                      parentMedia = await extractMessageMediaForGemini(parentMsg, targetId).catch(() => null);
+                    }
+                  }
+                }
+                await requestGeminiReplyForChat(targetId, item.text, { quotedText: fullQuoted, media: parentMedia, sourceMsgId: ref.id });
+              })();
             }
           } catch (err) {
             item.attempts = (item.attempts || 0) + 1;
@@ -10375,10 +10421,14 @@
       if ($('btn-chat-audio')) $('btn-chat-audio').classList.toggle('hidden', hideCallControls);
       if ($('btn-chat-video')) $('btn-chat-video').classList.toggle('hidden', hideCallControls);
       if ($('menu-edit-contact')) $('menu-edit-contact').classList.toggle('hidden', hideCallControls);
-      if ($('btn-toggle-attach')) $('btn-toggle-attach').classList.toggle('hidden', !!cv.isAi);
-      if ($('btn-start-voice')) $('btn-start-voice').classList.toggle('hidden', !!cv.isAi);
+      if ($('btn-toggle-attach')) $('btn-toggle-attach').classList.remove('hidden');
+      if ($('btn-start-voice')) $('btn-start-voice').classList.remove('hidden');
+      // Inside Gemini AI chat, show AI-supported attachments (Photo, Document/PDF, Camera, Scan to PDF, Files) & hide Video/Location/Poll
+      if ($('btn-attach-video')) $('btn-attach-video').classList.toggle('hidden', !!cv.isAi);
+      if ($('btn-attach-location')) $('btn-attach-location').classList.toggle('hidden', !!cv.isAi);
+      if ($('btn-attach-poll')) $('btn-attach-poll').classList.toggle('hidden', !!cv.isAi);
       const msgInp = $('input-chat-msg');
-      if (msgInp) msgInp.placeholder = cv.isAi ? 'Ask Gemini AI anything...' : 'Type encrypted message...';
+      if (msgInp) msgInp.placeholder = cv.isAi ? 'Ask Gemini, or attach Photo / PDF / Voice...' : 'Type encrypted message...';
       // Capture first unread incoming message BEFORE marking as read so we can show the "Unread Messages" divider
       const preOpenList = state.messagesByPeer[state.activeChatId] || [];
       const firstUnread = preOpenList.find((m) => !isMessageReadByMe(m, state.myProfile?.id));
@@ -10696,6 +10746,13 @@
       if (editBtn) {
         const showEdit = ids.length === 1 && canEditMessage(ids[0]);
         editBtn.classList.toggle('hidden', !showEdit);
+      }
+      const gemBtn = $('btn-select-gemini');
+      if (gemBtn) {
+        const m0 = selMsgs[0];
+        const canGem = isAiEnabled() && ids.length === 1 && selMsgs.length === 1 && !m0._outbox &&
+          (!m0.mediaKind || ['photo', 'doc', 'voice'].includes(m0.mediaKind));
+        gemBtn.classList.toggle('hidden', !canGem);
       }
       const infoBtn = $('btn-select-info');
       if (infoBtn) {
@@ -11186,11 +11243,12 @@
               <div class="empty-chat-note empty-state" style="margin:auto;max-width:340px;">
                 <div class="avatar ai-avatar" style="width:54px;height:54px;margin:0 auto 10px;">${SVG.gemini('#ffffff', 26)}</div>
                 <div style="font-size:15px;font-weight:800;color:var(--text-primary);">Meet Gemini AI</div>
-                <div style="font-size:12px;margin-top:5px;">Ask questions, translate messages, brainstorm ideas, or type <strong>@Gemini</strong> in any family group.</div>
+                <div style="font-size:12px;margin-top:5px;">Ask anything, get live weather, news headlines &amp; currency rates, send a <strong>Photo / PDF / Voice Note</strong>, or use <strong>@Gemini</strong> in groups.</div>
                 <div class="ai-prompt-chips">
+                  <button type="button" class="ai-prompt-chip" data-ai-starter="What is the live weather in Riyadh today?">Live Weather</button>
+                  <button type="button" class="ai-prompt-chip" data-ai-starter="Give me today's latest India &amp; Saudi Arabia news headlines">Latest Headlines</button>
+                  <button type="button" class="ai-prompt-chip" data-ai-starter="What is the live SAR to INR exchange rate today?">SAR to INR Rate</button>
                   <button type="button" class="ai-prompt-chip" data-ai-starter="Suggest a quick, delicious family dinner idea for tonight">Dinner ideas</button>
-                  <button type="button" class="ai-prompt-chip" data-ai-starter="Translate 'We reached safely, see you soon!' into Arabic and Urdu">Translate greeting</button>
-                  <button type="button" class="ai-prompt-chip" data-ai-starter="Give me 3 fun weekend activities for the family">Weekend plans</button>
                 </div>
               </div>`;
           } else {
@@ -12539,34 +12597,131 @@
       });
     }
 
-    /* ---------- 9E. GEMINI AI CLIENT ENGINE (PHASE 1 — FREE TIER, E2EE-SAFE) ---------- */
-    async function callGeminiAiEdge({ prompt, history = [], quotedText = '', mode = 'direct' }) {
+    /* ---------- 9E. GEMINI AI CLIENT ENGINE (PHASES 1, 1.5 & 2 — FREE TIER + LIVE FEEDS + MULTIMODAL) ---------- */
+    const MAX_GEMINI_MEDIA_BYTES = 4 * 1024 * 1024;
+
+    function normalizeAiMime(kind, mime, name) {
+      const m = String(mime || '').split(';')[0].trim().toLowerCase();
+      if (m && m !== 'application/octet-stream') return m;
+      const ext = getFileExt(name, mime).toLowerCase();
+      if (kind === 'photo' || ['jpg', 'jpeg'].includes(ext)) return 'image/jpeg';
+      if (ext === 'png') return 'image/png';
+      if (ext === 'webp') return 'image/webp';
+      if (ext === 'pdf') return 'application/pdf';
+      if (['txt', 'md', 'csv', 'json'].includes(ext)) return 'text/plain';
+      if (kind === 'voice' || ext === 'webm') return 'audio/webm';
+      if (ext === 'mp4' || ext === 'm4a') return 'audio/mp4';
+      if (ext === 'ogg') return 'audio/ogg';
+      if (ext === 'mp3') return 'audio/mpeg';
+      return m || 'application/octet-stream';
+    }
+
+    function isAiSupportedMime(mime) {
+      return mime.startsWith('image/') || mime === 'application/pdf' || mime.startsWith('audio/') || mime.startsWith('text/') || mime === 'application/json';
+    }
+
+    async function extractBlobForGemini(blob, kind, name, mime) {
+      if (!blob) return null;
+      const finalMime = normalizeAiMime(kind, mime || blob.type, name);
+      if (!isAiSupportedMime(finalMime)) return null;
+      if (blob.size > MAX_GEMINI_MEDIA_BYTES) {
+        toast('File is over 4 MB — Gemini AI supports attachments up to 4 MB', 'info');
+        return null;
+      }
+      const data = await blobToBase64Pure(blob);
+      return { mimeType: finalMime, data, name: name || 'attachment' };
+    }
+
+    async function extractMessageMediaForGemini(msg, chatPeerId) {
+      if (!msg || !msg.mediaKind || !['photo', 'doc', 'voice'].includes(msg.mediaKind)) return null;
+      const finalMime = normalizeAiMime(msg.mediaKind, msg.mediaMime, msg.mediaName);
+      if (!isAiSupportedMime(finalMime)) return null;
+
+      if (msg.mediaData && String(msg.mediaData).startsWith('data:')) {
+        const blob = dataUrlToBlob(msg.mediaData, finalMime);
+        return extractBlobForGemini(blob, msg.mediaKind, msg.mediaName, finalMime);
+      }
+      if (['supabase', 'r2'].includes(msg.mediaStorage) && msg.mediaPath) {
+        let blob = state.mediaBlobCache.get(msg.mediaPath);
+        if (!blob) {
+          const myId = state.myProfile?.id;
+          const pId = cleanId(chatPeerId || (isGroupId(msg.toId) ? msg.toId : (cleanId(msg.fromId) === myId ? msg.toId : msg.fromId)));
+          await downloadAndDecryptCloudMedia(pId, msg.mediaPath, msg.mediaIv, finalMime, msg.mediaStorage);
+          blob = state.mediaBlobCache.get(msg.mediaPath);
+        }
+        if (blob) return extractBlobForGemini(blob, msg.mediaKind, msg.mediaName, finalMime);
+      }
+      return null;
+    }
+
+    async function callGeminiAiEdge({ prompt, history = [], quotedText = '', mode = 'direct', media = null }) {
       if (!isSupabaseConfigured()) {
         throw new Error('Configure Supabase URL & Anon Key first to use Gemini AI');
       }
       const { url } = getSupabaseConfig();
       const fnName = String(window.FAMCALL_AI_CONFIG?.edgeFunctionName || 'gemini-chat').trim();
+      const bodyObj = {
+        prompt,
+        history,
+        quotedText,
+        mode,
+        senderName: state.myProfile?.name || state.myProfile?.id || 'Family member',
+        familyId: state.myProfile?.id || 'ANON',
+        timezone: (typeof Intl !== 'undefined' && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : '') || 'Asia/Riyadh'
+      };
+      if (media && media.data && media.mimeType) bodyObj.media = media;
+
       const res = await fetchWithTimeout(`${url}/functions/v1/${encodeURIComponent(fnName)}`, {
         method: 'POST',
         headers: getSupabaseHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({
-          prompt,
-          history,
-          quotedText,
-          mode,
-          senderName: state.myProfile?.name || state.myProfile?.id || 'Family member',
-          familyId: state.myProfile?.id || 'ANON',
-          timezone: (typeof Intl !== 'undefined' && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : '') || 'Asia/Riyadh'
-        })
-      }, 30000);
+        body: JSON.stringify(bodyObj)
+      }, media ? 45000 : 32000);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data?.error || `Gemini AI unavailable (HTTP ${res.status})`);
       }
-      if (!data?.reply) {
+      if (!data?.reply && !data?.imageBase64) {
         throw new Error('Gemini returned an empty reply');
       }
       return data;
+    }
+
+    async function writeGeminiReplyToChat(targetId, replyText, opts = {}) {
+      const tid = cleanId(targetId);
+      if (!tid || !state.myProfile || !replyText) return;
+      if (!(await waitForFirebase())) return;
+
+      const myId = state.myProfile.id;
+      const isDirectAi = isAiChat(tid);
+      const isGroupAi = isGroupId(tid);
+      const nowTs = Date.now();
+      const disSec = getDisappearingSec(tid);
+      const expPatch = disSec > 0 ? { expiresAt: nowTs + disSec * 1000 } : {};
+      const replyMeta = opts.replyTo ? { replyTo: opts.replyTo } : {};
+      const payloadObj = {
+        text: replyText,
+        aiAuthor: 'Gemini',
+        aiModel: opts.aiModel || '',
+        aiRequestedBy: myId,
+        ...replyMeta
+      };
+
+      const enc = await encryptMessagePayload(tid, payloadObj);
+      const toField = isGroupAi ? tid : (isDirectAi ? myId : tid);
+      const fromField = (isGroupAi || isDirectAi) ? AI_GEMINI_ID : myId;
+      const chatIdField = isGroupAi ? tid : makePairId(myId, isDirectAi ? AI_GEMINI_ID : tid);
+      const docBody = enc
+        ? { chatId: chatIdField, fromId: fromField, toId: toField, aiAuthor: 'Gemini', aiRequestedBy: myId, ts: nowTs, delivered: isDirectAi || isSelfChat(tid), read: isDirectAi && state.activeChatId === AI_GEMINI_ID, ...expPatch, ...enc }
+        : { chatId: chatIdField, fromId: fromField, toId: toField, aiAuthor: 'Gemini', aiRequestedBy: myId, ts: nowTs, delivered: isDirectAi || isSelfChat(tid), read: isDirectAi && state.activeChatId === AI_GEMINI_ID, ...expPatch, ...payloadObj };
+
+      const ref = await addDoc(pubCol('messages'), docBody);
+      state.rawMsgById.set(ref.id, docBody);
+      state.decryptedCache.set(ref.id, payloadObj);
+      const srcKey = isGroupAi ? ('grp_' + tid) : (fromField === myId ? 'sent' : 'recv');
+      if (!state.liveMsgIdsBySource[srcKey]) state.liveMsgIdsBySource[srcKey] = new Set();
+      state.liveMsgIdsBySource[srcKey].add(ref.id);
+      await rebuildMessagesForPeers([tid]);
+      LocalCache.scheduleSave();
     }
 
     async function requestGeminiReplyForChat(targetId, rawPrompt, opts = {}) {
@@ -12580,17 +12735,16 @@
       const isGroupAi = isGroupId(tid);
       if (!isDirectAi && !isGroupAi) return;
 
+      const media = opts.media || null;
       const cleanedPrompt = isGroupAi
         ? String(rawPrompt || '').replace(/@gemini\b/gi, '').trim() || String(rawPrompt || '').trim()
         : String(rawPrompt || '').trim();
-      if (!cleanedPrompt) return;
+      if (!cleanedPrompt && !media) return;
 
       const quotedText = String(opts.quotedText || '').trim();
       const myId = state.myProfile.id;
 
-      // Build multi-turn memory:
-      // - 1-to-1 Gemini chat: last N turns
-      // - Group chat: ONLY prior messages addressed to @Gemini or replied by Gemini AI (normal family messages stay 100% untouched!)
+      // Multi-turn memory: 1-to-1 Gemini chat OR AI-only turns in groups (normal family messages stay 100% untouched!)
       let history = [];
       if (isDirectAi) {
         const maxMsgs = Math.max(2, (window.FAMCALL_AI_CONFIG?.maxHistoryTurns || 8) * 2);
@@ -12624,54 +12778,141 @@
           prompt: cleanedPrompt,
           history,
           quotedText,
-          mode: isGroupAi ? 'group' : 'direct'
+          mode: isGroupAi ? 'group' : 'direct',
+          media
         });
+
+        // If Paid-Tier /imagine returned a generated image, encrypt & save it right into the chat!
+        if (aiData.imageBase64) {
+          const imgMime = aiData.imageMime || 'image/png';
+          const imgBlob = dataUrlToBlob(`data:${imgMime};base64,${aiData.imageBase64}`, imgMime);
+          await sendCloudEncryptedMedia(tid, 'photo', imgBlob, {
+            name: 'gemini-art-' + Date.now() + '.png',
+            mime: imgMime,
+            size: imgBlob.size,
+            skipAiTrigger: true
+          });
+        }
 
         const replyText = String(aiData.reply || '').trim();
         if (!replyText) return;
-        if (!(await waitForFirebase())) return;
-
-        const nowTs = Date.now();
-        const disSec = getDisappearingSec(tid);
-        const expPatch = disSec > 0 ? { expiresAt: nowTs + disSec * 1000 } : {};
         const replyMeta = isGroupAi
           ? {
-              replyTo: {
-                id: opts.sourceMsgId || '',
-                senderName: state.myProfile.name || myId,
-                preview: cleanedPrompt.slice(0, 90)
-              }
+              id: opts.sourceMsgId || '',
+              senderName: state.myProfile.name || myId,
+              preview: (cleanedPrompt || (media ? `[${media.name || 'Attachment'}]` : 'Ask Gemini')).slice(0, 90)
             }
-          : {};
-        const payloadObj = {
-          text: replyText,
-          aiAuthor: 'Gemini',
-          aiModel: aiData.model || '',
-          aiRequestedBy: myId,
-          ...replyMeta
-        };
-
-        const enc = await encryptMessagePayload(tid, payloadObj);
-        const toField = isGroupAi ? tid : myId;
-        const chatIdField = isGroupAi ? tid : makePairId(myId, AI_GEMINI_ID);
-        const docBody = enc
-          ? { chatId: chatIdField, fromId: AI_GEMINI_ID, toId: toField, aiAuthor: 'Gemini', aiRequestedBy: myId, ts: nowTs, delivered: true, read: isDirectAi && state.activeChatId === AI_GEMINI_ID, ...expPatch, ...enc }
-          : { chatId: chatIdField, fromId: AI_GEMINI_ID, toId: toField, aiAuthor: 'Gemini', aiRequestedBy: myId, ts: nowTs, delivered: true, read: isDirectAi && state.activeChatId === AI_GEMINI_ID, ...expPatch, ...payloadObj };
-
-        const ref = await addDoc(pubCol('messages'), docBody);
-        state.rawMsgById.set(ref.id, docBody);
-        state.decryptedCache.set(ref.id, payloadObj);
-        const srcKey = isGroupAi ? ('grp_' + tid) : 'recv';
-        if (!state.liveMsgIdsBySource[srcKey]) state.liveMsgIdsBySource[srcKey] = new Set();
-        state.liveMsgIdsBySource[srcKey].add(ref.id);
-        await rebuildMessagesForPeers([tid]);
-        LocalCache.scheduleSave();
+          : null;
+        await writeGeminiReplyToChat(tid, replyText, { aiModel: aiData.model || '', replyTo: replyMeta });
       } catch (err) {
         console.warn('Gemini AI error:', err);
         toast(err?.message || 'Gemini AI could not reply right now', 'error');
       } finally {
         state.aiThinkingPeers.delete(tid);
         if (state.activeChatId === tid) updateChatHeaderStatus(getContactView(tid));
+      }
+    }
+
+    // Phase 2: Context-Menu "Ask Gemini AI" Quick Modal Controller
+    const askGeminiState = { docId: null, chatId: null, lastReply: '', lastModel: '', loading: false };
+
+    function getAskGeminiPresets(msg) {
+      if (msg?.mediaKind === 'photo') {
+        return [
+          { label: 'Read & Translate', prompt: 'Read all visible text in this image and translate it clearly into English and Hinglish.' },
+          { label: 'Explain Image', prompt: 'Explain what is shown in this image clearly and concisely.' },
+          { label: 'Extract Key Info', prompt: 'Extract the important details, dates, numbers, or prices from this image as bullet points.' }
+        ];
+      }
+      if (msg?.mediaKind === 'doc') {
+        return [
+          { label: 'Summarize PDF', prompt: 'Summarize this document concisely in clear bullet points.' },
+          { label: 'Dates & Amounts', prompt: 'Extract all key dates, deadlines, names, and monetary amounts from this document.' },
+          { label: 'Translate Summary', prompt: 'Summarize this document in simple Hinglish/Hindi so the whole family can understand it.' }
+        ];
+      }
+      if (msg?.mediaKind === 'voice') {
+        return [
+          { label: 'Transcribe & Summarize', prompt: 'Transcribe the main points of this voice note cleanly and summarize it in 2-3 bullets.' },
+          { label: 'Translate to English', prompt: 'Listen to this voice note and translate what was said into clear English.' },
+          { label: 'Suggest Reply', prompt: 'Listen to this voice note and draft a warm, short reply I can send back.' }
+        ];
+      }
+      return [
+        { label: 'Translate (EN / HI)', prompt: 'Translate this message cleanly into English and simple Hinglish (or Arabic if it is already English).' },
+        { label: 'Explain Simply', prompt: 'Explain this message in simple, easy-to-understand terms.' },
+        { label: 'Summarize', prompt: 'Summarize the key points of this message in 2-3 short bullets.' },
+        { label: 'Draft Reply', prompt: 'Suggest 2 short, polite reply options I can send back to this message.' }
+      ];
+    }
+
+    function openAskGeminiModal(docId) {
+      if (!docId || !state.activeChatId || !state.myProfile) return;
+      if (!isAiEnabled()) { toast('Configure Supabase to use Gemini AI', 'error'); return; }
+      const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === docId);
+      if (!msg || msg.deleted) return;
+
+      askGeminiState.docId = docId;
+      askGeminiState.chatId = state.activeChatId;
+      askGeminiState.lastReply = '';
+      askGeminiState.lastModel = '';
+      askGeminiState.loading = false;
+
+      if ($('ask-gem-source-preview')) {
+        $('ask-gem-source-preview').textContent = getMessagePreviewText(msg) || 'Selected message';
+      }
+      if ($('input-ask-gem-prompt')) $('input-ask-gem-prompt').value = '';
+      if ($('ask-gem-result-wrap')) $('ask-gem-result-wrap').classList.add('hidden');
+      if ($('ask-gem-result-box')) $('ask-gem-result-box').innerHTML = '';
+
+      const presetsEl = $('ask-gem-presets');
+      if (presetsEl) {
+        presetsEl.innerHTML = getAskGeminiPresets(msg).map((p, idx) =>
+          `<button type="button" class="ai-prompt-chip" data-ask-gem-preset="${idx}">${esc(p.label)}</button>`
+        ).join('');
+      }
+      $('ask-gemini-modal')?.classList.remove('hidden');
+    }
+
+    async function runAskGeminiAction(userInstruction) {
+      const instr = String(userInstruction || '').trim();
+      if (!instr || askGeminiState.loading || !askGeminiState.docId || !askGeminiState.chatId) return;
+      const msg = (state.messagesByPeer[askGeminiState.chatId] || []).find((m) => m._docId === askGeminiState.docId);
+      if (!msg) return;
+
+      askGeminiState.loading = true;
+      const wrap = $('ask-gem-result-wrap');
+      const resBox = $('ask-gem-result-box');
+      const sendBtn = $('btn-ask-gem-send');
+      if (wrap) wrap.classList.remove('hidden');
+      if (resBox) resBox.innerHTML = `<div style="color:#c084fc;font-weight:700;display:flex;align-items:center;gap:6px;">${SVG.gemini('#c084fc', 14)} <span>Gemini is analyzing...</span></div>`;
+      if (sendBtn) sendBtn.disabled = true;
+
+      try {
+        let media = null;
+        let quotedText = '';
+        if (msg.mediaKind && ['photo', 'doc', 'voice'].includes(msg.mediaKind)) {
+          media = await extractMessageMediaForGemini(msg, askGeminiState.chatId);
+          if (!media) throw new Error('This file type or size (>4 MB) cannot be analyzed by Gemini AI');
+        } else {
+          quotedText = String(msg.text || msg.message || '').trim().slice(0, 1800);
+        }
+
+        const aiData = await callGeminiAiEdge({
+          prompt: instr,
+          quotedText,
+          mode: 'action',
+          media
+        });
+
+        askGeminiState.lastReply = String(aiData.reply || '').trim();
+        askGeminiState.lastModel = aiData.model || '';
+        if (resBox) resBox.innerHTML = formatAiMarkdownHtml(askGeminiState.lastReply);
+      } catch (err) {
+        if (resBox) resBox.innerHTML = `<div style="color:#fda4af;font-weight:700;">${esc(err?.message || 'Gemini AI could not analyze this item')}</div>`;
+      } finally {
+        askGeminiState.loading = false;
+        if (sendBtn) sendBtn.disabled = false;
       }
     }
 
@@ -12723,9 +12964,9 @@
         return;
       }
       try {
-        const isSelf = isSelfChat(targetId);
-        const delivered = isSelf;
-        const readFlag = isSelf;
+        const isSelfOrAi = isSelfChat(targetId) || isAiChat(targetId);
+        const delivered = isSelfOrAi;
+        const readFlag = isSelfOrAi;
         const replyData = (!meta.forwarded && state.replyTarget) ? { ...state.replyTarget } : null;
         if (replyData) clearReplyTarget();
         const payload = {
@@ -12750,6 +12991,15 @@
         notifyPeerMessage(targetId, ref.id, 'Sent a ' + lbl);
         const _lblUnused = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video' : kind === 'voice' ? 'Voice note' : 'Document';
         toast(lbl + ' sent (E2EE)!', 'success');
+        if (isAiChat(targetId) && !meta.skipAiTrigger && isAiEnabled() && ['photo', 'doc', 'voice'].includes(kind)) {
+          const inpEl = $('input-chat-msg');
+          const typedPrompt = (inpEl && state.activeChatId === AI_GEMINI_ID) ? inpEl.value.trim() : '';
+          if (typedPrompt && inpEl) { inpEl.value = ''; saveChatDraft(AI_GEMINI_ID, ''); }
+          const blob = dataUrlToBlob(dataUrl, meta.mime || 'application/octet-stream');
+          extractBlobForGemini(blob, kind, meta.name, meta.mime).then((mediaObj) => {
+            if (mediaObj) requestGeminiReplyForChat(AI_GEMINI_ID, typedPrompt, { media: mediaObj, sourceMsgId: ref.id });
+          });
+        }
       } catch (e) {
         toast('Upload failed (max ~520 KB on free Spark)', 'error');
       }
@@ -12778,9 +13028,9 @@
           if (state.myProfile?.id) LocalCache.putMediaBlob(state.myProfile.id, path, blobOrFile, meta.mime || blobOrFile.type).catch(() => {});
         } catch (e) {}
 
-        const isSelf = isSelfChat(targetId);
-        const delivered = isSelf;
-        const readFlag = isSelf;
+        const isSelfOrAi = isSelfChat(targetId) || isAiChat(targetId);
+        const delivered = isSelfOrAi;
+        const readFlag = isSelfOrAi;
         const replyData = (!meta.forwarded && state.replyTarget) ? { ...state.replyTarget } : null;
         if (replyData) clearReplyTarget();
         const payload = {
@@ -12815,6 +13065,14 @@
         const ref = await addDoc(pubCol('messages'), docBody);
         notifyPeerMessage(targetId, ref.id, 'Sent a ' + lbl + (meta.name ? ': ' + meta.name : ''));
         toast(lbl + ' sent (E2EE)!', 'success');
+        if (isAiChat(targetId) && !meta.skipAiTrigger && isAiEnabled() && ['photo', 'doc', 'voice'].includes(kind)) {
+          const inpEl = $('input-chat-msg');
+          const typedPrompt = (inpEl && state.activeChatId === AI_GEMINI_ID) ? inpEl.value.trim() : '';
+          if (typedPrompt && inpEl) { inpEl.value = ''; saveChatDraft(AI_GEMINI_ID, ''); }
+          extractBlobForGemini(blobOrFile, kind, meta.name, meta.mime || blobOrFile.type).then((mediaObj) => {
+            if (mediaObj) requestGeminiReplyForChat(AI_GEMINI_ID, typedPrompt, { media: mediaObj, sourceMsgId: ref.id });
+          });
+        }
       } catch (e) {
         console.error('Cloud media upload error:', e);
         toast('Cloud upload failed (' + (e?.message || 'check bucket/policy') + ')', 'error');
@@ -19375,6 +19633,10 @@
         if ($('btn-msg-act-copy')) $('btn-msg-act-copy').classList.toggle('hidden', isDel || !!msg.mediaKind || !msg.text);
         if ($('btn-msg-act-forward')) $('btn-msg-act-forward').classList.toggle('hidden', isDel);
         if ($('btn-msg-act-edit')) $('btn-msg-act-edit').classList.toggle('hidden', isDel || !canEditMessage(docId));
+        if ($('btn-msg-act-gemini')) {
+          const canGemAct = isAiEnabled() && !isDel && !msg._outbox && (!msg.mediaKind || ['photo', 'doc', 'voice'].includes(msg.mediaKind));
+          $('btn-msg-act-gemini').classList.toggle('hidden', !canGemAct);
+        }
         if ($('btn-msg-act-info')) $('btn-msg-act-info').classList.toggle('hidden', isDel || !!msg._outbox);
         const reactWrap = $('msg-act-react-wrap');
         const reactDock = $('msg-act-react-dock');
@@ -20350,6 +20612,55 @@
         if (id) openMessageInfoModal(id);
       });
       on('btn-msg-info-close', 'click', () => $('msg-info-modal')?.classList.add('hidden'));
+
+      // Phase 2: Ask Gemini AI Modal wiring (Context Bar + Action Modal)
+      on('btn-select-gemini', 'click', () => {
+        const ids = Array.from(state.selectedMsgIds);
+        if (ids.length === 1) {
+          const targetId = ids[0];
+          exitSelectMode();
+          openAskGeminiModal(targetId);
+        }
+      });
+      on('btn-msg-act-gemini', 'click', () => {
+        const id = state.actionModalMsgId;
+        $('msg-action-modal')?.classList.add('hidden');
+        if (id) openAskGeminiModal(id);
+      });
+      on('btn-ask-gem-close', 'click', () => $('ask-gemini-modal')?.classList.add('hidden'));
+      on('ask-gem-presets', 'click', (e) => {
+        const btn = e.target.closest('[data-ask-gem-preset]');
+        if (!btn || !askGeminiState.docId || !askGeminiState.chatId) return;
+        const msg = (state.messagesByPeer[askGeminiState.chatId] || []).find((m) => m._docId === askGeminiState.docId);
+        const presets = getAskGeminiPresets(msg);
+        const chosen = presets[Number(btn.dataset.askGemPreset)];
+        if (chosen) runAskGeminiAction(chosen.prompt);
+      });
+      on('form-ask-gem-custom', 'submit', (e) => {
+        e.preventDefault();
+        const inp = $('input-ask-gem-prompt');
+        const q = inp ? inp.value.trim() : '';
+        if (q) runAskGeminiAction(q);
+      });
+      on('btn-ask-gem-copy', 'click', () => {
+        if (!askGeminiState.lastReply) return;
+        navigator.clipboard?.writeText(askGeminiState.lastReply).then(() => toast('Copied Gemini reply!', 'success')).catch(() => toast('Copy failed', 'error'));
+      });
+      on('btn-ask-gem-share', 'click', async () => {
+        if (!askGeminiState.lastReply || !askGeminiState.chatId) return;
+        const msg = (state.messagesByPeer[askGeminiState.chatId] || []).find((m) => m._docId === askGeminiState.docId);
+        const targetChat = askGeminiState.chatId;
+        const replyMeta = msg
+          ? {
+              id: msg._docId,
+              senderName: cleanId(msg.fromId) === state.myProfile?.id ? 'You' : getContactView(msg.fromId).name,
+              preview: getMessagePreviewText(msg).slice(0, 90)
+            }
+          : null;
+        $('ask-gemini-modal')?.classList.add('hidden');
+        await writeGeminiReplyToChat(targetChat, askGeminiState.lastReply, { aiModel: askGeminiState.lastModel, replyTo: replyMeta });
+        toast('Posted Gemini answer to chat!', 'success');
+      });
 
       // Location Pin Modal wiring
       on('btn-loc-close', 'click', () => $('location-share-modal')?.classList.add('hidden'));
