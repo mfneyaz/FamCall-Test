@@ -3,7 +3,7 @@
   "name": "FamCall HUD — Family Connect",
   "short_name": "FamCall HUD",
   "description": "Private AES-256 End-to-End Encrypted Family Calls, Chats, Groups & 24h Status Updates.",
-  "version": "3.8.4",
+  "version": "3.8.5",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
