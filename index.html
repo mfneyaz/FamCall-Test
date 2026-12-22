@@ -54,11 +54,13 @@
       autoApply: true
     };
 
-    // LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (v3.8.3: TOMTOM NIGHT ENGLISH -> GOOGLE -> GEOAPIFY -> CARTO):
+    // LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (v3.8.4: TOMTOM NIGHT ENGLISH + PINCH ZOOM + NEARBY PLACES + CALL/STORAGE PERF):
     window.FAMCALL_MAP_CONFIG = {
       provider: "auto", // "auto" (TomTom -> Google -> Geoapify -> CARTO) | "tomtom" | "google" | "geoapify" | "carto" | "osm" | "grid"
-      tomtomApiKey: "aPIwsnVWHazYoi48ZixmdCyaTVhP3VXo", // Paste your TomTom Map Display API key here (20k/mo free, native night/main styles)
+      tomtomApiKey: "OkbOwWImLbI3eIwkcROZJQwxYakICWHD", // Paste your TomTom API key here (enable Map Display API + Search API in TomTom Dashboard)
       tomtomLanguage: "NGT-Latn", // "NGT-Latn" (forces Latin/English transliteration across Saudi streets) or "en-US" / "en-GB"
+      nearbyEnabled: true, // Show clickable Nearby Places list in Share Location modal (uses TomTom Search API)
+      nearbyRadiusMeters: 1500, // Search radius for nearby POIs in meters
       cartoApiKey: "cb1_5tcz_1_a9f05191f329f26100217005", // Existing CARTO Basemaps key (5M/mo free non-commercial)
       cartoDualLayerNight: false, // Single-layer dark_all keeps CARTO street labels intact
       googleApiKey: "", // Optional Google Maps Static API key (WhatsApp dark slate-blue theme)
@@ -66,8 +68,8 @@
       googleLightMapId: "", // Optional Google Cloud Map ID for Day Mode
       geoapifyApiKey: "442ac9077c7245c48cfc73ffea5413d2", // Optional Geoapify Static Maps API key
       apiKey: "", // Legacy fallback key slot
-      zoom: 15,
-      modalZoom: 15
+      zoom: 14,
+      modalZoom: 13
     };
   </script>
 
@@ -3634,35 +3636,31 @@
       max-height: 44dvh;
       flex-shrink: 0;
       touch-action: none;
-      user-select: none;
     }
-    .loc-pinch-stage {
+    .loc-zoom-stage {
       position: absolute;
       inset: 0;
+      z-index: 1;
       transform-origin: center center;
       will-change: transform;
-      transition: transform 0.14s ease-out;
       pointer-events: none;
     }
-    .loc-pinch-stage.pinching {
-      transition: none;
-    }
-    .loc-zoom-controls {
+    .loc-zoom-hud {
       position: absolute;
       top: 8px;
-      right: 8px;
-      z-index: 6;
-      display: flex;
+      left: 8px;
+      z-index: 5;
+      display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 5px;
+      padding: 3px;
       border-radius: 999px;
-      background: rgba(8, 16, 32, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: rgba(7, 15, 30, 0.74);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.34);
     }
-    body.theme-day .loc-zoom-controls {
+    body.theme-day .loc-zoom-hud {
       background: rgba(255, 255, 255, 0.88);
       border-color: rgba(27, 53, 86, 0.22);
     }
@@ -3674,27 +3672,23 @@
       align-items: center;
       justify-content: center;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
       color: #e0f2fe;
       background: rgba(56, 189, 248, 0.20);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      line-height: 1;
+      transition: transform 0.1s ease, background 0.15s ease;
     }
-    .loc-zoom-btn:active { transform: scale(0.9); }
-    body.theme-day .loc-zoom-btn {
-      color: #1b3556;
-      background: #e0f2fe;
-      border-color: #bae6fd;
-    }
-    .loc-zoom-val {
+    .loc-zoom-btn:active { transform: scale(0.88); }
+    body.theme-day .loc-zoom-btn { color: #1b3556; background: #e0f2fe; }
+    .loc-zoom-pill {
       font-size: 10px;
       font-weight: 800;
       color: #7dd3fc;
-      padding: 0 3px;
-      min-width: 24px;
+      padding: 0 4px;
+      min-width: 26px;
       text-align: center;
+      pointer-events: none;
     }
-    body.theme-day .loc-zoom-val { color: #1b3556; }
+    body.theme-day .loc-zoom-pill { color: #1b3556; }
     .loc-nearby-wrap {
       display: flex;
       flex-direction: column;
@@ -3710,42 +3704,47 @@
       letter-spacing: 0.05em;
     }
     .loc-nearby-list {
-      max-height: 138px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 5px;
+      max-height: 138px;
+      overflow-y: auto;
       padding-right: 2px;
     }
     .loc-nearby-item {
       width: 100%;
       padding: 8px 10px;
-      border-radius: 11px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       text-align: left;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      color: #e2e8f0;
       transition: border-color 0.14s ease, background 0.14s ease;
     }
-    .loc-nearby-item:hover,
+    .loc-nearby-item:hover { border-color: rgba(56, 189, 248, 0.50); }
     .loc-nearby-item.active {
-      border-color: rgba(52, 211, 153, 0.68);
-      background: rgba(6, 78, 59, 0.32);
+      background: rgba(14, 58, 98, 0.56);
+      border-color: rgba(52, 211, 153, 0.72);
     }
     body.theme-day .loc-nearby-item {
       background: #f8fafc;
       border-color: #e2e8f0;
       color: #0f172a;
     }
-    body.theme-day .loc-nearby-item:hover,
     body.theme-day .loc-nearby-item.active {
-      border-color: #16987e;
-      background: #ecfdf5;
+      background: #e0f2fe;
+      border-color: #1b3556;
     }
+    .loc-nearby-dist {
+      font-size: 10px;
+      font-weight: 800;
+      color: #34d399;
+      flex-shrink: 0;
+    }
+    body.theme-day .loc-nearby-dist { color: #0f766e; }
     .loc-map-vignette {
       position: absolute;
       inset: 0;
@@ -4319,7 +4318,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.4 • Features & developer info</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.5 • Features & developer info</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4547,7 +4546,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.4 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.5 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -4558,7 +4557,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.8.4</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.8.5</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -4591,7 +4590,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.4</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.5</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -5388,8 +5387,8 @@
       <div id="loc-gps-status" style="font-size:12px;color:#7dd3fc;font-weight:700;text-align:center;">Detecting GPS coordinates...</div>
       <div id="loc-nearby-wrap" class="loc-nearby-wrap hidden">
         <div class="loc-nearby-hdr">
-          <span>NEARBY PLACES (TAP TO SELECT)</span>
-          <span id="loc-nearby-status" class="mono" style="font-size:10px;color:#34d399;"></span>
+          <span>NEARBY PLACES</span>
+          <span id="loc-nearby-sub" style="font-weight:700;color:#7dd3fc;">Pinch map to zoom</span>
         </div>
         <div id="loc-nearby-list" class="loc-nearby-list"></div>
       </div>
@@ -5969,7 +5968,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      initializeFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+      initializeFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
       onSnapshot, writeBatch, query, where, documentId
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -6052,7 +6051,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.8.4';
+    const APP_WEB_VERSION = '3.8.5';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -6704,10 +6703,6 @@
       sharedMediaTab: 'media',
       pendingMentions: [],
       pendingLocAcc: 0,
-      pendingLocZoom: null,
-      pendingLocCoords: null,
-      pendingGpsCoords: null,
-      nearbyPlacesCache: new Map(),
       editingMsgId: null,
       replyTarget: null,
       actionModalMsgId: null,
@@ -7658,8 +7653,31 @@
       return { path, iv: b64Enc(iv), storage: 'supabase', mediaE2eeVer };
     }
 
+    const MAX_RAM_MEDIA_BLOBS = 60;
+    function setMemoryMediaCache(mediaPath, blob, blobUrl) {
+      if (!mediaPath || !blobUrl) return;
+      if (state.mediaBlobUrlCache.has(mediaPath)) state.mediaBlobUrlCache.delete(mediaPath);
+      if (state.mediaBlobCache.has(mediaPath)) state.mediaBlobCache.delete(mediaPath);
+      state.mediaBlobUrlCache.set(mediaPath, blobUrl);
+      if (blob) state.mediaBlobCache.set(mediaPath, blob);
+      while (state.mediaBlobUrlCache.size > MAX_RAM_MEDIA_BLOBS) {
+        const oldestKey = state.mediaBlobUrlCache.keys().next().value;
+        if (!oldestKey || oldestKey === mediaPath) break;
+        const oldUrl = state.mediaBlobUrlCache.get(oldestKey);
+        state.mediaBlobUrlCache.delete(oldestKey);
+        state.mediaBlobCache.delete(oldestKey);
+        if (oldUrl && oldUrl !== state.lightboxDataUrl) {
+          try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+        }
+      }
+    }
+
     async function downloadAndDecryptCloudMedia(peerId, mediaPath, mediaIv, mediaMime, mediaStorage = 'supabase') {
-      if (state.mediaBlobUrlCache.has(mediaPath)) return state.mediaBlobUrlCache.get(mediaPath);
+      if (state.mediaBlobUrlCache.has(mediaPath)) {
+        const hit = state.mediaBlobUrlCache.get(mediaPath);
+        setMemoryMediaCache(mediaPath, state.mediaBlobCache.get(mediaPath), hit);
+        return hit;
+      }
       if (state.mediaFetchInFlight.has(mediaPath)) return state.mediaFetchInFlight.get(mediaPath);
       state.mediaFailedMap.delete(mediaPath);
 
@@ -7670,8 +7688,7 @@
           const cachedRec = await LocalCache.getMediaBlob(myUid, mediaPath);
           if (cachedRec && cachedRec.blob) {
             const cachedUrl = URL.createObjectURL(cachedRec.blob);
-            state.mediaBlobCache.set(mediaPath, cachedRec.blob);
-            state.mediaBlobUrlCache.set(mediaPath, cachedUrl);
+            setMemoryMediaCache(mediaPath, cachedRec.blob, cachedUrl);
             return cachedUrl;
           }
         }
@@ -7707,16 +7724,7 @@
         if (!plainBuf) throw new Error('Could not decrypt media');
         const plainBlob = new Blob([plainBuf], { type: mediaMime || 'application/octet-stream' });
         const blobUrl = URL.createObjectURL(plainBlob);
-        state.mediaBlobCache.set(mediaPath, plainBlob);
-        state.mediaBlobUrlCache.set(mediaPath, blobUrl);
-        if (state.mediaBlobUrlCache.size > 60) {
-          const oldestKey = state.mediaBlobUrlCache.keys().next().value;
-          if (oldestKey && oldestKey !== mediaPath) {
-            try { URL.revokeObjectURL(state.mediaBlobUrlCache.get(oldestKey)); } catch (e) {}
-            state.mediaBlobUrlCache.delete(oldestKey);
-            state.mediaBlobCache.delete(oldestKey);
-          }
-        }
+        setMemoryMediaCache(mediaPath, plainBlob, blobUrl);
         if (myUid) LocalCache.putMediaBlob(myUid, mediaPath, plainBlob, mediaMime).catch(() => {});
         return blobUrl;
       })();
@@ -8339,7 +8347,7 @@
       const now = Date.now();
       if (!force) {
         if (!effectiveOnline && state.lastPresenceOnline === false) return;
-        if (effectiveOnline && state.lastPresenceOnline === true && (now - state.lastPresenceWriteTs < 75000)) return;
+        if (effectiveOnline && state.lastPresenceOnline === true && (now - state.lastPresenceWriteTs < 40000)) return;
       }
       state.lastPresenceOnline = effectiveOnline;
       state.lastPresenceWriteTs = now;
@@ -8460,16 +8468,19 @@
       try { localStorage.setItem(LS_DRAFTS_PREFIX + state.myProfile.id, JSON.stringify(state.draftsMap)); } catch (e) {}
     }
 
+    const ONLINE_TTL_MS = 75000;
     function isPeerOnline(fid) {
+      if (!hasRealNetwork()) return false;
       const id = cleanId(fid);
       if (!canSeePeerLastSeen(id)) return false;
       const p = state.profilesMap[id];
       if (!p) return false;
-      return !!(p.online === true && (Date.now() - (p.lastSeen || 0) < 150000));
+      return !!(p.online === true && (Date.now() - (p.lastSeen || 0) < ONLINE_TTL_MS));
     }
     function getContactView(fid) {
       const id = cleanId(fid);
       if (isSelfChat(id) && state.myProfile) {
+        const selfOnline = hasRealNetwork() && !document.hidden;
         return {
           id,
           isGroup: false,
@@ -8478,7 +8489,7 @@
           actualName: state.myProfile.name || id,
           nickname: '',
           avatar: state.myProfile.avatar || '',
-          online: true,
+          online: selfOnline,
           lastSeen: Date.now()
         };
       }
@@ -8486,7 +8497,9 @@
         const grp = state.groupsMap[id] || {};
         const members = Array.isArray(grp.members) ? grp.members.map(cleanId) : [];
         const myId = state.myProfile?.id;
-        const onlineCount = members.filter((m) => (m === myId && !document.hidden) || isPeerOnline(m)).length;
+        const onlineCount = hasRealNetwork()
+          ? members.filter((m) => (m === myId && !document.hidden) || isPeerOnline(m)).length
+          : 0;
         return {
           id,
           isGroup: true,
@@ -8610,7 +8623,7 @@
           if (cloudExp.length) deleteCloudFiles(cloudExp).catch(() => {});
           LocalCache.scheduleSave();
         }
-        docs.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+        docs.sort((a, b) => ((a[1].ts || 0) - (b[1].ts || 0)) || String(a[0]).localeCompare(String(b[0])));
         if (state.activeChatId === pid) {
           const winSize = state.chatRenderLimit || 50;
           const startIdx = Math.max(0, docs.length - winSize);
@@ -8657,7 +8670,7 @@
             read: false
           }));
           const existing = state.messagesByPeer[pid] || [];
-          state.messagesByPeer[pid] = [...existing, ...synth].sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          state.messagesByPeer[pid] = [...existing, ...synth].sort((a, b) => ((a.ts || 0) - (b.ts || 0)) || String(a._docId || '').localeCompare(String(b._docId || '')));
           if (state.activeChatId === pid) renderMessages(pid);
         }
       }
@@ -8875,12 +8888,6 @@
       }
       state.listenersStarted = true;
       state.networkOnline = true;
-      setTimeout(() => {
-        if (typeof fetchDynamicIceServers === 'function') fetchDynamicIceServers().catch(() => {});
-        if (navigator.storage && typeof navigator.storage.persist === 'function') {
-          navigator.storage.persist().catch(() => {});
-        }
-      }, 2500);
       state.myProfile.id = cleanId(state.myProfile.id);
       const myId = state.myProfile.id;
 
@@ -9041,8 +9048,8 @@
           }
           const prev = state.profilesMap[pid];
           const next = d.data() || {};
-          const wasOnline = prev ? !!(prev.online === true && (Date.now() - (prev.lastSeen || 0) < 150000)) : false;
-          const nowOnline = !!(next.online === true && (Date.now() - (next.lastSeen || 0) < 150000));
+          const wasOnline = prev ? !!(prev.online === true && (Date.now() - (prev.lastSeen || 0) < ONLINE_TTL_MS)) : false;
+          const nowOnline = !!(next.online === true && (Date.now() - (next.lastSeen || 0) < ONLINE_TTL_MS));
           const infoChanged = !prev ||
             prev.name !== next.name ||
             prev.avatar !== next.avatar ||
@@ -9330,11 +9337,12 @@
         syncScopedProfileListeners();
       };
 
-      // Optimized Presence Heartbeat (90s interval + cooldown dedupe — cuts Spark writes by ~75%!)
+      // Responsive Presence Heartbeat (45s interval matching 75s online TTL — eliminates stale ghost "Online" status)
       if (!document.hidden) setPresence(true, true);
       state.presenceTimer = setInterval(() => {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
           state.networkOnline = false;
+          state.lastContactsSig = '';
           setP2PStatus('error', 'Offline');
           scheduleContactsRender();
           if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
@@ -9343,14 +9351,16 @@
         if (!document.hidden && state.networkOnline) setPresence(true);
         if (state.outboxQueue && state.outboxQueue.length && state.networkOnline) flushOutboxQueue(false);
         if (state.call && state.call.status === 'IDLE' && directCallHist && directCallHist.length) {
+          const nowT = Date.now();
           const latestInc = directCallHist
-            .filter((item) => cleanId(item.calleeId) === myId && item.status === 'ringing' && !state.terminalCallIds.has(item._docId))
+            .filter((item) => cleanId(item.calleeId) === myId && item.status === 'ringing' && (nowT - (item.ts || 0) < 60000) && !state.terminalCallIds.has(item._docId))
             .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
           if (latestInc) handleIncomingCallDoc(latestInc);
         }
+        state.lastContactsSig = '';
         scheduleContactsRender();
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
-      }, 90000);
+      }, 45000);
 
       if (isNativeAndroid()) {
         registerAndroidNativePush();
@@ -10781,7 +10791,7 @@
         bodyHtml = `
           <div class="media-loc-card">
             <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="media-loc-map" style="text-decoration:none;" title="Open in Google Maps">
-              ${buildStaticMapInnerHtml(lat, lng, false, m.locZoom || null)}
+              ${buildStaticMapInnerHtml(lat, lng, false)}
             </a>
             <div style="padding:8px 10px;display:flex;flex-direction:column;gap:5px;">
               <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lbl)}</div>
@@ -10936,7 +10946,13 @@
         if (note) note.remove();
       }
 
+      // Remove temporary divider before ordered DOM reconciliation so cursor positions stay exact
+      box.querySelector('#unread-msgs-divider')?.remove();
+
       let appendedNew = false;
+      let cursor = box.querySelector('#btn-load-older-msgs') ? box.querySelector('#btn-load-older-msgs').nextSibling : box.firstChild;
+      const locThemeToken = document.body.classList.contains('theme-day') ? 'td' : 'tn';
+
       list.forEach((m) => {
         const isSel = state.chatSelectMode && state.selectedMsgIds.has(m._docId);
         const isGroupMsg = isGroupId(m.toId);
@@ -10947,19 +10963,44 @@
           ? m.deliveredBy.map(cleanId).filter((id) => id !== myId).length
           : 0;
         const showBlue = canShowBlueTicks(m.toId);
-        const tickState = isGroupMsg
+        const tickState = m._outbox
+          ? 'q'
+          : isGroupMsg
           ? (groupReadCount > 0 ? 'r' : (m.delivered || groupDelivCount > 0) ? 'd' : 's')
           : ((m.read && showBlue) ? 'r' : (m.delivered || m.read) ? 'd' : 's');
         const isCloud = ['supabase', 'r2'].includes(m.mediaStorage) && !!m.mediaPath;
         const hasMediaSrc = isCloud ? state.mediaBlobUrlCache.has(m.mediaPath) : !!m.mediaData;
         const isStarred = isMessageStarredByMe(m, myId);
         const reactSig = getReactionSig(!m.deleted ? m.reactions : null);
-        const wantSig = (m.deleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (hasMediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length + '|' + reactSig;
-        const cur = existingById.get(m._docId);
-        if (cur) {
-          if (cur.dataset.renderedSig !== wantSig) cur.replaceWith(buildMessageRowEl(m, myId));
+        const wantSig =
+          (m.deleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' +
+          tickState + '|' +
+          (state.chatSelectMode ? 's' : 'n') + '|' +
+          (isSel ? '1' : '0') + '|' +
+          (hasMediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' +
+          (m.editedAt || 0) + '|' +
+          (isStarred ? 'st1' : 'st0') + '|' +
+          String(m.text || '').length + '|' +
+          reactSig + '|' +
+          (m.pollVotes ? JSON.stringify(m.pollVotes) : '') + '|' +
+          (m.mediaKind === 'location' ? locThemeToken : '');
+
+        let node = existingById.get(m._docId);
+        if (node) {
+          if (node.dataset.renderedSig !== wantSig) {
+            const fresh = buildMessageRowEl(m, myId);
+            node.replaceWith(fresh);
+            node = fresh;
+          }
+          // Enforce strict chronological DOM order even when older messages sync after newer ones
+          if (node !== cursor) {
+            box.insertBefore(node, cursor);
+          } else {
+            cursor = cursor.nextSibling;
+          }
         } else {
-          box.appendChild(buildMessageRowEl(m, myId));
+          const fresh = buildMessageRowEl(m, myId);
+          box.insertBefore(fresh, cursor);
           appendedNew = true;
         }
       });
@@ -10971,7 +11012,6 @@
       });
 
       // Render "Unread Messages" divider above the first unread message on chat open
-      box.querySelector('#unread-msgs-divider')?.remove();
       if (state.firstUnreadMsgId) {
         const targetRow = box.querySelector(`[data-msg-id="${CSS.escape(state.firstUnreadMsgId)}"]`);
         if (targetRow) {
@@ -11393,6 +11433,8 @@
       const legacyKey = cleanMapApiKey(cfg.apiKey);
       const tomtomApiKey = cleanMapApiKey(cfg.tomtomApiKey) || (provider === 'tomtom' ? legacyKey : '');
       const tomtomLanguage = String(cfg.tomtomLanguage || 'NGT-Latn').trim() || 'NGT-Latn';
+      const nearbyEnabled = cfg.nearbyEnabled !== false;
+      const nearbyRadiusMeters = Math.min(5000, Math.max(200, parseInt(cfg.nearbyRadiusMeters, 10) || 1500));
       const cartoApiKey = cleanMapApiKey(cfg.cartoApiKey) || ((provider === 'carto' || provider === 'auto') ? legacyKey : '');
       const googleApiKey = cleanMapApiKey(cfg.googleApiKey || cfg.googleStaticApiKey) || (provider === 'google' ? legacyKey : '');
       const geoapifyApiKey = cleanMapApiKey(cfg.geoapifyApiKey) || (provider === 'geoapify' ? legacyKey : '');
@@ -11405,6 +11447,8 @@
         provider,
         tomtomApiKey,
         tomtomLanguage,
+        nearbyEnabled,
+        nearbyRadiusMeters,
         cartoApiKey,
         googleApiKey,
         geoapifyApiKey,
@@ -11416,9 +11460,9 @@
       };
     }
 
-    function buildGoogleStaticMapUrl(lat, lng, isWideModal, isDay, cfg, zoomOverride = null) {
+    function buildGoogleStaticMapUrl(lat, lng, isWideModal, isDay, cfg, overrideZoom = null) {
       if (!cfg.googleApiKey) return '';
-      const z = zoomOverride ? Math.min(18, Math.max(11, zoomOverride)) : (isWideModal ? cfg.modalZoom : cfg.zoom);
+      const z = overrideZoom != null ? overrideZoom : (isWideModal ? cfg.modalZoom : cfg.zoom);
       const size = isWideModal ? '640x640' : '480x240';
       const base =
         `https://maps.googleapis.com/maps/api/staticmap` +
@@ -11440,8 +11484,8 @@
       return base + styleParams;
     }
 
-    function buildCartoOrOsmLayersHtml(lat, lng, isWideModal, isDay, cfg, useCarto, zoomOverride = null) {
-      const z = zoomOverride ? Math.min(18, Math.max(11, zoomOverride)) : (isWideModal ? cfg.modalZoom : cfg.zoom);
+    function buildCartoOrOsmLayersHtml(lat, lng, isWideModal, isDay, cfg, useCarto, overrideZoom = null) {
+      const z = overrideZoom != null ? overrideZoom : (isWideModal ? cfg.modalZoom : cfg.zoom);
       const n = Math.pow(2, z);
       const latRad = (lat * Math.PI) / 180;
       const fx = ((lng + 180) / 360) * n;
@@ -11504,32 +11548,33 @@
       );
     }
 
-    // Live failover: if TomTom, Google, or Geoapify Static API fails, swap in-place to High-Contrast CARTO
+    // Live failover: if TomTom / Google / Geoapify Static API fails, swap in-place to High-Contrast CARTO
     window.__famcallMapFallbackToCarto = function (imgEl, lat, lng, isWideModal, zoomOverride) {
       if (!imgEl) return;
-      const stage = imgEl.parentElement;
-      const root = imgEl.closest('.media-loc-map') || stage;
+      const stage = imgEl.closest('.loc-zoom-stage') || imgEl.parentElement;
+      const container = imgEl.closest('.media-loc-map') || stage;
       imgEl.remove();
-      if (!stage) return;
+      if (!stage || !container) return;
       stage.querySelectorAll('.loc-map-slate-wash').forEach((el) => el.remove());
       const cfg = getMapPreviewConfig();
-      const badge = root ? root.querySelector('.loc-map-attr') : null;
+      const badge = container.querySelector('.loc-map-attr');
       if (cfg.cartoApiKey) {
         const isDay = document.body.classList.contains('theme-day');
         const clampedLat = Math.max(-85.0511, Math.min(85.0511, Number(lat)));
-        const cartoHtml = buildCartoOrOsmLayersHtml(clampedLat, Number(lng), !!isWideModal, isDay, cfg, true, zoomOverride || null);
+        const z = Number.isFinite(Number(zoomOverride)) ? Number(zoomOverride) : null;
+        const cartoHtml = buildCartoOrOsmLayersHtml(clampedLat, Number(lng), !!isWideModal, isDay, cfg, true, z);
         stage.insertAdjacentHTML('afterbegin', cartoHtml);
         if (badge) {
           badge.textContent = '© OSM © CARTO';
-        } else if (root) {
-          root.insertAdjacentHTML('beforeend', '<span class="loc-map-attr">© OSM © CARTO</span>');
+        } else {
+          container.insertAdjacentHTML('beforeend', '<span class="loc-map-attr">© OSM © CARTO</span>');
         }
       } else if (badge) {
         badge.remove();
       }
     };
 
-    function buildStaticMapInnerHtml(lat, lng, isWideModal = false, zoomOverride = null) {
+    function buildStaticMapInnerHtml(lat, lng, isWideModal = false, overrideZoom = null) {
       const pinHtml = `<div class="media-loc-pin"><svg width="${isWideModal ? 18 : 17}" height="${isWideModal ? 18 : 17}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>`;
       if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) return pinHtml;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return pinHtml;
@@ -11541,15 +11586,14 @@
       const isDay = document.body.classList.contains('theme-day');
       const clampedLat = Math.max(-85.0511, Math.min(85.0511, Number(lat)));
       const normLng = Number(lng);
-      const z = zoomOverride ? Math.min(18, Math.max(11, parseInt(zoomOverride, 10) || cfg.zoom)) : (isWideModal ? cfg.modalZoom : cfg.zoom);
-      const zoomCtrlHtml = isWideModal ? `
-        <div class="loc-zoom-controls" title="Pinch with 2 fingers or tap +/- to zoom">
-          <button type="button" class="loc-zoom-btn" data-loc-zoom-step="-1" aria-label="Zoom out">−</button>
-          <span class="loc-zoom-val mono">Z${z}</span>
-          <button type="button" class="loc-zoom-btn" data-loc-zoom-step="1" aria-label="Zoom in">+</button>
+      const z = Math.min(18, Math.max(11, overrideZoom != null ? Math.round(overrideZoom) : (isWideModal ? cfg.modalZoom : cfg.zoom)));
+      const zoomHudHtml = isWideModal ? `
+        <div class="loc-zoom-hud" aria-label="Map zoom controls">
+          <button type="button" class="loc-zoom-btn" data-loc-zoom="out" title="Zoom Out">−</button>
+          <span class="loc-zoom-pill mono">${z}x</span>
+          <button type="button" class="loc-zoom-btn" data-loc-zoom="in" title="Zoom In">+</button>
         </div>
       ` : '';
-      const wrapStage = (inner) => isWideModal ? `<div class="loc-pinch-stage">${inner}</div>` : inner;
 
       // Provider 1: TomTom Static Image API (Native night/main styles + English/Latin labels + CARTO failover)
       const useTomTom = !!cfg.tomtomApiKey && (provider === 'tomtom' || provider === 'auto');
@@ -11560,9 +11604,11 @@
         const lang = encodeURIComponent(cfg.tomtomLanguage || 'NGT-Latn');
         const ttUrl = `https://api.tomtom.com/map/1/staticimage?key=${encodeURIComponent(cfg.tomtomApiKey)}&zoom=${z}&center=${normLng.toFixed(6)},${clampedLat.toFixed(6)}&width=${w}&height=${h}&format=jpg&layer=basic&style=${style}&language=${lang}`;
         return `
-          ${wrapStage(`<img class="loc-static-img" src="${ttUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'}, ${z})" />`)}
+          <div class="loc-zoom-stage">
+            <img class="loc-static-img" src="${ttUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'}, ${z})" />
+          </div>
           <div class="loc-map-vignette"></div>
-          ${zoomCtrlHtml}
+          ${zoomHudHtml}
           ${pinHtml}
           <span class="loc-map-attr">© TomTom</span>
         `;
@@ -11573,9 +11619,11 @@
       if (useGoogle) {
         const googleUrl = buildGoogleStaticMapUrl(clampedLat, normLng, isWideModal, isDay, cfg, z);
         return `
-          ${wrapStage(`<img class="loc-static-img" src="${googleUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'}, ${z})" />`)}
+          <div class="loc-zoom-stage">
+            <img class="loc-static-img" src="${googleUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'}, ${z})" />
+          </div>
           <div class="loc-map-vignette"></div>
-          ${zoomCtrlHtml}
+          ${zoomHudHtml}
           ${pinHtml}
           <span class="loc-map-attr">© Google Maps</span>
         `;
@@ -11588,9 +11636,12 @@
         const h = isWideModal ? 600 : 240;
         const imgUrl = `https://maps.geoapify.com/v1/staticmap?style=osm-bright&format=jpeg&width=${w}&height=${h}&center=lonlat:${encodeURIComponent(normLng.toFixed(6) + ',' + clampedLat.toFixed(6))}&zoom=${z}&scaleFactor=2&apiKey=${encodeURIComponent(cfg.geoapifyApiKey)}`;
         return `
-          ${wrapStage(`<img class="loc-static-img geoapify-night-bright" src="${imgUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'}, ${z})" /><div class="loc-map-slate-wash"></div>`)}
+          <div class="loc-zoom-stage">
+            <img class="loc-static-img geoapify-night-bright" src="${imgUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'}, ${z})" />
+            <div class="loc-map-slate-wash"></div>
+          </div>
           <div class="loc-map-vignette"></div>
-          ${zoomCtrlHtml}
+          ${zoomHudHtml}
           ${pinHtml}
         `;
       }
@@ -11603,194 +11654,283 @@
       const layersHtml = buildCartoOrOsmLayersHtml(clampedLat, normLng, isWideModal, isDay, cfg, useCarto, z);
       const attrTxt = useCarto ? '© OSM © CARTO' : '© OpenStreetMap';
       return `
-        ${wrapStage(layersHtml)}
+        <div class="loc-zoom-stage">
+          ${layersHtml}
+        </div>
         <div class="loc-map-vignette"></div>
-        ${zoomCtrlHtml}
+        ${zoomHudHtml}
         ${pinHtml}
         <span class="loc-map-attr">${attrTxt}</span>
       `;
     }
 
-    function renderLocationModalMap(lat, lng, zoomOverride = null) {
-      const box = $('loc-modal-map');
-      if (!box) return;
-      if (lat != null && lng != null && !isNaN(lat) && !isNaN(lng)) {
-        state.pendingLocCoords = { lat: Number(lat), lng: Number(lng) };
-      } else {
-        state.pendingLocCoords = null;
-      }
-      const z = zoomOverride != null ? zoomOverride : (state.pendingLocZoom || getMapPreviewConfig().modalZoom);
-      state.pendingLocZoom = Math.min(18, Math.max(11, parseInt(z, 10) || 15));
-      box.innerHTML = buildStaticMapInnerHtml(lat, lng, true, state.pendingLocZoom);
+    const locModalState = {
+      lat: null,
+      lng: null,
+      gpsLat: null,
+      gpsLng: null,
+      zoom: 15,
+      nearbyCache: new Map(),
+      nearbyItems: [],
+      selectedIdx: -1,
+      pinchWired: false
+    };
+
+    function formatDistanceMeters(m) {
+      const v = Number(m || 0);
+      if (!Number.isFinite(v) || v <= 0) return 'Here';
+      if (v < 1000) return `${Math.round(v)}m`;
+      return `${(v / 1000).toFixed(1)}km`;
     }
 
-    function setLocationModalZoom(nextZoom) {
-      const clamped = Math.min(18, Math.max(11, Math.round(Number(nextZoom) || 15)));
-      if (clamped === state.pendingLocZoom) return;
-      state.pendingLocZoom = clamped;
-      if (state.pendingLocCoords) {
-        renderLocationModalMap(state.pendingLocCoords.lat, state.pendingLocCoords.lng, clamped);
-      }
-    }
-
-    function fmtMeters(m) {
-      if (m == null || isNaN(m)) return '';
-      const v = Math.round(Number(m));
-      return v >= 1000 ? `${(v / 1000).toFixed(1)} km` : `${v} m`;
-    }
-
-    function renderNearbyPlacesList(places, selectedIdx = -1) {
+    function renderNearbyPlacesList() {
       const wrap = $('loc-nearby-wrap');
       const list = $('loc-nearby-list');
-      const st = $('loc-nearby-status');
       if (!wrap || !list) return;
-      if (!places || !places.length) {
+      const items = locModalState.nearbyItems || [];
+      if (!items.length) {
         wrap.classList.add('hidden');
         list.innerHTML = '';
         return;
       }
       wrap.classList.remove('hidden');
-      if (st) st.textContent = `${places.length} found`;
-      list.innerHTML = places.map((p, idx) => `
-        <button type="button" class="loc-nearby-item${idx === selectedIdx ? ' active' : ''}" data-nearby-idx="${idx}" data-nearby-lat="${p.lat}" data-nearby-lng="${p.lng}" data-nearby-name="${esc(p.name)}">
-          <div style="min-width:0;flex:1;">
-            <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div>
-            <div style="font-size:10.5px;opacity:0.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${esc(p.sub || '')}</div>
-          </div>
-          ${p.dist != null ? `<span class="mono" style="font-size:10px;font-weight:800;color:#34d399;flex-shrink:0;">${esc(fmtMeters(p.dist))}</span>` : ''}
-        </button>
-      `).join('');
+      const gpsRow = (locModalState.gpsLat != null && locModalState.gpsLng != null)
+        ? [{
+            name: 'Your Current GPS Position',
+            sub: `${locModalState.gpsLat.toFixed(5)}, ${locModalState.gpsLng.toFixed(5)}`,
+            lat: locModalState.gpsLat,
+            lng: locModalState.gpsLng,
+            dist: 0,
+            isGps: true
+          }]
+        : [];
+      const rows = [...gpsRow, ...items];
+      list.innerHTML = rows.map((it, idx) => {
+        const actualIdx = gpsRow.length ? idx - 1 : idx;
+        const isAct = (actualIdx === locModalState.selectedIdx);
+        return `
+          <button type="button" class="loc-nearby-item${isAct ? ' active' : ''}" data-nearby-idx="${actualIdx}">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.name)}</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${esc(it.sub)}</div>
+            </div>
+            <span class="loc-nearby-dist mono">${it.isGps ? 'GPS' : formatDistanceMeters(it.dist)}</span>
+          </button>
+        `;
+      }).join('');
     }
 
-    let nearbyFetchTimer = null;
-    let nearbyFetchSeq = 0;
     async function fetchNearbyPlacesForCoords(lat, lng) {
+      const cfg = getMapPreviewConfig();
       const wrap = $('loc-nearby-wrap');
-      const st = $('loc-nearby-status');
-      const list = $('loc-nearby-list');
-      if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) {
-        if (wrap) wrap.classList.add('hidden');
+      const sub = $('loc-nearby-sub');
+      if (!cfg.nearbyEnabled || !cfg.tomtomApiKey || lat == null || lng == null) {
+        locModalState.nearbyItems = [];
+        renderNearbyPlacesList();
         return;
       }
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
 
       const cacheKey = `${Number(lat).toFixed(4)},${Number(lng).toFixed(4)}`;
-      if (state.nearbyPlacesCache.has(cacheKey)) {
-        renderNearbyPlacesList(state.nearbyPlacesCache.get(cacheKey));
+      if (locModalState.nearbyCache.has(cacheKey)) {
+        locModalState.nearbyItems = locModalState.nearbyCache.get(cacheKey);
+        locModalState.selectedIdx = -1;
+        if (sub) sub.textContent = `${locModalState.nearbyItems.length} nearby • Pinch to zoom`;
+        renderNearbyPlacesList();
         return;
       }
 
-      const seq = ++nearbyFetchSeq;
-      const cfg = getMapPreviewConfig();
-      if (wrap && list) {
-        wrap.classList.remove('hidden');
-        if (st) st.textContent = 'Searching...';
-        list.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:6px 4px;text-align:center;">Finding nearby places...</div>';
-      }
-
+      if (wrap) wrap.classList.remove('hidden');
+      if (sub) sub.textContent = 'Finding nearby places...';
+      const lang = encodeURIComponent(cfg.tomtomLanguage || 'NGT-Latn');
       const items = [];
-      if (state.pendingGpsCoords) {
-        items.push({
-          name: 'Current GPS Location',
-          sub: `${state.pendingGpsCoords.lat.toFixed(5)}, ${state.pendingGpsCoords.lng.toFixed(5)}`,
-          lat: state.pendingGpsCoords.lat,
-          lng: state.pendingGpsCoords.lng,
-          dist: 0
-        });
-      }
 
       try {
-        if (cfg.tomtomApiKey) {
-          // TomTom Nearby Search API v2 (English labels)
-          const nbUrl = `https://api.tomtom.com/search/2/nearbySearch/.json?key=${encodeURIComponent(cfg.tomtomApiKey)}&lat=${Number(lat).toFixed(6)}&lon=${Number(lng).toFixed(6)}&radius=800&limit=7&language=en-US`;
-          const res = await fetchWithTimeout(nbUrl, {}, 8000);
-          if (res.ok) {
-            const data = await res.json();
-            const results = Array.isArray(data.results) ? data.results : [];
-            results.forEach((r) => {
-              const name = r?.poi?.name || r?.address?.streetName || r?.address?.freeformAddress;
-              const pLat = r?.position?.lat;
-              const pLng = r?.position?.lon;
-              if (!name || pLat == null || pLng == null) return;
-              const cat = Array.isArray(r?.poi?.categories) && r.poi.categories[0] ? r.poi.categories[0] : '';
-              const addr = r?.address?.freeformAddress || r?.address?.municipalitySubdivision || '';
-              const sub = cat && addr ? `${cat} • ${addr}` : (cat || addr);
-              items.push({ name, sub, lat: Number(pLat), lng: Number(pLng), dist: r.dist != null ? Number(r.dist) : null });
+        const url = `https://api.tomtom.com/search/2/nearbySearch/.json?key=${encodeURIComponent(cfg.tomtomApiKey)}&lat=${Number(lat).toFixed(6)}&lon=${Number(lng).toFixed(6)}&radius=${cfg.nearbyRadiusMeters}&limit=8&language=${lang}`;
+        const res = await fetchWithTimeout(url, { method: 'GET' }, 9000);
+        if (res.ok) {
+          const data = await res.json().catch(() => null);
+          const results = Array.isArray(data?.results) ? data.results : [];
+          results.forEach((r) => {
+            const name = r?.poi?.name || r?.address?.freeformAddress || '';
+            const rLat = Number(r?.position?.lat);
+            const rLng = Number(r?.position?.lon);
+            if (!name || !Number.isFinite(rLat) || !Number.isFinite(rLng)) return;
+            const cat = Array.isArray(r?.poi?.categories) && r.poi.categories.length ? r.poi.categories[0] : '';
+            const addr = r?.address?.streetName || r?.address?.municipalitySubdivision || r?.address?.freeformAddress || '';
+            items.push({
+              name,
+              sub: [cat, addr].filter(Boolean).join(' • ') || `${rLat.toFixed(5)}, ${rLng.toFixed(5)}`,
+              lat: rLat,
+              lng: rLng,
+              dist: Number(r?.dist || 0)
             });
-          }
-          // If no POIs nearby, try TomTom Reverse Geocode for street/district name
-          if (items.length <= 1) {
-            const rgUrl = `https://api.tomtom.com/search/2/reverseGeocode/${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}.json?key=${encodeURIComponent(cfg.tomtomApiKey)}&language=en-US`;
-            const rgRes = await fetchWithTimeout(rgUrl, {}, 7000);
-            if (rgRes.ok) {
-              const rgData = await rgRes.json();
-              const a = rgData?.addresses?.[0]?.address;
-              if (a && a.freeformAddress) {
-                items.push({
-                  name: a.streetName || a.municipalitySubdivision || a.freeformAddress,
-                  sub: a.freeformAddress,
-                  lat: Number(lat),
-                  lng: Number(lng),
-                  dist: 0
-                });
-              }
-            }
-          }
-        } else if (cfg.geoapifyApiKey) {
-          const gUrl = `https://api.geoapify.com/v1/geocode/reverse?lat=${Number(lat).toFixed(6)}&lon=${Number(lng).toFixed(6)}&lang=en&apiKey=${encodeURIComponent(cfg.geoapifyApiKey)}`;
-          const res = await fetchWithTimeout(gUrl, {}, 7000);
-          if (res.ok) {
-            const data = await res.json();
-            const p = data?.features?.[0]?.properties;
-            if (p && (p.name || p.formatted)) {
-              items.push({
-                name: p.name || p.street || p.suburb || p.formatted,
-                sub: p.formatted || '',
-                lat: Number(lat),
-                lng: Number(lng),
-                dist: 0
-              });
-            }
-          }
-        } else {
-          // Zero-key OpenStreetMap Nominatim reverse-geocode fallback
-          const nUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${Number(lat).toFixed(6)}&lon=${Number(lng).toFixed(6)}&accept-language=en`;
-          const res = await fetchWithTimeout(nUrl, {}, 7000);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.display_name) {
-              items.push({
-                name: data.name || data.address?.road || data.address?.suburb || data.display_name.split(',')[0],
-                sub: data.display_name,
-                lat: Number(lat),
-                lng: Number(lng),
-                dist: 0
-              });
-            }
-          }
+          });
         }
       } catch (e) {}
 
-      if (seq !== nearbyFetchSeq) return;
-      if (state.nearbyPlacesCache.size > 40) {
-        const firstK = state.nearbyPlacesCache.keys().next().value;
-        state.nearbyPlacesCache.delete(firstK);
+      // Fallback: TomTom Reverse Geocode if no POIs found nearby (e.g. quiet residential/industrial block)
+      if (!items.length) {
+        try {
+          const revUrl = `https://api.tomtom.com/search/2/reverseGeocode/${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}.json?key=${encodeURIComponent(cfg.tomtomApiKey)}&language=${lang}`;
+          const revRes = await fetchWithTimeout(revUrl, { method: 'GET' }, 8000);
+          if (revRes.ok) {
+            const revData = await revRes.json().catch(() => null);
+            const addrObj = revData?.addresses?.[0]?.address;
+            const fullAddr = addrObj?.freeformAddress || [addrObj?.streetName, addrObj?.municipalitySubdivision, addrObj?.municipality].filter(Boolean).join(', ');
+            if (fullAddr) {
+              items.push({
+                name: addrObj?.streetName || addrObj?.municipalitySubdivision || fullAddr,
+                sub: fullAddr,
+                lat: Number(lat),
+                lng: Number(lng),
+                dist: 0
+              });
+            }
+          }
+        } catch (e) {}
       }
-      state.nearbyPlacesCache.set(cacheKey, items);
-      renderNearbyPlacesList(items);
+
+      locModalState.nearbyCache.set(cacheKey, items);
+      if (locModalState.nearbyCache.size > 20) {
+        const firstK = locModalState.nearbyCache.keys().next().value;
+        locModalState.nearbyCache.delete(firstK);
+      }
+      locModalState.nearbyItems = items;
+      locModalState.selectedIdx = -1;
+      if (sub) sub.textContent = items.length ? `${items.length} nearby • Pinch to zoom` : 'Pinch map to zoom';
+      renderNearbyPlacesList();
+    }
+
+    function setLocationModalZoom(nextZoom) {
+      const clamped = Math.min(18, Math.max(11, Math.round(nextZoom)));
+      if (clamped === locModalState.zoom && locModalState.lat != null) {
+        const stg = $('loc-modal-map')?.querySelector('.loc-zoom-stage');
+        if (stg) { stg.style.transition = 'transform 0.16s ease'; stg.style.transform = 'scale(1)'; }
+        return;
+      }
+      locModalState.zoom = clamped;
+      if (locModalState.lat != null && locModalState.lng != null) {
+        renderLocationModalMap(locModalState.lat, locModalState.lng);
+      }
+    }
+
+    function wireLocationModalPinchZoom() {
+      if (locModalState.pinchWired) return;
+      const box = $('loc-modal-map');
+      if (!box) return;
+      locModalState.pinchWired = true;
+
+      let pinchStartDist = 0;
+      let pinchScale = 1;
+      let wheelTimer = null;
+      let wheelDeltaAcc = 0;
+
+      const touchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+      box.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2 && locModalState.lat != null) {
+          e.preventDefault();
+          pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+          pinchScale = 1;
+          const stg = box.querySelector('.loc-zoom-stage');
+          if (stg) stg.style.transition = 'none';
+        }
+      }, { passive: false });
+
+      box.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0 && locModalState.lat != null) {
+          e.preventDefault();
+          const curDist = touchDist(e.touches[0], e.touches[1]);
+          pinchScale = Math.max(0.45, Math.min(2.6, curDist / pinchStartDist));
+          const stg = box.querySelector('.loc-zoom-stage');
+          if (stg) stg.style.transform = `scale(${pinchScale.toFixed(3)})`;
+        }
+      }, { passive: false });
+
+      const finishPinch = () => {
+        if (!pinchStartDist) return;
+        const finalScale = pinchScale;
+        pinchStartDist = 0;
+        pinchScale = 1;
+        const delta = Math.round(Math.log2(finalScale));
+        if (delta !== 0) {
+          setLocationModalZoom(locModalState.zoom + delta);
+        } else {
+          const stg = box.querySelector('.loc-zoom-stage');
+          if (stg) { stg.style.transition = 'transform 0.16s ease'; stg.style.transform = 'scale(1)'; }
+        }
+      };
+
+      box.addEventListener('touchend', (e) => { if (e.touches.length < 2) finishPinch(); });
+      box.addEventListener('touchcancel', finishPinch);
+
+      box.addEventListener('wheel', (e) => {
+        if (locModalState.lat == null) return;
+        e.preventDefault();
+        wheelDeltaAcc += (e.deltaY < 0 ? 1 : -1);
+        if (wheelTimer) clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => {
+          const step = wheelDeltaAcc > 0 ? 1 : (wheelDeltaAcc < 0 ? -1 : 0);
+          wheelDeltaAcc = 0;
+          if (step) setLocationModalZoom(locModalState.zoom + step);
+        }, 160);
+      }, { passive: false });
+
+      box.addEventListener('click', (e) => {
+        const zBtn = e.target.closest('[data-loc-zoom]');
+        if (!zBtn || locModalState.lat == null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setLocationModalZoom(locModalState.zoom + (zBtn.dataset.locZoom === 'in' ? 1 : -1));
+      });
+
+      on('loc-nearby-list', 'click', (e) => {
+        const btn = e.target.closest('[data-nearby-idx]');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.nearbyIdx, 10);
+        if (idx === -1 && locModalState.gpsLat != null && locModalState.gpsLng != null) {
+          locModalState.selectedIdx = -1;
+          if ($('input-loc-coords')) $('input-loc-coords').value = `${locModalState.gpsLat.toFixed(6)}, ${locModalState.gpsLng.toFixed(6)}`;
+          if ($('input-loc-label')) $('input-loc-label').value = '';
+          renderLocationModalMap(locModalState.gpsLat, locModalState.gpsLng);
+          renderNearbyPlacesList();
+          return;
+        }
+        const item = locModalState.nearbyItems[idx];
+        if (!item) return;
+        locModalState.selectedIdx = idx;
+        if ($('input-loc-coords')) $('input-loc-coords').value = `${item.lat.toFixed(6)}, ${item.lng.toFixed(6)}`;
+        if ($('input-loc-label')) $('input-loc-label').value = item.name;
+        renderLocationModalMap(item.lat, item.lng);
+        renderNearbyPlacesList();
+      });
+    }
+
+    function renderLocationModalMap(lat, lng) {
+      const box = $('loc-modal-map');
+      if (!box) return;
+      locModalState.lat = (lat != null && !isNaN(lat)) ? Number(lat) : null;
+      locModalState.lng = (lng != null && !isNaN(lng)) ? Number(lng) : null;
+      box.innerHTML = buildStaticMapInnerHtml(locModalState.lat, locModalState.lng, true, locModalState.zoom);
+      wireLocationModalPinchZoom();
     }
 
     function openLocationShareModal() {
       if (!state.activeChatId) return;
+      const cfg = getMapPreviewConfig();
       state.pendingLocAcc = 0;
-      state.pendingLocCoords = null;
-      state.pendingGpsCoords = null;
-      state.pendingLocZoom = getMapPreviewConfig().modalZoom;
+      locModalState.lat = null;
+      locModalState.lng = null;
+      locModalState.gpsLat = null;
+      locModalState.gpsLng = null;
+      locModalState.zoom = cfg.modalZoom;
+      locModalState.nearbyItems = [];
+      locModalState.selectedIdx = -1;
       if ($('input-loc-coords')) $('input-loc-coords').value = '';
       if ($('input-loc-label')) $('input-loc-label').value = '';
       if ($('loc-gps-status')) $('loc-gps-status').textContent = 'Detecting current GPS position...';
-      if ($('loc-nearby-wrap')) $('loc-nearby-wrap').classList.add('hidden');
-      if ($('loc-nearby-list')) $('loc-nearby-list').innerHTML = '';
+      renderNearbyPlacesList();
       renderLocationModalMap(null, null);
       $('location-share-modal')?.classList.remove('hidden');
       detectCurrentGpsLocation();
@@ -11817,16 +11957,17 @@
       const lat = Number(coords.latitude);
       const lng = Number(coords.longitude);
       state.pendingLocAcc = Number(coords.accuracy || 0);
-      state.pendingGpsCoords = { lat, lng };
+      locModalState.gpsLat = lat;
+      locModalState.gpsLng = lng;
       if ($('input-loc-coords')) $('input-loc-coords').value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
       renderLocationModalMap(lat, lng);
-      fetchNearbyPlacesForCoords(lat, lng);
       const st = $('loc-gps-status');
       if (st) {
         st.textContent = state.pendingLocAcc > 0
           ? `GPS locked (±${Math.round(state.pendingLocAcc)}m accuracy)`
           : 'GPS locked — ready to send';
       }
+      fetchNearbyPlacesForCoords(lat, lng);
     }
 
     function formatGpsErrorMsg(err, hasNativeGeo) {
@@ -11949,7 +12090,7 @@
         const nowTs = Date.now();
         const disSec = getDisappearingSec(targetId);
         const expPatch = disSec > 0 ? { expiresAt: nowTs + disSec * 1000 } : {};
-        const payloadObj = { mediaKind: 'location', locLat: lat, locLng: lng, locLabel, locAcc: state.pendingLocAcc || 0, locZoom: state.pendingLocZoom || getMapPreviewConfig().zoom, text: locLabel };
+        const payloadObj = { mediaKind: 'location', locLat: lat, locLng: lng, locLabel, locAcc: state.pendingLocAcc || 0, text: locLabel };
         const enc = await encryptMessagePayload(targetId, payloadObj);
         const docBody = enc
           ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered: isSelf, read: isSelf, ...expPatch, ...enc }
@@ -12391,11 +12532,83 @@
       $('delete-mode-modal').classList.remove('hidden');
     }
 
-    /* ---------- 10. VOICE NOTE RECORDER ---------- */
+    /* ---------- 10. VOICE NOTE RECORDER & WEBRTC QUALITY TUNING (v3.8.4) ---------- */
+    function getCallAudioConstraints() {
+      return {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        channelCount: 1,
+        sampleRate: 48000
+      };
+    }
+
+    function getCallVideoConstraints(isGroup = false, facingMode = 'user') {
+      if (isGroup) {
+        return {
+          facingMode: facingMode || 'user',
+          width: { ideal: 480, max: 640 },
+          height: { ideal: 360, max: 480 },
+          frameRate: { ideal: 18, max: 24 }
+        };
+      }
+      return {
+        facingMode: facingMode || 'user',
+        width: { ideal: 1280, max: 1280 },
+        height: { ideal: 720, max: 720 },
+        frameRate: { ideal: 24, max: 30 }
+      };
+    }
+
+    function getCallMediaConstraints(isVideo = false, isGroup = false, facingMode = 'user') {
+      return {
+        audio: getCallAudioConstraints(),
+        video: isVideo ? getCallVideoConstraints(isGroup, facingMode) : false
+      };
+    }
+
+    function createOptimizedPeerConnection(iceServers) {
+      return new RTCPeerConnection({
+        iceServers,
+        bundlePolicy: 'max-bundle',
+        rtcpMuxPolicy: 'require',
+        iceCandidatePoolSize: 4
+      });
+    }
+
+    function applyCallSenderQuality(pc, isGroup = false, peerCount = 1) {
+      if (!pc || typeof pc.getSenders !== 'function') return;
+      const vidBitrate = isGroup
+        ? (peerCount >= 5 ? 180000 : peerCount >= 3 ? 280000 : 450000)
+        : 1200000;
+      const audBitrate = 36000;
+      pc.getSenders().forEach((sender) => {
+        if (!sender || !sender.track || typeof sender.getParameters !== 'function' || typeof sender.setParameters !== 'function') return;
+        try {
+          const params = sender.getParameters();
+          if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+          if (sender.track.kind === 'video') {
+            params.encodings[0].maxBitrate = vidBitrate;
+            params.encodings[0].maxFramerate = isGroup ? 20 : 30;
+            params.degradationPreference = 'maintain-framerate';
+          } else if (sender.track.kind === 'audio') {
+            params.encodings[0].maxBitrate = audBitrate;
+          }
+          sender.setParameters(params).catch(() => {});
+        } catch (e) {}
+      });
+    }
+
+    function rescaleAllMeshBitrates() {
+      const peers = Object.values(state.call?.meshPeers || {});
+      const count = Math.max(1, peers.length);
+      peers.forEach((mp) => { if (mp && mp.pc) applyCallSenderQuality(mp.pc, true, count); });
+    }
+
     async function startVoiceRecording() {
       if (!state.activeChatId || state.voice.recorder) return;
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: getCallAudioConstraints() });
         const candidates = [
           'audio/webm;codecs=opus',
           'audio/webm',
@@ -12504,62 +12717,6 @@
         return [...baseStun, t];
       }
       return baseStun;
-    }
-
-    // v3.8.4 WebRTC Performance Helpers: Optimal Capture Constraints, Track Content Hints & Fast ICE Pool
-    function getOptimalCallMediaConstraints(isVideo, facingMode = 'user', isGroup = false) {
-      return {
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-          channelCount: { ideal: 1 },
-          sampleRate: { ideal: 48000 }
-        },
-        video: isVideo ? {
-          facingMode: facingMode || 'user',
-          width: isGroup ? { ideal: 640, max: 640 } : { ideal: 960, max: 1280 },
-          height: isGroup ? { ideal: 360, max: 480 } : { ideal: 540, max: 720 },
-          frameRate: isGroup ? { ideal: 20, max: 24 } : { ideal: 24, max: 30 }
-        } : false
-      };
-    }
-
-    function tagMediaStreamHints(stream, videoHint = 'motion') {
-      if (!stream) return;
-      try {
-        stream.getAudioTracks().forEach((t) => { if ('contentHint' in t) t.contentHint = 'speech'; });
-        stream.getVideoTracks().forEach((t) => { if ('contentHint' in t) t.contentHint = videoHint; });
-      } catch (e) {}
-    }
-
-    async function createOptimizedPeerConnection() {
-      const iceServers = await fetchDynamicIceServers();
-      return new RTCPeerConnection({
-        iceServers,
-        iceCandidatePoolSize: 4,
-        bundlePolicy: 'max-bundle',
-        rtcpMuxPolicy: 'require'
-      });
-    }
-
-    async function applyDirectCallEncoderTuning(pc) {
-      if (!pc) return;
-      for (const sender of pc.getSenders()) {
-        if (!sender || !sender.track || typeof sender.getParameters !== 'function') continue;
-        try {
-          const params = sender.getParameters();
-          if (!params.encodings || !params.encodings.length) params.encodings = [{}];
-          if (sender.track.kind === 'video') {
-            params.encodings[0].maxBitrate = 1200000;
-            params.encodings[0].maxFramerate = 30;
-            params.degradationPreference = 'maintain-framerate';
-          } else if (sender.track.kind === 'audio') {
-            params.encodings[0].maxBitrate = 48000;
-          }
-          await sender.setParameters(params);
-        } catch (e) {}
-      }
     }
 
     function classifyAudioDevice(label) {
@@ -13028,13 +13185,12 @@
         return await startGroupMeshCall(targetId, isVideo);
       }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia(getOptimalCallMediaConstraints(isVideo, 'user', false));
-        tagMediaStreamHints(stream, 'motion');
+        const stream = await navigator.mediaDevices.getUserMedia(getCallMediaConstraints(isVideo, false, 'user'));
         stream.getAudioTracks().forEach((t) => { t.enabled = true; });
         const callId = makePairId(state.myProfile.id, targetId) + '_' + Date.now();
-        const pc = await createOptimizedPeerConnection();
+        const pc = createOptimizedPeerConnection(await fetchDynamicIceServers());
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
-        applyDirectCallEncoderTuning(pc);
+        applyCallSenderQuality(pc, false, 1);
 
         // Default audio output is Earpiece (speakerOn: false) unless BT/Headset is connected
         state.call = {
@@ -13085,12 +13241,30 @@
 
         listenToCallDoc(callId, true);
         const callingStartedAt = Date.now();
+        let retriedWakePush = false;
         state.call.ringTimeoutId = setInterval(() => {
           if (state.call.status !== 'CALLING' || state.call.callId !== callId) {
             clearInterval(state.call.ringTimeoutId);
             return;
           }
-          if (Date.now() - callingStartedAt >= 45000) {
+          const elapsed = Date.now() - callingStartedAt;
+          // Retry high-priority wake push once at 8s if callee device hasn't acknowledged ringing yet
+          if (!retriedWakePush && !state.call.calleeRinging && elapsed >= 8000) {
+            retriedWakePush = true;
+            sendWebPushToUsers([targetId], {
+              title: isVideo ? 'Incoming Video Call' : 'Incoming Audio Call',
+              body: `${state.myProfile.name} is calling you — tap to answer`,
+              type: 'call',
+              urgent: true,
+              callId: callId,
+              callerName: state.myProfile.name,
+              isVideo: isVideo ? '1' : '0',
+              tag: 'call-' + callId,
+              peerId: state.myProfile.id,
+              url: location.pathname + '?incomingCall=' + encodeURIComponent(callId) + '&chat=' + encodeURIComponent(state.myProfile.id)
+            });
+          }
+          if (elapsed >= 45000) {
             clearInterval(state.call.ringTimeoutId);
             endCall('missed');
           }
@@ -13174,12 +13348,11 @@
           cleanupCall();
           return;
         }
-        const stream = await navigator.mediaDevices.getUserMedia(getOptimalCallMediaConstraints(c.isVideo, 'user', false));
-        tagMediaStreamHints(stream, 'motion');
+        const stream = await navigator.mediaDevices.getUserMedia(getCallMediaConstraints(c.isVideo, false, 'user'));
         stream.getAudioTracks().forEach((t) => { t.enabled = true; });
-        const pc = await createOptimizedPeerConnection();
+        const pc = createOptimizedPeerConnection(await fetchDynamicIceServers());
         stream.getTracks().forEach((t) => pc.addTrack(t, stream));
-        applyDirectCallEncoderTuning(pc);
+        applyCallSenderQuality(pc, false, 1);
         c.pc = pc;
         c.pendingIceCandidates = [];
         c.localStream = stream;
@@ -13235,7 +13408,7 @@
       if ((c.status !== 'CONNECTED' && c.status !== 'CALLING') || !c.pc || !c.callId || !state.myProfile) return;
       try {
         if (turnOn) {
-          const vs = await navigator.mediaDevices.getUserMedia({ video: getOptimalCallMediaConstraints(true, c.facingMode || 'user', !!c.isGroup).video }); tagMediaStreamHints(vs, 'motion');
+          const vs = await navigator.mediaDevices.getUserMedia({ video: getCallVideoConstraints(false, c.facingMode || 'user') });
           const vTrack = vs.getVideoTracks()[0];
           c.localStream.addTrack(vTrack);
           const existingSender = c.pc.getSenders().find((s) => s.track && s.track.kind === 'video');
@@ -13464,11 +13637,34 @@
             cleanupCall();
             return;
           }
-          const st = snap.data()?.status;
+          const data = snap.data() || {};
+          const st = data.status;
           if (['ended', 'declined', 'missed', 'cancelled'].includes(st)) {
             clearInterval(pollId);
             toast('Call ' + st, 'info');
             cleanupCall();
+            return;
+          }
+          // Sync calleeRinging & WebRTC answer even if Firestore long-poll snapshot lags
+          if (isCaller && state.call.status === 'CALLING' && data.calleeRinging && !state.call.calleeRinging) {
+            state.call.calleeRinging = true;
+            updateCallUI();
+          }
+          if (isCaller && data.answer && state.call.pc && !state.call.answerProcessed && state.call.callId === callId) {
+            state.call.answerProcessed = true;
+            stopRing();
+            state.call.unsubs.push(onSnapshot(collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'calls', callId, 'calleeCandidates'), (s) => {
+              s.docChanges().forEach((chg) => {
+                if (chg.type === 'added' && state.call.pc) {
+                  addRemoteIceCandidateSafely(state.call.pc, chg.doc.data());
+                }
+              });
+            }));
+            await state.call.pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
+            await flushPendingIceCandidates(state.call.pc);
+            if (state.call.callId === callId && !state.terminalCallIds?.has(callId)) {
+              markCallConnected();
+            }
           }
         } catch (e) {}
       }, 1500);
@@ -13589,7 +13785,7 @@
 
       if (restoreCam && c.status === 'CONNECTED' && c.localStream) {
         try {
-          const vs = await navigator.mediaDevices.getUserMedia({ video: getOptimalCallMediaConstraints(true, c.facingMode || 'user', !!c.isGroup).video }); tagMediaStreamHints(vs, 'motion');
+          const vs = await navigator.mediaDevices.getUserMedia({ video: getCallVideoConstraints(c.isGroup, c.facingMode || 'user') });
           const camTrack = vs.getVideoTracks()[0];
           const oldTracks = c.localStream.getVideoTracks();
           if (c.isGroup) {
@@ -14012,7 +14208,7 @@
         delete c.meshPeers[pid];
       }
 
-      const pc = await createOptimizedPeerConnection();
+      const pc = createOptimizedPeerConnection(await fetchDynamicIceServers());
       if (c.localStream) {
         c.localStream.getTracks().forEach((t) => pc.addTrack(t, c.localStream));
       }
@@ -14024,6 +14220,7 @@
 
       const mp = { peerId: pid, pc, stream: null, audioEl, pendingCandidates: [] };
       c.meshPeers[pid] = mp;
+      rescaleAllMeshBitrates();
 
       pc.onicecandidate = (ev) => {
         if (ev.candidate && db && state.fbUser && state.myProfile) {
@@ -14206,8 +14403,7 @@
         return;
       }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia(getOptimalCallMediaConstraints(isVideo, 'user', true));
-        tagMediaStreamHints(stream, 'motion');
+        const stream = await navigator.mediaDevices.getUserMedia(getCallMediaConstraints(isVideo, true, 'user'));
         const now = Date.now();
         const callId = gid + '_' + now;
         state.call = {
@@ -14325,8 +14521,7 @@
         }
 
         const useVideo = preferVideo !== null ? !!preferVideo : !!data.isVideo;
-        const stream = await navigator.mediaDevices.getUserMedia(getOptimalCallMediaConstraints(useVideo, 'user', true));
-        tagMediaStreamHints(stream, 'motion');
+        const stream = await navigator.mediaDevices.getUserMedia(getCallMediaConstraints(useVideo, true, 'user'));
         const now = Date.now();
         state.call = {
           ...state.call,
@@ -14433,8 +14628,7 @@
           cleanupCall();
           return;
         }
-        const stream = await navigator.mediaDevices.getUserMedia(getOptimalCallMediaConstraints(c.isVideo, 'user', true));
-        tagMediaStreamHints(stream, 'motion');
+        const stream = await navigator.mediaDevices.getUserMedia(getCallMediaConstraints(c.isVideo, true, 'user'));
         const now = Date.now();
         c.localStream = stream;
         c.status = 'CONNECTED';
@@ -14488,7 +14682,7 @@
       if (!c.isGroup || c.status !== 'CONNECTED' || !c.callId || !state.myProfile) return;
       try {
         if (turnOn) {
-          const vs = await navigator.mediaDevices.getUserMedia({ video: getOptimalCallMediaConstraints(true, c.facingMode || 'user', !!c.isGroup).video }); tagMediaStreamHints(vs, 'motion');
+          const vs = await navigator.mediaDevices.getUserMedia({ video: getCallVideoConstraints(true, c.facingMode || 'user') });
           const vTrack = vs.getVideoTracks()[0];
           c.localStream.addTrack(vTrack);
           for (const pid of Object.keys(c.meshPeers)) {
@@ -14950,6 +15144,7 @@
       window.addEventListener('offline', () => {
         state.networkOnline = false;
         state.lastPresenceOnline = false;
+        state.lastContactsSig = '';
         setP2PStatus('error', 'Offline');
         updateOutboxBannerUI();
         scheduleContactsRender();
@@ -14957,13 +15152,15 @@
       });
       window.addEventListener('online', () => {
         state.networkOnline = true;
+        state.lastContactsSig = '';
         setP2PStatus('connecting', 'Connecting...');
         if (!state.fbUser || !db) {
-          initFirebase().then((ok) => { if (ok) flushOutboxQueue(false); });
+          initFirebase().then((ok) => { if (ok) { flushOutboxQueue(false); checkPendingIncomingCallsNow(); } });
         } else {
           if (!state.listenersStarted && state.myProfile) startFirestoreListeners();
           if (!document.hidden) setPresence(true, true);
           flushOutboxQueue(false);
+          checkPendingIncomingCallsNow();
         }
         scheduleContactsRender();
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
@@ -14976,12 +15173,31 @@
           }
         });
       });
+      async function checkPendingIncomingCallsNow() {
+        if (!db || !state.fbUser || !state.myProfile || state.call.status !== 'IDLE' || !hasRealNetwork()) return;
+        const myId = state.myProfile.id;
+        try {
+          const snap = await getDocs(query(pubCol('calls'), where('calleeId', '==', myId), where('status', '==', 'ringing')));
+          const nowT = Date.now();
+          let latest = null;
+          snap.forEach((d) => {
+            const item = { ...d.data(), _docId: d.id };
+            if (!state.terminalCallIds?.has(d.id) && (nowT - (item.ts || 0) < 60000)) {
+              if (!latest || (item.ts || 0) > (latest.ts || 0)) latest = item;
+            }
+          });
+          if (latest && state.call.status === 'IDLE') handleIncomingCallDoc(latest);
+        } catch (e) {}
+      }
+      window.checkPendingIncomingCallsNow = checkPendingIncomingCallsNow;
+
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           setPresence(false);
         } else if (state.myProfile && db && state.fbUser) {
-          setPresence(true);
+          setPresence(true, true);
           if (state.activeChatId) markChatAsRead(state.activeChatId);
+          checkPendingIncomingCallsNow();
         }
         if (state.call.status === 'CONNECTED') {
           if ($('remote-audio')?.srcObject) $('remote-audio').play().catch(() => {});
@@ -15001,9 +15217,10 @@
           if (!isActive) {
             setPresence(false);
           } else if (state.myProfile && db && state.fbUser) {
-            setPresence(true);
+            setPresence(true, true);
             if (state.activeChatId) markChatAsRead(state.activeChatId);
             sweepStaleCallBanners();
+            checkPendingIncomingCallsNow();
             if (typeof OtaManager !== 'undefined') {
               if (OtaManager.pendingApply) OtaManager.applyPendingIfIdle();
               else OtaManager.checkForUpdate(false);
@@ -18174,113 +18391,104 @@
         focusChatSearchMatch();
       });
       on('btn-chat-search-close', 'click', closeChatSearch);
-      // v3.8.4 Global ESC Key & Keyboard Shortcuts (Desktop / Web App)
-      function handleGlobalEscapeKey() {
-        // 1. Live Camera
-        if ($('live-camera-modal') && !$('live-camera-modal').classList.contains('hidden')) {
-          stopLiveCamera();
-          return true;
-        }
-        // 2. Story Viewer (properly stops video & timers)
-        if ($('story-viewer-modal') && !$('story-viewer-modal').classList.contains('hidden')) {
-          closeStoryViewer();
-          return true;
-        }
-        // 3. PDF Previewer (properly cleans up PDF canvas/renderer)
-        if ($('pdf-preview-modal') && !$('pdf-preview-modal').classList.contains('hidden')) {
-          closePdfPreviewModal();
-          return true;
-        }
-        // 4. Top-most open modal dialog
-        const modalIds = [
-          'photo-lightbox', 'photo-crop-modal', 'privacy-rule-modal', 'notifications-modal',
-          'story-create-modal', 'incoming-share-modal', 'poll-votes-modal', 'poll-create-modal',
-          'location-share-modal', 'msg-info-modal', 'reactions-info-modal', 'shared-media-modal',
-          'starred-msgs-modal', 'forward-msg-modal', 'disappearing-modal', 'blocked-contacts-modal',
-          'msg-action-modal', 'backup-pass-modal', 'delete-account-modal', 'scan-pdf-modal',
-          'edit-msg-modal', 'delete-mode-modal', 'new-msg-modal', 'audio-route-modal',
-          'forgot-pin-modal', 'group-info-modal', 'create-group-modal', 'edit-contact-modal',
-          'confirm-modal'
-        ];
-        for (const mid of modalIds) {
-          const m = $(mid);
-          if (m && !m.classList.contains('hidden')) {
-            m.classList.add('hidden');
-            return true;
-          }
-        }
-        // 5. Floating popovers, dropdowns & menus
-        if ($('floating-react-popover') && !$('floating-react-popover').classList.contains('hidden')) {
-          if (typeof hideFloatingReactPopover === 'function') hideFloatingReactPopover();
-          else $('floating-react-popover').classList.add('hidden');
-          return true;
-        }
-        if ($('mention-popover') && !$('mention-popover').classList.contains('hidden')) {
-          hideMentionPopover();
-          return true;
-        }
-        if ($('header-plus-dropdown') && !$('header-plus-dropdown').classList.contains('hidden')) {
-          setHeaderPlusOpen(false);
-          return true;
-        }
-        if ($('status-add-popup') && !$('status-add-popup').classList.contains('hidden')) {
-          setStatusPopupOpen(false);
-          return true;
-        }
-        if ($('chats-fab-menu') && !$('chats-fab-menu').classList.contains('hidden')) {
-          setFabOpen(false);
-          return true;
-        }
-        if ($('chat-menu-dropdown') && !$('chat-menu-dropdown').classList.contains('hidden')) {
-          $('chat-menu-dropdown').classList.add('hidden');
-          return true;
-        }
-        if ($('attach-tray') && !$('attach-tray').classList.contains('hidden')) {
-          $('attach-tray').classList.add('hidden');
-          return true;
-        }
-        // 6. In-chat search, reply banner, or multi-select mode
-        if (state.chatSearch && state.chatSearch.open) {
-          closeChatSearch();
-          return true;
-        }
-        if (state.replyTarget) {
-          clearReplyTarget();
-          return true;
-        }
-        if (state.chatSelectMode) {
-          exitSelectMode();
-          return true;
-        }
-        // 7. Minimize active call overlay if full-screen
-        if (state.call && state.call.status !== 'IDLE' && !state.call.minimized) {
-          setCallMinimized(true);
-          return true;
-        }
-        // 8. Close open chat (WhatsApp Web style)
-        if (state.activeChatId && !$('chat-view')?.classList.contains('hidden')) {
-          closeChat();
-          return true;
-        }
-        // 9. Return from Profile settings sub-panel
-        if (state.activeTab === 'profile' && state.activeProfileSub) {
-          closeProfileSub();
-          return true;
-        }
-        return false;
-      }
-
       window.addEventListener('keydown', (e) => {
-        if (e.isComposing) return;
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && state.activeChatId && !$('chat-view')?.classList.contains('hidden')) {
           e.preventDefault();
           openChatSearch();
           return;
         }
-        if (e.key === 'Escape') {
-          if (handleGlobalEscapeKey()) {
+        if (e.key !== 'Escape' || e.isComposing) return;
+
+        // 1. Live Camera Modal (stop stream cleanly)
+        if ($('live-camera-modal') && !$('live-camera-modal').classList.contains('hidden')) {
+          e.preventDefault();
+          stopLiveCamera();
+          return;
+        }
+        // 2. Full-Screen Story Viewer (stop timers & video cleanly)
+        if ($('story-viewer-modal') && !$('story-viewer-modal').classList.contains('hidden')) {
+          e.preventDefault();
+          closeStoryViewer();
+          return;
+        }
+        // 3. PDF Preview Modal (release PDF doc cleanly)
+        if ($('pdf-preview-modal') && !$('pdf-preview-modal').classList.contains('hidden')) {
+          e.preventDefault();
+          closePdfPreview();
+          return;
+        }
+        // 4. Topmost Open Modal
+        const escModalIds = [
+          'photo-lightbox', 'photo-crop-modal', 'edit-msg-modal', 'delete-mode-modal',
+          'notifications-modal', 'privacy-rule-modal', 'story-create-modal', 'disappearing-modal',
+          'blocked-contacts-modal', 'incoming-share-modal', 'new-msg-modal', 'reactions-info-modal',
+          'poll-votes-modal', 'poll-create-modal', 'location-share-modal', 'msg-info-modal',
+          'shared-media-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal',
+          'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal',
+          'edit-contact-modal', 'create-group-modal', 'group-info-modal', 'forgot-pin-modal',
+          'audio-route-modal'
+        ];
+        for (const mid of escModalIds) {
+          const m = $(mid);
+          if (m && !m.classList.contains('hidden')) {
             e.preventDefault();
+            m.classList.add('hidden');
+            return;
           }
+        }
+        // 5. Open Popovers, Dropdowns & FAB Menu
+        const popIds = ['floating-react-popover', 'mention-popover', 'chat-menu-dropdown', 'attach-tray', 'header-plus-dropdown', 'status-add-popup'];
+        for (const pid of popIds) {
+          const el = $(pid);
+          if (el && !el.classList.contains('hidden')) {
+            e.preventDefault();
+            el.classList.add('hidden');
+            if (pid === 'header-plus-dropdown') $('btn-header-plus')?.classList.remove('open');
+            if (pid === 'status-add-popup') $('btn-status-plus')?.classList.remove('open');
+            return;
+          }
+        }
+        if ($('chats-fab-menu') && !$('chats-fab-menu').classList.contains('hidden')) {
+          e.preventDefault();
+          $('chats-fab-menu').classList.add('hidden');
+          $('chats-fab-backdrop')?.classList.add('hidden');
+          $('btn-chats-fab')?.classList.remove('open');
+          return;
+        }
+        // 6. In-Chat Search Bar
+        if (state.chatSearch && state.chatSearch.open) {
+          e.preventDefault();
+          closeChatSearch();
+          return;
+        }
+        // 7. Active Reply Preview Bar
+        if (state.replyTarget) {
+          e.preventDefault();
+          $('btn-reply-cancel')?.click();
+          return;
+        }
+        // 8. Multi-Select Message Mode
+        if (state.chatSelectMode) {
+          e.preventDefault();
+          exitSelectMode();
+          return;
+        }
+        // 9. Active Call Overlay -> minimize safely (never drop a live call on ESC)
+        if (state.call && state.call.status !== 'IDLE' && !state.call.minimized) {
+          e.preventDefault();
+          setCallMinimized(true);
+          return;
+        }
+        // 10. Active Chat View -> close back to chat list / placeholder
+        if (state.activeChatId && !$('chat-view')?.classList.contains('hidden')) {
+          e.preventDefault();
+          closeChat();
+          return;
+        }
+        // 11. Profile Settings Sub-Page -> back to Profile home
+        if (state.activeTab === 'profile' && state.activeProfileSub) {
+          e.preventDefault();
+          closeProfileSub();
         }
       });
 
@@ -19718,7 +19926,7 @@
       });
       on('btn-msg-info-close', 'click', () => $('msg-info-modal')?.classList.add('hidden'));
 
-      // Location Pin Modal wiring (with 2-finger pinch-to-zoom, wheel zoom, +/- buttons & Nearby Places)
+      // Location Pin Modal wiring
       on('btn-loc-close', 'click', () => $('location-share-modal')?.classList.add('hidden'));
       on('btn-loc-detect', 'click', detectCurrentGpsLocation);
       on('btn-loc-open-maps', 'click', () => {
@@ -19726,102 +19934,20 @@
         const url = parsed ? `https://maps.google.com/?q=${parsed.lat},${parsed.lng}` : 'https://maps.google.com/';
         window.open(url, '_blank', 'noopener,noreferrer');
       });
+      let locInputNearbyTimer = null;
       on('input-loc-coords', 'input', (e) => {
         const parsed = parseCoordsFromInput(e.target.value);
         const st = $('loc-gps-status');
-        if (nearbyFetchTimer) clearTimeout(nearbyFetchTimer);
+        if (locInputNearbyTimer) clearTimeout(locInputNearbyTimer);
         if (parsed) {
           renderLocationModalMap(parsed.lat, parsed.lng);
           if (st) st.textContent = `Coordinates ready (${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)})`;
-          nearbyFetchTimer = setTimeout(() => fetchNearbyPlacesForCoords(parsed.lat, parsed.lng), 550);
+          locInputNearbyTimer = setTimeout(() => fetchNearbyPlacesForCoords(parsed.lat, parsed.lng), 450);
         } else {
           renderLocationModalMap(null, null);
-          if ($('loc-nearby-wrap')) $('loc-nearby-wrap').classList.add('hidden');
         }
       });
       on('btn-loc-send', 'click', sendLocationPinMessage);
-
-      // +/- zoom buttons, 2-finger pinch-to-zoom, and desktop wheel zoom on Share Location map preview
-      (() => {
-        const mapBox = $('loc-modal-map');
-        if (!mapBox) return;
-        let pinchStartDist = 0;
-        let pinchScale = 1;
-        let wheelCooldown = 0;
-
-        mapBox.addEventListener('click', (e) => {
-          const zBtn = e.target.closest('[data-loc-zoom-step]');
-          if (!zBtn) return;
-          e.preventDefault();
-          e.stopPropagation();
-          const step = parseInt(zBtn.dataset.locZoomStep, 10) || 0;
-          setLocationModalZoom((state.pendingLocZoom || getMapPreviewConfig().modalZoom) + step);
-        });
-
-        const getTouchDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-
-        mapBox.addEventListener('touchstart', (e) => {
-          if (e.touches.length === 2 && state.pendingLocCoords) {
-            e.preventDefault();
-            pinchStartDist = getTouchDist(e.touches) || 1;
-            pinchScale = 1;
-            mapBox.querySelector('.loc-pinch-stage')?.classList.add('pinching');
-          }
-        }, { passive: false });
-
-        mapBox.addEventListener('touchmove', (e) => {
-          if (e.touches.length === 2 && pinchStartDist > 0 && state.pendingLocCoords) {
-            e.preventDefault();
-            const dist = getTouchDist(e.touches);
-            pinchScale = Math.max(0.55, Math.min(2.2, dist / pinchStartDist));
-            const stage = mapBox.querySelector('.loc-pinch-stage');
-            if (stage) stage.style.transform = `scale(${pinchScale.toFixed(3)})`;
-          }
-        }, { passive: false });
-
-        const finishPinch = () => {
-          if (!pinchStartDist) return;
-          const stage = mapBox.querySelector('.loc-pinch-stage');
-          if (stage) {
-            stage.classList.remove('pinching');
-            stage.style.transform = '';
-          }
-          const delta = pinchScale >= 1.25 ? Math.round(Math.log2(pinchScale) * 1.45) : (pinchScale <= 0.80 ? Math.round(Math.log2(pinchScale) * 1.45) : 0);
-          pinchStartDist = 0;
-          pinchScale = 1;
-          if (delta !== 0) {
-            setLocationModalZoom((state.pendingLocZoom || getMapPreviewConfig().modalZoom) + delta);
-          }
-        };
-        mapBox.addEventListener('touchend', finishPinch);
-        mapBox.addEventListener('touchcancel', finishPinch);
-
-        mapBox.addEventListener('wheel', (e) => {
-          if (!state.pendingLocCoords) return;
-          e.preventDefault();
-          const now = Date.now();
-          if (now - wheelCooldown < 240) return;
-          wheelCooldown = now;
-          const step = e.deltaY < 0 ? 1 : -1;
-          setLocationModalZoom((state.pendingLocZoom || getMapPreviewConfig().modalZoom) + step);
-        }, { passive: false });
-      })();
-
-      // Tap a Nearby Place to populate coords, label, and re-center preview
-      on('loc-nearby-list', 'click', (e) => {
-        const btn = e.target.closest('[data-nearby-lat]');
-        if (!btn) return;
-        const lat = Number(btn.dataset.nearbyLat);
-        const lng = Number(btn.dataset.nearbyLng);
-        const name = btn.dataset.nearbyName || '';
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-        if ($('input-loc-coords')) $('input-loc-coords').value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        if ($('input-loc-label')) $('input-loc-label').value = (name === 'Current GPS Location') ? '' : name;
-        if ($('loc-gps-status')) $('loc-gps-status').textContent = name ? `Selected: ${name}` : 'Coordinates updated';
-        $('loc-nearby-list')?.querySelectorAll('.loc-nearby-item').forEach((el) => el.classList.remove('active'));
-        btn.classList.add('active');
-        renderLocationModalMap(lat, lng);
-      });
 
       // Family Poll & Votes Modals wiring
       on('btn-poll-close', 'click', () => $('poll-create-modal')?.classList.add('hidden'));
@@ -20300,8 +20426,7 @@
         if (!c.localStream || !c.isVideo) return;
         c.facingMode = c.facingMode === 'user' ? 'environment' : 'user';
         try {
-          const ns = await navigator.mediaDevices.getUserMedia({ video: getOptimalCallMediaConstraints(true, c.facingMode, !!c.isGroup).video });
-          tagMediaStreamHints(ns, 'motion');
+          const ns = await navigator.mediaDevices.getUserMedia({ video: getCallVideoConstraints(c.isGroup, c.facingMode) });
           const newTrack = ns.getVideoTracks()[0];
           if (c.isGroup) {
             for (const mp of Object.values(c.meshPeers || {})) {
