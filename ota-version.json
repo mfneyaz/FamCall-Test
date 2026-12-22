@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.8.8",
+  "webVersion": "3.9.0",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "releasedAt": "2026-12-22",
-  "notes": "Final Gemini AI release (Phases 1.5 & 2): $0 live news headlines (Google News RSS), live FX & crypto feeds, multimodal Photo/PDF/Voice understanding in Gemini chat & group replies, and one-tap Ask Gemini context menu."
+  "notes": "Play Store Compliance & Security Sprint: Firebase ID Token verification on Edge Functions, Tavily Bearer auth fix, in-app Report AI / Report User & Message flow, AI disclaimer banner, Privacy/CSAE/Account Deletion links, and Missed Call count badge on Calls tab."
 }
