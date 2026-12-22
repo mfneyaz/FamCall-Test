@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.8.4",
+  "webVersion": "3.8.5",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "releasedAt": "2026-12-21",
-  "notes": "2-finger pinch zoom & Nearby Places in Share Location, global ESC key navigation, adaptive WebRTC audio/video bitrate & resolution constraints, and LRU media RAM cache."
+  "notes": "Fixed offline self-online dot, faster Calling-to-Ringing sync & 75s accurate presence, and strict chronological message DOM ordering."
 }
