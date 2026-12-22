@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.8.6",
+  "webVersion": "3.8.7",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "releasedAt": "2026-12-22",
-  "notes": "Phase 1 Free-Tier Gemini AI (1-to-1 AI chat + Group @Gemini mentions with E2EE-safe dispatch) and clean 2-line Document/PDF card layout."
+  "notes": "Fixed insertBefore DOM error blocking message selection/deletion, enabled instant hard-delete in Gemini AI chat, added direct-reply trigger & AI-only thread memory in groups, and upgraded gemini-chat with live date/time + free Open-Meteo real-time weather."
 }
