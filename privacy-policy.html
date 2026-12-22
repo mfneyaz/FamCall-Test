@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — FamCall HUD</title>
+  <style>
+    :root { --bg: #040814; --card: rgba(11, 20, 38, 0.88); --border: rgba(56, 189, 248, 0.28); --cyan: #38bdf8; --emerald: #34d399; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6;
+      background-image: radial-gradient(circle at 18% 10%, rgba(56,189,248,0.14) 0%, transparent 45%), radial-gradient(circle at 85% 90%, rgba(16,185,129,0.10) 0%, transparent 42%); }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 24px 22px; margin-bottom: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+    h1 { margin: 0 0 6px; font-size: 26px; font-weight: 900; letter-spacing: -0.02em; }
+    h2 { margin: 18px 0 8px; font-size: 17px; font-weight: 800; color: #7dd3fc; }
+    p, li { color: #cbd5e1; font-size: 14.5px; }
+    ul, ol { padding-left: 20px; margin: 8px 0; }
+    li { margin-bottom: 6px; }
+    a { color: var(--cyan); text-decoration: none; font-weight: 700; }
+    a:hover { text-decoration: underline; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #7dd3fc; margin-bottom: 10px; }
+    .warn { background: rgba(244,63,94,0.14); border: 1px solid rgba(251,113,133,0.45); border-radius: 14px; padding: 12px 14px; color: #ffe4e6; font-size: 13.5px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-size: 13px; }
+    .field { width: 100%; padding: 11px 13px; border-radius: 12px; background: rgba(4,8,20,0.88); border: 1px solid rgba(148,163,184,0.28); color: #fff; font-size: 14px; margin-top: 5px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 18px; border-radius: 12px; border: 1px solid rgba(56,189,248,0.65); background: linear-gradient(180deg, #0e3a62, #071d36); color: #e0f2fe; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13.5px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(148,163,184,0.18); color: #cbd5e1; }
+    th { color: #7dd3fc; font-weight: 800; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="pill">Effective Date: December 22, 2026</span>
+      <h1>Privacy Policy — FamCall HUD</h1>
+      <p>Developer: <strong>Mohammad Firoz Alam</strong> &bull; App Name: <strong>FamCall HUD</strong></p>
+      <p>FamCall HUD is a private family messaging, voice/video calling, and AI assistant application. This Privacy Policy explains what data is collected, how end-to-end encryption protects your communications, which third-party processors are used, and how you can delete your account and data at any time.</p>
+      <div class="nav">
+        <a href="./index.html">Open App</a>
+        <a href="./delete-account.html">Account &amp; Data Deletion</a>
+        <a href="./child-safety.html">Child Safety Standards (CSAE)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Data We Collect &amp; Purpose</h2>
+      <table>
+        <thead><tr><th>Data Type</th><th>Purpose</th><th>Encryption / Handling</th></tr></thead>
+        <tbody>
+          <tr><td>Account Profile (Display Name, Family ID, Optional Photo, PIN Hash)</td><td>Account identification, friend/group connections, and sign-in</td><td>Stored in Google Cloud Firestore; encrypted in transit (HTTPS/TLS)</td></tr>
+          <tr><td>Messages, Voice Notes, Photos, Videos &amp; Documents</td><td>Delivering 1-to-1 and group chats</td><td>Encrypted client-side (ECDH P-256 + AES-256-GCM) before upload to Firestore / Cloudflare R2 / Supabase Storage</td></tr>
+          <tr><td>Audio &amp; Video Calls (WebRTC)</td><td>Real-time voice, video, and screen sharing</td><td>Encrypted peer-to-peer via WebRTC DTLS-SRTP; signaling metadata stored temporarily in Firestore</td></tr>
+          <tr><td>Device Push Tokens (FCM / Web Push)</td><td>Delivering incoming call and message alerts</td><td>Stored on your profile document; deleted upon sign-out or account deletion</td></tr>
+          <tr><td>Approximate / Precise Location (Optional)</td><td>Only when you explicitly tap <em>Share Location</em></td><td>Shared only in the chat you select; never tracked in the background</td></tr>
+          <tr><td>Abuse &amp; Safety Reports</td><td>Reviewing user-flagged messages, AI outputs, or CSAE concerns</td><td>Stored in Firestore <code>content_reports</code> for developer moderation</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Gemini AI Assistant &amp; Live Feeds (Opt-In)</h2>
+      <ul>
+        <li>Normal encrypted family chats are <strong>never</strong> read by Gemini AI.</li>
+        <li>Data is sent to our Supabase Edge Function (<code>gemini-chat</code>) and Google's Gemini API <strong>only</strong> when you explicitly message the dedicated <strong>Gemini AI</strong> chat, mention <code>@Gemini</code> or reply directly to a Gemini bubble in a group, or tap <strong>Ask Gemini AI</strong> on a specific selected item.</li>
+        <li>When you request real-time information (weather, news headlines, currency exchange rates, crypto prices, or live web search), your prompt query may be forwarded to Open-Meteo, Google News RSS, Open ExchangeRate API, CoinGecko, or Tavily Search to retrieve verified live results.</li>
+        <li>Please avoid sharing sensitive government IDs, passwords, or financial credentials with AI features.</li>
+      </ul>
+
+      <h2>3. Third-Party Service Providers</h2>
+      <ul>
+        <li><strong>Google Firebase (Authentication, Cloud Firestore, Cloud Messaging):</strong> Account sync, encrypted message relay, WebRTC call signaling, and push delivery.</li>
+        <li><strong>Supabase (Edge Functions &amp; Storage):</strong> Secure serverless proxy for Gemini AI, media URL signing, and push dispatch.</li>
+        <li><strong>Cloudflare R2:</strong> Encrypted media blob storage (auto-cleaned on message deletion or retention lifecycle).</li>
+        <li><strong>Google Gemini API:</strong> Generating AI responses for opt-in AI prompts and attachments.</li>
+        <li><strong>TomTom / CARTO Maps:</strong> Static map previews and optional nearby places lookup when sharing a location pin.</li>
+        <li><strong>EmailJS (Optional):</strong> Sending 6-digit PIN recovery OTP codes to your bound recovery email if you enable email recovery.</li>
+      </ul>
+
+      <h2>4. Data Retention &amp; Account Deletion</h2>
+      <p>You can permanently delete your account and associated profile, connections, requests, group memberships, push tokens, and local device cache at any time:</p>
+      <ul>
+        <li><strong>In-App:</strong> Open <strong>FamCall HUD &rarr; Profile &rarr; Account &amp; Security &rarr; Delete Account Permanently</strong>.</li>
+        <li><strong>Without the App (Web):</strong> Visit our <a href="./delete-account.html">Account &amp; Data Deletion Page</a> to submit a deletion request without reinstalling the app.</li>
+      </ul>
+      <p>Cloud media blobs are deleted when messages are permanently deleted or after automated lifecycle expiry. Abuse/safety reports may be retained for up to 90 days as required for safety and legal compliance.</p>
+
+      <h2>5. Children's Privacy</h2>
+      <p>FamCall HUD is intended for users aged <strong>13 and older</strong> and is not directed to children under 13. We maintain a zero-tolerance policy against Child Sexual Abuse and Exploitation (CSAE). See our <a href="./child-safety.html">Child Safety Standards</a>.</p>
+
+      <h2>6. Contact Us</h2>
+      <p>For privacy questions, data access requests, or deletion support, contact developer <strong>Mohammad Firoz Alam</strong> at: <a href="mailto:support@famcallhud.app">support@famcallhud.app</a> <em>(update to your live monitored email before publishing)</em>.</p>
+    </div>
+
+    <footer>&copy; 2026 FamCall HUD &bull; Developed by Mohammad Firoz Alam</footer>
+  </div>
+</body>
+</html>

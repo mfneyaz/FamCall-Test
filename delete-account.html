@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delete Account &amp; Data — FamCall HUD</title>
+  <style>
+    :root { --bg: #040814; --card: rgba(11, 20, 38, 0.88); --border: rgba(56, 189, 248, 0.28); --cyan: #38bdf8; --emerald: #34d399; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6;
+      background-image: radial-gradient(circle at 18% 10%, rgba(56,189,248,0.14) 0%, transparent 45%), radial-gradient(circle at 85% 90%, rgba(16,185,129,0.10) 0%, transparent 42%); }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 24px 22px; margin-bottom: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+    h1 { margin: 0 0 6px; font-size: 26px; font-weight: 900; letter-spacing: -0.02em; }
+    h2 { margin: 18px 0 8px; font-size: 17px; font-weight: 800; color: #7dd3fc; }
+    p, li { color: #cbd5e1; font-size: 14.5px; }
+    ul, ol { padding-left: 20px; margin: 8px 0; }
+    li { margin-bottom: 6px; }
+    a { color: var(--cyan); text-decoration: none; font-weight: 700; }
+    a:hover { text-decoration: underline; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #7dd3fc; margin-bottom: 10px; }
+    .warn { background: rgba(244,63,94,0.14); border: 1px solid rgba(251,113,133,0.45); border-radius: 14px; padding: 12px 14px; color: #ffe4e6; font-size: 13.5px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-size: 13px; }
+    .field { width: 100%; padding: 11px 13px; border-radius: 12px; background: rgba(4,8,20,0.88); border: 1px solid rgba(148,163,184,0.28); color: #fff; font-size: 14px; margin-top: 5px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 18px; border-radius: 12px; border: 1px solid rgba(56,189,248,0.65); background: linear-gradient(180deg, #0e3a62, #071d36); color: #e0f2fe; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13.5px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(148,163,184,0.18); color: #cbd5e1; }
+    th { color: #7dd3fc; font-weight: 800; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="pill">Account &amp; Data Deletion Portal</span>
+      <h1>Delete Your FamCall HUD Account</h1>
+      <p>Developer: <strong>Mohammad Firoz Alam</strong> &bull; App Name: <strong>FamCall HUD</strong></p>
+      <p>You can permanently delete your FamCall HUD account and associated cloud &amp; device data directly inside the app, or submit a web deletion request below even if you have already uninstalled the app.</p>
+      <div class="nav">
+        <a href="./index.html">Open App</a>
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a href="./child-safety.html">Child Safety (CSAE)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Option 1: Instant In-App Deletion (Recommended)</h2>
+      <ol>
+        <li>Open <strong>FamCall HUD</strong> and sign in with your Family ID and 4-digit PIN.</li>
+        <li>Tap the <strong>Profile</strong> tab &rarr; <strong>Account &amp; Security</strong>.</li>
+        <li>Tap <strong>Delete Account Permanently</strong>, check the consent box, enter your 4-digit PIN, and tap <strong>Delete Forever</strong>.</li>
+      </ol>
+
+      <h2>Option 2: Request Deletion via Web (No App Required)</h2>
+      <p>If you no longer have the app installed, fill out the form below to submit a verified deletion request without reinstalling the app. Requests are verified and completed within <strong>7 days (maximum 30 days)</strong>.</p>
+      <form id="del-req-form" style="display:flex;flex-direction:column;gap:12px;margin-top:10px;">
+        <div>
+          <label style="font-size:12px;font-weight:700;color:#94a3b8;">YOUR FAMILY ID (e.g. FAM-4821)</label>
+          <input id="del-fam-id" type="text" class="field" placeholder="FAM-0000" required />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:#94a3b8;">YOUR CONTACT EMAIL (FOR DELETION CONFIRMATION)</label>
+          <input id="del-email" type="email" class="field" placeholder="you@example.com" required />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;color:#94a3b8;">WHAT WOULD YOU LIKE DELETED?</label>
+          <select id="del-scope" class="field">
+            <option value="Full Account & All Associated Data">Full Account &amp; All Associated Data</option>
+            <option value="Chat History & Media Only (Keep Account)">Chat History &amp; Media Only (Keep Account)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn">Submit Deletion Request</button>
+        <div id="del-status" style="font-size:13px;color:#34d399;display:none;"></div>
+      </form>
+
+      <h2>What Data Is Deleted vs. Retained</h2>
+      <ul>
+        <li><strong>Permanently Deleted:</strong> Your Family ID profile document, display name, profile photo, friend connections, pending friend/group requests, group memberships, push notification tokens (FCM/Web Push), active 24h stories, and local device cache.</li>
+        <li><strong>Temporarily Retained (Up to 90 Days):</strong> Abuse, harassment, or child safety (CSAE) moderation logs if required for security, fraud prevention, or legal compliance.</li>
+        <li><strong>Processing Time:</strong> In-app deletion is immediate; web/email deletion requests are processed within 7 days (never exceeding 30 days) with email confirmation.</li>
+      </ul>
+    </div>
+
+    <footer>&copy; 2026 FamCall HUD &bull; Contact: <a href="mailto:support@famcallhud.app">support@famcallhud.app</a></footer>
+  </div>
+  <script>
+    const SUPPORT_EMAIL = "support@famcallhud.app"; // Update to your live support email before publishing
+    document.getElementById("del-req-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const fid = (document.getElementById("del-fam-id").value || "").trim().toUpperCase();
+      const email = (document.getElementById("del-email").value || "").trim();
+      const scope = document.getElementById("del-scope").value;
+      const subj = encodeURIComponent("FamCall HUD Deletion Request — " + fid);
+      const body = encodeURIComponent(
+        "App: FamCall HUD\nFamily ID: " + fid + "\nContact Email: " + email + "\nRequested Scope: " + scope + "\n\nPlease permanently delete the above data and confirm via email."
+      );
+      window.location.href = "mailto:" + SUPPORT_EMAIL + "?subject=" + subj + "&body=" + body;
+      const st = document.getElementById("del-status");
+      st.style.display = "block";
+      st.textContent = "Opening your email client to send the verified deletion request to " + SUPPORT_EMAIL + ". If your mail app did not open, please email " + SUPPORT_EMAIL + " directly with your Family ID (" + fid + ").";
+    });
+  </script>
+</body>
+</html>
