@@ -68,6 +68,7 @@
       apiKey: "", // Legacy fallback key slot
       zoom: 14,
       modalZoom: 13
+
     };
 
     // GEMINI AI ASSISTANT (PHASE 1 — FREE TIER VIA SUPABASE EDGE FUNCTION "gemini-chat"):
@@ -4462,7 +4463,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.6 • Features & developer info</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.8.7 • Features & developer info</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4690,7 +4691,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.6 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.8.7 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -4701,7 +4702,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.8.6</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.8.7</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -4734,7 +4735,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.6</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.8.7</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -6200,7 +6201,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.8.6';
+    const APP_WEB_VERSION = '3.8.7';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -8971,11 +8972,16 @@
             LocalCache.scheduleSave();
             notifyPeerMessage(targetId, ref.id, item.text, item.extraPayload?.mentions || []);
             sentCount++;
-            // Trigger Gemini AI asynchronously (1-to-1 AI chat OR Group @Gemini mention — never blocks outbox!)
-            const wantsGroupAi = isGroupId(targetId) && /@gemini\b/i.test(item.text || '');
+            // Trigger Gemini AI asynchronously (1-to-1 AI chat, Group @Gemini mention, OR direct reply to a Gemini AI bubble!)
+            const repliedToGemini = !!(item.replyData && isAiChat(item.replyData.fromId));
+            const wantsGroupAi = isGroupId(targetId) && (/@gemini\b/i.test(item.text || '') || repliedToGemini);
             if (isAiEnabled() && (isAiChat(targetId) || wantsGroupAi)) {
-              const quoted = item.replyData?.preview || '';
-              requestGeminiReplyForChat(targetId, item.text, { quotedText: quoted, sourceMsgId: ref.id });
+              let fullQuoted = item.replyData?.preview || '';
+              if (item.replyData?.id) {
+                const parentMsg = (state.messagesByPeer[targetId] || []).find((m) => m._docId === item.replyData.id);
+                if (parentMsg && parentMsg.text) fullQuoted = String(parentMsg.text).slice(0, 1600);
+              }
+              requestGeminiReplyForChat(targetId, item.text, { quotedText: fullQuoted, sourceMsgId: ref.id });
             }
           } catch (err) {
             item.attempts = (item.attempts || 0) + 1;
@@ -10595,7 +10601,7 @@
       if (m.mediaKind === 'doc') return 'File: ' + (m.mediaName || 'Document');
       if (m.mediaKind === 'location') return 'Location: ' + (m.locLabel || `${Number(m.locLat || 0).toFixed(4)}, ${Number(m.locLng || 0).toFixed(4)}`);
       if (m.mediaKind === 'poll') return 'Poll: ' + (m.poll?.question || 'Family Poll');
-      return String(m.text || m.message || '').trim().slice(0, 90);
+      return String(m.text || m.message || '').replace(/\*\*|__|`/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
     }
 
     function setReplyTarget(msg) {
@@ -10626,7 +10632,7 @@
       const raw = state.rawMsgById.get(docId);
       if (!raw || raw.deleted) return false;
       // Self-Chat messages/media can always be permanently deleted anytime
-      if (cleanId(raw.fromId) === myId && cleanId(raw.toId) === myId) return true;
+      if ((cleanId(raw.fromId) === myId && cleanId(raw.toId) === myId) || isAiChat(raw.fromId) || isAiChat(raw.toId)) return true;
       if (cleanId(raw.fromId) !== myId) return false;
       // Strict rule (Feature 5): Delete for Everyone allowed ONLY while unread AND within 24 hours
       if (Date.now() - (raw.ts || 0) > 24 * 60 * 60 * 1000) return false;
@@ -11240,16 +11246,20 @@
         if (node) {
           if (node.dataset.renderedSig !== wantSig) {
             const fresh = buildMessageRowEl(m, myId);
+            const wasCursor = (node === cursor);
             node.replaceWith(fresh);
             node = fresh;
+            if (wasCursor) cursor = fresh;
           }
-          // Enforce strict chronological DOM order even when older messages sync after newer ones
+          // Guard against detached cursor before enforcing strict chronological DOM order
+          if (cursor && cursor.parentNode !== box) cursor = null;
           if (node !== cursor) {
             box.insertBefore(node, cursor);
           } else {
             cursor = cursor.nextSibling;
           }
         } else {
+          if (cursor && cursor.parentNode !== box) cursor = null;
           const fresh = buildMessageRowEl(m, myId);
           box.insertBefore(fresh, cursor);
           appendedNew = true;
@@ -12545,7 +12555,8 @@
           quotedText,
           mode,
           senderName: state.myProfile?.name || state.myProfile?.id || 'Family member',
-          familyId: state.myProfile?.id || 'ANON'
+          familyId: state.myProfile?.id || 'ANON',
+          timezone: (typeof Intl !== 'undefined' && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : '') || 'Asia/Riyadh'
         })
       }, 30000);
       const data = await res.json().catch(() => ({}));
@@ -12577,20 +12588,31 @@
       const quotedText = String(opts.quotedText || '').trim();
       const myId = state.myProfile.id;
 
-      // Build short multi-turn memory ONLY for 1-to-1 Gemini AI chat (never read unrelated group chats!)
+      // Build multi-turn memory:
+      // - 1-to-1 Gemini chat: last N turns
+      // - Group chat: ONLY prior messages addressed to @Gemini or replied by Gemini AI (normal family messages stay 100% untouched!)
       let history = [];
       if (isDirectAi) {
         const maxMsgs = Math.max(2, (window.FAMCALL_AI_CONFIG?.maxHistoryTurns || 8) * 2);
         const prior = (state.messagesByPeer[AI_GEMINI_ID] || [])
           .filter((m) => m && !m.deleted && !m._outbox && m.text)
           .slice(-(maxMsgs + 1));
-        // Exclude the just-sent prompt if already at the tail so we don't duplicate it
         if (prior.length && cleanId(prior[prior.length - 1].fromId) === myId && prior[prior.length - 1].text === cleanedPrompt) {
           prior.pop();
         }
         history = prior.slice(-maxMsgs).map((m) => ({
           role: isAiChat(m.fromId) ? 'model' : 'user',
           text: String(m.text || '').slice(0, 1800)
+        }));
+      } else if (isGroupAi) {
+        const aiOnlyPrior = (state.messagesByPeer[tid] || [])
+          .filter((m) => m && !m.deleted && !m._outbox && m.text && m._docId !== opts.sourceMsgId && (
+            isAiChat(m.fromId) || m.aiAuthor || /@gemini\b/i.test(m.text) || isAiChat(m.replyTo?.fromId)
+          ))
+          .slice(-6);
+        history = aiOnlyPrior.map((m) => ({
+          role: (isAiChat(m.fromId) || m.aiAuthor) ? 'model' : 'user',
+          text: String(m.text || '').replace(/@gemini\b/gi, '').trim().slice(0, 1400)
         }));
       }
 
@@ -12812,7 +12834,7 @@
         ids = ids.filter((id) => !outSet.has(id));
         if (!ids.length) { toast('Queued message cancelled', 'info'); return; }
       }
-      const hardSelfDelete = mode === 'everyone' && isSelfChat(targetChatId);
+      const hardSelfDelete = mode === 'everyone' && (isSelfChat(targetChatId) || isAiChat(targetChatId));
 
       // Optimistically update local memory immediately so deleted Saved Notes vanish instantly
       if (hardSelfDelete) {
@@ -12877,7 +12899,7 @@
           }
           if (targetChatId) await rebuildMessagesForPeers([targetChatId]);
           LocalCache.scheduleSave();
-          toast(hardSelfDelete ? `Deleted ${ids.length} note(s)` : `Deleted ${ids.length} item(s) for everyone`, 'success');
+          toast(hardSelfDelete ? `Deleted ${ids.length} message(s)` : `Deleted ${ids.length} item(s) for everyone`, 'success');
         } else {
           for (let i = 0; i < ids.length; i += 400) {
             const batch = writeBatch(db);
@@ -19238,12 +19260,18 @@
       on('btn-select-delete', 'click', () => {
         const ids = Array.from(state.selectedMsgIds);
         if (!ids.length || !state.myProfile) return;
-        if (isSelfChat(state.activeChatId)) {
+        if (isSelfChat(state.activeChatId) || isAiChat(state.activeChatId)) {
           const snapChatId = state.activeChatId;
-          showConfirm('Delete Notes?', `Permanently delete ${ids.length} item(s) from Saved Notes?`, async () => {
-            exitSelectMode();
-            await deleteMessageIds(ids, 'everyone', snapChatId);
-          }, 'Delete');
+          const isAi = isAiChat(snapChatId);
+          showConfirm(
+            isAi ? 'Delete Gemini Messages?' : 'Delete Notes?',
+            `Permanently delete ${ids.length} item(s) from ${isAi ? 'Gemini AI chat' : 'Saved Notes'}?`,
+            async () => {
+              exitSelectMode();
+              await deleteMessageIds(ids, 'everyone', snapChatId);
+            },
+            'Delete'
+          );
           return;
         }
         const canEveryone = ids.every((id) => canDeleteForEveryone(id));
@@ -19254,10 +19282,14 @@
         const list = state.messagesByPeer[state.activeChatId] || [];
         if (!list.length || !state.myProfile) { toast('Chat is already empty', 'info'); return; }
         const ids = list.map((m) => m._docId);
-        if (isSelfChat(state.activeChatId)) {
+        if (isSelfChat(state.activeChatId) || isAiChat(state.activeChatId)) {
           const snapChatId = state.activeChatId;
-          showConfirm('Clear Saved Notes?', 'Permanently delete all items from your private notes?', async () => {
-            await deleteMessageIds(ids, 'everyone', snapChatId);
+          const isAi = isAiChat(snapChatId);
+          showConfirm(
+            isAi ? 'Clear Gemini AI Chat?' : 'Clear Saved Notes?',
+            isAi ? 'Permanently delete all messages in your Gemini AI chat?' : 'Permanently delete all items from your private notes?',
+            async () => {
+              await deleteMessageIds(ids, 'everyone', snapChatId);
           }, 'Clear All');
           return;
         }
@@ -19561,10 +19593,16 @@
         const docId = state.actionModalMsgId;
         $('msg-action-modal').classList.add('hidden');
         if (!docId) return;
-        if (isSelfChat(state.activeChatId)) {
-          showConfirm('Delete Note?', 'Permanently delete this item from Saved Notes?', async () => {
-            await deleteMessageIds([docId], 'everyone');
-          }, 'Delete');
+        if (isSelfChat(state.activeChatId) || isAiChat(state.activeChatId)) {
+          const isAi = isAiChat(state.activeChatId);
+          showConfirm(
+            isAi ? 'Delete Message?' : 'Delete Note?',
+            `Permanently delete this message from ${isAi ? 'Gemini AI chat' : 'Saved Notes'}?`,
+            async () => {
+              await deleteMessageIds([docId], 'everyone');
+            },
+            'Delete'
+          );
           return;
         }
         const raw = state.rawMsgById.get(docId);
