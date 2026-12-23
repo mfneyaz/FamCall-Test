@@ -50,21 +50,23 @@
       enabled: true,
       manifestUrl: "https://mfneyaz.github.io/FamCall-Test/ota-version.json",
       autoApply: true
+
     };
 
-    // LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (v3.8.4: TOMTOM NIGHT ENGLISH + PINCH ZOOM + NEARBY PLACES + CALL/STORAGE PERF):
+    // LIVE STATIC MAP PREVIEWS FOR LOCATION PINS (v3.9.7: ZERO-LEAK SUPABASE MAP-PROXY + TOMTOM NIGHT ENGLISH + NEARBY PLACES):
     window.FAMCALL_MAP_CONFIG = {
-      provider: "auto", // "auto" (TomTom -> Google -> Geoapify -> CARTO) | "tomtom" | "google" | "geoapify" | "carto" | "osm" | "grid"
-      tomtomApiKey: "aPIwsnVWHazYoi48ZixmdCyaTVhP3VXo", // Paste your TomTom API key here (enable Map Display API + Search API in TomTom Dashboard)
-      tomtomLanguage: "en-US", // "NGT-Latn" (forces Latin/English transliteration across Saudi streets) or "en-US" / "en-GB"
-      nearbyEnabled: true, // Show clickable Nearby Places list in Share Location modal (uses TomTom Search API)
-      nearbyRadiusMeters: 3000, // Search radius for nearby POIs in meters
-      cartoApiKey: "", // Optional CARTO Basemaps key (paste & domain-restrict before publishing)
+      provider: "auto", // "auto" (Supabase map-proxy -> TomTom -> Google -> Geoapify -> CARTO) | "tomtom" | "google" | "geoapify" | "carto" | "osm" | "grid"
+      proxyEdgeFunction: "map-proxy", // Keeps TOMTOM_API_KEY safely in Supabase Secrets (ZERO keys exposed in GitHub/index.html!)
+      tomtomApiKey: "", // Leave blank when using map-proxy (only used if proxyEdgeFunction is empty)
+      tomtomLanguage: "NGT-Latn", // "NGT-Latn" (forces Latin/English transliteration across Saudi streets) or "en-US" / "en-GB"
+      nearbyEnabled: true, // Show clickable Nearby Places list in Share Location modal (uses map-proxy / TomTom Search API)
+      nearbyRadiusMeters: 2000, // Search radius for nearby famous POIs (Banks, ATMs, Food Courts, Cafes, Malls, Hospitals, Mosques)
+      cartoApiKey: "", // Leave blank — not needed when TomTom map-proxy is active
       cartoDualLayerNight: false, // Single-layer dark_all keeps CARTO street labels intact
       googleApiKey: "", // Optional Google Maps Static API key (WhatsApp dark slate-blue theme)
       googleDarkMapId: "", // Optional Google Cloud Map ID for Night Mode
       googleLightMapId: "", // Optional Google Cloud Map ID for Day Mode
-      geoapifyApiKey: "442ac9077c7245c48cfc73ffea5413d2", // Optional Geoapify Static Maps API key
+      geoapifyApiKey: "", // Optional Geoapify Static Maps API key
       apiKey: "", // Legacy fallback key slot
       zoom: 14,
       modalZoom: 14
@@ -1850,40 +1852,51 @@
       transform: translateY(-14px);
       pointer-events: none;
     }
-    /* v3.9.8 Video Call Top-Left Utility Pills (Enhance Video + Picture-in-Picture) */
+    /* v3.9.9 Sleek Translucent Icon-Only Video Tools (Stacked below Minimize — Zero Name/Face Overlap) */
     #call-top-tools {
       position: absolute;
-      top: calc(16px + var(--safe-top));
-      left: 62px;
+      top: calc(64px + var(--safe-top));
+      left: 16px;
       z-index: 12;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
     .call-top-tool-btn {
+      position: relative;
+      width: 36px;
       height: 36px;
-      padding: 0 11px;
-      border-radius: 999px;
+      padding: 0;
+      border-radius: 50%;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: rgba(7, 15, 30, 0.72);
+      justify-content: center;
+      background: rgba(8, 16, 32, 0.28);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      color: #e0f2fe;
-      font-size: 11px;
-      font-weight: 800;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(240, 249, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.24);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .call-top-tool-btn:active { transform: scale(0.93); }
+    .call-top-tool-btn:active { transform: scale(0.90); }
     .call-top-tool-btn.active {
-      background: rgba(14, 96, 152, 0.84);
-      border-color: rgba(125, 211, 252, 0.92);
+      background: rgba(14, 96, 152, 0.56);
+      border-color: rgba(125, 211, 252, 0.88);
       color: #ffffff;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.50);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.36), 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+    .call-tool-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
     }
     /* Real-time GPU Video Enhancement Presets (Web & Android APK) */
     #call-overlay.vid-enh-lowlight #remote-video,
@@ -4382,9 +4395,9 @@
     }
     .media-loc-map.loc-modal-square {
       width: 100%;
-      height: auto;
-      aspect-ratio: 1 / 1;
-      max-height: 44dvh;
+      height: 185px;
+      max-height: 27dvh;
+      aspect-ratio: auto;
       flex-shrink: 0;
       touch-action: none;
     }
@@ -4458,7 +4471,7 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      max-height: 138px;
+      max-height: 196px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -5142,7 +5155,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.8 • Secure Sign-Out Wipe, Chat Sync Fix, Video Enhance & PiP</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.9 • Sleek Video Tools, Resilient Map Proxy & Famous Nearby POIs</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -5396,7 +5409,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.8 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.9 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -5407,7 +5420,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.9.8</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.9.9</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -5440,7 +5453,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.8</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.9</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -5983,13 +5996,12 @@
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
     <div id="call-top-tools" class="hidden">
-      <button id="btn-call-enhance" type="button" class="call-top-tool-btn" title="Enhance Video Lighting &amp; Clarity">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4-6.4-2.1 6.4-2.1z"/></svg>
-        <span id="lbl-call-enhance">Enhance</span>
+      <button id="btn-call-enhance" type="button" class="call-top-tool-btn" title="Enhance Video Lighting &amp; Clarity" aria-label="Enhance Video">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4-6.4-2.1 6.4-2.1z"/></svg>
+        <span id="dot-call-enhance" class="call-tool-dot hidden"></span>
       </button>
-      <button id="btn-call-pip" type="button" class="call-top-tool-btn" title="Picture-in-Picture Floating Window">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="12" y="9" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.28"/></svg>
-        <span>PiP</span>
+      <button id="btn-call-pip" type="button" class="call-top-tool-btn" title="Picture-in-Picture Floating Window" aria-label="Picture in Picture">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="12" y="9" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.32"/></svg>
       </button>
     </div>
     <video id="remote-video" autoplay playsinline muted class="hidden"></video>
@@ -7094,7 +7106,7 @@
         if (typeof updateCallUI === 'function') updateCallUI();
       }
     };
-    const APP_WEB_VERSION = '3.9.8';
+    const APP_WEB_VERSION = '3.9.9';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -13770,8 +13782,9 @@
             const leftPx = (dx - baseDx) * 256;
             const topPx = (dy - baseDy) * 256;
             const sub = subs[Math.abs(xIdx + yIdx) % 4];
+            const cartoKeyQs = cfg.cartoApiKey ? `?key=${encodeURIComponent(cfg.cartoApiKey)}` : '';
             const tileUrl = useCarto
-              ? `https://${sub}.basemaps.cartocdn.com/${stylePath}/${z}/${xIdx}/${yIdx}@2x.png?key=${encodeURIComponent(cfg.cartoApiKey)}`
+              ? `https://${sub}.basemaps.cartocdn.com/${stylePath}/${z}/${xIdx}/${yIdx}@2x.png${cartoKeyQs}`
               : `https://tile.openstreetmap.org/${z}/${xIdx}/${yIdx}.png`;
             tilesHtml += `<img class="loc-tile-img" style="left:${leftPx}px;top:${topPx}px;" src="${tileUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="" onerror="this.style.display='none'" />`;
           }
@@ -13804,7 +13817,7 @@
       );
     }
 
-    // Live failover: if TomTom / Google / Geoapify Static API fails, swap in-place to High-Contrast CARTO
+    // Live failover: if TomTom map-proxy fails (e.g. key restriction or offline proxy), swap seamlessly to keyless High-Contrast CARTO tiles
     window.__famcallMapFallbackToCarto = function (imgEl, lat, lng, isWideModal, zoomOverride) {
       if (!imgEl) return;
       const stage = imgEl.closest('.loc-zoom-stage') || imgEl.parentElement;
@@ -13814,19 +13827,15 @@
       stage.querySelectorAll('.loc-map-slate-wash').forEach((el) => el.remove());
       const cfg = getMapPreviewConfig();
       const badge = container.querySelector('.loc-map-attr');
-      if (cfg.cartoApiKey) {
-        const isDay = document.body.classList.contains('theme-day');
-        const clampedLat = Math.max(-85.0511, Math.min(85.0511, Number(lat)));
-        const z = Number.isFinite(Number(zoomOverride)) ? Number(zoomOverride) : null;
-        const cartoHtml = buildCartoOrOsmLayersHtml(clampedLat, Number(lng), !!isWideModal, isDay, cfg, true, z);
-        stage.insertAdjacentHTML('afterbegin', cartoHtml);
-        if (badge) {
-          badge.textContent = '© OSM © CARTO';
-        } else {
-          container.insertAdjacentHTML('beforeend', '<span class="loc-map-attr">© OSM © CARTO</span>');
-        }
-      } else if (badge) {
-        badge.remove();
+      const isDay = document.body.classList.contains('theme-day');
+      const clampedLat = Math.max(-85.0511, Math.min(85.0511, Number(lat)));
+      const z = Number.isFinite(Number(zoomOverride)) ? Number(zoomOverride) : null;
+      const cartoHtml = buildCartoOrOsmLayersHtml(clampedLat, Number(lng), !!isWideModal, isDay, cfg, true, z);
+      stage.insertAdjacentHTML('afterbegin', cartoHtml);
+      if (badge) {
+        badge.textContent = '© OSM © CARTO';
+      } else {
+        container.insertAdjacentHTML('beforeend', '<span class="loc-map-attr">© OSM © CARTO</span>');
       }
     };
 
@@ -13855,8 +13864,8 @@
       const useTomTom = (!!cfg.proxyBaseUrl || !!cfg.tomtomApiKey) && (provider === 'tomtom' || provider === 'auto');
       if (useTomTom) {
         const style = isDay ? 'main' : 'night';
-        const w = isWideModal ? 640 : 480;
-        const h = isWideModal ? 640 : 240;
+        const w = isWideModal ? 540 : 480;
+        const h = isWideModal ? 280 : 240;
         const lang = encodeURIComponent(cfg.tomtomLanguage || 'NGT-Latn');
         const ttUrl = cfg.proxyBaseUrl
           ? `${cfg.proxyBaseUrl}?action=static&zoom=${z}&lat=${clampedLat.toFixed(6)}&lng=${normLng.toFixed(6)}&w=${w}&h=${h}&style=${style}&lang=${lang}`
@@ -14003,31 +14012,41 @@
       const lang = encodeURIComponent(cfg.tomtomLanguage || 'NGT-Latn');
       const items = [];
 
+      let proxyErrHint = '';
       if (cfg.proxyBaseUrl) {
         try {
           const pUrl = `${cfg.proxyBaseUrl}?action=nearby&lat=${Number(lat).toFixed(6)}&lng=${Number(lng).toFixed(6)}&radius=${cfg.nearbyRadiusMeters}&lang=${lang}`;
-          const headers = await getSupabaseEdgeHeaders();
-          const res = await fetchWithTimeout(pUrl, { method: 'GET', headers }, 9500);
-          if (res.ok) {
-            const data = await res.json().catch(() => null);
-            if (Array.isArray(data?.items)) {
-              data.items.forEach((it) => {
-                if (it && it.name && Number.isFinite(Number(it.lat)) && Number.isFinite(Number(it.lng))) {
-                  items.push({
-                    name: String(it.name),
-                    sub: String(it.sub || ''),
-                    lat: Number(it.lat),
-                    lng: Number(it.lng),
-                    dist: Number(it.dist || 0)
-                  });
-                }
-              });
-            }
+          const res = await fetchWithTimeout(pUrl, { method: 'GET' }, 10000);
+          const data = await res.json().catch(() => null);
+          if (res.ok && Array.isArray(data?.items)) {
+            data.items.forEach((it) => {
+              if (it && it.name && Number.isFinite(Number(it.lat)) && Number.isFinite(Number(it.lng))) {
+                items.push({
+                  name: String(it.name),
+                  sub: String(it.sub || ''),
+                  lat: Number(it.lat),
+                  lng: Number(it.lng),
+                  dist: Number(it.dist || 0)
+                });
+              }
+            });
+            if (!items.length && data?.upstreamError) proxyErrHint = String(data.upstreamError);
+          } else if (res.status === 401) {
+            proxyErrHint = 'Turn Verify JWT OFF on map-proxy';
+          } else if (res.status === 403) {
+            proxyErrHint = 'TomTom 403 — remove Domain Whitelist on server key';
+          } else if (res.status === 404) {
+            proxyErrHint = 'Deploy map-proxy Edge Function';
+          } else if (data?.error) {
+            proxyErrHint = String(data.error);
           }
-        } catch (e) {}
+        } catch (e) {
+          proxyErrHint = 'Map proxy unreachable';
+        }
       } else if (cfg.tomtomApiKey) {
         try {
-          const url = `https://api.tomtom.com/search/2/nearbySearch/.json?key=${encodeURIComponent(cfg.tomtomApiKey)}&lat=${Number(lat).toFixed(6)}&lon=${Number(lng).toFixed(6)}&radius=${cfg.nearbyRadiusMeters}&limit=8&language=${lang}`;
+          const famousCats = '7315,9376,7328,7397,7373,7332,7321,7326,7311,7339,7314';
+          const url = `https://api.tomtom.com/search/2/nearbySearch/.json?key=${encodeURIComponent(cfg.tomtomApiKey)}&lat=${Number(lat).toFixed(6)}&lon=${Number(lng).toFixed(6)}&radius=${cfg.nearbyRadiusMeters}&categorySet=${famousCats}&limit=16&language=${lang}`;
           const res = await fetchWithTimeout(url, { method: 'GET' }, 9000);
           if (res.ok) {
             const data = await res.json().catch(() => null);
@@ -14082,8 +14101,11 @@
       }
       locModalState.nearbyItems = items;
       locModalState.selectedIdx = -1;
-      if (sub) sub.textContent = items.length ? `${items.length} nearby • Pinch to zoom` : 'No nearby places found • Pinch to zoom';
+      if (sub) sub.textContent = items.length ? `${items.length} famous nearby • Pinch to zoom` : (proxyErrHint || 'No nearby places found • Pinch to zoom');
       renderNearbyPlacesList();
+      if (!items.length && proxyErrHint && wrap) {
+        wrap.classList.remove('hidden');
+      }
     }
 
     function setLocationModalZoom(nextZoom) {
@@ -15658,9 +15680,12 @@
         if (preset.id !== 'off') ov.classList.add('vid-enh-' + preset.id);
       }
       const btn = $('btn-call-enhance');
-      const lbl = $('lbl-call-enhance');
-      if (btn) btn.classList.toggle('active', preset.id !== 'off');
-      if (lbl) lbl.textContent = preset.label;
+      const dot = $('dot-call-enhance');
+      if (btn) {
+        btn.classList.toggle('active', preset.id !== 'off');
+        btn.title = preset.id === 'off' ? 'Enhance Video (Off)' : `Enhance Video: ${preset.label}`;
+      }
+      if (dot) dot.classList.toggle('hidden', preset.id === 'off');
       if (showToast) toast(preset.toast, 'info');
     }
 
