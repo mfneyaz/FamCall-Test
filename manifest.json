@@ -3,7 +3,7 @@
   "name": "FamCall HUD \u2014 Family Connect",
   "short_name": "FamCall HUD",
   "description": "Private AES-256 End-to-End Encrypted Family Calls, Chats, Groups, Gemini AI & 24h Status Updates.",
-  "version": "3.9.1",
+  "version": "3.9.2",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
