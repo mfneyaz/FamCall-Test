@@ -17,7 +17,7 @@
        ===================================================================== -->
   <script>
     window.FAMCALL_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
+     apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
       authDomain: "miv-reservation-system.firebaseapp.com",
       projectId: "miv-reservation-system",
       storageBucket: "miv-reservation-system.firebasestorage.app",
@@ -94,6 +94,27 @@
       klipyApiKey: "1Rma1fJmCg6XqeMakJlzipQQ8VkTzaTcOCWtUhdJsVtnAXjpwvONjqMvce7TNmZh", // Free at klipy.com (Tenor replacement for GIFs & Stickers)
       giphyApiKey: "", // Optional free key at developers.giphy.com
       rating: "g"
+    };
+
+    // ACCOUNT SECURITY HARDENING (v3.9.6 — PERSONAL EMAIL ALLOWLIST, NO TEMP MAIL/ALIASES, PBKDF2-SHA256 & CAPTCHA):
+    window.FAMCALL_SECURITY_CONFIG = {
+      edgeFunctionName: "auth-security", // Optional Supabase Edge Function for server-signed CAPTCHA & Email OTP (auto-falls back to EmailJS + signed challenge if not deployed)
+      requireEmailOtpOnSignup: true, // Mandatory verified personal email on signup (auto-bound as recovery email)
+      enforcePersonalEmailAllowlist: true, // Default-deny: blocks 100% of temp/disposable email domains
+      blockPlusAliases: true, // Blocks user+1@gmail.com / user+test@outlook.com multi-account bypasses
+      normalizeGmailDots: true, // Collapses u.s.e.r@gmail.com & @googlemail.com to one canonical emailHash
+      allowedEmailDomains: [
+        "gmail.com", "googlemail.com",
+        "outlook.com", "hotmail.com", "live.com", "msn.com",
+        "yahoo.com", "ymail.com", "yahoo.co.in", "yahoo.co.uk",
+        "icloud.com", "me.com", "mac.com",
+        "proton.me", "protonmail.com",
+        "zoho.com", "aol.com", "gmx.com", "rediffmail.com"
+      ],
+      minPasscodeLen: 6, // New passcodes: 6–16 chars (numeric or alphanumeric); existing 4-digit users remain compatible on Sign In
+      maxPasscodeLen: 16,
+      maxFailedLogins: 5, // Brute-force cooldown after 5 wrong attempts
+      lockoutSec: 60
     };
   </script>
 
@@ -283,6 +304,148 @@
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
     }
     .field::placeholder { color: #64748b; }
+
+    /* v3.9.5 Security UI: Locked FAM- Prefix, Passcode Strength Meter, Eye Toggle & Anti-Bot CAPTCHA */
+    .fam-prefix-group {
+      display: flex;
+      align-items: stretch;
+      border-radius: 13px;
+      overflow: hidden;
+      background: rgba(5, 11, 24, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      flex: 1;
+      min-width: 0;
+    }
+    .fam-prefix-group:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    .fam-prefix-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 11px 0 13px;
+      background: rgba(14, 58, 98, 0.52);
+      border-right: 1px solid rgba(56, 189, 248, 0.30);
+      color: #38bdf8;
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .fam-prefix-input {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 11px 12px !important;
+      min-width: 0;
+    }
+    body.theme-day .fam-prefix-group { background: #f8fafc; border-color: #cbd5e1; }
+    body.theme-day .fam-prefix-group:focus-within { background: #ffffff; border-color: #1b3556; }
+    body.theme-day .fam-prefix-pill { background: #e0f2fe; border-right-color: #bae6fd; color: #1b3556; }
+
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .pass-wrap .field { padding-right: 40px; }
+    .pass-eye-btn {
+      position: absolute;
+      right: 6px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .pass-eye-btn:hover { color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+
+    .strength-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+    }
+    .strength-track {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+    .strength-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      min-width: 54px;
+      text-align: right;
+    }
+
+    .sec-subbox {
+      border-radius: 14px;
+      padding: 10px 11px;
+      background: rgba(8, 17, 36, 0.62);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    body.theme-day .sec-subbox { background: #f8fafc; border-color: #cbd5e1; }
+    .captcha-stage-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .captcha-canvas {
+      width: 158px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      background: #060f22;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    body.theme-day .captcha-canvas { border-color: #94a3b8; }
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #34d399;
+    }
+    body.theme-day .verified-pill { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
+    .sec-upgrade-banner {
+      border-radius: 16px;
+      padding: 11px 13px;
+      background: linear-gradient(135deg, rgba(146, 64, 14, 0.28), rgba(14, 58, 98, 0.34));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      font-size: 11.5px;
+      color: #fde68a;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    body.theme-day .sec-upgrade-banner { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
 
     /* Author Credit Highlight */
     .author-credit {
@@ -4409,7 +4572,7 @@
     (function(){
       try {
         var r = JSON.parse(localStorage.getItem('famcall_remembered_profile_v4') || 'null');
-        if (r && r.id && r.pinHash) {
+        if (r && r.id && (r.pinHash || r.pinHashV2)) {
           document.write('<style>#splash-screen{display:none!important;}</style>');
         }
       } catch(e) {}
@@ -4476,20 +4639,29 @@
       <form id="form-signin" style="display:flex;flex-direction:column;gap:11px;">
         <div>
           <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">FAMILY ID</label>
-          <input id="signin-id" type="text" class="field mono" placeholder="FAM-4821" autocomplete="username" required />
+          <div class="fam-prefix-group">
+            <span class="fam-prefix-pill mono">FAM-</span>
+            <input id="signin-id" type="text" class="field fam-prefix-input mono" placeholder="5830" autocomplete="username" required />
+          </div>
         </div>
         <div>
-          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">4-DIGIT PIN</label>
-          <input id="signin-pin" type="password" inputmode="numeric" maxlength="4" class="field mono" placeholder="••••" autocomplete="current-password" required />
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">PASSCODE / PIN</label>
+          <div class="pass-wrap">
+            <input id="signin-pin" type="password" minlength="4" maxlength="16" class="field mono" placeholder="6+ chars (or legacy 4-digit PIN)" autocomplete="current-password" required />
+            <button type="button" class="pass-eye-btn" data-toggle-pass="signin-pin" title="Show / Hide Passcode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
         </div>
-        <button type="submit" class="btn btn-cyan" style="width:100%;margin-top:4px;">Sign In &amp; Enter</button>
-        <button id="btn-signin-forgot-pin" type="button" style="font-size:12px;font-weight:700;color:#7dd3fc;padding:4px 0;text-align:center;">Forgot PIN? Reset via Secret Word, Guardian, Email or Backup Code</button>
+        <div id="signin-throttle-msg" class="hidden" style="font-size:11.5px;font-weight:700;color:#fda4af;text-align:center;"></div>
+        <button id="btn-signin-submit" type="submit" class="btn btn-cyan" style="width:100%;margin-top:4px;">Sign In &amp; Enter</button>
+        <button id="btn-signin-forgot-pin" type="button" style="font-size:12px;font-weight:700;color:#7dd3fc;padding:4px 0;text-align:center;">Forgot Passcode? Reset via Secret Word, Guardian, Email or Backup Code</button>
       </form>
 
-      <!-- Create Profile Form -->
-      <form id="form-create" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+      <!-- Create Profile Form (Hardened v3.9.5: Locked FAM- Prefix, PBKDF2 6+ Alphanumeric Passcode, Email OTP & Anti-Bot CAPTCHA) -->
+      <form id="form-create" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <!-- Anti-Bot Honeypot (Hidden from humans) -->
+        <input id="setup-hp-trap" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" aria-hidden="true" />
         <div style="display:flex;align-items:center;gap:12px;">
-          <div id="setup-avatar-preview" class="avatar" style="width:54px;height:54px;font-size:18px;cursor:pointer;" title="Tap to pick photo">FC</div>
+          <div id="setup-avatar-preview" class="avatar" style="width:52px;height:52px;font-size:18px;cursor:pointer;" title="Tap to pick photo">FC</div>
           <div style="flex:1;">
             <div style="font-size:12px;font-weight:700;color:#e2e8f0;">Profile Photo (Optional)</div>
             <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
@@ -4499,25 +4671,71 @@
           </div>
         </div>
         <div>
-          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">YOUR NAME</label>
-          <input id="setup-name" type="text" class="field" placeholder="e.g. Firoz" required />
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">YOUR NAME</label>
+          <input id="setup-name" type="text" maxlength="40" class="field" placeholder="e.g. Firoz" required />
         </div>
         <div>
-          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">FAMILY ID</label>
-          <div style="display:flex;gap:8px;">
-            <input id="setup-id" type="text" class="field mono" placeholder="FAM-4821" required />
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <label style="font-size:11px;font-weight:700;color:#94a3b8;">FAMILY ID (4–6 DIGITS MANDATORY)</label>
+            <span id="setup-id-preview" class="mono" style="font-size:10.5px;font-weight:800;color:#38bdf8;">FAM-••••</span>
+          </div>
+          <div style="display:flex;gap:7px;">
+            <div class="fam-prefix-group">
+              <span class="fam-prefix-pill mono">FAM-</span>
+              <input id="setup-id-digits" type="text" inputmode="numeric" maxlength="6" class="field fam-prefix-input mono" placeholder="4821" autocomplete="off" required />
+            </div>
             <button id="btn-gen-id" type="button" class="btn btn-ghost" style="flex-shrink:0;padding:0 12px;font-size:11.5px;">Auto</button>
           </div>
         </div>
         <div>
-          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">CREATE 4-DIGIT PIN</label>
-          <input id="setup-pin" type="password" inputmode="numeric" maxlength="4" class="field mono" placeholder="••••" required />
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">CREATE PASSCODE (6–16 CHARS • DIGITS OR ALPHANUMERIC)</label>
+          <div class="pass-wrap">
+            <input id="setup-pin" type="password" minlength="6" maxlength="16" class="field mono" placeholder="e.g. 849201 or Fam@2026" autocomplete="new-password" required />
+            <button type="button" class="pass-eye-btn" data-toggle-pass="setup-pin" title="Show / Hide Passcode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="strength-row">
+            <div class="strength-track"><div id="setup-pin-strength-fill" class="strength-fill"></div></div>
+            <span id="setup-pin-strength-lbl" class="strength-label" style="color:#64748b;">Min 6 chars</span>
+          </div>
         </div>
+
+        <!-- Mandatory Email Verification (Auto-Bound as Recovery Email) -->
+        <div class="sec-subbox">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:10.5px;font-weight:800;color:#7dd3fc;letter-spacing:0.04em;">EMAIL VERIFICATION (BOUND FOR RECOVERY)</span>
+            <span id="setup-email-verified-badge" class="verified-pill hidden">✓ Verified</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="setup-email" type="email" class="field" placeholder="Gmail, Outlook, Hotmail, Yahoo..." style="padding:9px 11px;font-size:13px;" required />
+            <button id="btn-setup-send-otp" type="button" class="btn btn-ghost" style="padding:0 11px;font-size:11px;flex-shrink:0;white-space:nowrap;">Send OTP</button>
+          </div>
+          <div id="setup-otp-row" class="hidden" style="display:flex;gap:6px;">
+            <input id="setup-email-otp" type="text" inputmode="numeric" maxlength="6" class="field mono" placeholder="6-digit email code" style="padding:9px 11px;font-size:13px;" autocomplete="one-time-code" />
+            <button id="btn-setup-verify-otp" type="button" class="btn btn-emerald" style="padding:0 13px;font-size:11.5px;flex-shrink:0;">Verify</button>
+          </div>
+          <div id="setup-email-hint" style="font-size:10.5px;color:#94a3b8;line-height:1.35;">Use a personal email (Gmail, Outlook, Hotmail, Yahoo, iCloud, Proton). Temp mail &amp; '+' aliases are blocked.</div>
+        </div>
+
+        <!-- Anti-Bot Verification Challenge (CAPTCHA — Works in Android APK & Web) -->
+        <div class="sec-subbox">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:10.5px;font-weight:800;color:#7dd3fc;letter-spacing:0.04em;">SECURITY VERIFICATION (ANTI-BOT)</span>
+            <span id="setup-captcha-mode" style="font-size:9.5px;font-weight:700;color:#94a3b8;">Tap image to refresh</span>
+          </div>
+          <div class="captcha-stage-row">
+            <canvas id="signup-captcha-canvas" width="158" height="44" class="captcha-canvas" title="Tap to refresh security code"></canvas>
+            <button id="btn-refresh-captcha" type="button" class="icon-btn" style="width:34px;height:34px;" title="New Security Code">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+            <input id="setup-captcha-input" type="text" maxlength="6" class="field mono" placeholder="Code" style="padding:9px 10px;font-size:13px;text-transform:uppercase;flex:1;min-width:74px;" autocomplete="off" required />
+          </div>
+        </div>
+
         <div>
-          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">RECOVERY SECRET WORD (FOR FORGOT PIN)</label>
-          <input id="setup-recovery" type="text" class="field" placeholder="e.g. Childhood city or pet name" autocomplete="off" />
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">RECOVERY SECRET WORD (OPTIONAL EXTRA BACKUP)</label>
+          <input id="setup-recovery" type="text" class="field" placeholder="e.g. Childhood city or pet name" style="padding:10px 12px;font-size:13px;" autocomplete="off" />
         </div>
-        <button id="btn-create-submit" type="submit" class="btn btn-cyan" style="width:100%;margin-top:4px;">Create Profile &amp; Enter</button>
+        <button id="btn-create-submit" type="submit" class="btn btn-cyan" style="width:100%;margin-top:2px;">Create Verified Profile &amp; Enter</button>
       </form>
 
       <div class="legal-links-bar">
@@ -4788,7 +5006,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">Account &amp; Security</div>
-                <div id="sub-row-account" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Display name, 4-digit PIN, 4-method recovery</div>
+                <div id="sub-row-account" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Display name, PBKDF2 passcode, 4-method recovery</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4853,7 +5071,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.3 • APK Server Sync & Zero Horizontal Scrollbar</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.6 • Personal Email Allowlist, No Temp Mail & Alias Guard</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4924,11 +5142,26 @@
               </div>
             </form>
 
+            <div id="legacy-pin-upgrade-banner" class="sec-upgrade-banner hidden">
+              <div style="font-weight:800;">Security Upgrade Recommended</div>
+              <div>Your account still uses a legacy 4-digit PIN. Update below to a <strong>6+ character numeric or alphanumeric passcode</strong> for full PBKDF2-SHA256 vault protection.</div>
+            </div>
+
             <form id="form-edit-pin" class="glass" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
-              <div style="font-size:11px;font-weight:700;color:#94a3b8;">CHANGE 4-DIGIT PIN</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:11px;font-weight:700;color:#94a3b8;">CHANGE PASSCODE (6–16 CHARS)</span>
+                <span id="pin-algo-pill" style="font-size:10px;font-weight:800;color:#34d399;">PBKDF2-SHA256</span>
+              </div>
               <div style="display:flex;gap:8px;">
-                <input id="input-edit-pin" type="password" inputmode="numeric" maxlength="4" class="field mono" placeholder="New 4-digit PIN" required />
+                <div class="pass-wrap" style="flex:1;">
+                  <input id="input-edit-pin" type="password" minlength="6" maxlength="16" class="field mono" placeholder="New 6+ char passcode" required />
+                  <button type="button" class="pass-eye-btn" data-toggle-pass="input-edit-pin" title="Show / Hide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
                 <button type="submit" class="btn btn-cyan" style="flex-shrink:0;">Update</button>
+              </div>
+              <div class="strength-row" style="margin-top:0;">
+                <div class="strength-track"><div id="edit-pin-strength-fill" class="strength-fill"></div></div>
+                <span id="edit-pin-strength-lbl" class="strength-label" style="color:#64748b;">Min 6 chars</span>
               </div>
             </form>
 
@@ -5092,7 +5325,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.3 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.6 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -5103,7 +5336,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.9.3</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.9.6</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -5136,7 +5369,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.3</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.6</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -5852,8 +6085,11 @@
         <span>I understand and consent to permanently deleting my account and data.</span>
       </label>
       <div>
-        <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">CONFIRM 4-DIGIT PIN</label>
-        <input id="input-delete-pin" type="password" inputmode="numeric" maxlength="4" class="field mono" placeholder="••••" />
+        <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">CONFIRM PASSCODE / PIN</label>
+        <div class="pass-wrap">
+          <input id="input-delete-pin" type="password" maxlength="16" class="field mono" placeholder="Enter your passcode" />
+          <button type="button" class="pass-eye-btn" data-toggle-pass="input-delete-pin" title="Show / Hide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
       </div>
       <div style="display:flex;gap:10px;justify-content:flex-end;">
         <button id="btn-del-acc-cancel" type="button" class="btn btn-ghost">Cancel</button>
@@ -6649,8 +6885,15 @@
         </div>
 
         <div>
-          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">NEW 4-DIGIT PIN</label>
-          <input id="forgot-new-pin" type="password" inputmode="numeric" maxlength="4" class="field mono" placeholder="••••" required />
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">NEW PASSCODE (6–16 CHARS • DIGITS OR ALPHANUMERIC)</label>
+          <div class="pass-wrap">
+            <input id="forgot-new-pin" type="password" minlength="6" maxlength="16" class="field mono" placeholder="6+ chars (e.g. 849201 or Fam@26)" required />
+            <button type="button" class="pass-eye-btn" data-toggle-pass="forgot-new-pin" title="Show / Hide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="strength-row">
+            <div class="strength-track"><div id="forgot-pin-strength-fill" class="strength-fill"></div></div>
+            <span id="forgot-pin-strength-lbl" class="strength-label" style="color:#64748b;">Min 6 chars</span>
+          </div>
         </div>
 
         <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:2px;">
@@ -6751,7 +6994,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.9.3';
+    const APP_WEB_VERSION = '3.9.6';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -6998,12 +7241,203 @@
       const clean = String(word || '').trim().toLowerCase();
       return clean ? fnv1aHex('famcall-rec::' + clean) : '';
     }
+    const DEFAULT_ALLOWED_EMAIL_DOMAINS = [
+      'gmail.com', 'googlemail.com',
+      'outlook.com', 'hotmail.com', 'live.com', 'msn.com',
+      'yahoo.com', 'ymail.com', 'yahoo.co.in', 'yahoo.co.uk',
+      'icloud.com', 'me.com', 'mac.com',
+      'proton.me', 'protonmail.com',
+      'zoho.com', 'aol.com', 'gmx.com', 'rediffmail.com'
+    ];
+
+    function getSecurityConfig() {
+      const c = window.FAMCALL_SECURITY_CONFIG || {};
+      const doms = Array.isArray(c.allowedEmailDomains) && c.allowedEmailDomains.length
+        ? c.allowedEmailDomains.map((d) => String(d || '').trim().toLowerCase()).filter(Boolean)
+        : DEFAULT_ALLOWED_EMAIL_DOMAINS;
+      return {
+        edgeFunctionName: String(c.edgeFunctionName || 'auth-security').trim(),
+        requireEmailOtpOnSignup: c.requireEmailOtpOnSignup !== false,
+        enforcePersonalEmailAllowlist: c.enforcePersonalEmailAllowlist !== false,
+        blockPlusAliases: c.blockPlusAliases !== false,
+        normalizeGmailDots: c.normalizeGmailDots !== false,
+        allowedEmailDomains: doms,
+        minPasscodeLen: Math.max(6, Number(c.minPasscodeLen || 6) || 6),
+        maxPasscodeLen: Math.min(32, Math.max(8, Number(c.maxPasscodeLen || 16) || 16)),
+        maxFailedLogins: Math.max(3, Number(c.maxFailedLogins || 5) || 5),
+        lockoutSec: Math.max(30, Number(c.lockoutSec || 60) || 60)
+      };
+    }
+
+    function validateAndCanonicalizePersonalEmail(rawEmail) {
+      const cfg = getSecurityConfig();
+      const email = String(rawEmail || '').trim().toLowerCase();
+      if (!email || email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return { ok: false, error: 'Enter a valid personal email address' };
+      }
+      const parts = email.split('@');
+      if (parts.length !== 2) return { ok: false, error: 'Enter a valid personal email address' };
+      const local = parts[0];
+      const domain = parts[1];
+      if (!local || local.length > 64 || local.startsWith('.') || local.endsWith('.') || local.includes('..')) {
+        return { ok: false, error: 'Invalid email username format' };
+      }
+      if (cfg.blockPlusAliases && local.includes('+')) {
+        return { ok: false, error: "Email '+' aliases are not allowed — use your primary personal email" };
+      }
+      if (!/^[a-z0-9._-]+$/.test(local)) {
+        return { ok: false, error: 'Email contains unsupported characters' };
+      }
+      if (cfg.enforcePersonalEmailAllowlist && !cfg.allowedEmailDomains.includes(domain)) {
+        return {
+          ok: false,
+          error: 'Temporary or unsupported email domain blocked. Use Gmail, Outlook, Hotmail, Live, Yahoo, iCloud, or Proton.'
+        };
+      }
+      let canonDomain = domain;
+      let canonLocal = local;
+      if (cfg.normalizeGmailDots && (domain === 'gmail.com' || domain === 'googlemail.com')) {
+        canonDomain = 'gmail.com';
+        canonLocal = local.replace(/\./g, '');
+      }
+      if (!canonLocal) return { ok: false, error: 'Invalid email address' };
+      return {
+        ok: true,
+        email,
+        canonicalEmail: `${canonLocal}@${canonDomain}`,
+        domain
+      };
+    }
+
+    function normalizeFamilyIdInput(raw) {
+      const cleaned = cleanId(raw);
+      if (!cleaned) return '';
+      if (/^FAM-[0-9]{4,6}$/.test(cleaned)) return cleaned;
+      if (/^[0-9]{4,6}$/.test(cleaned)) return 'FAM-' + cleaned;
+      if (cleaned.startsWith('FAM-')) return cleaned;
+      return cleaned;
+    }
+
+    function isValidNewFamilyId(id) {
+      return /^FAM-[0-9]{4,6}$/.test(cleanId(id));
+    }
+
+    function isValidNewPasscode(pass) {
+      const cfg = getSecurityConfig();
+      const s = String(pass || '').trim();
+      if (s.length < cfg.minPasscodeLen || s.length > cfg.maxPasscodeLen) return false;
+      if (/\s/.test(s)) return false;
+      return /^[A-Za-z0-9!@#$%^&*._+-]+$/.test(s);
+    }
+
+    function isValidSignInPasscode(pass) {
+      const cfg = getSecurityConfig();
+      const s = String(pass || '').trim();
+      return s.length >= 4 && s.length <= cfg.maxPasscodeLen && !/\s/.test(s);
+    }
+
+    function scorePasscodeStrength(pass) {
+      const s = String(pass || '');
+      if (!s) return { pct: 0, label: 'Min 6 chars', color: '#64748b' };
+      let pts = 0;
+      if (s.length >= 6) pts += 25;
+      if (s.length >= 8) pts += 20;
+      if (s.length >= 10) pts += 10;
+      if (/[0-9]/.test(s)) pts += 10;
+      if (/[a-z]/.test(s)) pts += 15;
+      if (/[A-Z]/.test(s)) pts += 10;
+      if (/[^A-Za-z0-9]/.test(s)) pts += 15;
+      if (/^(\d)\1+$/.test(s) || /^(012345|123456|12345678|654321|password|famcall)/i.test(s)) pts = Math.min(pts, 20);
+      const pct = Math.min(100, Math.max(12, pts));
+      if (s.length < 6 || pct < 35) return { pct: Math.min(pct, 30), label: 'Too Weak', color: '#f43f5e' };
+      if (pct < 55) return { pct, label: 'Fair', color: '#fbbf24' };
+      if (pct < 80) return { pct, label: 'Good', color: '#38bdf8' };
+      return { pct: 100, label: 'Strong', color: '#10b981' };
+    }
+
+    function safeStrEqual(a, b) {
+      const sa = String(a || ''), sb = String(b || '');
+      if (!sa || sa.length !== sb.length) return false;
+      let diff = 0;
+      for (let i = 0; i < sa.length; i++) diff |= (sa.charCodeAt(i) ^ sb.charCodeAt(i));
+      return diff === 0;
+    }
+
+    async function hashPasscodePBKDF2(passcode, existingSaltB64 = '') {
+      const p = String(passcode || '');
+      if (!hasWebCrypto) {
+        return { pinHash: hashPin(p), pinHashV2: '', pinSalt: '', pinAlgo: 'fnv1a-fallback', pinLen: p.length };
+      }
+      const saltBytes = existingSaltB64 ? b64Dec(existingSaltB64) : crypto.getRandomValues(new Uint8Array(16));
+      const saltB64 = existingSaltB64 || b64Enc(saltBytes);
+      const baseKey = await crypto.subtle.importKey('raw', textEnc.encode(p), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        256
+      );
+      return {
+        pinHash: '', // Purge weak legacy FNV-1a hash once upgraded to PBKDF2-SHA256
+        pinHashV2: b64Enc(bits),
+        pinSalt: saltB64,
+        pinAlgo: 'pbkdf2-sha256-100k',
+        pinLen: p.length
+      };
+    }
+
+    /* Per-Account Brute-Force Throttle (Escalating Cooldowns) */
+    const LS_LOGIN_THROTTLE_KEY = 'famcall_login_throttle_v1';
+    function getThrottleMap() {
+      try { return JSON.parse(localStorage.getItem(LS_LOGIN_THROTTLE_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveThrottleMap(m) {
+      try { localStorage.setItem(LS_LOGIN_THROTTLE_KEY, JSON.stringify(m)); } catch (e) {}
+    }
+    function checkLoginThrottle(famId) {
+      const id = cleanId(famId);
+      const rec = getThrottleMap()[id];
+      if (!rec || !rec.lockUntil) return 0;
+      const rem = Math.ceil((rec.lockUntil - Date.now()) / 1000);
+      return rem > 0 ? rem : 0;
+    }
+    function recordLoginFailure(famId) {
+      const id = cleanId(famId);
+      const cfg = getSecurityConfig();
+      const m = getThrottleMap();
+      const cur = m[id] || { count: 0, lockUntil: 0 };
+      cur.count = (cur.count || 0) + 1;
+      if (cur.count >= cfg.maxFailedLogins) {
+        const mult = cur.count >= 10 ? 10 : (cur.count >= 8 ? 3 : 1);
+        cur.lockUntil = Date.now() + (cfg.lockoutSec * mult * 1000);
+      }
+      m[id] = cur;
+      saveThrottleMap(m);
+      return cur;
+    }
+    function clearLoginFailures(famId) {
+      const id = cleanId(famId);
+      const m = getThrottleMap();
+      if (m[id]) { delete m[id]; saveThrottleMap(m); }
+    }
+
     async function verifyPin(pin, prof) {
-      if (!prof) return { ok: false, migrated: false };
-      const p = String(pin);
+      if (!prof) return { ok: false, migrated: false, needsPbkdf2: false };
+      const p = String(pin || '');
+      // 1. Primary: PBKDF2-SHA256 (100,000 iterations + per-user 16-byte random salt)
+      if (prof.pinHashV2 && prof.pinSalt && hasWebCrypto) {
+        try {
+          const calc = await hashPasscodePBKDF2(p, prof.pinSalt);
+          if (safeStrEqual(calc.pinHashV2, prof.pinHashV2)) {
+            return { ok: true, migrated: false, needsPbkdf2: false };
+          }
+          return { ok: false, migrated: false, needsPbkdf2: false };
+        } catch (e) { return { ok: false, migrated: false, needsPbkdf2: false }; }
+      }
+
+      // 2. Legacy backward-compatible verification -> triggers silent auto-migration to PBKDF2-SHA256!
       const stored = String(prof.pinHash || '');
-      if (stored && stored === hashPin(p)) return { ok: true, migrated: false };
-      if (prof.pin && String(prof.pin) === p) return { ok: true, migrated: true };
+      if (stored && stored === hashPin(p)) return { ok: true, migrated: true, needsPbkdf2: true };
+      if (prof.pin && String(prof.pin) === p) return { ok: true, migrated: true, needsPbkdf2: true };
 
       const candidates = new Set([p]);
       const salts = [
@@ -7020,16 +7454,16 @@
         candidates.add(simpleHash32(s, false, 10));
         try { candidates.add(btoa(s)); } catch (e) {}
       });
-      if (stored && candidates.has(stored)) return { ok: true, migrated: true };
+      if (stored && candidates.has(stored)) return { ok: true, migrated: true, needsPbkdf2: true };
 
       if (stored.length === 64 && hasWebCrypto) {
         const shaSalts = ['', 'famcall:', 'famcall-hud:', 'famcall-salt::', 'famcall_pin:', (prof.id || '') + ':'];
         for (const salt of shaSalts) {
-          if (await sha256Hex(salt + p) === stored) return { ok: true, migrated: true };
-          if (await sha256Hex(p + ':' + (prof.id || '')) === stored) return { ok: true, migrated: true };
+          if (await sha256Hex(salt + p) === stored) return { ok: true, migrated: true, needsPbkdf2: true };
+          if (await sha256Hex(p + ':' + (prof.id || '')) === stored) return { ok: true, migrated: true, needsPbkdf2: true };
         }
       }
-      return { ok: false, migrated: false };
+      return { ok: false, migrated: false, needsPbkdf2: false };
     }
     function makePairId(a, b) {
       const ca = cleanId(a), cb = cleanId(b);
@@ -7390,8 +7824,13 @@
       friendsServerSynced: false,
       groupsServerSynced: false,
       callsServerSynced: false,
+      metaServerSynced: false,
+      lastLiveSnapshotTs: 0,
+      apkSyncTimer: null,
       cachedFriendIdsBackup: [],
       cachedGroupsBackup: {},
+      cachedContactMetaBackup: {},
+      cachedCallHistoryBackup: [],
       listenerRetryTimer: null,
       listenerRetryCount: 0,
       coreChatsSyncInFlight: false,
@@ -8051,13 +8490,19 @@
             const safeGroups = (Object.keys(state.groupsMap || {}).length > 0 || state.groupsServerSynced)
               ? state.groupsMap
               : (state.cachedGroupsBackup || {});
+            const safeMeta = (Object.keys(state.contactMeta || {}).length > 0 || state.metaServerSynced)
+              ? state.contactMeta
+              : (state.cachedContactMetaBackup || {});
+            const safeCalls = (state.callHistory.length > 0 || state.callsServerSynced)
+              ? state.callHistory.slice(0, 40)
+              : (state.cachedCallHistoryBackup || []).slice(0, 40);
             const snapshot = {
               ts: Date.now(),
               profilesMap: state.profilesMap,
               friendIds: safeFriends,
               groupsMap: safeGroups,
-              contactMeta: state.contactMeta,
-              callHistory: state.callHistory.slice(0, 40),
+              contactMeta: safeMeta,
+              callHistory: safeCalls,
               allStoriesDocs: (state.allStoriesDocs || []).slice(-80),
               rawMsgs: Array.from(state.rawMsgById.entries()).slice(-800),
               decryptedEntries: Array.from(state.decryptedCache.entries()).slice(-800)
@@ -8091,11 +8536,17 @@
               state.groupsMap = { ...snap.groupsMap };
             }
           }
-          if (snap.contactMeta && typeof snap.contactMeta === 'object' && Object.keys(state.contactMeta).length === 0) {
-            state.contactMeta = snap.contactMeta;
+          if (snap.contactMeta && typeof snap.contactMeta === 'object' && Object.keys(snap.contactMeta).length) {
+            state.cachedContactMetaBackup = snap.contactMeta;
+            if (Object.keys(state.contactMeta).length === 0 && !state.metaServerSynced) {
+              state.contactMeta = { ...snap.contactMeta };
+            }
           }
-          if (Array.isArray(snap.callHistory) && state.callHistory.length === 0) {
-            state.callHistory = snap.callHistory;
+          if (Array.isArray(snap.callHistory) && snap.callHistory.length) {
+            state.cachedCallHistoryBackup = snap.callHistory.slice(0, 40);
+            if (state.callHistory.length === 0 && !state.callsServerSynced) {
+              state.callHistory = snap.callHistory.slice(0, 40);
+            }
           }
           if (Array.isArray(snap.allStoriesDocs) && state.allStoriesDocs.length === 0) {
             const nowT = Date.now();
@@ -8798,6 +9249,147 @@
     function pubDoc(name, id) {
       return doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', name, id);
     }
+
+    /* Direct Firestore REST API v1 Client (Zero WebChannel / Streaming — 100% Reliable in Android Capacitor APK, v3.9.4) */
+    function getActiveFirebaseProjectId() {
+      try {
+        if (fbApp?.options?.projectId) return String(fbApp.options.projectId).trim();
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const c = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          if (c?.projectId) return String(c.projectId).trim();
+        }
+        return String(window.FAMCALL_FIREBASE_CONFIG?.projectId || '').trim();
+      } catch (e) { return ''; }
+    }
+    function decodeFirestoreRestValue(v) {
+      if (!v || typeof v !== 'object') return null;
+      if ('nullValue' in v) return null;
+      if ('booleanValue' in v) return !!v.booleanValue;
+      if ('integerValue' in v) return Number(v.integerValue);
+      if ('doubleValue' in v) return Number(v.doubleValue);
+      if ('stringValue' in v) return String(v.stringValue);
+      if ('timestampValue' in v) return v.timestampValue;
+      if ('arrayValue' in v) {
+        const vals = Array.isArray(v.arrayValue?.values) ? v.arrayValue.values : [];
+        return vals.map(decodeFirestoreRestValue);
+      }
+      if ('mapValue' in v) {
+        const out = {};
+        const fields = v.mapValue?.fields || {};
+        Object.keys(fields).forEach((k) => { out[k] = decodeFirestoreRestValue(fields[k]); });
+        return out;
+      }
+      return null;
+    }
+    function decodeFirestoreRestDoc(docObj) {
+      if (!docObj || !docObj.name) return null;
+      const id = String(docObj.name).split('/').pop() || '';
+      const data = {};
+      const fields = docObj.fields || {};
+      Object.keys(fields).forEach((k) => { data[k] = decodeFirestoreRestValue(fields[k]); });
+      return { id, data };
+    }
+    function makeRestSnap(docs) {
+      const arr = Array.isArray(docs) ? docs.filter(Boolean) : [];
+      return {
+        empty: arr.length === 0,
+        size: arr.length,
+        metadata: { fromCache: false },
+        forEach(fn) { arr.forEach((d) => fn({ id: d.id, data: () => d.data })); },
+        docChanges() { return arr.map((d) => ({ type: 'added', doc: { id: d.id, data: () => d.data } })); }
+      };
+    }
+    async function firestoreRestHeaders(forceRefreshToken = false) {
+      const headers = { 'Content-Type': 'application/json' };
+      try {
+        if (auth?.currentUser) {
+          const tok = await auth.currentUser.getIdToken(!!forceRefreshToken);
+          if (tok) headers['Authorization'] = `Bearer ${tok}`;
+        }
+      } catch (e) {}
+      return headers;
+    }
+    async function firestoreRestRunQuery(colName, fieldPath, op, val, forceRefresh = false) {
+      const pid = getActiveFirebaseProjectId();
+      if (!pid) throw new Error('Missing projectId');
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(pid)}/databases/(default)/documents/artifacts/${encodeURIComponent(APP_NAMESPACE)}/public/data:runQuery`;
+      let fsVal;
+      if (op === 'IN' && Array.isArray(val)) {
+        fsVal = { arrayValue: { values: val.map((x) => ({ stringValue: String(x) })) } };
+      } else {
+        fsVal = { stringValue: String(val) };
+      }
+      const body = {
+        structuredQuery: {
+          from: [{ collectionId: colName }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath },
+              op,
+              value: fsVal
+            }
+          }
+        }
+      };
+      const headers = await firestoreRestHeaders(forceRefresh);
+      const res = await fetchWithTimeout(url, { method: 'POST', headers, body: JSON.stringify(body) }, 12000);
+      if (!res.ok) throw new Error(`REST ${colName} HTTP ${res.status}`);
+      const rows = await res.json();
+      const docs = [];
+      if (Array.isArray(rows)) {
+        rows.forEach((r) => {
+          if (r && r.document) {
+            const dec = decodeFirestoreRestDoc(r.document);
+            if (dec) docs.push(dec);
+          }
+        });
+      }
+      return makeRestSnap(docs);
+    }
+    async function firestoreRestListCollection(colName, maxPages = 2) {
+      const pid = getActiveFirebaseProjectId();
+      if (!pid) throw new Error('Missing projectId');
+      const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(pid)}/databases/(default)/documents/artifacts/${encodeURIComponent(APP_NAMESPACE)}/public/data/${encodeURIComponent(colName)}`;
+      const headers = await firestoreRestHeaders(false);
+      const docs = [];
+      let pageToken = '';
+      for (let p = 0; p < maxPages; p++) {
+        const url = base + `?pageSize=300` + (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '');
+        const res = await fetchWithTimeout(url, { method: 'GET', headers }, 12000);
+        if (!res.ok) throw new Error(`REST list ${colName} HTTP ${res.status}`);
+        const j = await res.json();
+        (j.documents || []).forEach((d) => {
+          const dec = decodeFirestoreRestDoc(d);
+          if (dec) docs.push(dec);
+        });
+        if (!j.nextPageToken) break;
+        pageToken = j.nextPageToken;
+      }
+      return makeRestSnap(docs);
+    }
+    async function firestoreRestBatchGetDocs(colName, docIds) {
+      const pid = getActiveFirebaseProjectId();
+      const ids = Array.from(new Set((docIds || []).map(cleanId).filter(Boolean)));
+      if (!pid || !ids.length) return makeRestSnap([]);
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(pid)}/databases/(default)/documents:batchGet`;
+      const headers = await firestoreRestHeaders(false);
+      const docs = [];
+      for (const chunk of chunkArray(ids, 50)) {
+        const docPaths = chunk.map((id) => `projects/${pid}/databases/(default)/documents/artifacts/${APP_NAMESPACE}/public/data/${colName}/${id}`);
+        const res = await fetchWithTimeout(url, { method: 'POST', headers, body: JSON.stringify({ documents: docPaths }) }, 12000);
+        if (!res.ok) throw new Error(`REST batchGet ${colName} HTTP ${res.status}`);
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          rows.forEach((r) => {
+            if (r && r.found) {
+              const dec = decodeFirestoreRestDoc(r.found);
+              if (dec) docs.push(dec);
+            }
+          });
+        }
+      }
+      return makeRestSnap(docs);
+    }
     function setP2PStatus(kind, label) {
       const pill = $('status-pill');
       const txt = $('status-pill-text');
@@ -8856,7 +9448,10 @@
           if (!fbApp) {
             fbApp = initializeApp(cfg);
             auth = getAuth(fbApp);
-            db = initializeFirestore(fbApp, { experimentalAutoDetectLongPolling: true });
+            db = initializeFirestore(fbApp, isNativeAndroid()
+              ? { experimentalForceLongPolling: true, useFetchStreams: false }
+              : { experimentalAutoDetectLongPolling: true, useFetchStreams: false }
+            );
             onAuthStateChanged(auth, (user) => {
               state.fbUser = user || null;
               if (user) {
@@ -9687,10 +10282,12 @@
       state.serverSyncedMsgSources = new Set();
       if (state.presenceTimer) { clearInterval(state.presenceTimer); state.presenceTimer = null; }
       if (state.listenerRetryTimer) { clearTimeout(state.listenerRetryTimer); state.listenerRetryTimer = null; }
+      if (state.apkSyncTimer) { clearInterval(state.apkSyncTimer); state.apkSyncTimer = null; }
       state.listenersStarted = false;
       state.friendsServerSynced = false;
       state.groupsServerSynced = false;
       state.callsServerSynced = false;
+      state.metaServerSynced = false;
     }
 
     function startFirestoreListeners() {
@@ -9743,7 +10340,11 @@
       };
 
       // Shared handler for Scoped Message Queries (sent, recv, group chunks) — ZERO composite indexes!
-      const handleMessagesSnapshot = (sourceKey, snap) => {
+      const handleMessagesSnapshot = (sourceKey, snap, opts = {}) => {
+        const fromRest = !!opts.fromRest;
+        const fromCache = fromRest ? false : !!(snap.metadata && snap.metadata.fromCache);
+        if (!fromCache && !fromRest) state.lastLiveSnapshotTs = Date.now();
+        if (snap.empty && fromCache && state.rawMsgById.size > 0) return;
         const touchedPeers = new Set();
         const toDeliver = [];
         const canAckDelivery = (typeof navigator === 'undefined' || navigator.onLine !== false) && state.networkOnline !== false;
@@ -9771,6 +10372,19 @@
             const prevRaw = state.rawMsgById.get(d.id);
             if (prevRaw && (prevRaw.ct !== data.ct || prevRaw.editedAt !== data.editedAt || prevRaw.text !== data.text || prevRaw.deleted !== data.deleted)) {
               state.decryptedCache.delete(d.id);
+            }
+            if (fromRest && prevRaw &&
+                prevRaw.ct === data.ct &&
+                prevRaw.text === data.text &&
+                prevRaw.editedAt === data.editedAt &&
+                prevRaw.deleted === data.deleted &&
+                prevRaw.read === data.read &&
+                prevRaw.delivered === data.delivered &&
+                (prevRaw.readBy?.length || 0) === (data.readBy?.length || 0) &&
+                JSON.stringify(prevRaw.reactions || {}) === JSON.stringify(data.reactions || {}) &&
+                JSON.stringify(prevRaw.poll?.votes || {}) === JSON.stringify(data.poll?.votes || {})) {
+              // Unchanged doc during periodic REST poll -> don't force unnecessary rebuild
+              touchedPeers.delete(peerId);
             }
             state.rawMsgById.set(d.id, data);
             if (canAckDelivery && fromId !== myId) {
@@ -9809,7 +10423,7 @@
         }
 
         // Authoritative ghost pruning once all active scoped message sources have synced from server
-        if (snap.metadata && !snap.metadata.fromCache) {
+        if (!fromRest && snap.metadata && !snap.metadata.fromCache) {
           state.serverSyncedMsgSources.add(sourceKey);
           const expectedSources = ['sent', 'recv'];
           const grpChunkCount = (state.scopedUnsubs.groupMsgs || []).length;
@@ -9843,6 +10457,7 @@
       // Shared handler for Scoped Profile Listeners (docChanges delta — zero lag)
       const handleProfilesSnapshot = (snap) => {
         if (snap.metadata && !snap.metadata.fromCache) {
+          state.lastLiveSnapshotTs = Date.now();
           state.networkOnline = true;
           if (!document.hidden) setP2PStatus('online', 'Online');
         }
@@ -9868,6 +10483,9 @@
             prev.name !== next.name ||
             prev.avatar !== next.avatar ||
             prev.pinHash !== next.pinHash ||
+            prev.pinHashV2 !== next.pinHashV2 ||
+            prev.pinLen !== next.pinLen ||
+            prev.emailVerified !== next.emailVerified ||
             prev.guardianId !== next.guardianId ||
             prev.recoveryEmail !== next.recoveryEmail ||
             JSON.stringify(prev.privacy || {}) !== JSON.stringify(next.privacy || {}) ||
@@ -10035,6 +10653,8 @@
                 const nextActive = {};
                 const now = Date.now();
                 const seenIds = new Set();
+                if (snap.empty && snap.metadata?.fromCache && groupCallsById.size > 0) return;
+                if (snap.metadata && !snap.metadata.fromCache) state.lastLiveSnapshotTs = Date.now();
                 snap.forEach((d) => {
                   seenIds.add(d.id);
                   const gc = { ...d.data(), _docId: d.id, isGroupCall: true };
@@ -10101,8 +10721,14 @@
       };
 
       // Shared handler for Scoped 1-to-1 Calls (callerId == myId & calleeId == myId)
-      const handleDirectCallsSnapshot = (sourceKey, snap) => {
-        if (snap.metadata && !snap.metadata.fromCache) state.callsServerSynced = true;
+      const handleDirectCallsSnapshot = (sourceKey, snap, opts = {}) => {
+        const fromRest = !!opts.fromRest;
+        const fromCache = fromRest ? false : !!(snap.metadata && snap.metadata.fromCache);
+        if (!fromCache) {
+          state.callsServerSynced = true;
+          if (!fromRest) state.lastLiveSnapshotTs = Date.now();
+        }
+        if (snap.empty && fromCache && directCallsById.size > 0) return;
         const now = Date.now();
         const seenIds = new Set();
         snap.forEach((d) => {
@@ -10148,9 +10774,11 @@
             }
           }
         });
-        directCallsById.forEach((val, key) => {
-          if (val._src === sourceKey && !seenIds.has(key)) directCallsById.delete(key);
-        });
+        if (!fromCache && (!fromRest || sourceKey !== 'all')) {
+          directCallsById.forEach((val, key) => {
+            if (val._src === sourceKey && !seenIds.has(key)) directCallsById.delete(key);
+          });
+        }
         mergeAndRenderCalls();
         syncScopedProfileListeners();
       };
@@ -10292,67 +10920,185 @@
         }
       };
 
-      window._ensureCoreChatsLoaded = async (force = false) => {
+      const applyContactMetaSnapshot = (snap, fromServerFetch = false) => {
+        const fromCache = fromServerFetch ? false : !!(snap.metadata && snap.metadata.fromCache);
+        if (snap.empty && fromCache && Object.keys(state.contactMeta || {}).length > 0) return;
+        if (!fromCache) {
+          state.metaServerSynced = true;
+          if (!fromServerFetch) state.lastLiveSnapshotTs = Date.now();
+        }
+        const nextMeta = fromServerFetch ? { ...state.contactMeta } : {};
+        snap.forEach((d) => {
+          const data = d.data() || {};
+          const idParts = String(d.id || '').split('__').map(cleanId);
+          const owner = cleanId(data.ownerId || idParts[0] || '');
+          const cid = cleanId(data.contactId || idParts[1] || '');
+          if (owner === myId && cid) {
+            nextMeta[cid] = { ...data, ownerId: myId, contactId: cid };
+          }
+        });
+        state.contactMeta = nextMeta;
+        if (Object.keys(nextMeta).length > 0 || !fromCache) state.cachedContactMetaBackup = { ...nextMeta };
+        state.lastContactsSig = '';
+        scheduleContactsRender();
+        if (state.activeTab === 'calls') renderCalls();
+        LocalCache.scheduleSave();
+        if (state.activeChatId) {
+          const cv = getContactView(state.activeChatId);
+          setAvatar($('chat-peer-avatar'), cv.avatar, cv.name);
+          $('chat-peer-name').textContent = cv.name;
+        }
+      };
+
+      // Staged REST-First Full Cloud Sync (bypasses Capacitor WebView WebChannel stalls completely, v3.9.4)
+      window._ensureCoreChatsLoaded = async (force = false, lightOnly = false) => {
         if (state.coreChatsSyncInFlight || !db || !state.fbUser || !state.myProfile) {
           return { ok: false, error: 'Not authenticated' };
         }
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
           return { ok: false, error: 'Offline' };
         }
-        if (!force && state.friendsServerSynced && state.groupsServerSynced && state.callsServerSynced) {
-          return { ok: true, friends: state.friendIds.size, groups: Object.keys(state.groupsMap || {}).length, calls: state.callHistory.length };
-        }
-        state.coreChatsSyncInFlight = true;
-        const serverFetch = (q) => getDocsFromServer(q).catch(() => getDocs(q));
-        try {
-          if (force && auth?.currentUser) {
-            await auth.currentUser.getIdToken(true).catch(() => {});
-          }
-          let [fSnap, gSnap, cOutSnap, cInSnap, mSentSnap, mRecvSnap, metaSnap] = await Promise.all([
-            serverFetch(query(pubCol('friendships'), where('members', 'array-contains', myId))),
-            serverFetch(query(pubCol('groups'), where('members', 'array-contains', myId))),
-            serverFetch(query(pubCol('calls'), where('callerId', '==', myId))),
-            serverFetch(query(pubCol('calls'), where('calleeId', '==', myId))),
-            serverFetch(query(pubCol('messages'), where('fromId', '==', myId))),
-            serverFetch(query(pubCol('messages'), where('toId', '==', myId))),
-            serverFetch(query(pubCol('contactMeta'), where('ownerId', '==', myId)))
-          ]);
-
-          // Fallback scan if array-contains returned 0 (handles legacy lowercase/unindexed docs)
-          if (fSnap.empty) {
-            try { fSnap = await serverFetch(pubCol('friendships')); } catch (e) {}
-          }
-          if (gSnap.empty) {
-            try { gSnap = await serverFetch(pubCol('groups')); } catch (e) {}
-          }
-
-          if (metaSnap && !metaSnap.empty) {
-            const nextMeta = { ...state.contactMeta };
-            metaSnap.forEach((d) => {
-              const data = d.data();
-              if (data && data.contactId) nextMeta[cleanId(data.contactId)] = data;
-            });
-            state.contactMeta = nextMeta;
-          }
-
-          applyFriendshipsSnapshot(fSnap, true);
-          applyGroupsSnapshot(gSnap, true);
-          handleMessagesSnapshot('sent', mSentSnap);
-          handleMessagesSnapshot('recv', mRecvSnap);
-          handleDirectCallsSnapshot('out', cOutSnap);
-          handleDirectCallsSnapshot('in', cInSnap);
-          state.callsServerSynced = true;
-          state.lastContactsSig = '';
-          scheduleContactsRender();
+        if (!force && !lightOnly && state.friendsServerSynced && state.groupsServerSynced && state.callsServerSynced && state.metaServerSynced) {
           return {
             ok: true,
             friends: state.friendIds.size,
             groups: Object.keys(state.groupsMap || {}).length,
-            calls: state.callHistory.length
+            calls: state.callHistory.length,
+            nicknames: Object.values(state.contactMeta || {}).filter((m) => m && m.nickname).length
+          };
+        }
+        state.coreChatsSyncInFlight = true;
+
+        const runQueryWithFallback = async (colName, fieldPath, restOp, sdkOp, val) => {
+          // On Android APK (or forced sync), hit Firestore REST API first to bypass WebView WebChannel hangs
+          try {
+            return await firestoreRestRunQuery(colName, fieldPath, restOp, val, false);
+          } catch (restErr) {
+            const q = query(pubCol(colName), where(fieldPath, sdkOp, val));
+            return await getDocsFromServer(q);
+          }
+        };
+
+        try {
+          if (force && auth?.currentUser) {
+            await auth.currentUser.getIdToken(true).catch(() => {});
+          }
+
+          // STAGE 1 (3 requests max): Friendships, Groups & ContactMeta (Nicknames/Favourites/Pinned/Muted)
+          if (!lightOnly) {
+            let [fSnap, gSnap, metaSnap] = await Promise.all([
+              runQueryWithFallback('friendships', 'members', 'ARRAY_CONTAINS', 'array-contains', myId),
+              runQueryWithFallback('groups', 'members', 'ARRAY_CONTAINS', 'array-contains', myId),
+              runQueryWithFallback('contactMeta', 'ownerId', 'EQUAL', '==', myId)
+            ]);
+
+            if (fSnap.empty) {
+              try { fSnap = await firestoreRestListCollection('friendships', 2); } catch (e) {}
+            }
+            if (gSnap.empty) {
+              try { gSnap = await firestoreRestListCollection('groups', 2); } catch (e) {}
+            }
+            if (metaSnap.empty) {
+              try { metaSnap = await firestoreRestListCollection('contactMeta', 2); } catch (e) {}
+            }
+
+            applyFriendshipsSnapshot(fSnap, true);
+            applyGroupsSnapshot(gSnap, true);
+            applyContactMetaSnapshot(metaSnap, true);
+          }
+
+          // STAGE 2 (3-4 requests max): 1-to-1 Messages + Group Messages
+          const myGids = Object.keys(state.groupsMap || {});
+          const msgJobs = [
+            runQueryWithFallback('messages', 'fromId', 'EQUAL', '==', myId),
+            runQueryWithFallback('messages', 'toId', 'EQUAL', '==', myId)
+          ];
+          const grpChunks = chunkArray(myGids, 30);
+          grpChunks.forEach((chunk) => {
+            msgJobs.push(runQueryWithFallback('messages', 'toId', 'IN', 'in', chunk));
+          });
+          const msgResults = await Promise.all(msgJobs);
+          handleMessagesSnapshot('sent', msgResults[0], { fromRest: true });
+          handleMessagesSnapshot('recv', msgResults[1], { fromRest: true });
+          for (let gi = 0; gi < grpChunks.length; gi++) {
+            handleMessagesSnapshot('grp_' + gi, msgResults[2 + gi], { fromRest: true });
+          }
+
+          // STAGE 3 (2-3 requests max): Direct Calls + Group Calls
+          if (!lightOnly || state.activeTab === 'calls') {
+            const callJobs = [
+              runQueryWithFallback('calls', 'callerId', 'EQUAL', '==', myId),
+              runQueryWithFallback('calls', 'calleeId', 'EQUAL', '==', myId)
+            ];
+            grpChunks.forEach((chunk) => {
+              callJobs.push(runQueryWithFallback('groupCalls', 'groupId', 'IN', 'in', chunk));
+            });
+            const callResults = await Promise.all(callJobs);
+            let cOutSnap = callResults[0];
+            let cInSnap = callResults[1];
+            if (cOutSnap.empty && cInSnap.empty) {
+              try {
+                const allCallsSnap = await firestoreRestListCollection('calls', 2);
+                const myCalls = [];
+                allCallsSnap.forEach((d) => {
+                  const cd = d.data() || {};
+                  if (cleanId(cd.callerId) === myId || cleanId(cd.calleeId) === myId) {
+                    myCalls.push({ id: d.id, data: cd });
+                  }
+                });
+                if (myCalls.length) handleDirectCallsSnapshot('all', makeRestSnap(myCalls), { fromRest: true });
+              } catch (e) {}
+            } else {
+              handleDirectCallsSnapshot('out', cOutSnap, { fromRest: true });
+              handleDirectCallsSnapshot('in', cInSnap, { fromRest: true });
+            }
+            for (let gi = 0; gi < grpChunks.length; gi++) {
+              const gCallSnap = callResults[2 + gi];
+              if (gCallSnap && !gCallSnap.empty) {
+                gCallSnap.forEach((d) => {
+                  const gc = { ...d.data(), _docId: d.id, isGroupCall: true };
+                  groupCallsById.set(d.id, gc);
+                });
+              }
+            }
+            state.callsServerSynced = true;
+            mergeAndRenderCalls();
+          }
+
+          // STAGE 4 (1 batchGet request): Peer Profiles (Names, Avatars, Online Status & ECDH pubKeyJwk)
+          if (!lightOnly) {
+            const profIdSet = new Set([myId]);
+            state.friendIds.forEach((id) => profIdSet.add(cleanId(id)));
+            Object.values(state.groupsMap || {}).forEach((g) => (g.members || []).forEach((m) => profIdSet.add(cleanId(m))));
+            Object.keys(state.messagesByPeer || {}).forEach((id) => { const c = cleanId(id); if (c && !isGroupId(c) && !isAiChat(c)) profIdSet.add(c); });
+            (state.callHistory || []).forEach((c) => {
+              if (c.callerId) profIdSet.add(cleanId(c.callerId));
+              if (c.calleeId) profIdSet.add(cleanId(c.calleeId));
+            });
+            try {
+              const profSnap = await firestoreRestBatchGetDocs('profiles', Array.from(profIdSet));
+              if (profSnap && !profSnap.empty) handleProfilesSnapshot(profSnap);
+            } catch (e) {}
+          }
+
+          state.lastContactsSig = '';
+          scheduleContactsRender();
+          if (state.activeChatId) {
+            const cv = getContactView(state.activeChatId);
+            if ($('chat-peer-name')) $('chat-peer-name').textContent = cv.name;
+            updateChatHeaderStatus(cv);
+          }
+          LocalCache.scheduleSave();
+          return {
+            ok: true,
+            friends: state.friendIds.size,
+            groups: Object.keys(state.groupsMap || {}).length,
+            calls: state.callHistory.length,
+            nicknames: Object.values(state.contactMeta || {}).filter((m) => m && m.nickname).length
           };
         } catch (err) {
           const errMsg = err?.code || err?.message || 'Sync error';
-          console.warn('Core chats server sync failed:', errMsg);
+          console.warn('Core chats REST/server sync failed:', errMsg);
           return { ok: false, error: errMsg };
         } finally {
           state.coreChatsSyncInFlight = false;
@@ -10368,40 +11114,44 @@
       // 1. Scoped Friendships (ONLY my friendships — zero composite index + self-healing error recovery!)
       state.unsubs.push(onSnapshot(
         query(pubCol('friendships'), where('members', 'array-contains', myId)),
-        applyFriendshipsSnapshot,
+        (snap) => { if (snap.metadata && !snap.metadata.fromCache) state.lastLiveSnapshotTs = Date.now(); applyFriendshipsSnapshot(snap); },
         (err) => scheduleCoreListenerRecovery('friendships', err)
       ));
 
       // 2. Scoped Family Groups (ONLY groups I belong to — zero composite index + self-healing error recovery!)
       state.unsubs.push(onSnapshot(
         query(pubCol('groups'), where('members', 'array-contains', myId)),
-        applyGroupsSnapshot,
+        (snap) => { if (snap.metadata && !snap.metadata.fromCache) state.lastLiveSnapshotTs = Date.now(); applyGroupsSnapshot(snap); },
         (err) => scheduleCoreListenerRecovery('groups', err)
       ));
 
-      // Safety net: if Android WebView onSnapshot stream lags on boot, force a direct server fetch after 1.8s
+      // Safety net: On Android APK run direct REST sync immediately at 900ms; on web run at 2200ms if snapshots haven't arrived
       setTimeout(() => {
-        if (state.myProfile && (!state.friendsServerSynced || !state.groupsServerSynced || !state.callsServerSynced)) {
-          window._ensureCoreChatsLoaded?.(false);
+        if (state.myProfile && (isNativeAndroid() || !state.friendsServerSynced || !state.groupsServerSynced || !state.callsServerSynced || !state.metaServerSynced)) {
+          window._ensureCoreChatsLoaded?.(isNativeAndroid(), false);
         }
-      }, 1800);
+      }, isNativeAndroid() ? 900 : 2200);
 
-      // 3. Scoped Contact Meta (ONLY my nicknames & favourites!)
-      state.unsubs.push(onSnapshot(query(pubCol('contactMeta'), where('ownerId', '==', myId)), (snap) => {
-        const nextMeta = {};
-        snap.forEach((d) => {
-          const data = d.data();
-          if (data && data.contactId) nextMeta[cleanId(data.contactId)] = data;
-        });
-        state.contactMeta = nextMeta;
-        scheduleContactsRender();
-        LocalCache.scheduleSave();
-        if (state.activeChatId) {
-          const cv = getContactView(state.activeChatId);
-          setAvatar($('chat-peer-avatar'), cv.avatar, cv.name);
-          $('chat-peer-name').textContent = cv.name;
-        }
-      }, () => {}));
+      // Live APK Sync Guard: if Capacitor WebView stalls onSnapshot streams while foregrounded, automatically delta-sync via REST
+      if (isNativeAndroid()) {
+        if (state.apkSyncTimer) clearInterval(state.apkSyncTimer);
+        state.apkSyncTimer = setInterval(() => {
+          if (document.hidden || !state.myProfile || !state.fbUser || state.networkOnline === false) return;
+          if (state.call && state.call.status !== 'IDLE') return;
+          const streamQuietMs = Date.now() - (state.lastLiveSnapshotTs || 0);
+          const threshold = state.activeChatId ? 6500 : 18000;
+          if (streamQuietMs >= threshold) {
+            window._ensureCoreChatsLoaded?.(true, !!state.activeChatId && state.friendsServerSynced && state.metaServerSynced);
+          }
+        }, 7000);
+      }
+
+      // 3. Scoped Contact Meta (ONLY my nicknames & favourites — guarded against empty cache wipes!)
+      state.unsubs.push(onSnapshot(
+        query(pubCol('contactMeta'), where('ownerId', '==', myId)),
+        (snap) => applyContactMetaSnapshot(snap, false),
+        (err) => scheduleCoreListenerRecovery('contactMeta', err)
+      ));
 
       // 4. Scoped Friend Requests (Incoming toId == myId + Outgoing fromId == myId)
       const syncReqUI = () => {
@@ -11083,8 +11833,18 @@
         });
       }
       if ($('email-status-pill')) {
-        $('email-status-pill').textContent = p.recoveryEmail ? 'Bound' : 'Not Bound';
+        $('email-status-pill').textContent = p.recoveryEmail ? (p.emailVerified ? '✓ Verified & Bound' : 'Bound') : 'Not Bound';
         $('email-status-pill').style.color = p.recoveryEmail ? '#34d399' : '#94a3b8';
+      }
+      if ($('pin-algo-pill')) {
+        const isV2 = !!(p.pinHashV2 && p.pinSalt);
+        const pLen = Number(p.pinLen || 0);
+        $('pin-algo-pill').textContent = isV2 ? (pLen >= 6 ? `PBKDF2 • ${pLen} chars` : 'PBKDF2 • Legacy 4-digit') : 'Legacy Hash';
+        $('pin-algo-pill').style.color = (isV2 && pLen >= 6) ? '#34d399' : '#fbbf24';
+      }
+      if ($('legacy-pin-upgrade-banner')) {
+        const isLegacyShort = !p.pinHashV2 || (Number(p.pinLen || 0) > 0 && Number(p.pinLen) < 6);
+        $('legacy-pin-upgrade-banner').classList.toggle('hidden', !isLegacyShort);
       }
       if ($('input-edit-email') && document.activeElement !== $('input-edit-email') && p.recoveryEmail) {
         $('input-edit-email').value = p.recoveryEmail;
@@ -11315,6 +12075,9 @@
       }
       const box = $('chat-messages');
       if (box && !state.chatSelectMode) box.scrollTop = box.scrollHeight;
+      if (isNativeAndroid() && state.fbUser && (Date.now() - (state.lastLiveSnapshotTs || 0) > 6000)) {
+        window._ensureCoreChatsLoaded?.(true, true);
+      }
     }
 
     function closeChat() {
@@ -16549,9 +17312,13 @@
       state.groupsMap = {};
       state.cachedFriendIdsBackup = [];
       state.cachedGroupsBackup = {};
+      state.cachedContactMetaBackup = {};
+      state.cachedCallHistoryBackup = [];
       state.friendsServerSynced = false;
       state.groupsServerSynced = false;
       state.callsServerSynced = false;
+      state.metaServerSynced = false;
+      state.lastLiveSnapshotTs = 0;
       state.contactMeta = {};
       state.incomingRequests = [];
       state.sentRequests = [];
@@ -16794,6 +17561,9 @@
         state.callsPrevSeenAt = getCallsSeenAt();
         markCallsAsSeen(true);
         renderCalls();
+        if (isNativeAndroid() && state.fbUser && (!state.callsServerSynced || Date.now() - (state.lastLiveSnapshotTs || 0) > 8000)) {
+          window._ensureCoreChatsLoaded?.(true, false);
+        }
       }
       if (state.call && state.call.status !== 'IDLE') updateCallUI();
     }
@@ -18465,7 +19235,7 @@
         const pin = ($('input-delete-pin')?.value || '').trim();
         const check = await verifyPin(pin, state.myProfile);
         if (!check.ok) {
-          toast('Incorrect 4-digit PIN', 'error');
+          toast('Incorrect passcode / PIN', 'error');
           return;
         }
         if (!(await waitForFirebase())) {
@@ -18710,37 +19480,432 @@
         $('form-signin').classList.remove('hidden');
         $('form-create').classList.add('hidden');
       });
+      // Show / Hide Passcode Eye Toggles
+      document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = $(btn.dataset.togglePass);
+          if (!target) return;
+          const isPwd = target.type === 'password';
+          target.type = isPwd ? 'text' : 'password';
+          btn.style.color = isPwd ? '#38bdf8' : '';
+        });
+      });
+
+      // Live Passcode Strength Meters (Create Profile, Change Passcode, Reset Passcode)
+      function bindStrengthMeter(inputId, fillId, lblId) {
+        on(inputId, 'input', () => {
+          const val = $(inputId)?.value || '';
+          const st = scorePasscodeStrength(val);
+          const fill = $(fillId);
+          const lbl = $(lblId);
+          if (fill) { fill.style.width = st.pct + '%'; fill.style.backgroundColor = st.color; }
+          if (lbl) { lbl.textContent = st.label; lbl.style.color = st.color; }
+        });
+      }
+      bindStrengthMeter('setup-pin', 'setup-pin-strength-fill', 'setup-pin-strength-lbl');
+      bindStrengthMeter('input-edit-pin', 'edit-pin-strength-fill', 'edit-pin-strength-lbl');
+      bindStrengthMeter('forgot-new-pin', 'forgot-pin-strength-fill', 'forgot-pin-strength-lbl');
+
+      // Normalize Sign-In ID input (allow typing 5830 or FAM-5830 seamlessly)
+      on('signin-id', 'input', () => {
+        const el = $('signin-id');
+        if (!el) return;
+        let v = String(el.value || '').toUpperCase().replace(/^FAM-/, '').replace(/[^0-9A-Z]/g, '');
+        if (v !== el.value) el.value = v;
+      });
+
+      // Strictly enforce numeric 4-6 digits for locked FAM- prefix on Create Profile
+      function syncSetupIdPreview() {
+        const el = $('setup-id-digits');
+        if (!el) return;
+        const digits = String(el.value || '').replace(/\D/g, '').slice(0, 6);
+        if (el.value !== digits) el.value = digits;
+        const prev = $('setup-id-preview');
+        if (prev) prev.textContent = digits ? ('FAM-' + digits) : 'FAM-••••';
+      }
+      on('setup-id-digits', 'input', syncSetupIdPreview);
+
+      // Anti-Bot Verification Challenge (Distorted Canvas CAPTCHA + Optional Supabase Edge Server Token)
+      const signupSec = {
+        openedAt: Date.now(),
+        captchaToken: '',
+        captchaAnswerHash: '',
+        captchaExp: 0,
+        captchaServerBacked: false,
+        emailOtpToken: '',
+        emailOtpHash: '',
+        emailOtpEmail: '',
+        emailOtpExp: 0,
+        emailOtpAttempts: 0,
+        emailVerified: false,
+        verifiedEmail: '',
+        otpServerBacked: false,
+        resendTimer: null,
+        resendLeft: 0
+      };
+
+      async function callAuthSecurityEdge(payload) {
+        if (!isSupabaseConfigured()) return null;
+        const { url } = getSupabaseConfig();
+        const fnName = getSecurityConfig().edgeFunctionName;
+        if (!fnName) return null;
+        try {
+          const headers = await getSupabaseEdgeHeaders({ 'Content-Type': 'application/json' });
+          const res = await fetchWithTimeout(`${url}/functions/v1/${encodeURIComponent(fnName)}`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(payload)
+          }, 8000);
+          const data = await res.json().catch(() => null);
+          if (res.ok) return data;
+          // Preserve explicit 400/429 security rejections so client never silently falls back to EmailJS on a blocked domain
+          if ((res.status === 400 || res.status === 429) && data && data.error) {
+            return { ok: false, rejected: true, status: res.status, error: data.error };
+          }
+          return null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function drawCaptchaOnCanvas(codeStr) {
+        const canvas = $('signup-captcha-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        const isDay = document.body.classList.contains('theme-day');
+        ctx.clearRect(0, 0, w, h);
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, isDay ? '#e2e8f0' : '#07142b');
+        grad.addColorStop(1, isDay ? '#cbd5e1' : '#0f274c');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Anti-OCR curved interference lines & noise speckles
+        for (let i = 0; i < 6; i++) {
+          ctx.strokeStyle = isDay
+            ? `rgba(27, 53, 86, ${(0.18 + Math.random() * 0.22).toFixed(2)})`
+            : `rgba(56, 189, 248, ${(0.18 + Math.random() * 0.28).toFixed(2)})`;
+          ctx.lineWidth = 1 + Math.random() * 1.4;
+          ctx.beginPath();
+          ctx.moveTo(Math.random() * 20, Math.random() * h);
+          ctx.bezierCurveTo(w * 0.3, Math.random() * h, w * 0.7, Math.random() * h, w - Math.random() * 20, Math.random() * h);
+          ctx.stroke();
+        }
+        for (let i = 0; i < 42; i++) {
+          ctx.fillStyle = isDay ? 'rgba(15,23,42,0.22)' : 'rgba(125,211,252,0.32)';
+          ctx.fillRect(Math.random() * w, Math.random() * h, 1.6, 1.6);
+        }
+
+        const chars = String(codeStr || '').split('');
+        const step = (w - 24) / Math.max(1, chars.length);
+        const palette = isDay
+          ? ['#0f172a', '#1b3556', '#0f766e', '#9f1239', '#4338ca']
+          : ['#7dd3fc', '#34d399', '#fbbf24', '#f8fafc', '#c084fc'];
+        chars.forEach((ch, idx) => {
+          ctx.save();
+          const x = 18 + idx * step + (Math.random() * 4 - 2);
+          const y = h / 2 + 7 + (Math.random() * 6 - 3);
+          ctx.translate(x, y);
+          ctx.rotate((Math.random() - 0.5) * 0.44);
+          ctx.font = `900 ${21 + Math.floor(Math.random() * 4)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          ctx.fillStyle = palette[idx % palette.length];
+          ctx.fillText(ch, -6, 0);
+          ctx.restore();
+        });
+      }
+
+      async function refreshSignupCaptcha() {
+        const modeEl = $('setup-captcha-mode');
+        if ($('setup-captcha-input')) $('setup-captcha-input').value = '';
+        const edgeRes = await callAuthSecurityEdge({ action: 'captcha' });
+        if (edgeRes && edgeRes.code && edgeRes.token) {
+          signupSec.captchaToken = edgeRes.token;
+          signupSec.captchaServerBacked = true;
+          signupSec.captchaAnswerHash = '';
+          signupSec.captchaExp = Date.now() + 180000;
+          drawCaptchaOnCanvas(edgeRes.code);
+          if (modeEl) modeEl.textContent = 'Server-verified • Tap to refresh';
+          return;
+        }
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        const rnd = new Uint8Array(5);
+        if (window.crypto?.getRandomValues) crypto.getRandomValues(rnd);
+        for (let i = 0; i < 5; i++) code += alphabet[(rnd[i] || Math.floor(Math.random() * 256)) % alphabet.length];
+        const nonce = Math.random().toString(36).slice(2, 10);
+        signupSec.captchaToken = nonce;
+        signupSec.captchaServerBacked = false;
+        signupSec.captchaAnswerHash = await sha256Hex('fc-cap::' + nonce + '::' + code);
+        signupSec.captchaExp = Date.now() + 180000;
+        drawCaptchaOnCanvas(code);
+        if (modeEl) modeEl.textContent = 'Tap image to refresh';
+      }
+
+      function resetSignupEmailVerification() {
+        signupSec.emailVerified = false;
+        signupSec.verifiedEmail = '';
+        signupSec.emailOtpHash = '';
+        signupSec.emailOtpToken = '';
+        signupSec.emailOtpAttempts = 0;
+        $('setup-email-verified-badge')?.classList.add('hidden');
+        if ($('setup-email-hint')) {
+          $('setup-email-hint').textContent = "Use a personal email (Gmail, Outlook, Hotmail, Yahoo, iCloud, Proton). Temp mail & '+' aliases are blocked.";
+          $('setup-email-hint').style.color = '#94a3b8';
+        }
+      }
+
+      function startOtpResendCountdown(seconds = 45) {
+        if (signupSec.resendTimer) clearInterval(signupSec.resendTimer);
+        signupSec.resendLeft = seconds;
+        const btn = $('btn-setup-send-otp');
+        const tick = () => {
+          if (!btn) return;
+          if (signupSec.resendLeft <= 0) {
+            clearInterval(signupSec.resendTimer);
+            signupSec.resendTimer = null;
+            btn.disabled = false;
+            btn.textContent = signupSec.emailVerified ? 'Verified' : 'Resend';
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = `${signupSec.resendLeft}s`;
+          signupSec.resendLeft--;
+        };
+        tick();
+        signupSec.resendTimer = setInterval(tick, 1000);
+      }
+
+      on('signup-captcha-canvas', 'click', () => refreshSignupCaptcha());
+      on('btn-refresh-captcha', 'click', () => refreshSignupCaptcha());
+      on('setup-email', 'input', () => {
+        const chk = validateAndCanonicalizePersonalEmail($('setup-email')?.value || '');
+        const curCanon = chk.ok ? chk.canonicalEmail : '';
+        if (signupSec.emailVerified && curCanon !== signupSec.verifiedEmail) {
+          resetSignupEmailVerification();
+          $('setup-otp-row')?.classList.add('hidden');
+        }
+      });
+
+      on('btn-setup-send-otp', 'click', async () => {
+        const emailCheck = validateAndCanonicalizePersonalEmail($('setup-email')?.value || '');
+        if (!emailCheck.ok) {
+          if ($('setup-email-hint')) {
+            $('setup-email-hint').textContent = emailCheck.error;
+            $('setup-email-hint').style.color = '#fda4af';
+          }
+          toast(emailCheck.error, 'error');
+          $('setup-email')?.focus();
+          return;
+        }
+        const email = emailCheck.email;
+        const canonicalEmail = emailCheck.canonicalEmail;
+        const digits = ($('setup-id-digits')?.value || '').replace(/\D/g, '');
+        const famId = digits ? ('FAM-' + digits) : 'FAM-NEW';
+        const name = ($('setup-name')?.value || '').trim() || 'Family Member';
+        const btn = $('btn-setup-send-otp');
+        if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
+
+        // Pre-check duplicate canonical email before sending OTP
+        if (await waitForFirebase()) {
+          try {
+            const preHash = await sha256Hex('fc-email::' + canonicalEmail);
+            if (preHash) {
+              const dupSnap = await getDocs(query(pubCol('profiles'), where('emailHash', '==', preHash)));
+              if (!dupSnap.empty) {
+                if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+                const dupMsg = 'This email is already linked to a Family ID — Sign In or use Forgot Passcode.';
+                if ($('setup-email-hint')) { $('setup-email-hint').textContent = dupMsg; $('setup-email-hint').style.color = '#fda4af'; }
+                toast(dupMsg, 'error');
+                return;
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (btn) btn.textContent = 'Sending...';
+
+        // 1. Try Server-Side Supabase Edge Function (auth-security) first
+        const edgeRes = await callAuthSecurityEdge({ action: 'send-otp', email, familyId: famId, name });
+        if (edgeRes && edgeRes.rejected) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+          if ($('setup-email-hint')) { $('setup-email-hint').textContent = edgeRes.error; $('setup-email-hint').style.color = '#fda4af'; }
+          toast(edgeRes.error, 'error');
+          return;
+        }
+        if (edgeRes && edgeRes.ok && edgeRes.token) {
+          signupSec.otpServerBacked = true;
+          signupSec.emailOtpToken = edgeRes.token;
+          signupSec.emailOtpEmail = canonicalEmail;
+          signupSec.emailOtpExp = Date.now() + 600000;
+          signupSec.emailOtpAttempts = 0;
+          $('setup-otp-row')?.classList.remove('hidden');
+          if ($('setup-email-hint')) {
+            $('setup-email-hint').textContent = `6-digit verification code sent to ${email} (valid 10 min).`;
+            $('setup-email-hint').style.color = '#7dd3fc';
+          }
+          startOtpResendCountdown(45);
+          toast('Verification OTP sent to ' + email, 'success');
+          $('setup-email-otp')?.focus();
+          return;
+        }
+
+        // 2. Fallback to configured EmailJS (zero extra setup for OTA!)
+        const cfg = window.FAMCALL_EMAILJS_CONFIG || {};
+        if (!cfg.serviceId || String(cfg.serviceId).includes('PASTE_') || cfg.serviceId === 'xxxx') {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+          toast('Configure FAMCALL_EMAILJS_CONFIG or deploy auth-security Edge Function to send Email OTPs', 'error');
+          return;
+        }
+        const rndArr = new Uint32Array(1);
+        if (window.crypto?.getRandomValues) crypto.getRandomValues(rndArr);
+        const otp = String(100000 + ((rndArr[0] || Math.floor(Math.random() * 900000)) % 900000));
+        const nonce = Math.random().toString(36).slice(2, 10);
+        try {
+          const res = await fetchWithTimeout('https://api.emailjs.com/api/v1.0/email/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              service_id: cfg.serviceId,
+              template_id: cfg.templateId,
+              user_id: cfg.publicKey,
+              template_params: {
+                to_email: email,
+                to_name: name,
+                family_id: famId,
+                otp_code: otp
+              }
+            })
+          }, 12000);
+          if (!res.ok) throw new Error('EmailJS ' + res.status);
+          signupSec.otpServerBacked = false;
+          signupSec.emailOtpToken = nonce;
+          signupSec.emailOtpHash = await sha256Hex('fc-eotp::' + nonce + '::' + canonicalEmail + '::' + otp);
+          signupSec.emailOtpEmail = canonicalEmail;
+          signupSec.emailOtpExp = Date.now() + 600000;
+          signupSec.emailOtpAttempts = 0;
+          $('setup-otp-row')?.classList.remove('hidden');
+          if ($('setup-email-hint')) {
+            $('setup-email-hint').textContent = `6-digit verification code sent to ${email} (valid 10 min).`;
+            $('setup-email-hint').style.color = '#7dd3fc';
+          }
+          startOtpResendCountdown(45);
+          toast('Verification OTP sent to ' + email, 'success');
+          $('setup-email-otp')?.focus();
+        } catch (err) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+          toast('Could not send OTP email — check EmailJS keys & connection', 'error');
+        }
+      });
+
+      on('btn-setup-verify-otp', 'click', async () => {
+        const emailCheck = validateAndCanonicalizePersonalEmail($('setup-email')?.value || '');
+        if (!emailCheck.ok) {
+          toast(emailCheck.error, 'error');
+          return;
+        }
+        const email = emailCheck.email;
+        const canonicalEmail = emailCheck.canonicalEmail;
+        const code = ($('setup-email-otp')?.value || '').trim();
+        if (!/^\d{6}$/.test(code)) {
+          toast('Enter the 6-digit code from your email', 'error');
+          return;
+        }
+        if (signupSec.emailOtpEmail !== canonicalEmail || Date.now() > signupSec.emailOtpExp) {
+          toast('Code expired — tap Resend for a fresh OTP', 'error');
+          return;
+        }
+        if (signupSec.emailOtpAttempts >= 5) {
+          toast('Too many wrong OTP tries — request a new code', 'error');
+          return;
+        }
+        signupSec.emailOtpAttempts++;
+        let verifiedOk = false;
+        if (signupSec.otpServerBacked && signupSec.emailOtpToken) {
+          const vRes = await callAuthSecurityEdge({ action: 'verify-otp', email, code, token: signupSec.emailOtpToken });
+          verifiedOk = !!(vRes && vRes.ok);
+        } else {
+          const calc = await sha256Hex('fc-eotp::' + signupSec.emailOtpToken + '::' + canonicalEmail + '::' + code);
+          verifiedOk = safeStrEqual(calc, signupSec.emailOtpHash);
+        }
+        if (!verifiedOk) {
+          toast('Incorrect email verification code', 'error');
+          return;
+        }
+        signupSec.emailVerified = true;
+        signupSec.verifiedEmail = canonicalEmail;
+        $('setup-email-verified-badge')?.classList.remove('hidden');
+        $('setup-otp-row')?.classList.add('hidden');
+        if ($('setup-email-hint')) {
+          $('setup-email-hint').textContent = `Verified: ${email} will be bound as your recovery email.`;
+          $('setup-email-hint').style.color = '#34d399';
+        }
+        toast('Personal email verified & ready to bind!', 'success');
+      });
+
       on('tab-auth-create', 'click', () => {
         $('tab-auth-create').classList.add('active');
         $('tab-auth-signin').classList.remove('active');
         $('form-create').classList.remove('hidden');
         $('form-signin').classList.add('hidden');
-        if (!$('setup-id').value) $('setup-id').value = generateFamilyId();
+        signupSec.openedAt = Date.now();
+        if (!$('setup-id-digits')?.value) {
+          $('setup-id-digits').value = String(Math.floor(1000 + Math.random() * 9000));
+          syncSetupIdPreview();
+        }
+        refreshSignupCaptcha();
       });
 
       on('btn-gen-id', 'click', () => {
-        $('setup-id').value = generateFamilyId();
-        $('setup-id').focus();
+        if ($('setup-id-digits')) {
+          $('setup-id-digits').value = String(Math.floor(1000 + Math.random() * 9000));
+          syncSetupIdPreview();
+          $('setup-id-digits').focus();
+        }
       });
 
-      // Sign In Submit
+      // Sign In Submit (Supports PBKDF2 6+ Alphanumeric Passcodes + Auto-Migrates Legacy 4-Digit Users + Brute-Force Cooldown)
       on('form-signin', 'submit', async (e) => {
         e.preventDefault();
-        const id = cleanId($('signin-id').value);
+        const id = normalizeFamilyIdInput($('signin-id').value);
         const pin = $('signin-pin').value.trim();
-        if (!id || !/^\d{4}$/.test(pin)) { toast('Enter Family ID & 4-digit PIN', 'error'); return; }
+        if (!id || !isValidSignInPasscode(pin)) {
+          toast('Enter Family ID & passcode (4–16 chars)', 'error');
+          return;
+        }
+        const waitSec = checkLoginThrottle(id);
+        const thMsg = $('signin-throttle-msg');
+        if (waitSec > 0) {
+          if (thMsg) { thMsg.textContent = `Too many failed attempts. Try again in ${waitSec}s.`; thMsg.classList.remove('hidden'); }
+          toast(`Locked for ${waitSec}s after too many wrong attempts`, 'error');
+          return;
+        }
+        if (thMsg) thMsg.classList.add('hidden');
         if (!(await waitForFirebase())) return;
         try {
           const snap = await getDoc(pubDoc('profiles', id));
           if (!snap.exists()) { toast('Family ID not found — create a profile first', 'error'); return; }
           const prof = snap.data();
           const check = await verifyPin(pin, prof);
-          if (!check.ok) { toast('Incorrect 4-digit PIN', 'error'); return; }
-          if (check.migrated) {
-            prof.pinHash = hashPin(pin);
-            await updateDoc(pubDoc('profiles', id), { pinHash: prof.pinHash }).catch(() => {});
+          if (!check.ok) {
+            const failRec = recordLoginFailure(id);
+            const left = Math.max(0, getSecurityConfig().maxFailedLogins - failRec.count);
+            if (failRec.lockUntil > Date.now()) {
+              const sec = Math.ceil((failRec.lockUntil - Date.now()) / 1000);
+              if (thMsg) { thMsg.textContent = `Too many wrong passcodes. Locked for ${sec}s.`; thMsg.classList.remove('hidden'); }
+              toast(`Incorrect passcode — locked for ${sec}s`, 'error');
+            } else {
+              toast(`Incorrect passcode (${left} attempt${left === 1 ? '' : 's'} left)`, 'error');
+            }
+            return;
           }
-          state.myProfile = { ...prof };
+          clearLoginFailures(id);
+          if (check.migrated || check.needsPbkdf2 || !prof.pinHashV2) {
+            const upgraded = await hashPasscodePBKDF2(pin);
+            Object.assign(prof, upgraded);
+            await updateDoc(pubDoc('profiles', id), upgraded).catch(() => {});
+          }
+          state.myProfile = { ...prof, id };
           state.sessionPlainPin = pin;
           saveRememberedProfile(state.myProfile);
           await ensureUserE2EEKeys(state.myProfile, pin);
@@ -18752,34 +19917,118 @@
         }
       });
 
-      // Create Profile Submit
+      // Create Profile Submit (Locked FAM- + 4-6 Digits, PBKDF2 6+ Alphanumeric Passcode, Verified Email & CAPTCHA)
       on('form-create', 'submit', async (e) => {
         e.preventDefault();
-        const name = $('setup-name').value.trim();
-        const id = cleanId($('setup-id').value);
-        const pin = $('setup-pin').value.trim();
-        if (!name || id.length < 4 || !/^\d{4}$/.test(pin)) {
-          toast('Enter Name, Family ID, and 4-digit PIN', 'error');
+        // 1. Honeypot & instant bot timing check
+        if (($('setup-hp-trap')?.value || '').trim() !== '') return;
+        if (Date.now() - (signupSec.openedAt || 0) < 1200) {
+          toast('Please complete the verification fields carefully', 'error');
           return;
         }
+        const cfg = getSecurityConfig();
+        const name = $('setup-name').value.trim();
+        const digits = ($('setup-id-digits')?.value || '').replace(/\D/g, '');
+        const id = 'FAM-' + digits;
+        const pin = $('setup-pin').value.trim();
+        const email = ($('setup-email')?.value || '').trim().toLowerCase();
+        const captchaCode = ($('setup-captcha-input')?.value || '').trim().toUpperCase();
+
+        if (!name || name.length < 2) {
+          toast('Enter your display name (at least 2 characters)', 'error');
+          return;
+        }
+        if (!isValidNewFamilyId(id)) {
+          toast('Family ID must be 4 to 6 digits (e.g. FAM-4821)', 'error');
+          $('setup-id-digits')?.focus();
+          return;
+        }
+        if (!isValidNewPasscode(pin)) {
+          toast(`Passcode must be ${cfg.minPasscodeLen}–${cfg.maxPasscodeLen} characters (digits or alphanumeric, no spaces)`, 'error');
+          $('setup-pin')?.focus();
+          return;
+        }
+        const emailCheck = validateAndCanonicalizePersonalEmail(email);
+        if (cfg.requireEmailOtpOnSignup) {
+          if (!emailCheck.ok) {
+            toast(emailCheck.error, 'error');
+            $('setup-email')?.focus();
+            return;
+          }
+          if (!signupSec.emailVerified || signupSec.verifiedEmail !== emailCheck.canonicalEmail) {
+            toast('Please verify your personal email with the 6-digit OTP first', 'error');
+            $('btn-setup-send-otp')?.focus();
+            return;
+          }
+        }
+        // Verify CAPTCHA challenge
+        if (!captchaCode || Date.now() > signupSec.captchaExp) {
+          toast('Security code expired — enter the new code', 'error');
+          refreshSignupCaptcha();
+          return;
+        }
+        let captchaOk = false;
+        if (signupSec.captchaServerBacked && signupSec.captchaToken) {
+          const capRes = await callAuthSecurityEdge({ action: 'verify-captcha', code: captchaCode, token: signupSec.captchaToken });
+          captchaOk = !!(capRes && capRes.ok);
+        } else {
+          const calcCap = await sha256Hex('fc-cap::' + signupSec.captchaToken + '::' + captchaCode);
+          captchaOk = safeStrEqual(calcCap, signupSec.captchaAnswerHash);
+        }
+        if (!captchaOk) {
+          toast('Incorrect security verification code — try again', 'error');
+          refreshSignupCaptcha();
+          return;
+        }
+
         if (!(await waitForFirebase())) return;
+        const submitBtn = $('btn-create-submit');
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Securing Account...'; }
         try {
           const existing = await getDoc(pubDoc('profiles', id));
-          if (existing.exists()) { toast('ID already exists — Sign In or tap Auto', 'error'); return; }
+          if (existing.exists()) {
+            toast(`${id} is already taken — choose different digits or tap Auto`, 'error');
+            return;
+          }
+          const canonicalEmail = emailCheck.ok ? emailCheck.canonicalEmail : '';
+          const emailHash = canonicalEmail ? await sha256Hex('fc-email::' + canonicalEmail) : '';
+          if (emailHash) {
+            try {
+              const dupEmail = await getDocs(query(pubCol('profiles'), where('emailHash', '==', emailHash)));
+              if (!dupEmail.empty) {
+                toast('This email is already linked to an existing Family ID — Sign In or use Forgot Passcode', 'error');
+                return;
+              }
+            } catch (e) {}
+          }
           const recHash = hashRecovery($('setup-recovery')?.value || '');
+          const pbk = await hashPasscodePBKDF2(pin);
           const profile = {
-            id, name, pinHash: hashPin(pin), recoveryHash: recHash, avatar: state.setupPhotoData || '',
-            online: true, lastSeen: Date.now(), createdAt: Date.now()
+            id,
+            name,
+            ...pbk,
+            recoveryHash: recHash,
+            recoveryEmail: signupSec.emailVerified ? emailCheck.email : '',
+            canonicalEmail: signupSec.emailVerified ? canonicalEmail : '',
+            emailHash: signupSec.emailVerified ? emailHash : '',
+            emailVerified: !!signupSec.emailVerified,
+            emailVerifiedAt: signupSec.emailVerified ? Date.now() : 0,
+            avatar: state.setupPhotoData || '',
+            online: true,
+            lastSeen: Date.now(),
+            createdAt: Date.now()
           };
           await setDoc(pubDoc('profiles', id), profile);
           state.myProfile = { ...profile };
           state.sessionPlainPin = pin;
           saveRememberedProfile(state.myProfile);
           await ensureUserE2EEKeys(state.myProfile, pin);
-          toast('Profile ' + id + ' created!', 'success');
+          toast(`Verified profile ${id} created!`, 'success');
           unlockAndEnterApp();
         } catch (err) {
           toast('Could not create profile — check Firestore rules', 'error');
+        } finally {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Create Verified Profile & Enter'; }
         }
       });
 
@@ -18803,7 +20052,7 @@
       on('btn-forgot-cancel', 'click', () => $('forgot-pin-modal').classList.add('hidden'));
 
       on('btn-request-guardian-code', 'click', async () => {
-        const id = cleanId($('forgot-id').value);
+        const id = normalizeFamilyIdInput($('forgot-id').value);
         if (!id || !(await waitForFirebase())) { toast('Enter your Family ID first', 'error'); return; }
         const snap = await getDoc(pubDoc('profiles', id)).catch(() => null);
         if (!snap || !snap.exists()) { toast('Family ID not found', 'error'); return; }
@@ -18833,7 +20082,7 @@
       });
 
       on('btn-send-email-otp', 'click', async () => {
-        const id = cleanId($('forgot-id').value);
+        const id = normalizeFamilyIdInput($('forgot-id').value);
         if (!id || !(await waitForFirebase())) { toast('Enter your Family ID first', 'error'); return; }
         const cfg = window.FAMCALL_EMAILJS_CONFIG || {};
         if (!cfg.serviceId || String(cfg.serviceId).includes('PASTE_')) {
@@ -18871,10 +20120,11 @@
 
       on('form-forgot-pin', 'submit', async (e) => {
         e.preventDefault();
-        const id = cleanId($('forgot-id').value);
+        const id = normalizeFamilyIdInput($('forgot-id').value);
         const newPin = $('forgot-new-pin').value.trim();
-        if (!id || !/^\d{4}$/.test(newPin)) {
-          toast('Enter Family ID and a new 4-digit PIN', 'error');
+        const secCfg = getSecurityConfig();
+        if (!id || !isValidNewPasscode(newPin)) {
+          toast(`Enter Family ID & new passcode (${secCfg.minPasscodeLen}–${secCfg.maxPasscodeLen} chars)`, 'error');
           return;
         }
         if (!(await waitForFirebase())) return;
@@ -18882,7 +20132,8 @@
           const snap = await getDoc(pubDoc('profiles', id));
           if (!snap.exists()) { toast('Family ID not found', 'error'); return; }
           const prof = snap.data();
-          const patch = { pinHash: hashPin(newPin) };
+          const pbk = await hashPasscodePBKDF2(newPin);
+          const patch = { ...pbk };
 
           if (state.activeRecTab === 'word') {
             const word = $('forgot-word').value.trim();
@@ -18933,17 +20184,18 @@
           }
           await updateDoc(pubDoc('profiles', id), patch);
           $('forgot-pin-modal').classList.add('hidden');
+          clearLoginFailures(id);
           if (state.myProfile && state.myProfile.id === id) {
-            state.myProfile.pinHash = patch.pinHash;
+            Object.assign(state.myProfile, pbk);
             state.sessionPlainPin = newPin;
             saveRememberedProfile(state.myProfile);
             await ensureUserE2EEKeys(state.myProfile, newPin, true);
-            toast('PIN reset! Unlocking app...', 'success');
+            toast('Passcode reset with PBKDF2-SHA256! Unlocking...', 'success');
             unlockAndEnterApp();
           } else {
-            $('signin-id').value = id;
+            $('signin-id').value = id.replace(/^FAM-/, '');
             $('signin-pin').value = newPin;
-            toast('PIN reset successfully! Tap Sign In & Enter.', 'success');
+            toast('Passcode reset successfully! Tap Sign In & Enter.', 'success');
           }
         } catch (err) {
           toast('Could not reset PIN — check connection', 'error');
@@ -18966,7 +20218,7 @@
         }
         const res = await (window._ensureCoreChatsLoaded ? window._ensureCoreChatsLoaded(true) : Promise.resolve({ ok: false, error: 'Not ready' }));
         if (res && res.ok) {
-          toast(`Synced (${state.myProfile?.id}): ${res.friends} chats • ${res.groups} groups • ${res.calls} calls`, 'success');
+          toast(`Synced (${state.myProfile?.id}): ${res.friends} chats • ${res.groups} groups • ${res.calls} calls • ${res.nicknames || 0} nicknames`, 'success');
         } else {
           toast(`Cloud sync failed: ${res?.error || 'check network/rules'}`, 'error');
         }
@@ -19221,10 +20473,15 @@
       on('form-edit-pin', 'submit', async (e) => {
         e.preventDefault();
         const p = $('input-edit-pin').value.trim();
-        if (!/^\d{4}$/.test(p) || !state.myProfile || !(await waitForFirebase())) { toast('PIN must be 4 digits', 'error'); return; }
-        state.myProfile.pinHash = hashPin(p);
+        const secCfg = getSecurityConfig();
+        if (!isValidNewPasscode(p) || !state.myProfile || !(await waitForFirebase())) {
+          toast(`Passcode must be ${secCfg.minPasscodeLen}–${secCfg.maxPasscodeLen} chars (digits or alphanumeric, no spaces)`, 'error');
+          return;
+        }
+        const pbk = await hashPasscodePBKDF2(p);
+        Object.assign(state.myProfile, pbk);
         state.sessionPlainPin = p;
-        const patch = { pinHash: state.myProfile.pinHash };
+        const patch = { ...pbk };
         if (hasWebCrypto && state.e2ee.privateKeyJwk) {
           patch.encPrivKey = await wrapPrivateJwk(state.e2ee.privateKeyJwk, p, state.myProfile.id);
           state.myProfile.encPrivKey = patch.encPrivKey;
@@ -19232,7 +20489,9 @@
         saveRememberedProfile(state.myProfile);
         await updateDoc(pubDoc('profiles', state.myProfile.id), patch);
         $('input-edit-pin').value = '';
-        toast('PIN & E2EE key updated!', 'success');
+        $('input-edit-pin').dispatchEvent(new Event('input'));
+        renderProfile();
+        toast('Passcode upgraded to PBKDF2-SHA256 & E2EE key re-wrapped!', 'success');
       });
 
       on('form-edit-recovery', 'submit', async (e) => {
@@ -19263,16 +20522,32 @@
 
       on('form-edit-email', 'submit', async (e) => {
         e.preventDefault();
-        const email = $('input-edit-email').value.trim().toLowerCase();
-        if (!email || !email.includes('@') || !state.myProfile || !(await waitForFirebase())) {
-          toast('Enter a valid recovery email', 'error');
+        if (!state.myProfile || !(await waitForFirebase())) return;
+        const chk = validateAndCanonicalizePersonalEmail($('input-edit-email').value);
+        if (!chk.ok) {
+          toast(chk.error, 'error');
           return;
         }
-        state.myProfile.recoveryEmail = email;
+        const emailHash = await sha256Hex('fc-email::' + chk.canonicalEmail);
+        try {
+          const dup = await getDocs(query(pubCol('profiles'), where('emailHash', '==', emailHash)));
+          const takenByOther = dup.docs.some((d) => cleanId(d.id) !== state.myProfile.id);
+          if (takenByOther) {
+            toast('That personal email is already bound to another Family ID', 'error');
+            return;
+          }
+        } catch (err) {}
+        state.myProfile.recoveryEmail = chk.email;
+        state.myProfile.canonicalEmail = chk.canonicalEmail;
+        state.myProfile.emailHash = emailHash;
         saveRememberedProfile(state.myProfile);
-        await updateDoc(pubDoc('profiles', state.myProfile.id), { recoveryEmail: email });
+        await updateDoc(pubDoc('profiles', state.myProfile.id), {
+          recoveryEmail: chk.email,
+          canonicalEmail: chk.canonicalEmail,
+          emailHash
+        });
         renderProfile();
-        toast('Recovery email bound!', 'success');
+        toast('Personal recovery email bound!', 'success');
       });
 
       on('btn-gen-backup-code', 'click', async () => {
@@ -20236,10 +21511,19 @@
       });
       on('btn-edit-contact-save', 'click', async () => {
         if (!state.editContactTargetId || !state.myProfile || !(await waitForFirebase())) return;
+        const tid = cleanId(state.editContactTargetId);
         const nick = $('input-contact-nickname').value.trim();
-        await setDoc(pubDoc('contactMeta', state.myProfile.id + '__' + state.editContactTargetId), {
+        state.contactMeta[tid] = { ...(state.contactMeta[tid] || {}), ownerId: state.myProfile.id, contactId: tid, nickname: nick };
+        state.cachedContactMetaBackup = { ...state.contactMeta };
+        state.lastContactsSig = '';
+        scheduleContactsRender();
+        if (state.activeChatId === tid && $('chat-peer-name')) {
+          $('chat-peer-name').textContent = getContactView(tid).name;
+        }
+        LocalCache.scheduleSave();
+        await setDoc(pubDoc('contactMeta', state.myProfile.id + '__' + tid), {
           ownerId: state.myProfile.id,
-          contactId: state.editContactTargetId,
+          contactId: tid,
           nickname: nick
         }, { merge: true });
         $('edit-contact-modal').classList.add('hidden');
@@ -23039,7 +24323,7 @@
 
       // Direct resume of remembered profile (NO splash screen & instant IndexedDB hydration for logged-in users)
       const remembered = loadRememberedProfile();
-      if (remembered && remembered.id && remembered.pinHash) {
+      if (remembered && remembered.id && (remembered.pinHash || remembered.pinHashV2)) {
         const sp = $('splash-screen');
         if (sp) sp.remove();
         remembered.id = cleanId(remembered.id);
