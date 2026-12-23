@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.9.8",
+  "webVersion": "3.9.9",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "releasedAt": "2026-12-23",
-  "notes": "v3.9.8: Full credential & Create Profile form wipe on Sign Out and post-login, fixed REST sync touchedPeers bug and stale reaction previews overriding newer messages, added real-time Video Enhance presets (Low-Light, HD Crisp, Warm Studio) and Picture-in-Picture (Web + Native Android CallPipPlugin bridge)."
+  "notes": "v3.9.9: Moved Enhance & PiP into sleek translucent icon buttons stacked below Minimize (zero overlap with caller name or video), reduced Share Location map height for comfortable viewing, added keyless CARTO failover + proxy diagnostics, and upgraded map-proxy to prioritize 8 nearest famous landmarks (Banks, ATMs, Food Courts, Restaurants, Cafes, Malls, Supermarkets, Hospitals, Pharmacies, Mosques, Fuel)."
 }
