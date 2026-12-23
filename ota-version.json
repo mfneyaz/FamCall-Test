@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.9.6",
+  "webVersion": "3.9.8",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "releasedAt": "2026-12-23",
-  "notes": "Security Hardening v3.9.6: Enforced strict personal email provider allowlist (Gmail, Outlook, Hotmail, Live, Yahoo, iCloud, Proton, etc.) blocking 100% of temporary/disposable mail domains, blocked '+' sub-address aliases, and normalized Gmail dots & googlemail.com for 1-inbox-per-account duplicate protection."
+  "notes": "v3.9.8: Full credential & Create Profile form wipe on Sign Out and post-login, fixed REST sync touchedPeers bug and stale reaction previews overriding newer messages, added real-time Video Enhance presets (Low-Light, HD Crisp, Warm Studio) and Picture-in-Picture (Web + Native Android CallPipPlugin bridge)."
 }
