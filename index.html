@@ -666,6 +666,7 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
       overscroll-behavior: none;
       background: var(--bg-deep);
       background-image:
@@ -730,6 +731,7 @@
       flex: 1 1 0%;
       min-height: 0;
       overflow-y: auto;
+      overflow-x: hidden;
       overscroll-behavior: contain;
       padding: 14px 12px;
       display: flex;
@@ -743,6 +745,8 @@
       align-items: flex-end;
       gap: 8px;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
     }
     .msg-row.me { justify-content: flex-end; }
     .msg-row.them { justify-content: flex-start; }
@@ -779,6 +783,7 @@
       font-size: 13.5px;
       line-height: 1.4;
       word-break: break-word;
+      overflow-wrap: anywhere;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -4848,7 +4853,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.2 • Chat Sync Reliability & hh:mm:ss Call Timer</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.3 • APK Server Sync & Zero Horizontal Scrollbar</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -5087,7 +5092,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.2 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.3 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -5098,7 +5103,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.9.2</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.9.3</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -5131,7 +5136,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.2</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.3</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -6661,7 +6666,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      initializeFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+      initializeFirestore, collection, doc, getDoc, getDocs, getDocsFromServer, setDoc, addDoc, updateDoc, deleteDoc,
       onSnapshot, writeBatch, query, where, documentId
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -6746,7 +6751,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.9.2';
+    const APP_WEB_VERSION = '3.9.3';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -7384,6 +7389,7 @@
       listenersStarted: false,
       friendsServerSynced: false,
       groupsServerSynced: false,
+      callsServerSynced: false,
       cachedFriendIdsBackup: [],
       cachedGroupsBackup: {},
       listenerRetryTimer: null,
@@ -8850,7 +8856,7 @@
           if (!fbApp) {
             fbApp = initializeApp(cfg);
             auth = getAuth(fbApp);
-            db = initializeFirestore(fbApp, { experimentalForceLongPolling: true, useFetchStreams: false });
+            db = initializeFirestore(fbApp, { experimentalAutoDetectLongPolling: true });
             onAuthStateChanged(auth, (user) => {
               state.fbUser = user || null;
               if (user) {
@@ -9684,6 +9690,7 @@
       state.listenersStarted = false;
       state.friendsServerSynced = false;
       state.groupsServerSynced = false;
+      state.callsServerSynced = false;
     }
 
     function startFirestoreListeners() {
@@ -9926,6 +9933,7 @@
       const syncScopedProfileListeners = () => {
         const idSet = new Set([myId]);
         state.friendIds.forEach((id) => idSet.add(cleanId(id)));
+        Object.keys(state.messagesByPeer || {}).forEach((id) => { const c = cleanId(id); if (c && !isGroupId(c) && !isAiChat(c)) idSet.add(c); });
         Object.values(state.groupsMap || {}).forEach((g) => {
           (g.members || []).forEach((m) => idSet.add(cleanId(m)));
         });
@@ -10094,6 +10102,7 @@
 
       // Shared handler for Scoped 1-to-1 Calls (callerId == myId & calleeId == myId)
       const handleDirectCallsSnapshot = (sourceKey, snap) => {
+        if (snap.metadata && !snap.metadata.fromCache) state.callsServerSynced = true;
         const now = Date.now();
         const seenIds = new Set();
         snap.forEach((d) => {
@@ -10205,8 +10214,8 @@
         }, delay);
       };
 
-      const applyFriendshipsSnapshot = (snap) => {
-        const fromCache = !!(snap.metadata && snap.metadata.fromCache);
+      const applyFriendshipsSnapshot = (snap, fromServerFetch = false) => {
+        const fromCache = fromServerFetch ? false : !!(snap.metadata && snap.metadata.fromCache);
         if (snap.empty && fromCache && state.friendIds.size > 0) return;
         if (!fromCache) {
           state.friendsServerSynced = true;
@@ -10214,9 +10223,13 @@
         }
         const nextFriends = new Set();
         snap.forEach((d) => {
-          const mem = d.data()?.members || [];
-          const other = mem.find((m) => cleanId(m) !== myId);
-          if (other) nextFriends.add(cleanId(other));
+          const data = d.data() || {};
+          const mem = Array.isArray(data.members) ? data.members.map(cleanId).filter(Boolean) : [];
+          const idParts = String(d.id || '').split('__').map(cleanId).filter(Boolean);
+          const allParts = mem.length ? mem : idParts;
+          if (!allParts.includes(myId)) return;
+          const other = allParts.find((m) => m !== myId);
+          if (other) nextFriends.add(other);
         });
         state.friendIds = nextFriends;
         if (nextFriends.size > 0 || !fromCache) state.cachedFriendIdsBackup = Array.from(nextFriends);
@@ -10232,8 +10245,8 @@
         }
       };
 
-      const applyGroupsSnapshot = (snap) => {
-        const fromCache = !!(snap.metadata && snap.metadata.fromCache);
+      const applyGroupsSnapshot = (snap, fromServerFetch = false) => {
+        const fromCache = fromServerFetch ? false : !!(snap.metadata && snap.metadata.fromCache);
         if (snap.empty && fromCache && Object.keys(state.groupsMap || {}).length > 0) return;
         if (!fromCache) {
           state.groupsServerSynced = true;
@@ -10280,21 +10293,67 @@
       };
 
       window._ensureCoreChatsLoaded = async (force = false) => {
-        if (state.coreChatsSyncInFlight || !db || !state.fbUser || !state.myProfile) return false;
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
-        if (!force && state.friendsServerSynced && state.groupsServerSynced) return true;
+        if (state.coreChatsSyncInFlight || !db || !state.fbUser || !state.myProfile) {
+          return { ok: false, error: 'Not authenticated' };
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          return { ok: false, error: 'Offline' };
+        }
+        if (!force && state.friendsServerSynced && state.groupsServerSynced && state.callsServerSynced) {
+          return { ok: true, friends: state.friendIds.size, groups: Object.keys(state.groupsMap || {}).length, calls: state.callHistory.length };
+        }
         state.coreChatsSyncInFlight = true;
+        const serverFetch = (q) => getDocsFromServer(q).catch(() => getDocs(q));
         try {
-          const [fSnap, gSnap] = await Promise.all([
-            getDocs(query(pubCol('friendships'), where('members', 'array-contains', myId))),
-            getDocs(query(pubCol('groups'), where('members', 'array-contains', myId)))
+          if (force && auth?.currentUser) {
+            await auth.currentUser.getIdToken(true).catch(() => {});
+          }
+          let [fSnap, gSnap, cOutSnap, cInSnap, mSentSnap, mRecvSnap, metaSnap] = await Promise.all([
+            serverFetch(query(pubCol('friendships'), where('members', 'array-contains', myId))),
+            serverFetch(query(pubCol('groups'), where('members', 'array-contains', myId))),
+            serverFetch(query(pubCol('calls'), where('callerId', '==', myId))),
+            serverFetch(query(pubCol('calls'), where('calleeId', '==', myId))),
+            serverFetch(query(pubCol('messages'), where('fromId', '==', myId))),
+            serverFetch(query(pubCol('messages'), where('toId', '==', myId))),
+            serverFetch(query(pubCol('contactMeta'), where('ownerId', '==', myId)))
           ]);
-          applyFriendshipsSnapshot(fSnap);
-          applyGroupsSnapshot(gSnap);
-          return true;
+
+          // Fallback scan if array-contains returned 0 (handles legacy lowercase/unindexed docs)
+          if (fSnap.empty) {
+            try { fSnap = await serverFetch(pubCol('friendships')); } catch (e) {}
+          }
+          if (gSnap.empty) {
+            try { gSnap = await serverFetch(pubCol('groups')); } catch (e) {}
+          }
+
+          if (metaSnap && !metaSnap.empty) {
+            const nextMeta = { ...state.contactMeta };
+            metaSnap.forEach((d) => {
+              const data = d.data();
+              if (data && data.contactId) nextMeta[cleanId(data.contactId)] = data;
+            });
+            state.contactMeta = nextMeta;
+          }
+
+          applyFriendshipsSnapshot(fSnap, true);
+          applyGroupsSnapshot(gSnap, true);
+          handleMessagesSnapshot('sent', mSentSnap);
+          handleMessagesSnapshot('recv', mRecvSnap);
+          handleDirectCallsSnapshot('out', cOutSnap);
+          handleDirectCallsSnapshot('in', cInSnap);
+          state.callsServerSynced = true;
+          state.lastContactsSig = '';
+          scheduleContactsRender();
+          return {
+            ok: true,
+            friends: state.friendIds.size,
+            groups: Object.keys(state.groupsMap || {}).length,
+            calls: state.callHistory.length
+          };
         } catch (err) {
-          console.warn('Fallback core chats sync failed:', err?.code || err?.message || err);
-          return false;
+          const errMsg = err?.code || err?.message || 'Sync error';
+          console.warn('Core chats server sync failed:', errMsg);
+          return { ok: false, error: errMsg };
         } finally {
           state.coreChatsSyncInFlight = false;
         }
@@ -10320,12 +10379,12 @@
         (err) => scheduleCoreListenerRecovery('groups', err)
       ));
 
-      // Safety net: if Firestore long-polling stalls on mobile boot, force a one-shot getDocs fetch after 3.5s
+      // Safety net: if Android WebView onSnapshot stream lags on boot, force a direct server fetch after 1.8s
       setTimeout(() => {
-        if (state.myProfile && (!state.friendsServerSynced || !state.groupsServerSynced)) {
+        if (state.myProfile && (!state.friendsServerSynced || !state.groupsServerSynced || !state.callsServerSynced)) {
           window._ensureCoreChatsLoaded?.(false);
         }
-      }, 3500);
+      }, 1800);
 
       // 3. Scoped Contact Meta (ONLY my nicknames & favourites!)
       state.unsubs.push(onSnapshot(query(pubCol('contactMeta'), where('ownerId', '==', myId)), (snap) => {
@@ -10460,7 +10519,17 @@
 
       let totalUnread = 0;
       let unreadChatsCount = 0;
-      const allChatIds = Array.from(new Set([...(isAiEnabled() ? [AI_GEMINI_ID] : []), myId, ...Array.from(state.friendIds), ...Object.keys(state.groupsMap)]));
+      const msgDiscoveredPeers = Object.keys(state.messagesByPeer || {}).filter((pid) => {
+        const c = cleanId(pid);
+        return c && c !== myId && !isAiChat(c) && !isGroupId(c) && (state.messagesByPeer[pid] || []).length > 0;
+      });
+      const allChatIds = Array.from(new Set([
+        ...(isAiEnabled() ? [AI_GEMINI_ID] : []),
+        myId,
+        ...Array.from(state.friendIds),
+        ...msgDiscoveredPeers,
+        ...Object.keys(state.groupsMap)
+      ]));
       let archivedCount = 0;
       const allItems = allChatIds.map((fid) => {
         const cv = getContactView(fid);
@@ -16482,6 +16551,7 @@
       state.cachedGroupsBackup = {};
       state.friendsServerSynced = false;
       state.groupsServerSynced = false;
+      state.callsServerSynced = false;
       state.contactMeta = {};
       state.incomingRequests = [];
       state.sentRequests = [];
@@ -16796,7 +16866,7 @@
           if (state.activeTab === 'calls') markCallsAsSeen(true);
           checkPendingIncomingCallsNow();
           if (!state.listenersStarted) startFirestoreListeners();
-          else if (!state.friendsServerSynced || !state.groupsServerSynced || state.friendIds.size === 0) window._ensureCoreChatsLoaded?.(true);
+          else if (!state.friendsServerSynced || !state.groupsServerSynced || !state.callsServerSynced || state.friendIds.size === 0) window._ensureCoreChatsLoaded?.(true);
         }
         if (state.call.status === 'CONNECTED') {
           if ($('remote-audio')?.srcObject) $('remote-audio').play().catch(() => {});
@@ -16821,7 +16891,7 @@
             sweepStaleCallBanners();
             checkPendingIncomingCallsNow();
             if (!state.listenersStarted) startFirestoreListeners();
-            else if (!state.friendsServerSynced || !state.groupsServerSynced || state.friendIds.size === 0) window._ensureCoreChatsLoaded?.(true);
+            else if (!state.friendsServerSynced || !state.groupsServerSynced || !state.callsServerSynced || state.friendIds.size === 0) window._ensureCoreChatsLoaded?.(true);
             if (typeof OtaManager !== 'undefined') {
               if (OtaManager.pendingApply) OtaManager.applyPendingIfIdle();
               else OtaManager.checkForUpdate(false);
@@ -18889,11 +18959,17 @@
           initFirebase();
           return;
         }
-        toast('Syncing all chats & contacts...', 'info');
-        if (!state.listenersStarted && state.myProfile) startFirestoreListeners();
-        const ok = await (window._ensureCoreChatsLoaded ? window._ensureCoreChatsLoaded(true) : Promise.resolve(false));
-        if (ok) toast('Connected to Firebase Cloud • All chats synced', 'success');
-        else toast('Could not reach cloud — check internet connection', 'error');
+        toast(`Syncing ${state.myProfile?.id || ''}...`, 'info');
+        if (state.myProfile) {
+          stopFirestoreListeners();
+          startFirestoreListeners();
+        }
+        const res = await (window._ensureCoreChatsLoaded ? window._ensureCoreChatsLoaded(true) : Promise.resolve({ ok: false, error: 'Not ready' }));
+        if (res && res.ok) {
+          toast(`Synced (${state.myProfile?.id}): ${res.friends} chats • ${res.groups} groups • ${res.calls} calls`, 'success');
+        } else {
+          toast(`Cloud sync failed: ${res?.error || 'check network/rules'}`, 'error');
+        }
       });
 
       // Bottom Nav
@@ -22966,6 +23042,7 @@
       if (remembered && remembered.id && remembered.pinHash) {
         const sp = $('splash-screen');
         if (sp) sp.remove();
+        remembered.id = cleanId(remembered.id);
         state.myProfile = remembered;
         LocalCache.hydrate(state.myProfile.id).catch(() => {});
         unlockAndEnterApp();
