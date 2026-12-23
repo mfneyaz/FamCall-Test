@@ -86,10 +86,10 @@
       supportEmail: "famcallsupport@gmail.com"
     };
 
-    // GIF & STICKER SEARCH (BUILT-IN ANIMATED PACKS WORK OFFLINE; OPTIONAL FREE KLIPY OR GIPHY KEY FOR LIVE SEARCH):
+        // GIF & STICKER SEARCH (BUILT-IN ANIMATED PACKS WORK OFFLINE; OPTIONAL FREE KLIPY OR GIPHY KEY FOR LIVE SEARCH):
     window.FAMCALL_GIF_CONFIG = {
       provider: "auto", // "auto" (KLIPY -> GIPHY -> Built-in Offline) | "klipy" | "giphy" | "offline"
-      klipyApiKey: "", // Free at klipy.com (Tenor replacement for GIFs & Stickers)
+      klipyApiKey: "1Rma1fJmCg6XqeMakJlzipQQ8VkTzaTcOCWtUhdJsVtnAXjpwvONjqMvce7TNmZh", // Free at klipy.com (Tenor replacement for GIFs & Stickers)
       giphyApiKey: "", // Optional free key at developers.giphy.com
       rating: "g"
     };
@@ -4846,7 +4846,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.1 • Captions, Formatting, GIFs & Stickers</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.2 • Chat Sync Reliability & hh:mm:ss Call Timer</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -5085,7 +5085,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.1 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.2 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -5096,7 +5096,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.9.1</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.9.2</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -5129,7 +5129,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.1</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.2</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -5620,7 +5620,7 @@
     <span class="min-call-pulse"></span>
     <div style="min-width:0;max-width:110px;">
       <div id="min-call-name" style="font-size:11.5px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">On Call</div>
-      <div id="min-call-sub" class="mono" style="font-size:10px;color:#34d399;">00:00</div>
+      <div id="min-call-sub" class="mono" style="font-size:10px;color:#34d399;">00:00:00</div>
     </div>
     <button id="btn-min-call-expand" type="button" class="icon-btn" style="width:28px;height:28px;background:rgba(56,189,248,0.22);border-color:rgba(56,189,248,0.65);color:#e0f2fe;" title="Expand Call">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -5682,7 +5682,7 @@
       <div id="call-peer-avatar" class="avatar" style="width:92px;height:92px;font-size:32px;">FC</div>
       <div id="call-peer-name" style="font-size:23px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,0.8);">Contact</div>
       <div id="call-status-text" style="font-size:13.5px;font-weight:700;color:#7dd3fc;">Calling...</div>
-      <div id="call-timer" class="mono hidden" style="font-size:14.5px;font-weight:800;color:#34d399;">00:00</div>
+      <div id="call-timer" class="mono hidden" style="font-size:14.5px;font-weight:800;color:#34d399;">00:00:00</div>
       <div id="call-e2ee-note" style="font-size:11px;color:#94a3b8;display:inline-flex;align-items:center;gap:5px;">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span>End-to-End Encrypted</span>
@@ -6744,7 +6744,7 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.9.1';
+    const APP_WEB_VERSION = '3.9.2';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -7140,7 +7140,15 @@
     }
     function fmtDur(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
+      if (s >= 3600) return fmtCallDur(s);
       return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }
+    function fmtCallDur(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const hh = Math.floor(s / 3600);
+      const mm = Math.floor((s % 3600) / 60);
+      const ss = s % 60;
+      return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
     }
     function fmtBytes(bytes) {
       if (!bytes) return '0 KB';
@@ -7372,6 +7380,13 @@
       fbReady: false,
       networkOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
       listenersStarted: false,
+      friendsServerSynced: false,
+      groupsServerSynced: false,
+      cachedFriendIdsBackup: [],
+      cachedGroupsBackup: {},
+      listenerRetryTimer: null,
+      listenerRetryCount: 0,
+      coreChatsSyncInFlight: false,
       unsubs: [],
       scopedUnsubs: { profiles: [], groupMsgs: [], groupCalls: [], groupJoinReqs: [], chatSettings: [], activeTyping: [] },
       scopedSigs: { profiles: '', groupMsgs: '', groupCalls: '', groupJoinReqs: '', chatSettings: '' },
@@ -8022,11 +8037,17 @@
           const runWrite = () => {
             if (!state.myProfile || !state.myProfile.id) return;
             const uid = state.myProfile.id;
+            const safeFriends = (state.friendIds.size > 0 || state.friendsServerSynced)
+              ? Array.from(state.friendIds)
+              : (state.cachedFriendIdsBackup || []);
+            const safeGroups = (Object.keys(state.groupsMap || {}).length > 0 || state.groupsServerSynced)
+              ? state.groupsMap
+              : (state.cachedGroupsBackup || {});
             const snapshot = {
               ts: Date.now(),
               profilesMap: state.profilesMap,
-              friendIds: Array.from(state.friendIds),
-              groupsMap: state.groupsMap,
+              friendIds: safeFriends,
+              groupsMap: safeGroups,
               contactMeta: state.contactMeta,
               callHistory: state.callHistory.slice(0, 40),
               allStoriesDocs: (state.allStoriesDocs || []).slice(-80),
@@ -8050,11 +8071,17 @@
           if (snap.profilesMap && typeof snap.profilesMap === 'object') {
             state.profilesMap = { ...snap.profilesMap, ...state.profilesMap };
           }
-          if (Array.isArray(snap.friendIds) && state.friendIds.size === 0) {
-            state.friendIds = new Set(snap.friendIds.map(cleanId));
+          if (Array.isArray(snap.friendIds) && snap.friendIds.length) {
+            state.cachedFriendIdsBackup = snap.friendIds.map(cleanId).filter(Boolean);
+            if (state.friendIds.size === 0 && !state.friendsServerSynced) {
+              state.friendIds = new Set(state.cachedFriendIdsBackup);
+            }
           }
-          if (snap.groupsMap && typeof snap.groupsMap === 'object' && Object.keys(state.groupsMap).length === 0) {
-            state.groupsMap = snap.groupsMap;
+          if (snap.groupsMap && typeof snap.groupsMap === 'object' && Object.keys(snap.groupsMap).length) {
+            state.cachedGroupsBackup = snap.groupsMap;
+            if (Object.keys(state.groupsMap).length === 0 && !state.groupsServerSynced) {
+              state.groupsMap = { ...snap.groupsMap };
+            }
           }
           if (snap.contactMeta && typeof snap.contactMeta === 'object' && Object.keys(state.contactMeta).length === 0) {
             state.contactMeta = snap.contactMeta;
@@ -8087,6 +8114,7 @@
           renderContacts();
           renderCalls();
           if (typeof rebuildStoriesByOwner === 'function') rebuildStoriesByOwner();
+          if (typeof window._syncScopedListenersAfterHydrate === 'function') window._syncScopedListenersAfterHydrate();
           return true;
         } catch (e) { return false; }
       }
@@ -9650,7 +9678,10 @@
       state.liveMsgIdsBySource = {};
       state.serverSyncedMsgSources = new Set();
       if (state.presenceTimer) { clearInterval(state.presenceTimer); state.presenceTimer = null; }
+      if (state.listenerRetryTimer) { clearTimeout(state.listenerRetryTimer); state.listenerRetryTimer = null; }
       state.listenersStarted = false;
+      state.friendsServerSynced = false;
+      state.groupsServerSynced = false;
     }
 
     function startFirestoreListeners() {
@@ -10146,14 +10177,39 @@
         }
       }
 
-      // Start initial scoped profile & chatSettings listeners immediately (includes myId + cached friends/groups)
-      syncScopedProfileListeners();
-      syncScopedChatSettingsListeners();
-      syncScopedGroupListeners();
-      if (state.activeChatId) attachActiveChatTypingListener(state.activeChatId);
+      // Expose scoped listener resync for async IndexedDB hydration & fallback getDocs sync
+      window._syncScopedListenersAfterHydrate = () => {
+        if (!state.listenersStarted) return;
+        syncScopedProfileListeners();
+        syncScopedChatSettingsListeners();
+        syncScopedGroupListeners();
+      };
 
-      // 1. Scoped Friendships (ONLY my friendships — zero composite index!)
-      state.unsubs.push(onSnapshot(query(pubCol('friendships'), where('members', 'array-contains', myId)), (snap) => {
+      const scheduleCoreListenerRecovery = (sourceLabel, err) => {
+        console.warn(`Firestore listener error (${sourceLabel}):`, err?.code || err?.message || err);
+        if (!state.myProfile || state.listenerRetryTimer) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        const delay = Math.min(15000, 2000 * Math.pow(2, Math.min(3, state.listenerRetryCount || 0)));
+        state.listenerRetryCount = (state.listenerRetryCount || 0) + 1;
+        state.listenerRetryTimer = setTimeout(async () => {
+          state.listenerRetryTimer = null;
+          if (!state.myProfile || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+          if (!auth?.currentUser) {
+            await initFirebase();
+            return;
+          }
+          stopFirestoreListeners();
+          startFirestoreListeners();
+        }, delay);
+      };
+
+      const applyFriendshipsSnapshot = (snap) => {
+        const fromCache = !!(snap.metadata && snap.metadata.fromCache);
+        if (snap.empty && fromCache && state.friendIds.size > 0) return;
+        if (!fromCache) {
+          state.friendsServerSynced = true;
+          state.listenerRetryCount = 0;
+        }
         const nextFriends = new Set();
         snap.forEach((d) => {
           const mem = d.data()?.members || [];
@@ -10161,6 +10217,8 @@
           if (other) nextFriends.add(cleanId(other));
         });
         state.friendIds = nextFriends;
+        if (nextFriends.size > 0 || !fromCache) state.cachedFriendIdsBackup = Array.from(nextFriends);
+        state.lastContactsSig = '';
         syncScopedProfileListeners();
         syncScopedChatSettingsListeners();
         scheduleContactsRender();
@@ -10170,10 +10228,15 @@
         if (state.pendingShareData && !$('incoming-share-modal')?.classList.contains('hidden')) {
           if (typeof window._renderShareTargetsList === 'function') window._renderShareTargetsList();
         }
-      }, () => {}));
+      };
 
-      // 2. Scoped Family Groups (ONLY groups I belong to — zero composite index!)
-      state.unsubs.push(onSnapshot(query(pubCol('groups'), where('members', 'array-contains', myId)), (snap) => {
+      const applyGroupsSnapshot = (snap) => {
+        const fromCache = !!(snap.metadata && snap.metadata.fromCache);
+        if (snap.empty && fromCache && Object.keys(state.groupsMap || {}).length > 0) return;
+        if (!fromCache) {
+          state.groupsServerSynced = true;
+          state.listenerRetryCount = 0;
+        }
         const nextGroups = {};
         const groupPeersToRebuild = [];
         snap.forEach((d) => {
@@ -10190,6 +10253,8 @@
           }
         });
         state.groupsMap = nextGroups;
+        if (Object.keys(nextGroups).length > 0 || !fromCache) state.cachedGroupsBackup = { ...nextGroups };
+        state.lastContactsSig = '';
         syncScopedProfileListeners();
         syncScopedChatSettingsListeners();
         syncScopedGroupListeners();
@@ -10210,7 +10275,55 @@
             updateChatHeaderStatus(gv);
           }
         }
-      }, () => {}));
+      };
+
+      window._ensureCoreChatsLoaded = async (force = false) => {
+        if (state.coreChatsSyncInFlight || !db || !state.fbUser || !state.myProfile) return false;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+        if (!force && state.friendsServerSynced && state.groupsServerSynced) return true;
+        state.coreChatsSyncInFlight = true;
+        try {
+          const [fSnap, gSnap] = await Promise.all([
+            getDocs(query(pubCol('friendships'), where('members', 'array-contains', myId))),
+            getDocs(query(pubCol('groups'), where('members', 'array-contains', myId)))
+          ]);
+          applyFriendshipsSnapshot(fSnap);
+          applyGroupsSnapshot(gSnap);
+          return true;
+        } catch (err) {
+          console.warn('Fallback core chats sync failed:', err?.code || err?.message || err);
+          return false;
+        } finally {
+          state.coreChatsSyncInFlight = false;
+        }
+      };
+
+      // Start initial scoped profile & chatSettings listeners immediately (includes myId + cached friends/groups)
+      syncScopedProfileListeners();
+      syncScopedChatSettingsListeners();
+      syncScopedGroupListeners();
+      if (state.activeChatId) attachActiveChatTypingListener(state.activeChatId);
+
+      // 1. Scoped Friendships (ONLY my friendships — zero composite index + self-healing error recovery!)
+      state.unsubs.push(onSnapshot(
+        query(pubCol('friendships'), where('members', 'array-contains', myId)),
+        applyFriendshipsSnapshot,
+        (err) => scheduleCoreListenerRecovery('friendships', err)
+      ));
+
+      // 2. Scoped Family Groups (ONLY groups I belong to — zero composite index + self-healing error recovery!)
+      state.unsubs.push(onSnapshot(
+        query(pubCol('groups'), where('members', 'array-contains', myId)),
+        applyGroupsSnapshot,
+        (err) => scheduleCoreListenerRecovery('groups', err)
+      ));
+
+      // Safety net: if Firestore long-polling stalls on mobile boot, force a one-shot getDocs fetch after 3.5s
+      setTimeout(() => {
+        if (state.myProfile && (!state.friendsServerSynced || !state.groupsServerSynced)) {
+          window._ensureCoreChatsLoaded?.(false);
+        }
+      }, 3500);
 
       // 3. Scoped Contact Meta (ONLY my nicknames & favourites!)
       state.unsubs.push(onSnapshot(query(pubCol('contactMeta'), where('ownerId', '==', myId)), (snap) => {
@@ -10296,13 +10409,13 @@
       }, () => {}));
 
       // 6. Scoped Messages (Sent by Me + Received by Me; Group Messages handled dynamically in syncScopedGroupListeners)
-      state.unsubs.push(onSnapshot(query(pubCol('messages'), where('fromId', '==', myId)), (snap) => handleMessagesSnapshot('sent', snap), () => {}));
-      state.unsubs.push(onSnapshot(query(pubCol('messages'), where('toId', '==', myId)), (snap) => handleMessagesSnapshot('recv', snap), () => {}));
+      state.unsubs.push(onSnapshot(query(pubCol('messages'), where('fromId', '==', myId)), (snap) => handleMessagesSnapshot('sent', snap), (err) => scheduleCoreListenerRecovery('msgs_sent', err)));
+      state.unsubs.push(onSnapshot(query(pubCol('messages'), where('toId', '==', myId)), (snap) => handleMessagesSnapshot('recv', snap), (err) => scheduleCoreListenerRecovery('msgs_recv', err)));
 
       // 7. Scoped 1-to-1 Calls (Outgoing callerId == myId + Incoming calleeId == myId)
       state.terminalCallIds = state.terminalCallIds || new Set();
-      state.unsubs.push(onSnapshot(query(pubCol('calls'), where('callerId', '==', myId)), (snap) => handleDirectCallsSnapshot('out', snap), () => {}));
-      state.unsubs.push(onSnapshot(query(pubCol('calls'), where('calleeId', '==', myId)), (snap) => handleDirectCallsSnapshot('in', snap), () => {}));
+      state.unsubs.push(onSnapshot(query(pubCol('calls'), where('callerId', '==', myId)), (snap) => handleDirectCallsSnapshot('out', snap), (err) => scheduleCoreListenerRecovery('calls_out', err)));
+      state.unsubs.push(onSnapshot(query(pubCol('calls'), where('calleeId', '==', myId)), (snap) => handleDirectCallsSnapshot('in', snap), (err) => scheduleCoreListenerRecovery('calls_in', err)));
 
       // Flush any offline queued messages as soon as listeners come online
       setTimeout(() => { flushOutboxQueue(false); }, 600);
@@ -10441,8 +10554,9 @@
             previewHtml = `${senderPrefix}${SVG.poll()} <span>Poll: ${esc(last.poll?.question || 'Family Poll')}</span>`;
             previewSig = 'poll:' + (last.poll?.question || '');
           } else {
-            previewHtml = `${senderPrefix}${esc(last.text || '')}`;
-            previewSig = (last.fromId || '') + ':' + (last.text || '');
+            const cleanPrevTxt = String(last.text || '').replace(/\*\*|__|`/g, '').replace(/\s+/g, ' ').trim();
+            previewHtml = `${senderPrefix}${esc(cleanPrevTxt)}`;
+            previewSig = (last.fromId || '') + ':' + cleanPrevTxt;
           }
         }
         if (draftText) {
@@ -10816,7 +10930,7 @@
         const dirText = c.isGroupCall ? (isOut ? 'Group Out' : 'Group Call') : (isOut ? 'Outgoing' : 'Incoming');
         const dirColor = isMissed ? '#fda4af' : (isOut ? '#38bdf8' : '#34d399');
         const durSec = typeof c.durationSec === 'number' ? c.durationSec : 0;
-        const durBadge = durSec > 0 ? `<span>•</span><span class="mono" style="color:#34d399;font-weight:700;">${esc(fmtDur(durSec))}</span>` : '';
+        const durBadge = durSec > 0 ? `<span>•</span><span class="mono" style="color:#34d399;font-weight:700;">${esc(fmtCallDur(durSec))}</span>` : '';
         const newPill = isNewMissed ? `<span style="padding:1px 6px;border-radius:999px;font-size:9px;font-weight:900;background:#f43f5e;color:#fff;letter-spacing:0.04em;flex-shrink:0;">MISSED</span>` : '';
         const arrowSvg = isOut
           ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${dirColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>`
@@ -14519,7 +14633,7 @@
           if ($('min-call-name')) $('min-call-name').textContent = cv.name;
           if ($('min-call-sub')) {
             const stLbl = c.status === 'CONNECTED'
-              ? fmtDur((Date.now() - c.startTs) / 1000)
+              ? fmtCallDur(c.startTs ? (Date.now() - c.startTs) / 1000 : 0)
               : (c.status === 'CALLING' ? (c.calleeRinging ? 'Ringing...' : 'Calling...') : c.status === 'CONNECTING' ? 'Connecting...' : 'Incoming...');
             $('min-call-sub').textContent = stLbl;
           }
@@ -14561,6 +14675,7 @@
           : 'Connected';
       }
       $('call-timer').classList.toggle('hidden', !isConn);
+      if (isConn) $('call-timer').textContent = fmtCallDur(c.startTs ? (Date.now() - c.startTs) / 1000 : 0);
 
       // Controls visibility
       $('ctrl-wrap-accept').classList.toggle('hidden', c.status !== 'RINGING');
@@ -15161,7 +15276,7 @@
           if (state.call.status !== 'IDLE' && state.call.callId === activeCid) cleanupCall();
           return;
         }
-        const durStr = fmtDur((Date.now() - state.call.startTs) / 1000);
+        const durStr = fmtCallDur(state.call.startTs ? (Date.now() - state.call.startTs) / 1000 : 0);
         $('call-timer').textContent = durStr;
         if (state.call.minimized && $('min-call-sub')) {
           $('min-call-sub').textContent = durStr;
@@ -15424,6 +15539,8 @@
       resetNativeAudioRouting();
       const c = state.call;
       if (c.timerId) { clearInterval(c.timerId); c.timerId = null; }
+      if ($('call-timer')) $('call-timer').textContent = '00:00:00';
+      if ($('min-call-sub')) $('min-call-sub').textContent = '00:00:00';
       if (c.ringTimeoutId) { clearTimeout(c.ringTimeoutId); clearInterval(c.ringTimeoutId); c.ringTimeoutId = null; }
       if (c.groupHeartbeatTimer) { clearInterval(c.groupHeartbeatTimer); c.groupHeartbeatTimer = null; }
       c.unsubs.forEach((u) => { try { u(); } catch (e) {} });
@@ -15901,7 +16018,7 @@
 
         if (state.call.timerId) clearInterval(state.call.timerId);
         state.call.timerId = setInterval(() => {
-          const durStr = fmtDur((Date.now() - state.call.startTs) / 1000);
+          const durStr = fmtCallDur(state.call.startTs ? (Date.now() - state.call.startTs) / 1000 : 0);
           $('call-timer').textContent = durStr;
           if (state.call.minimized && $('min-call-sub')) $('min-call-sub').textContent = durStr;
         }, 1000);
@@ -16039,7 +16156,7 @@
 
         if (state.call.timerId) clearInterval(state.call.timerId);
         state.call.timerId = setInterval(() => {
-          const durStr = fmtDur((Date.now() - state.call.startTs) / 1000);
+          const durStr = fmtCallDur(state.call.startTs ? (Date.now() - state.call.startTs) / 1000 : 0);
           $('call-timer').textContent = durStr;
           if (state.call.minimized && $('min-call-sub')) $('min-call-sub').textContent = durStr;
         }, 1000);
@@ -16128,7 +16245,7 @@
 
         if (c.timerId) clearInterval(c.timerId);
         c.timerId = setInterval(() => {
-          const durStr = fmtDur((Date.now() - c.startTs) / 1000);
+          const durStr = fmtCallDur(c.startTs ? (Date.now() - c.startTs) / 1000 : 0);
           $('call-timer').textContent = durStr;
           if (state.call.minimized && $('min-call-sub')) $('min-call-sub').textContent = durStr;
         }, 1000);
@@ -16358,6 +16475,11 @@
       state.myProfile = null;
       state.sessionPlainPin = null;
       state.friendIds = new Set();
+      state.groupsMap = {};
+      state.cachedFriendIdsBackup = [];
+      state.cachedGroupsBackup = {};
+      state.friendsServerSynced = false;
+      state.groupsServerSynced = false;
       state.contactMeta = {};
       state.incomingRequests = [];
       state.sentRequests = [];
@@ -16631,6 +16753,7 @@
           if (!document.hidden) setPresence(true, true);
           flushOutboxQueue(false);
           checkPendingIncomingCallsNow();
+          window._ensureCoreChatsLoaded?.(!state.friendsServerSynced || !state.groupsServerSynced);
         }
         scheduleContactsRender();
         if (state.activeChatId) updateChatHeaderStatus(getContactView(state.activeChatId));
@@ -16668,7 +16791,10 @@
         } else if (state.myProfile && db && state.fbUser) {
           setPresence(true, true);
           if (state.activeChatId) markChatAsRead(state.activeChatId);
+          if (state.activeTab === 'calls') markCallsAsSeen(true);
           checkPendingIncomingCallsNow();
+          if (!state.listenersStarted) startFirestoreListeners();
+          else if (!state.friendsServerSynced || !state.groupsServerSynced || state.friendIds.size === 0) window._ensureCoreChatsLoaded?.(true);
         }
         if (state.call.status === 'CONNECTED') {
           if ($('remote-audio')?.srcObject) $('remote-audio').play().catch(() => {});
@@ -16692,6 +16818,8 @@
             if (state.activeChatId) markChatAsRead(state.activeChatId);
             sweepStaleCallBanners();
             checkPendingIncomingCallsNow();
+            if (!state.listenersStarted) startFirestoreListeners();
+            else if (!state.friendsServerSynced || !state.groupsServerSynced || state.friendIds.size === 0) window._ensureCoreChatsLoaded?.(true);
             if (typeof OtaManager !== 'undefined') {
               if (OtaManager.pendingApply) OtaManager.applyPendingIfIdle();
               else OtaManager.checkForUpdate(false);
@@ -18754,9 +18882,16 @@
       on('header-avatar-btn', 'click', () => switchTab('profile'));
       on('btn-header-notifs', 'click', () => openNotificationsModal());
       on('btn-header-signout', 'click', () => showConfirm('Sign Out?', 'You can sign back in anytime with your Family ID and PIN.', () => signOutToAuth('Signed out')));
-      on('status-pill', 'click', () => {
-        if (!state.fbUser) initFirebase();
-        else toast('Connected to Firebase Cloud + E2EE', 'success');
+      on('status-pill', 'click', async () => {
+        if (!state.fbUser || !db) {
+          initFirebase();
+          return;
+        }
+        toast('Syncing all chats & contacts...', 'info');
+        if (!state.listenersStarted && state.myProfile) startFirestoreListeners();
+        const ok = await (window._ensureCoreChatsLoaded ? window._ensureCoreChatsLoaded(true) : Promise.resolve(false));
+        if (ok) toast('Connected to Firebase Cloud • All chats synced', 'success');
+        else toast('Could not reach cloud — check internet connection', 'error');
       });
 
       // Bottom Nav
@@ -22830,10 +22965,9 @@
         const sp = $('splash-screen');
         if (sp) sp.remove();
         state.myProfile = remembered;
+        LocalCache.hydrate(state.myProfile.id).catch(() => {});
         unlockAndEnterApp();
-        ensureUserE2EEKeys(state.myProfile, null)
-          .then(() => LocalCache.hydrate(state.myProfile.id))
-          .catch(() => {});
+        ensureUserE2EEKeys(state.myProfile, null).catch(() => {});
       } else {
         setTimeout(() => {
           const sp = $('splash-screen');
