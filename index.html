@@ -56,10 +56,10 @@
     window.FAMCALL_MAP_CONFIG = {
       provider: "auto", // "auto" (TomTom -> Google -> Geoapify -> CARTO) | "tomtom" | "google" | "geoapify" | "carto" | "osm" | "grid"
       tomtomApiKey: "aPIwsnVWHazYoi48ZixmdCyaTVhP3VXo", // Paste your TomTom API key here (enable Map Display API + Search API in TomTom Dashboard)
-      tomtomLanguage: "NGT-Latn", // "NGT-Latn" (forces Latin/English transliteration across Saudi streets) or "en-US" / "en-GB" / "NGT-Latn"
+      tomtomLanguage: "en-US", // "NGT-Latn" (forces Latin/English transliteration across Saudi streets) or "en-US" / "en-GB"
       nearbyEnabled: true, // Show clickable Nearby Places list in Share Location modal (uses TomTom Search API)
       nearbyRadiusMeters: 3000, // Search radius for nearby POIs in meters
-      cartoApiKey: "cb1_5tcz_1_a9f05191f329f26100217005", // Existing CARTO Basemaps key (5M/mo free non-commercial)
+      cartoApiKey: "", // Optional CARTO Basemaps key (paste & domain-restrict before publishing)
       cartoDualLayerNight: false, // Single-layer dark_all keeps CARTO street labels intact
       googleApiKey: "", // Optional Google Maps Static API key (WhatsApp dark slate-blue theme)
       googleDarkMapId: "", // Optional Google Cloud Map ID for Night Mode
@@ -67,8 +67,7 @@
       geoapifyApiKey: "442ac9077c7245c48cfc73ffea5413d2", // Optional Geoapify Static Maps API key
       apiKey: "", // Legacy fallback key slot
       zoom: 14,
-      modalZoom: 13
-
+      modalZoom: 14
     };
 
     // GEMINI AI ASSISTANT (FREE TIER + LIVE FEEDS + MULTIMODAL VIA "gemini-chat"):
@@ -81,10 +80,18 @@
 
     // GOOGLE PLAY STORE LEGAL, PRIVACY & SAFETY URLS (UPDATE TO YOUR LIVE HTTPS DOMAIN BEFORE PUBLISHING):
     window.FAMCALL_LEGAL_CONFIG = {
-      privacyPolicyUrl: "https://mfneyaz.github.io/FamCall-Test/privacy-policy.html",
+     privacyPolicyUrl: "https://mfneyaz.github.io/FamCall-Test/privacy-policy.html",
       childSafetyUrl: "https://mfneyaz.github.io/FamCall-Test/child-safety.html",
       deleteAccountUrl: "https://mfneyaz.github.io/FamCall-Test/delete-account.html",
       supportEmail: "famcallsupport@gmail.com"
+    };
+
+    // GIF & STICKER SEARCH (BUILT-IN ANIMATED PACKS WORK OFFLINE; OPTIONAL FREE KLIPY OR GIPHY KEY FOR LIVE SEARCH):
+    window.FAMCALL_GIF_CONFIG = {
+      provider: "auto", // "auto" (KLIPY -> GIPHY -> Built-in Offline) | "klipy" | "giphy" | "offline"
+      klipyApiKey: "", // Free at klipy.com (Tenor replacement for GIFs & Stickers)
+      giphyApiKey: "", // Optional free key at developers.giphy.com
+      rating: "g"
     };
   </script>
 
@@ -777,6 +784,330 @@
     }
     .msg-text-flow {
       display: block;
+      white-space: pre-wrap;
+      tab-size: 4;
+      word-break: break-word;
+    }
+    .msg-text-flow > span:first-child {
+      white-space: pre-wrap;
+    }
+    .media-caption-text {
+      white-space: pre-wrap;
+      tab-size: 4;
+      word-break: break-word;
+      font-size: 13px;
+      line-height: 1.42;
+      padding: 4px 2px 0;
+    }
+    .chat-textarea {
+      min-height: 40px;
+      max-height: 128px;
+      padding: 9px 13px !important;
+      border-radius: 20px !important;
+      line-height: 1.38;
+      resize: none;
+      overflow-y: auto;
+      font-family: inherit;
+      white-space: pre-wrap;
+      tab-size: 4;
+    }
+    .msg-bubble.sticker-only {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 2px 4px !important;
+    }
+    .msg-bubble.sticker-only .msg-meta {
+      background: rgba(4, 10, 24, 0.62);
+      padding: 2px 7px;
+      border-radius: 999px;
+      align-self: flex-end;
+      margin-top: 2px;
+    }
+    body.theme-day .msg-bubble.sticker-only .msg-meta {
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc !important;
+    }
+    .media-sticker-img {
+      width: 148px;
+      height: 148px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.36));
+      cursor: pointer;
+    }
+    .media-gif-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 248px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(4, 10, 22, 0.55);
+    }
+    .media-gif-thumb {
+      width: 100%;
+      max-width: 248px;
+      max-height: 230px;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+    .media-gif-pill {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(4, 10, 24, 0.74);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      color: #7dd3fc;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+
+    /* Full Composer Emoji, GIF & Sticker Drawer (v3.9.1) */
+    .emoji-drawer-panel {
+      border-radius: 18px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 292px;
+      animation: reactPop 0.16s ease;
+    }
+    .emoji-drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) auto;
+      gap: 5px;
+      align-items: center;
+    }
+    .ed-tab-btn {
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      background: rgba(5, 11, 24, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      transition: all 0.14s ease;
+    }
+    .ed-tab-btn.active {
+      background: linear-gradient(180deg, rgba(14, 58, 98, 0.94), rgba(7, 29, 54, 0.96));
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.62);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+    body.theme-day .ed-tab-btn { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    body.theme-day .ed-tab-btn.active { background: #1b3556; color: #ffffff; border-color: #1b3556; }
+    .ed-chip-row {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 0;
+    }
+    .ed-chip-row::-webkit-scrollbar { display: none; }
+    .ed-mood-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+    }
+    .ed-mood-chip.active {
+      background: rgba(14, 58, 98, 0.88);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #7dd3fc;
+    }
+    body.theme-day .ed-mood-chip { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+    body.theme-day .ed-mood-chip.active { background: #1b3556; border-color: #1b3556; color: #ffffff; }
+    .ed-emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 3px;
+      max-height: 162px;
+      overflow-y: auto;
+      padding: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ed-emoji-btn {
+      height: 34px;
+      border-radius: 9px;
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .ed-emoji-btn:hover { background: rgba(56, 189, 248, 0.16); transform: scale(1.16); }
+    .ed-emoji-btn:active { transform: scale(0.9); }
+    .ed-gif-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      max-height: 168px;
+      overflow-y: auto;
+      padding: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ed-gif-card {
+      position: relative;
+      height: 92px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(7, 15, 30, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      padding: 0;
+      transition: transform 0.12s ease, border-color 0.14s ease;
+    }
+    .ed-gif-card:hover { border-color: rgba(56, 189, 248, 0.72); }
+    .ed-gif-card:active { transform: scale(0.96); }
+    .ed-gif-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ed-gif-label {
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      padding: 2px 6px;
+      border-radius: 7px;
+      background: rgba(2, 6, 18, 0.72);
+      color: #f8fafc;
+      font-size: 9.5px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+    .ed-sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      max-height: 168px;
+      overflow-y: auto;
+      padding: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ed-sticker-card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      padding: 6px;
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .ed-sticker-card:hover { border-color: rgba(56, 189, 248, 0.65); transform: scale(1.04); }
+    .ed-sticker-card:active { transform: scale(0.94); }
+    .ed-sticker-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    body.theme-day .ed-sticker-card { background: #f8fafc; border-color: #e2e8f0; }
+    .ed-sticker-del {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(244, 63, 94, 0.92);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    /* WhatsApp-Style Media Preview & Optional Caption Staging Modal (v3.9.1) */
+    .mcap-hero {
+      width: 100%;
+      min-height: 170px;
+      max-height: 36dvh;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(3, 8, 20, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      position: relative;
+    }
+    body.theme-day .mcap-hero { background: #eef3f9; border-color: #cbd5e1; }
+    .mcap-hero img,
+    .mcap-hero video {
+      max-width: 100%;
+      max-height: 33dvh;
+      border-radius: 10px;
+      object-fit: contain;
+      display: block;
+    }
+    .mcap-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 3px 1px;
+    }
+    .mcap-thumb {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 11px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mcap-thumb.active {
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
+    }
+    body.theme-day .mcap-thumb { background: #f1f5f9; border-color: #cbd5e1; }
+    body.theme-day .mcap-thumb.active { border-color: #1b3556; }
+    .mcap-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mcap-remove {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(244, 63, 94, 0.92);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
     }
     .msg-meta-inline {
       display: inline-flex;
@@ -4117,6 +4448,8 @@
   <input id="chat-file-picker" type="file" multiple class="hidden" />
   <input id="backup-import-picker" type="file" accept=".enc,.json,application/octet-stream" class="hidden" />
   <input id="story-media-picker" type="file" accept="image/*,video/*" class="hidden" />
+  <input id="sticker-maker-picker" type="file" accept="image/*" class="hidden" />
+  <input id="media-caption-add-picker" type="file" multiple class="hidden" />
 
   <!-- ==================== 1. AUTH SCREEN (SIGN IN / CREATE PROFILE) ==================== -->
   <section id="auth-screen" class="overlay-screen">
@@ -4513,7 +4846,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.0 • Play Store Compliance & Security</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.1 • Captions, Formatting, GIFs & Stickers</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -4752,7 +5085,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.0 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.1 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -4763,7 +5096,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.9.0</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.9.1</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -4796,7 +5129,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.0</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.1</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -5247,16 +5580,37 @@
         <button id="btn-chat-unblock-inline" type="button" class="btn btn-cyan" style="padding:6px 11px;font-size:11px;flex-shrink:0;">Unblock</button>
       </div>
 
-      <!-- Input Row (SwiftKey & Multilingual IME Friendly) -->
-      <form id="form-chat-send" style="display:flex;align-items:center;gap:7px;">
-        <button id="btn-toggle-attach" type="button" class="icon-btn" title="Attach Photo, Video, or Document">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+      <!-- Full Emoji, GIF & Sticker Composer Drawer (v3.9.1) -->
+      <div id="composer-emoji-drawer" class="glass-strong emoji-drawer-panel hidden">
+        <div class="emoji-drawer-tabs">
+          <button type="button" class="ed-tab-btn active" data-ed-tab="emojis">Emojis</button>
+          <button type="button" class="ed-tab-btn" data-ed-tab="gifs">GIFs</button>
+          <button type="button" class="ed-tab-btn" data-ed-tab="stickers">Stickers</button>
+          <button id="btn-ed-backspace" type="button" class="icon-btn" style="width:30px;height:30px;" title="Backspace">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+          </button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="input-ed-search" type="text" class="field" placeholder="Search emojis..." style="padding:7px 10px;font-size:12px;border-radius:10px;flex:1;" autocomplete="off" />
+          <button id="btn-ed-create-sticker" type="button" class="btn btn-cyan hidden" style="padding:6px 10px;font-size:11px;border-radius:10px;flex-shrink:0;">+ Create</button>
+        </div>
+        <div id="ed-sub-strip" class="ed-chip-row"></div>
+        <div id="ed-body-grid" class="ed-emoji-grid"></div>
+      </div>
+
+      <!-- Input Row (Auto-Expanding Multi-line Textarea + Emoji/GIF/Sticker Toggle, v3.9.1) -->
+      <form id="form-chat-send" style="display:flex;align-items:flex-end;gap:6px;">
+        <button id="btn-toggle-emoji" type="button" class="icon-btn" style="width:36px;height:36px;" title="Emojis, GIFs &amp; Stickers">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
         </button>
-        <input id="input-chat-msg" type="text" class="field" placeholder="Type encrypted message..." enterkeyhint="send" autocapitalize="sentences" autocorrect="on" spellcheck="true" style="padding:10px 13px;border-radius:999px;" />
-        <button id="btn-start-voice" type="button" class="icon-btn" title="Record Voice Note">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <button id="btn-toggle-attach" type="button" class="icon-btn" style="width:36px;height:36px;" title="Attach Photo, Video, or Document">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
         </button>
-        <button type="submit" class="btn btn-cyan" style="padding:10px 15px;border-radius:999px;flex-shrink:0;">Send</button>
+        <textarea id="input-chat-msg" rows="1" class="field chat-textarea" placeholder="Type encrypted message..." autocapitalize="sentences" autocorrect="on" spellcheck="true"></textarea>
+        <button id="btn-start-voice" type="button" class="icon-btn" style="width:36px;height:36px;" title="Record Voice Note">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <button type="submit" class="btn btn-cyan" style="height:38px;padding:0 14px;border-radius:999px;flex-shrink:0;">Send</button>
       </form>
     </div>
   </section>
@@ -5785,6 +6139,28 @@
         <button id="btn-starred-close" type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:11.5px;">Close</button>
       </div>
       <div id="starred-msgs-list" style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- WhatsApp-Style Media Preview & Optional Caption Modal (No Direct Send, v3.9.1) -->
+  <div id="media-caption-modal" class="modal-backdrop hidden" style="z-index:809;">
+    <div class="glass-strong modal-card" style="width:min(100%, 420px);max-height:92dvh;overflow-y:auto;gap:10px;padding:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="min-width:0;">
+          <div id="mcap-modal-title" style="font-size:15.5px;font-weight:800;">Preview &amp; Add Caption</div>
+          <div id="mcap-modal-sub" style="font-size:11px;color:var(--text-secondary);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Sending encrypted to chat</div>
+        </div>
+        <button id="btn-mcap-close" type="button" class="icon-btn" style="width:28px;height:28px;font-size:15px;">×</button>
+      </div>
+      <div id="mcap-hero-box" class="mcap-hero"></div>
+      <div id="mcap-strip" class="mcap-strip"></div>
+      <div>
+        <textarea id="input-media-caption" rows="2" class="field chat-textarea" placeholder="Add an optional caption... (preserves line breaks &amp; lists)" style="min-height:46px;max-height:110px;border-radius:14px !important;font-size:13px;"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="btn-mcap-cancel" type="button" class="btn btn-ghost" style="padding:9px 13px;font-size:12px;">Cancel</button>
+        <button id="btn-mcap-send" type="button" class="btn btn-cyan" style="flex:1;padding:9px 14px;font-size:12.5px;">Send (E2EE)</button>
+      </div>
     </div>
   </div>
 
@@ -9948,6 +10324,8 @@
     function describeMsgForReactionPreview(m) {
       if (!m) return 'message';
       if (m.mediaKind === 'photo') return `${SVG.photo('#38bdf8', 12)} Photo`;
+      if (m.mediaKind === 'gif') return `${SVG.photo('#c084fc', 12)} GIF`;
+      if (m.mediaKind === 'sticker') return `${SVG.photo('#fbbf24', 12)} Sticker`;
       if (m.mediaKind === 'video') return `${SVG.video('#34d399', 12)} Video Clip`;
       if (m.mediaKind === 'voice') return `${SVG.voice('#7dd3fc', 12)} Voice Note`;
       if (m.mediaKind === 'doc') return `${SVG.doc('#fbbf24', 12)} ${esc(m.mediaName || 'File')}`;
@@ -10035,17 +10413,27 @@
             previewHtml = `<span style="font-style:italic;opacity:0.8;">${delMine ? 'You deleted this message' : 'This message was deleted'}</span>`;
             previewSig = 'del:' + (last.deletedAt || last.ts || 0);
           } else if (last.mediaKind === 'photo') {
-            previewHtml = `${senderPrefix}${SVG.photo()} <span>Photo</span>`;
-            previewSig = 'photo:' + (last.ts || 0);
+            const cTxt = String(last.caption || '').replace(/\s+/g, ' ').trim();
+            previewHtml = `${senderPrefix}${SVG.photo()} <span>${cTxt ? esc(cTxt) : 'Photo'}</span>`;
+            previewSig = 'photo:' + (last.ts || 0) + ':' + cTxt.slice(0, 20);
+          } else if (last.mediaKind === 'gif') {
+            const cTxt = String(last.caption || '').replace(/\s+/g, ' ').trim();
+            previewHtml = `${senderPrefix}${SVG.photo('#c084fc', 13)} <span>${cTxt ? 'GIF: ' + esc(cTxt) : 'GIF'}</span>`;
+            previewSig = 'gif:' + (last.ts || 0) + ':' + cTxt.slice(0, 20);
+          } else if (last.mediaKind === 'sticker') {
+            previewHtml = `${senderPrefix}${SVG.photo('#fbbf24', 13)} <span>Sticker</span>`;
+            previewSig = 'sticker:' + (last.ts || 0);
           } else if (last.mediaKind === 'video') {
-            previewHtml = `${senderPrefix}${SVG.video()} <span>Video Clip</span>`;
-            previewSig = 'video:' + (last.ts || 0);
+            const cTxt = String(last.caption || '').replace(/\s+/g, ' ').trim();
+            previewHtml = `${senderPrefix}${SVG.video()} <span>${cTxt ? esc(cTxt) : 'Video Clip'}</span>`;
+            previewSig = 'video:' + (last.ts || 0) + ':' + cTxt.slice(0, 20);
           } else if (last.mediaKind === 'voice') {
             previewHtml = `${senderPrefix}${SVG.voice()} <span>Voice Note</span>`;
             previewSig = 'voice:' + (last.ts || 0);
           } else if (last.mediaKind === 'doc') {
-            previewHtml = `${senderPrefix}${SVG.doc()} <span>${esc(last.mediaName || 'Document')}</span>`;
-            previewSig = 'doc:' + (last.mediaName || '');
+            const cTxt = String(last.caption || '').replace(/\s+/g, ' ').trim();
+            previewHtml = `${senderPrefix}${SVG.doc()} <span>${esc(cTxt || last.mediaName || 'Document')}</span>`;
+            previewSig = 'doc:' + (last.mediaName || '') + ':' + cTxt.slice(0, 20);
           } else if (last.mediaKind === 'location') {
             previewHtml = `${senderPrefix}${SVG.pin()} <span>${esc(last.locLabel || 'Location Pin')}</span>`;
             previewSig = 'loc:' + (last.locLat || 0) + ':' + (last.locLng || 0);
@@ -10676,13 +11064,20 @@
       state.unreadSinceScroll = 0;
       state.pendingMentions = [];
       hideMentionPopover();
+      $('composer-emoji-drawer')?.classList.add('hidden');
+      $('attach-tray')?.classList.add('hidden');
       closeChatSearch();
       $('btn-scroll-bottom')?.classList.add('hidden');
       if ($('scroll-bottom-badge')) $('scroll-bottom-badge').classList.add('hidden');
 
       // Restore any unsaved draft for this chat
       const inpEl = $('input-chat-msg');
-      if (inpEl) inpEl.value = state.draftsMap[state.activeChatId] || '';
+      if (inpEl) {
+        inpEl.value = state.draftsMap[state.activeChatId] || '';
+        autoResizeChatInput();
+      }
+      $('composer-emoji-drawer')?.classList.add('hidden');
+      $('attach-tray')?.classList.add('hidden');
 
       syncFavoriteButtonsUI(state.activeChatId);
       syncChatMetaMenuUI(state.activeChatId);
@@ -10883,12 +11278,24 @@
       if (state.activeChatId) renderMessages(state.activeChatId);
     }
 
+    function autoResizeChatInput() {
+      const el = $('input-chat-msg');
+      if (!el) return;
+      el.style.height = 'auto';
+      const nextH = Math.min(128, Math.max(40, el.scrollHeight));
+      el.style.height = nextH + 'px';
+    }
+
     function getMessagePreviewText(m) {
       if (!m) return '';
-      if (m.mediaKind === 'photo') return 'Photo';
-      if (m.mediaKind === 'video') return 'Video: ' + (m.mediaName || 'Clip');
+      const cap = String(m.caption || '').replace(/\s+/g, ' ').trim();
+      const capSuf = cap ? ': ' + cap.slice(0, 70) : '';
+      if (m.mediaKind === 'photo') return 'Photo' + capSuf;
+      if (m.mediaKind === 'gif') return 'GIF' + capSuf;
+      if (m.mediaKind === 'sticker') return 'Sticker' + capSuf;
+      if (m.mediaKind === 'video') return 'Video' + (capSuf || (': ' + (m.mediaName || 'Clip')));
       if (m.mediaKind === 'voice') return 'Voice Note (' + fmtDur(m.duration || 0) + ')';
-      if (m.mediaKind === 'doc') return 'File: ' + (m.mediaName || 'Document');
+      if (m.mediaKind === 'doc') return 'File: ' + (m.mediaName || 'Document') + capSuf;
       if (m.mediaKind === 'location') return 'Location: ' + (m.locLabel || `${Number(m.locLat || 0).toFixed(4)}, ${Number(m.locLng || 0).toFixed(4)}`);
       if (m.mediaKind === 'poll') return 'Poll: ' + (m.poll?.question || 'Family Poll');
       return String(m.text || m.message || '').replace(/\*\*|__|`/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
@@ -11037,49 +11444,66 @@
       {
         id: 'smileys', icon: '😀', label: 'Smileys', keywords: 'smile happy laugh joy lol funny cry sad angry love wink cool shock',
         list: [
-          '😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚',
-          '😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥸','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️',
-          '😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓',
-          '🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵',
-          '🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👻','💀','👽','🤖','💩','🤡'
+          '😀','😃','😄','😁','😆','😅','😂','🤣','🥲','☺️','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗',
+          '😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥸','🤩','🥳','😏','😒','😞','😔','😟','😕',
+          '🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰',
+          '😥','😓','🤗','🤔','🫡','🤭','🫣','🤫','🤥','😶','😐','😑','😬','🫠','🙄','😯','😦','😧','😮','😲',
+          '🥱','😴','🤤','😪','😵','😵‍💫','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👿','👻','💀',
+          '👽','🤖','💩','🤡'
         ]
       },
       {
-        id: 'gestures', icon: '👍', label: 'Gestures', keywords: 'hand ok thumbs up down clap pray dua please thanks salute muscle hug peace',
+        id: 'gestures', icon: '👍', label: 'People & Gestures', keywords: 'hand ok thumbs up down clap pray dua please thanks salute muscle hug peace family',
         list: [
-          '👍','👎','👏','🙌','👐','🤲','🤝','🙏','✍️','💅','💪','🫶','✌️','🤞','🤟','🤘','🤙','👈','👉','👆',
-          '👇','☝️','👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','🫵','🫡','👀','🧠','🫂','👶','👦','👧','👨','👩',
-          '👴','👵','🧕','👳‍♂️','👮','👷','👨‍⚕️','👩‍⚕️','👨‍💻','💃','🕺','🏃‍♂️','🧘'
+          '👍','👎','👏','🙌','👐','🤲','🤝','🙏','✍️','💅','💪','🫶','✌️','🤞','🫰','🤟','🤘','🤙','👈','👉',
+          '👆','👇','☝️','👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','🫵','👀','🧠','🫂','👶','👦','👧','👨','👩',
+          '👴','👵','🧕','👳‍♂️','👮','👷','👨‍⚕️','👩‍⚕️','👨‍💻','👩‍💻','👨‍🍳','👩‍🏫','💃','🕺','🏃‍♂️','🧘','👨‍👩‍👧‍👦','👨‍👩‍👦'
         ]
       },
       {
-        id: 'hearts', icon: '❤️', label: 'Hearts', keywords: 'love heart kiss flower rose gift ring romance',
+        id: 'hearts', icon: '❤️', label: 'Hearts & Love', keywords: 'love heart kiss flower rose gift ring romance care hug',
         list: [
-          '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','❤️‍🔥',
-          '❤️‍🩹','💋','💌','💐','🌹','🥀','🌺','🌸','🌷','🌻','🌼','💑','💍','💎'
+          '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','🩷','🩵','🩶','💔','❣️','💕','💞','💓','💗','💖','💘',
+          '💝','💟','❤️‍🔥','❤️‍🩹','💋','💌','💐','🌹','🥀','🌺','🌸','🌷','🌻','🌼','💑','💍','💎','🕊️'
         ]
       },
       {
-        id: 'party', icon: '🎉', label: 'Party & Objects', keywords: 'party cake birthday congrats trophy fire star sparkle moon eid ramadan masjid home travel money',
+        id: 'animals', icon: '🦁', label: 'Animals & Nature', keywords: 'animal dog cat lion tiger bear panda bird nature tree sun moon rain star sea',
         list: [
-          '🎉','🎊','🎈','🎁','🎀','🎂','🍰','🥂','🍾','🏆','🥇','🥈','🥉','🏅','⭐','🌟','✨','⚡','🔥','💥',
-          '💫','🎯','🎵','🎶','🎤','🎧','📱','💻','📸','✈️','🚗','🚀','🏠','🕌','🕋','🌙','☀️','🌈','⛱️','💰',
-          '💵','💳','📈','📚','✏️','🛠️'
+          '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦅','🦉',
+          '🦆','🦢','🦜','🐝','🦋','🐢','🐍','🐬','🐳','🦈','🐘','🦒','🐪','🐎','🐑','🐐','🌿','🍀','🌴','🌵',
+          '🌲','🌳','☀️','🌤️','⛅','🌧️','⛈️','🌈','❄️','🔥','💧','🌊','🌙','⭐','🌟','✨'
         ]
       },
       {
-        id: 'food', icon: '🍕', label: 'Food', keywords: 'food eat drink coffee tea biryani chicken burger pizza ice cream fruit mango sweet',
+        id: 'food', icon: '🍕', label: 'Food & Drink', keywords: 'food eat drink coffee tea chai biryani chicken burger pizza ice cream fruit mango sweet dinner lunch',
         list: [
-          '☕','🍵','🧃','🥤','🧋','🍽️','🍛','🍲','🍗','🍖','🥩','🍔','🍟','🍕','🌭','🥪','🌮','🌯','🥗','🍜',
-          '🍝','🍣','🍤','🍩','🍪','🍫','🍬','🍭','🍦','🍧','🍨','🍉','🥭','🍎','🍓','🍇','🍌','🍒','🥑','🌶️'
+          '☕','🍵','🫖','🧃','🥤','🧋','🥛','🍽️','🍛','🍲','🥘','🍗','🍖','🥩','🍔','🍟','🍕','🌭','🥪','🌮',
+          '🌯','🥙','🧆','🥗','🍜','🍝','🍣','🍤','🥟','🍚','🍙','🍞','🥐','🥞','🧇','🧀','🥚','🍩','🍪','🎂',
+          '🍰','🧁','🍫','🍬','🍭','🍦','🍧','🍨','🍉','🥭','🍎','🍏','🍐','🍊','🍋','🍌','🍓','🍇','🍒','🍑','🥑','🌶️'
         ]
       },
       {
-        id: 'symbols', icon: '💯', label: 'Nature & Flags', keywords: 'check yes no 100 warning alarm saudi india uae pakistan bangladesh flag dog cat lion',
+        id: 'travel', icon: '✈️', label: 'Travel & Places', keywords: 'travel car plane flight train home house masjid kaaba city hotel beach road map',
         list: [
-          '💯','✅','❌','❗','❓','‼️','⁉️','⚠️','🚫','♻️','🆗','🆕','🆙','🆒','🆓','🔔','🔕','🔒','🔓','📌',
-          '📍','⏰','⏳','🐶','🐱','🐻','🐼','🦁','🐯','🦋','🐢','🐬','🐘','🐪','🌴','🌵','🍀','🌊',
-          '🇸🇦','🇮🇳','🇦🇪','🇵🇰','🇧🇩','🇶🇦','🇰🇼','🇴🇲','🇹🇷','🇺🇸','🇬🇧','🇨🇦'
+          '🚗','🚕','🚙','🚌','🚑','🚒','🚓','🛵','🏍️','🚲','🚂','🚆','🚇','✈️','🛫','🛬','🚀','🚁','⛵','🚢',
+          '🏠','🏡','🏢','🏥','🏦','🏨','🏫','🕌','🕋','🏛️','🗼','🗽','🌉','🛣️','⛽','🚦','🗺️','🧭','⛱️','🏝️','🏔️','⛺'
+        ]
+      },
+      {
+        id: 'party', icon: '🎉', label: 'Party & Objects', keywords: 'party cake birthday congrats trophy fire star sparkle eid ramadan phone laptop camera money gift',
+        list: [
+          '🎉','🎊','🎈','🎁','🎀','🪅','🪩','🏆','🥇','🥈','🥉','🏅','⚽','🏏','🏀','🎾','🎮','🎯','🎲','🎵',
+          '🎶','🎤','🎧','🎬','📱','💻','🖥️','⌨️','📸','📹','📞','🔋','💡','🔦','💰','💵','💳','📈','📊','📚',
+          '📖','📝','✏️','🖊️','📌','📎','🔑','🔒','🔓','🛠️','⚙️','🩺','💊','🧳','⏰','📅'
+        ]
+      },
+      {
+        id: 'symbols', icon: '💯', label: 'Symbols & Flags', keywords: 'check yes no 100 warning alarm saudi india uae pakistan bangladesh flag arrow',
+        list: [
+          '💯','✅','☑️','❌','❎','❗','❓','‼️','⁉️','⚠️','🚫','⛔','♻️','🆗','🆕','🆙','🆒','🆓','🔔','🔕',
+          '📍','⏳','⌛','➕','➖','✔️','➡️','⬅️','⬆️','⬇️','🔄','💬','💭','🗨️','📢','📣',
+          '🇸🇦','🇮🇳','🇦🇪','🇵🇰','🇧🇩','🇶🇦','🇰🇼','🇴🇲','🇧🇭','🇹🇷','🇪🇬','🇲🇾','🇮🇩','🇺🇸','🇬🇧','🇨🇦','🇦🇺','🇩🇪'
         ]
       }
     ];
@@ -11094,9 +11518,115 @@
       '😎': 'cool sunglasses', '🥳': 'party birthday celebrate', '🤔': 'think hmm question',
       '😴': 'sleep tired goodnight', '🕌': 'mosque masjid eid jumma', '🕋': 'kaaba makkah hajj umrah',
       '🌙': 'moon ramadan eid night', '🍛': 'biryani curry rice food', '☕': 'coffee chai tea',
+      '🏏': 'cricket bat ball match ipl', '⚽': 'football soccer goal', '✈️': 'flight plane travel',
       '🇸🇦': 'saudi arabia ksa riyadh dammam flag', '🇮🇳': 'india bharat flag', '🇦🇪': 'uae dubai flag',
       '🇵🇰': 'pakistan flag', '🇧🇩': 'bangladesh flag', '✅': 'done check ok yes', '❌': 'no cross wrong'
     };
+
+    /* Built-in Animated Spatial Glass Reaction GIFs (Zero-Config Offline + KLIPY/GIPHY Live API) */
+    function makeAnimatedSvgGifUrl(title, sub, emoji, c1, c2, animKind = 'bounce') {
+      const animTag = animKind === 'pulse'
+        ? '<animateTransform attributeName="transform" type="scale" additive="sum" values="1 1;1.14 1.14;1 1" dur="1.1s" repeatCount="indefinite"/>'
+        : animKind === 'wiggle'
+        ? '<animateTransform attributeName="transform" type="rotate" values="-8 160 88;8 160 88;-8 160 88" dur="0.95s" repeatCount="indefinite"/>'
+        : '<animateTransform attributeName="transform" type="translate" values="0 0;0 -12;0 0" dur="1.05s" repeatCount="indefinite"/>';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">` +
+        `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>` +
+        `<rect width="320" height="200" rx="22" fill="url(#g)"/>` +
+        `<circle cx="48" cy="36" r="56" fill="#ffffff" fill-opacity="0.08"><animate attributeName="r" values="50;64;50" dur="2.6s" repeatCount="indefinite"/></circle>` +
+        `<circle cx="282" cy="170" r="64" fill="#38bdf8" fill-opacity="0.16"><animate attributeName="r" values="56;74;56" dur="2.2s" repeatCount="indefinite"/></circle>` +
+        `<g>${animTag}<text x="160" y="96" text-anchor="middle" font-size="60">${emoji}</text></g>` +
+        `<text x="160" y="148" text-anchor="middle" fill="#ffffff" font-family="Segoe UI,system-ui,sans-serif" font-weight="900" font-size="25" letter-spacing="1">${esc(title)}</text>` +
+        `<text x="160" y="174" text-anchor="middle" fill="#e0f2fe" fill-opacity="0.88" font-family="Segoe UI,system-ui,sans-serif" font-weight="700" font-size="13">${esc(sub)}</text>` +
+        `</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const BUILTIN_GIFS = [
+      { id: 'gif_haha', label: 'HAHAHA', tag: 'haha lol funny laugh', url: makeAnimatedSvgGifUrl('HAHAHA!', 'Too Funny', '😂', '#0c4a6e', '#1e3a8a', 'bounce') },
+      { id: 'gif_salam', label: 'Assalamu Alaikum', tag: 'salam hello hi peace family', url: makeAnimatedSvgGifUrl('ASSALAMU ALAIKUM', 'Peace & Blessings', '🤲', '#065f46', '#0f766e', 'pulse') },
+      { id: 'gif_love', label: 'Sending Love', tag: 'love heart care miss you', url: makeAnimatedSvgGifUrl('SENDING LOVE', 'With All My Heart', '❤️', '#881337', '#be185d', 'pulse') },
+      { id: 'gif_congrats', label: 'Congrats!', tag: 'congrats party celebrate mubarak', url: makeAnimatedSvgGifUrl('CONGRATS!', 'So Proud of You', '🎉', '#4c1d95', '#0284c7', 'bounce') },
+      { id: 'gif_fire', label: 'Awesome!', tag: 'fire awesome lit amazing', url: makeAnimatedSvgGifUrl('ON FIRE!', 'Absolutely Awesome', '🔥', '#9a3412', '#b91c1c', 'wiggle') },
+      { id: 'gif_clap', label: 'Bravo!', tag: 'clap bravo applause great job', url: makeAnimatedSvgGifUrl('BRAVO!', 'Well Done', '👏', '#1e3a8a', '#0369a1', 'wiggle') },
+      { id: 'gif_thumbs', label: 'Done / OK', tag: 'thumbs up ok yes done deal', url: makeAnimatedSvgGifUrl('ALL GOOD!', 'Thumbs Up', '👍', '#0f766e', '#0369a1', 'bounce') },
+      { id: 'gif_thanks', label: 'Thank You', tag: 'thanks thank you jazakallah', url: makeAnimatedSvgGifUrl('THANK YOU!', 'Much Appreciated', '🙏', '#312e81', '#0e7490', 'pulse') },
+      { id: 'gif_gm', label: 'Good Morning', tag: 'good morning sunrise tea', url: makeAnimatedSvgGifUrl('GOOD MORNING', 'Have a Blessed Day', '☀️', '#b45309', '#0369a1', 'bounce') },
+      { id: 'gif_gn', label: 'Good Night', tag: 'good night sleep moon', url: makeAnimatedSvgGifUrl('GOOD NIGHT', 'Sweet Dreams', '🌙', '#0f172a', '#312e81', 'pulse') },
+      { id: 'gif_mind', label: 'Whoa!', tag: 'wow shock mind blown omg', url: makeAnimatedSvgGifUrl('WHOA!!', 'Mind Blown', '🤯', '#581c87', '#be123c', 'wiggle') },
+      { id: 'gif_party', label: 'Celebration', tag: 'party birthday eid cake', url: makeAnimatedSvgGifUrl('LET’S CELEBRATE!', 'Happy Moments', '🥳', '#1d4ed8', '#047857', 'bounce') }
+    ];
+
+    /* Frameless Spatial Glass Sticker Packs (24 Built-in + Custom Photo-to-Sticker Maker) */
+    function makeStickerSvgUrl(emoji, ribbon, bg1, bg2, borderCol) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">` +
+        `<defs><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>` +
+        `<circle cx="110" cy="100" r="80" fill="url(#s)" stroke="${borderCol}" stroke-width="6"/>` +
+        `<circle cx="110" cy="100" r="72" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>` +
+        `<text x="110" y="122" text-anchor="middle" font-size="76">${emoji}</text>` +
+        `<rect x="24" y="156" width="172" height="38" rx="19" fill="#061226" stroke="${borderCol}" stroke-width="3"/>` +
+        `<text x="110" y="181" text-anchor="middle" fill="#ffffff" font-family="Segoe UI,system-ui,sans-serif" font-weight="900" font-size="16" letter-spacing="0.4">${esc(ribbon)}</text>` +
+        `</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const STICKER_PACKS = [
+      {
+        id: 'family', label: 'Family & Salam',
+        items: [
+          { id: 'st_salam', label: 'Salam', url: makeStickerSvgUrl('🤲', 'ASSALAMU ALAIKUM', '#064e3b', '#0f766e', '#34d399') },
+          { id: 'st_wsalam', label: 'Walaikum', url: makeStickerSvgUrl('💚', 'WALAIKUM SALAM', '#065f46', '#047857', '#6ee7b7') },
+          { id: 'st_mashallah', label: 'Mashallah', url: makeStickerSvgUrl('✨', 'MASHALLAH', '#0c4a6e', '#1e3a8a', '#38bdf8') },
+          { id: 'st_inshallah', label: 'Inshallah', url: makeStickerSvgUrl('🌙', 'INSHALLAH', '#1e1b4b', '#0369a1', '#7dd3fc') },
+          { id: 'st_jazakallah', label: 'JazakAllah', url: makeStickerSvgUrl('🙏', 'JAZAKALLAH', '#312e81', '#0e7490', '#67e8f9') },
+          { id: 'st_home', label: 'Reached Safe', url: makeStickerSvgUrl('🏠', 'REACHED SAFE', '#065f46', '#155e75', '#34d399') }
+        ]
+      },
+      {
+        id: 'reactions', label: 'Reactions',
+        items: [
+          { id: 'st_lol', label: 'ROFL', url: makeStickerSvgUrl('🤣', 'TOO FUNNY!', '#1e3a8a', '#0284c7', '#7dd3fc') },
+          { id: 'st_ok', label: 'OK Boss', url: makeStickerSvgUrl('🫡', 'OK BOSS!', '#0f766e', '#0369a1', '#5eead4') },
+          { id: 'st_100', label: '100% True', url: makeStickerSvgUrl('💯', '100% AGREED', '#7f1d1d', '#be123c', '#fda4af') },
+          { id: 'st_cool', label: 'Cool', url: makeStickerSvgUrl('😎', 'SO COOL', '#1e293b', '#0284c7', '#38bdf8') },
+          { id: 'st_think', label: 'Hmm...', url: makeStickerSvgUrl('🤔', 'LET ME CHECK', '#451a03', '#b45309', '#fcd34d') },
+          { id: 'st_call', label: 'Call Me', url: makeStickerSvgUrl('📞', 'CALL ME SOON', '#064e3b', '#0284c7', '#34d399') }
+        ]
+      },
+      {
+        id: 'celebrate', label: 'Celebration',
+        items: [
+          { id: 'st_bday', label: 'Happy Birthday', url: makeStickerSvgUrl('🎂', 'HAPPY BIRTHDAY', '#701a75', '#db2777', '#f9a8d4') },
+          { id: 'st_eid', label: 'Eid Mubarak', url: makeStickerSvgUrl('🕌', 'EID MUBARAK', '#064e3b', '#047857', '#fbbf24') },
+          { id: 'st_jumma', label: 'Jumma Mubarak', url: makeStickerSvgUrl('🌿', 'JUMMA MUBARAK', '#065f46', '#0e7490', '#6ee7b7') },
+          { id: 'st_congrats', label: 'Congrats', url: makeStickerSvgUrl('🏆', 'CONGRATS!', '#78350f', '#d97706', '#fde68a') },
+          { id: 'st_party', label: 'Party Time', url: makeStickerSvgUrl('🥳', 'PARTY TIME!', '#3b0764', '#2563eb', '#c084fc') },
+          { id: 'st_chai', label: 'Chai Break', url: makeStickerSvgUrl('☕', 'CHAI TIME!', '#451a03', '#92400e', '#fbbf24') }
+        ]
+      },
+      {
+        id: 'love', label: 'Love & Vibes',
+        items: [
+          { id: 'st_love', label: 'Love You', url: makeStickerSvgUrl('🥰', 'LOVE YOU', '#881337', '#e11d48', '#fda4af') },
+          { id: 'st_miss', label: 'Miss You', url: makeStickerSvgUrl('🫂', 'MISS YOU!', '#4c1d95', '#be185d', '#f0abfc') },
+          { id: 'st_rose', label: 'For You', url: makeStickerSvgUrl('🌹', 'FOR YOU', '#7f1d1d', '#9f1239', '#fb7185') },
+          { id: 'st_gm', label: 'Good Morning', url: makeStickerSvgUrl('☀️', 'GOOD MORNING', '#92400e', '#0284c7', '#fde047') },
+          { id: 'st_gn', label: 'Good Night', url: makeStickerSvgUrl('😴', 'GOOD NIGHT', '#0f172a', '#312e81', '#818cf8') },
+          { id: 'st_biryani', label: 'Biryani!', url: makeStickerSvgUrl('🍛', 'BIRYANI TIME', '#7c2d12', '#b45309', '#fbbf24') }
+        ]
+      }
+    ];
+
+    const LS_CUSTOM_STICKERS_KEY = 'famcall_custom_stickers_v1';
+    function loadCustomStickers() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(LS_CUSTOM_STICKERS_KEY) || '[]');
+        return Array.isArray(arr) ? arr.filter((s) => s && s.id && s.dataUrl) : [];
+      } catch (e) { return []; }
+    }
+    function saveCustomStickers(arr) {
+      try { localStorage.setItem(LS_CUSTOM_STICKERS_KEY, JSON.stringify((arr || []).slice(0, 18))); } catch (e) {}
+    }
 
     function loadRecentReactions() {
       try {
@@ -11240,7 +11770,7 @@
       const reactSig = getReactionSig(reactMap);
       if (reactSig) row.classList.add('has-reactions');
       row.dataset.msgId = m._docId || '';
-      row.dataset.renderedSig = (isDeleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length + '|' + reactSig + '|' + (m.pollVotes ? JSON.stringify(m.pollVotes) : '') + '|' + (m.mediaKind === 'location' ? (document.body.classList.contains('theme-day') ? 'td' : 'tn') : '');
+      row.dataset.renderedSig = (isDeleted ? 'del' : m._lazyRaw ? 'l' : m._pendingDecrypt ? 'p' : 'ok') + '|' + tickState + '|' + (state.chatSelectMode ? 's' : 'n') + '|' + (isSel ? '1' : '0') + '|' + (mediaSrc ? 'm1' : (isCloud && state.mediaFailedMap.has(m.mediaPath) ? 'me' : 'm0')) + '|' + (m.editedAt || 0) + '|' + (isStarred ? 'st1' : 'st0') + '|' + String(m.text || '').length + '|' + String(m.caption || '').length + '|' + reactSig + '|' + (m.pollVotes ? JSON.stringify(m.pollVotes) : '') + '|' + (m.mediaKind === 'location' ? (document.body.classList.contains('theme-day') ? 'td' : 'tn') : '');
 
       let bodyHtml = '';
       const mediaErr = isCloud ? (state.mediaFailedMap.get(m.mediaPath) || '') : '';
@@ -11249,6 +11779,24 @@
         bodyHtml = `<div class="msg-deleted-tombstone"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg><span>${delMine ? 'You deleted this message' : 'This message was deleted'}</span></div>`;
       } else if (m._lazyRaw) {
         bodyHtml = `<div style="font-size:12px;color:#94a3b8;font-style:italic;display:flex;align-items:center;gap:5px;">${SVG.lock('#38bdf8', 12)} <span>Decrypting message...</span></div>`;
+      } else if (m.mediaKind === 'sticker' && (mediaSrc || isCloud || m.mediaUrl)) {
+        const stSrc = mediaSrc || m.mediaUrl || '';
+        if (stSrc) {
+          bodyHtml = `<img src="${stSrc}" data-lb-doc="${esc(m._docId)}" class="media-sticker-img" loading="lazy" alt="${esc(m.mediaName || 'Sticker')}" />`;
+        } else {
+          bodyHtml = `<div class="media-status-box" style="padding:14px 12px;border-radius:12px;background:rgba(4,10,22,0.65);font-size:11.5px;color:#7dd3fc;">Loading sticker...</div>`;
+          ensureCloudMediaLoaded(m);
+        }
+      } else if (m.mediaKind === 'gif' && (mediaSrc || isCloud || m.mediaUrl)) {
+        const gifSrc = mediaSrc || m.mediaUrl || '';
+        if (gifSrc) {
+          bodyHtml = `<div class="media-gif-wrap"><img src="${gifSrc}" data-lb-doc="${esc(m._docId)}" class="media-gif-thumb" loading="lazy" alt="${esc(m.mediaName || 'GIF')}" /><span class="media-gif-pill">GIF</span></div>`;
+        } else if (mediaErr) {
+          bodyHtml = `<button type="button" data-retry-media="${esc(m._docId)}" class="media-status-box" style="padding:12px;border-radius:12px;background:rgba(4,10,22,0.65);border:1px solid rgba(251,113,133,0.45);font-size:11.5px;color:#fda4af;">GIF failed — Tap to retry</button>`;
+        } else {
+          bodyHtml = `<div class="media-status-box" style="padding:14px 12px;border-radius:12px;background:rgba(4,10,22,0.65);font-size:11.5px;color:#7dd3fc;">Decrypting GIF...</div>`;
+          ensureCloudMediaLoaded(m);
+        }
       } else if (m.mediaKind === 'photo' && (mediaSrc || isCloud)) {
         if (mediaSrc) {
           bodyHtml = `<img src="${mediaSrc}" data-lb-doc="${esc(m._docId)}" class="media-photo-thumb" loading="lazy" alt="Photo" />`;
@@ -11419,7 +11967,7 @@
         <div class="swipe-reply-ind left" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></div>
         <div class="swipe-reply-ind right" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg></div>
         ${!fromMe ? checkHtml : ''}
-        <div class="msg-bubble ${fromMe ? 'me' : 'them'}${(isAiChat(m.fromId) || m.aiAuthor) ? ' ai-reply' : ''}">
+        <div class="msg-bubble ${fromMe ? 'me' : 'them'}${(isAiChat(m.fromId) || m.aiAuthor) ? ' ai-reply' : ''}${(!isDeleted && m.mediaKind === 'sticker' && !String(m.caption || '').trim() && !m.replyTo && !m.forwarded) ? ' sticker-only' : ''}">
           ${(!fromMe && (isAiChat(m.fromId) || m.aiAuthor))
             ? `<div class="msg-sender-tag" style="color:#c084fc;display:inline-flex;align-items:center;gap:4px;">${SVG.gemini('#c084fc', 11)} <span>Gemini AI</span></div>`
             : (!fromMe && isGroupMsg)
@@ -11428,6 +11976,7 @@
           ${fwdHtml}
           ${replyHtml}
           ${bodyHtml}
+          ${(!isDeleted && m.mediaKind && String(m.caption || '').trim()) ? `<div class="media-caption-text">${formatRichMessageHtml(String(m.caption), m, myId)}</div>` : ''}
           ${isPlainTextMsg ? '' : `<div class="msg-meta">${metaInnerHtml}</div>`}
           ${reactBarHtml}
         </div>
@@ -11666,7 +12215,7 @@
       const matches = [];
       list.forEach((m) => {
         if (!m || m.deleted) return;
-        const hay = [m.text, m.message, m.mediaName].filter(Boolean).join(' ').toLowerCase();
+        const hay = [m.text, m.message, m.caption, m.mediaName].filter(Boolean).join(' ').toLowerCase();
         if (hay.includes(q)) matches.push(m._docId);
       });
       state.chatSearch.matches = matches;
@@ -12361,14 +12910,16 @@
         } catch (e) {}
       }
 
-      locModalState.nearbyCache.set(cacheKey, items);
-      if (locModalState.nearbyCache.size > 20) {
-        const firstK = locModalState.nearbyCache.keys().next().value;
-        locModalState.nearbyCache.delete(firstK);
+      if (items.length) {
+        locModalState.nearbyCache.set(cacheKey, items);
+        if (locModalState.nearbyCache.size > 20) {
+          const firstK = locModalState.nearbyCache.keys().next().value;
+          locModalState.nearbyCache.delete(firstK);
+        }
       }
       locModalState.nearbyItems = items;
       locModalState.selectedIdx = -1;
-      if (sub) sub.textContent = items.length ? `${items.length} nearby • Pinch to zoom` : 'Pinch map to zoom';
+      if (sub) sub.textContent = items.length ? `${items.length} nearby • Pinch to zoom` : 'No nearby places found • Pinch to zoom';
       renderNearbyPlacesList();
     }
 
@@ -13218,13 +13769,15 @@
         const readFlag = isSelfOrAi;
         const replyData = (!meta.forwarded && state.replyTarget) ? { ...state.replyTarget } : null;
         if (replyData) clearReplyTarget();
+        const cleanCap = String(meta.caption || '').trim();
         const payload = {
           mediaKind: kind,
-          mediaData: dataUrl,
+          ...(meta.mediaUrl ? { mediaUrl: meta.mediaUrl } : { mediaData: dataUrl }),
           mediaName: meta.name || 'file',
           mediaMime: meta.mime || 'application/octet-stream',
           mediaSize: meta.size || 0,
           duration: meta.duration || 0,
+          ...(cleanCap ? { caption: cleanCap } : {}),
           ...(replyData ? { replyTo: replyData } : {}),
           ...(meta.forwarded ? { forwarded: true } : {})
         };
@@ -13236,14 +13789,14 @@
           ? { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered, read: readFlag, ...expPatch, ...enc }
           : { chatId: makePairId(state.myProfile.id, targetId), fromId: state.myProfile.id, toId: targetId, ts: nowTs, delivered, read: readFlag, ...expPatch, ...payload };
         const ref = await addDoc(pubCol('messages'), docBody);
-        const lbl = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video Clip' : kind === 'voice' ? 'Voice Note' : 'Document';
-        notifyPeerMessage(targetId, ref.id, 'Sent a ' + lbl);
+        const lbl = kind === 'photo' ? 'Photo' : kind === 'gif' ? 'GIF' : kind === 'sticker' ? 'Sticker' : kind === 'video' ? 'Video Clip' : kind === 'voice' ? 'Voice Note' : 'Document';
+        notifyPeerMessage(targetId, ref.id, cleanCap ? `${lbl}: ${cleanCap.slice(0, 80)}` : ('Sent a ' + lbl));
         const _lblUnused = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video' : kind === 'voice' ? 'Voice note' : 'Document';
         toast(lbl + ' sent (E2EE)!', 'success');
         if (isAiChat(targetId) && !meta.skipAiTrigger && isAiEnabled() && ['photo', 'doc', 'voice'].includes(kind)) {
           const inpEl = $('input-chat-msg');
-          const typedPrompt = (inpEl && state.activeChatId === AI_GEMINI_ID) ? inpEl.value.trim() : '';
-          if (typedPrompt && inpEl) { inpEl.value = ''; saveChatDraft(AI_GEMINI_ID, ''); }
+          const typedPrompt = cleanCap || ((inpEl && state.activeChatId === AI_GEMINI_ID) ? inpEl.value.trim() : '');
+          if (!cleanCap && typedPrompt && inpEl) { inpEl.value = ''; autoResizeChatInput(); saveChatDraft(AI_GEMINI_ID, ''); }
           const blob = dataUrlToBlob(dataUrl, meta.mime || 'application/octet-stream');
           extractBlobForGemini(blob, kind, meta.name, meta.mime).then((mediaObj) => {
             if (mediaObj) requestGeminiReplyForChat(AI_GEMINI_ID, typedPrompt, { media: mediaObj, sourceMsgId: ref.id });
@@ -13265,7 +13818,7 @@
         toast('File exceeds 100 MB limit', 'error');
         return;
       }
-      const lbl = kind === 'photo' ? 'Photo' : kind === 'video' ? 'Video' : kind === 'voice' ? 'Voice note' : 'Document';
+      const lbl = kind === 'photo' ? 'Photo' : kind === 'gif' ? 'GIF' : kind === 'sticker' ? 'Sticker' : kind === 'video' ? 'Video' : kind === 'voice' ? 'Voice note' : 'Document';
       if (blobOrFile.size > 400 * 1024) toast(`Encrypting & uploading ${lbl.toLowerCase()}...`, 'info');
       try {
         const arrBuf = await blobOrFile.arrayBuffer();
@@ -13282,6 +13835,7 @@
         const readFlag = isSelfOrAi;
         const replyData = (!meta.forwarded && state.replyTarget) ? { ...state.replyTarget } : null;
         if (replyData) clearReplyTarget();
+        const cleanCap = String(meta.caption || '').trim();
         const payload = {
           mediaKind: kind,
           mediaStorage: storage,
@@ -13292,6 +13846,7 @@
           mediaMime: meta.mime || blobOrFile.type || 'application/octet-stream',
           mediaSize: meta.size || blobOrFile.size || 0,
           duration: meta.duration || 0,
+          ...(cleanCap ? { caption: cleanCap } : {}),
           ...(replyData ? { replyTo: replyData } : {}),
           ...(meta.forwarded ? { forwarded: true } : {})
         };
@@ -13312,12 +13867,12 @@
           ...(enc || payload)
         };
         const ref = await addDoc(pubCol('messages'), docBody);
-        notifyPeerMessage(targetId, ref.id, 'Sent a ' + lbl + (meta.name ? ': ' + meta.name : ''));
+        notifyPeerMessage(targetId, ref.id, cleanCap ? `${lbl}: ${cleanCap.slice(0, 80)}` : ('Sent a ' + lbl + (meta.name ? ': ' + meta.name : '')));
         toast(lbl + ' sent (E2EE)!', 'success');
         if (isAiChat(targetId) && !meta.skipAiTrigger && isAiEnabled() && ['photo', 'doc', 'voice'].includes(kind)) {
           const inpEl = $('input-chat-msg');
-          const typedPrompt = (inpEl && state.activeChatId === AI_GEMINI_ID) ? inpEl.value.trim() : '';
-          if (typedPrompt && inpEl) { inpEl.value = ''; saveChatDraft(AI_GEMINI_ID, ''); }
+          const typedPrompt = cleanCap || ((inpEl && state.activeChatId === AI_GEMINI_ID) ? inpEl.value.trim() : '');
+          if (!cleanCap && typedPrompt && inpEl) { inpEl.value = ''; autoResizeChatInput(); saveChatDraft(AI_GEMINI_ID, ''); }
           extractBlobForGemini(blobOrFile, kind, meta.name, meta.mime || blobOrFile.type).then((mediaObj) => {
             if (mediaObj) requestGeminiReplyForChat(AI_GEMINI_ID, typedPrompt, { media: mediaObj, sourceMsgId: ref.id });
           });
@@ -16153,7 +16708,7 @@
           }
           const modalIds = [
             'photo-lightbox', 'photo-crop-modal', 'edit-msg-modal', 'delete-mode-modal',
-            'notifications-modal', 'privacy-rule-modal', 'story-viewer-modal', 'story-create-modal', 'disappearing-modal', 'blocked-contacts-modal', 'incoming-share-modal', 'new-msg-modal', 'pdf-preview-modal', 'reactions-info-modal', 'poll-votes-modal', 'poll-create-modal', 'location-share-modal', 'msg-info-modal', 'shared-media-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
+            'notifications-modal', 'privacy-rule-modal', 'story-viewer-modal', 'story-create-modal', 'disappearing-modal', 'blocked-contacts-modal', 'media-caption-modal', 'incoming-share-modal', 'new-msg-modal', 'pdf-preview-modal', 'reactions-info-modal', 'poll-votes-modal', 'poll-create-modal', 'location-share-modal', 'msg-info-modal', 'shared-media-modal', 'starred-msgs-modal', 'msg-action-modal', 'forward-msg-modal', 'scan-pdf-modal', 'delete-account-modal', 'backup-pass-modal', 'confirm-modal', 'edit-contact-modal',
             'create-group-modal', 'group-info-modal', 'forgot-pin-modal', 'audio-route-modal'
           ];
           for (const mid of modalIds) {
@@ -17559,12 +18114,9 @@
           const targetId = state.activeChatId;
           stopLiveCamera();
           if (!targetId) return;
-          if (isSupabaseConfigured()) {
-            const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
-            await sendCloudEncryptedMedia(targetId, 'photo', blob, { name: 'camera_' + Date.now() + '.jpg', mime: 'image/jpeg', size: blob.size });
-          } else {
-            await sendSparkMedia(targetId, 'photo', dataUrl, { name: 'camera_' + Date.now() + '.jpg', mime: 'image/jpeg', size: Math.round(dataUrl.length * 0.75) });
-          }
+          const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
+          const camFile = new File([blob], 'camera_' + Date.now() + '.jpg', { type: 'image/jpeg' });
+          openMediaCaptionModal([{ file: camFile, kind: 'photo', name: camFile.name, mime: 'image/jpeg', size: camFile.size }], targetId);
         }
       });
 
@@ -17572,18 +18124,11 @@
         $('attach-tray').classList.add('hidden');
         openLiveCamera('photo');
       });
-      on('chat-camera-picker', 'change', async (e) => {
+      on('chat-camera-picker', 'change', (e) => {
         const f = e.target.files?.[0];
         const targetId = state.activeChatId;
         if (!f || !targetId) return;
-        if (isSupabaseConfigured()) {
-          const dataUrl = await compressImageFile(f, 1440, 0.84);
-          const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
-          await sendCloudEncryptedMedia(targetId, 'photo', blob, { name: 'camera_' + Date.now() + '.jpg', mime: 'image/jpeg', size: blob.size });
-        } else {
-          const dataUrl = await compressImageFile(f, 960, 0.72);
-          await sendSparkMedia(targetId, 'photo', dataUrl, { name: 'camera_' + Date.now() + '.jpg', mime: 'image/jpeg', size: Math.round(dataUrl.length * 0.75) });
-        }
+        openMediaCaptionModal([{ file: f, kind: 'photo', name: f.name || ('camera_' + Date.now() + '.jpg'), mime: f.type || 'image/jpeg', size: f.size }], targetId);
       });
 
       let scanPdfPages = [];
@@ -19363,7 +19908,7 @@
           }
         }
         // 5. Open Popovers, Dropdowns & FAB Menu
-        const popIds = ['floating-react-popover', 'mention-popover', 'chat-menu-dropdown', 'attach-tray', 'header-plus-dropdown', 'status-add-popup'];
+        const popIds = ['floating-react-popover', 'mention-popover', 'composer-emoji-drawer', 'chat-menu-dropdown', 'attach-tray', 'header-plus-dropdown', 'status-add-popup'];
         for (const pid of popIds) {
           const el = $(pid);
           if (el && !el.classList.contains('hidden')) {
@@ -20259,15 +20804,22 @@
             } else if (msg.mediaData) {
               blob = dataUrlToBlob(msg.mediaData, msg.mediaMime);
             }
+            if (!blob && msg.mediaUrl && ['gif', 'sticker'].includes(msg.mediaKind)) {
+              await sendSparkMedia(targetId, msg.mediaKind, '', {
+                mediaUrl: msg.mediaUrl, name: msg.mediaName || msg.mediaKind, mime: msg.mediaMime || 'image/gif', caption: msg.caption || '', forwarded: true
+              });
+              okCount++;
+              continue;
+            }
             if (!blob) continue;
             if (isSupabaseConfigured()) {
               await sendCloudEncryptedMedia(targetId, msg.mediaKind, blob, {
-                name: msg.mediaName || 'file', mime: msg.mediaMime || blob.type, size: blob.size, duration: msg.duration || 0, forwarded: true
+                name: msg.mediaName || 'file', mime: msg.mediaMime || blob.type, size: blob.size, duration: msg.duration || 0, caption: msg.caption || '', forwarded: true
               });
             } else {
               const dUrl = await readFileAsDataUrl(blob);
               await sendSparkMedia(targetId, msg.mediaKind, dUrl, {
-                name: msg.mediaName || 'file', mime: msg.mediaMime || blob.type, size: blob.size, duration: msg.duration || 0, forwarded: true
+                name: msg.mediaName || 'file', mime: msg.mediaMime || blob.type, size: blob.size, duration: msg.duration || 0, caption: msg.caption || '', forwarded: true
               });
             }
             okCount++;
@@ -20706,7 +21258,7 @@
         const lb = e.target.closest('[data-lb-doc]');
         if (lb) {
           const msg = (state.messagesByPeer[state.activeChatId] || []).find((m) => m._docId === lb.dataset.lbDoc);
-          const src = msg ? (['supabase', 'r2'].includes(msg.mediaStorage) ? state.mediaBlobUrlCache.get(msg.mediaPath) : msg.mediaData) : '';
+          const src = msg ? (['supabase', 'r2'].includes(msg.mediaStorage) ? state.mediaBlobUrlCache.get(msg.mediaPath) : (msg.mediaData || msg.mediaUrl || '')) : '';
           if (msg && src) {
             state.lightboxDataUrl = src;
             state.lightboxFilename = msg.mediaName || 'famcall-photo.jpg';
@@ -20715,7 +21267,11 @@
             $('lightbox-img').draggable = true;
             $('lightbox-img').classList.remove('no-save-img');
             $('btn-lightbox-save')?.classList.remove('hidden');
-            if ($('lightbox-caption')) { $('lightbox-caption').textContent = ''; $('lightbox-caption').classList.add('hidden'); }
+            if ($('lightbox-caption')) {
+              const capTxt = String(msg.caption || '').trim();
+              $('lightbox-caption').textContent = capTxt;
+              $('lightbox-caption').classList.toggle('hidden', !capTxt);
+            }
             $('photo-lightbox').classList.remove('hidden');
           }
           return;
@@ -20821,7 +21377,91 @@
 
       // Chat Send, Typing, Attachments & Voice
       let lastTypingSent = 0;
+      function extractFormattedClipboardText(cd) {
+        if (!cd) return '';
+        let plain = String(cd.getData('text/plain') || '').replace(/\r\n?/g, '\n');
+        const html = String(cd.getData('text/html') || '');
+        // If clipboard HTML contains a real numbered/bulleted list or block paragraphs that plain text collapsed into one line, reconstruct cleanly
+        if (html && /<(?:ol|ul|li|p|div|br)\b/i.test(html) && (!plain.includes('\n') || /<(?:ol|ul)\b/i.test(html))) {
+          try {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const outLines = [];
+            const walk = (node) => {
+              if (!node) return;
+              if (node.nodeType === 3) {
+                const t = node.textContent || '';
+                if (!outLines.length) outLines.push('');
+                outLines[outLines.length - 1] += t;
+                return;
+              }
+              if (node.nodeType !== 1) return;
+              const tag = node.tagName.toUpperCase();
+              if (tag === 'BR') { outLines.push(''); return; }
+              if (tag === 'OL') {
+                let idx = parseInt(node.getAttribute('start') || '1', 10) || 1;
+                Array.from(node.children).forEach((li) => {
+                  if (li.tagName && li.tagName.toUpperCase() === 'LI') {
+                    const txt = (li.textContent || '').replace(/\s+/g, ' ').trim();
+                    if (txt) outLines.push(`${idx++}. ${txt}`);
+                  }
+                });
+                return;
+              }
+              if (tag === 'UL') {
+                Array.from(node.children).forEach((li) => {
+                  if (li.tagName && li.tagName.toUpperCase() === 'LI') {
+                    const txt = (li.textContent || '').replace(/\s+/g, ' ').trim();
+                    if (txt) outLines.push(`• ${txt}`);
+                  }
+                });
+                return;
+              }
+              const isBlock = /^(P|DIV|LI|H[1-6]|BLOCKQUOTE|PRE|TR)$/.test(tag);
+              if (isBlock && outLines.length && outLines[outLines.length - 1].trim() !== '') outLines.push('');
+              Array.from(node.childNodes).forEach(walk);
+              if (isBlock && outLines.length && outLines[outLines.length - 1].trim() !== '') outLines.push('');
+            };
+            walk(doc.body);
+            const rebuilt = outLines.map((l) => l.replace(/[ \t]+$/g, '')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+            if (rebuilt && rebuilt.includes('\n') && (!plain.includes('\n') || /<(?:ol|ul)\b/i.test(html))) {
+              return rebuilt;
+            }
+          } catch (e) {}
+        }
+        return plain;
+      }
+
+      on('input-chat-msg', 'keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && window.innerWidth < 900);
+          if (!isTouch) {
+            e.preventDefault();
+            $('form-chat-send')?.requestSubmit();
+          }
+        }
+      });
+
+      on('input-chat-msg', 'paste', (e) => {
+        const cd = e.clipboardData;
+        if (!cd) return;
+        const hasFiles = Array.from(cd.items || []).some((it) => it.kind === 'file');
+        if (hasFiles) return; // Handled by global image/file paste modal
+        const formatted = extractFormattedClipboardText(cd);
+        if (!formatted) return;
+        e.preventDefault();
+        const el = $('input-chat-msg');
+        if (!el) return;
+        const start = el.selectionStart ?? el.value.length;
+        const end = el.selectionEnd ?? el.value.length;
+        el.value = el.value.slice(0, start) + formatted + el.value.slice(end);
+        const nextPos = start + formatted.length;
+        el.selectionStart = el.selectionEnd = nextPos;
+        autoResizeChatInput();
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+
       on('input-chat-msg', 'input', () => {
+        autoResizeChatInput();
         if (!state.activeChatId || !state.myProfile) return;
         saveChatDraft(state.activeChatId, $('input-chat-msg')?.value || '');
         updateMentionAutocomplete();
@@ -20842,6 +21482,7 @@
         const txt = inp.value;
         if (!txt.trim() || !state.activeChatId) return;
         inp.value = '';
+        autoResizeChatInput();
         saveChatDraft(state.activeChatId, '');
         hideMentionPopover();
         const extra = {};
@@ -20854,7 +21495,10 @@
         await sendChatMessage(state.activeChatId, txt, extra);
       });
 
-      on('btn-toggle-attach', 'click', () => $('attach-tray').classList.toggle('hidden'));
+      on('btn-toggle-attach', 'click', () => {
+        $('composer-emoji-drawer')?.classList.add('hidden');
+        $('attach-tray')?.classList.toggle('hidden');
+      });
       on('btn-attach-photo', 'click', () => { $('attach-tray').classList.add('hidden'); $('chat-photo-picker').value = ''; $('chat-photo-picker').click(); });
       on('btn-attach-video', 'click', () => { $('attach-tray').classList.add('hidden'); $('chat-video-picker').value = ''; $('chat-video-picker').click(); });
       on('btn-attach-doc', 'click', () => { $('attach-tray').classList.add('hidden'); $('chat-doc-picker').value = ''; $('chat-doc-picker').click(); });
@@ -20927,12 +21571,23 @@
         toast('Posted Gemini answer to chat!', 'success');
       });
 
-      // Sync legal links from window.FAMCALL_LEGAL_CONFIG
+      // Sync legal links from window.FAMCALL_LEGAL_CONFIG (auto-resolves relative ./ paths to live OTA host on Capacitor localhost)
       (() => {
         const lcfg = window.FAMCALL_LEGAL_CONFIG || {};
+        const otaUrl = String(window.FAMCALL_OTA_CONFIG?.manifestUrl || '').trim();
+        let otaBase = '';
+        if (otaUrl.startsWith('https://') && !otaUrl.includes('YOUR-') && !otaUrl.includes('PASTE_')) {
+          otaBase = otaUrl.replace(/\/[^\/?#]+(?:[?#].*)?$/, '/');
+        }
+        const isLocalOrigin = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname || '');
         document.querySelectorAll('[data-legal-link]').forEach((a) => {
           const k = a.dataset.legalLink;
-          if (k && lcfg[k]) a.setAttribute('href', lcfg[k]);
+          let href = k && lcfg[k] ? String(lcfg[k]).trim() : '';
+          if (!href) return;
+          if (isLocalOrigin && otaBase && !/^https?:\/\//i.test(href)) {
+            href = otaBase + href.replace(/^\.?\//, '');
+          }
+          a.setAttribute('href', href);
         });
       })();
 
@@ -21074,80 +21729,72 @@
       on('btn-poll-send', 'click', sendFamilyPollMessage);
       on('btn-poll-votes-close', 'click', () => $('poll-votes-modal')?.classList.add('hidden'));
 
-      on('chat-photo-picker', 'change', async (e) => {
-        const files = Array.from(e.target.files || []);
-        const targetId = state.activeChatId;
-        if (!files.length || !targetId) return;
-        if (files.length > 1) toast(`Sending ${files.length} photos...`, 'info');
-        for (const f of files) {
-          if (isSupabaseConfigured()) {
-            const dataUrl = await compressImageFile(f, 1440, 0.84);
-            const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
-            await sendCloudEncryptedMedia(targetId, 'photo', blob, { name: f.name || 'photo.jpg', mime: 'image/jpeg', size: blob.size });
-          } else {
-            const dataUrl = await compressImageFile(f, 960, 0.72);
-            await sendSparkMedia(targetId, 'photo', dataUrl, { name: f.name || 'photo.jpg', mime: 'image/jpeg', size: Math.round(dataUrl.length * 0.75) });
-          }
-        }
-      });
-
-      on('chat-video-picker', 'change', async (e) => {
-        const files = Array.from(e.target.files || []);
-        const targetId = state.activeChatId;
-        if (!files.length || !targetId) return;
-        if (files.length > 1) toast(`Sending ${files.length} videos...`, 'info');
-        for (const f of files) {
-          if (isSupabaseConfigured()) {
-            await sendCloudEncryptedMedia(targetId, 'video', f, { name: f.name || 'clip.mp4', mime: f.type || 'video/mp4', size: f.size });
-          } else {
-            if (f.size > 520 * 1024) { toast(`${f.name}: must be under 520 KB on free Spark E2EE`, 'error'); continue; }
-            const dataUrl = await readFileAsDataUrl(f);
-            await sendSparkMedia(targetId, 'video', dataUrl, { name: f.name || 'clip.mp4', mime: f.type || 'video/mp4', size: f.size });
-          }
-        }
-      });
-
       function classifyFileMediaKind(fileOrMeta) {
         const mime = String(fileOrMeta?.type || fileOrMeta?.mime || '').toLowerCase();
         const name = String(fileOrMeta?.name || '').toLowerCase();
-        if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp|heic|heif)$/.test(name)) return 'photo';
+        if (mime === 'image/gif' || /\.gif$/.test(name)) return 'gif';
+        if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|bmp|heic|heif)$/.test(name)) return 'photo';
         if (mime.startsWith('video/') || /\.(mp4|mov|webm|mkv|3gp|avi)$/.test(name)) return 'video';
         return 'doc';
       }
 
-      async function sendFilesBatchToChat(targetId, filesArray, forceKind = '') {
+      async function sendFilesBatchToChat(targetId, filesArray, forceKind = '', firstCaption = '') {
         const files = Array.from(filesArray || []).filter(Boolean);
         if (!files.length || !targetId) return 0;
         let sentCount = 0;
-        for (const f of files) {
-          const kind = forceKind || classifyFileMediaKind(f);
-          const mime = f.type || (kind === 'photo' ? 'image/jpeg' : kind === 'video' ? 'video/mp4' : 'application/octet-stream');
-          const fname = f.name || (kind === 'photo' ? 'photo_' + Date.now() + '.jpg' : kind === 'video' ? 'video_' + Date.now() + '.mp4' : 'file_' + Date.now());
+        for (let i = 0; i < files.length; i++) {
+          const item = files[i];
+          const cap = i === 0 ? String(firstCaption || '').trim() : '';
+          // Handle staged GIF/Sticker URL items directly
+          if (item && item.isRemoteGif && item.url) {
+            try {
+              await sendSparkMedia(targetId, item.kind || 'gif', '', {
+                mediaUrl: item.url,
+                name: item.name || 'reaction.gif',
+                mime: item.mime || 'image/gif',
+                caption: cap
+              });
+              sentCount++;
+            } catch (err) {}
+            continue;
+          }
+          const f = item?.file || item;
+          const kind = item?.kind || forceKind || classifyFileMediaKind(f);
+          const mime = item?.mime || f.type || (kind === 'photo' ? 'image/jpeg' : kind === 'gif' ? 'image/gif' : kind === 'video' ? 'video/mp4' : 'application/octet-stream');
+          const fname = item?.name || f.name || (kind === 'photo' ? 'photo_' + Date.now() + '.jpg' : kind === 'gif' ? 'anim_' + Date.now() + '.gif' : kind === 'video' ? 'video_' + Date.now() + '.mp4' : 'file_' + Date.now());
           try {
             if (kind === 'photo') {
               if (isSupabaseConfigured()) {
                 const dataUrl = await compressImageFile(f, 1440, 0.84);
                 const blob = dataUrlToBlob(dataUrl, 'image/jpeg');
-                await sendCloudEncryptedMedia(targetId, 'photo', blob, { name: fname, mime: 'image/jpeg', size: blob.size });
+                await sendCloudEncryptedMedia(targetId, 'photo', blob, { name: fname, mime: 'image/jpeg', size: blob.size, caption: cap });
               } else {
                 const dataUrl = await compressImageFile(f, 900, 0.72);
-                await sendSparkMedia(targetId, 'photo', dataUrl, { name: fname, mime: 'image/jpeg', size: Math.round(dataUrl.length * 0.75) });
+                await sendSparkMedia(targetId, 'photo', dataUrl, { name: fname, mime: 'image/jpeg', size: Math.round(dataUrl.length * 0.75), caption: cap });
+              }
+            } else if (kind === 'gif' || kind === 'sticker') {
+              if (isSupabaseConfigured()) {
+                await sendCloudEncryptedMedia(targetId, kind, f, { name: fname, mime, size: f.size, caption: cap });
+              } else {
+                if (f.size > 520 * 1024) { toast(`${fname}: must be under 520 KB on free Spark E2EE`, 'error'); continue; }
+                const dataUrl = await readFileAsDataUrl(f);
+                await sendSparkMedia(targetId, kind, dataUrl, { name: fname, mime, size: f.size, caption: cap });
               }
             } else if (kind === 'video') {
               if (isSupabaseConfigured()) {
-                await sendCloudEncryptedMedia(targetId, 'video', f, { name: fname, mime, size: f.size });
+                await sendCloudEncryptedMedia(targetId, 'video', f, { name: fname, mime, size: f.size, caption: cap });
               } else {
                 if (f.size > 520 * 1024) { toast(`${fname}: must be under 520 KB on free Spark E2EE`, 'error'); continue; }
                 const dataUrl = await readFileAsDataUrl(f);
-                await sendSparkMedia(targetId, 'video', dataUrl, { name: fname, mime, size: f.size });
+                await sendSparkMedia(targetId, 'video', dataUrl, { name: fname, mime, size: f.size, caption: cap });
               }
             } else {
               if (isSupabaseConfigured()) {
-                await sendCloudEncryptedMedia(targetId, 'doc', f, { name: fname, mime, size: f.size });
+                await sendCloudEncryptedMedia(targetId, 'doc', f, { name: fname, mime, size: f.size, caption: cap });
               } else {
                 if (f.size > 520 * 1024) { toast(`${fname}: must be under 520 KB on free Spark E2EE`, 'error'); continue; }
                 const dataUrl = await readFileAsDataUrl(f);
-                await sendSparkMedia(targetId, 'doc', dataUrl, { name: fname, mime, size: f.size });
+                await sendSparkMedia(targetId, 'doc', dataUrl, { name: fname, mime, size: f.size, caption: cap });
               }
             }
             sentCount++;
@@ -21158,15 +21805,618 @@
         return sentCount;
       }
 
-      async function handleGenericFilesUpload(fileList) {
-        const files = Array.from(fileList || []);
-        const targetId = state.activeChatId;
-        if (!files.length || !targetId) return;
-        if (files.length > 1) toast(`Sending ${files.length} files...`, 'info');
-        await sendFilesBatchToChat(targetId, files, 'doc');
+      // WhatsApp-Style Media Preview & Optional Caption Staging Controller (v3.9.1)
+      const mediaCapState = { targetId: '', items: [], activeIdx: 0, sending: false };
+
+      function closeMediaCaptionModal() {
+        (mediaCapState.items || []).forEach((it) => {
+          if (it.previewUrl && String(it.previewUrl).startsWith('blob:')) {
+            try { URL.revokeObjectURL(it.previewUrl); } catch (e) {}
+          }
+        });
+        mediaCapState.items = [];
+        mediaCapState.activeIdx = 0;
+        mediaCapState.targetId = '';
+        mediaCapState.sending = false;
+        $('media-caption-modal')?.classList.add('hidden');
       }
-      on('chat-doc-picker', 'change', (e) => handleGenericFilesUpload(e.target.files));
-      on('chat-file-picker', 'change', (e) => handleGenericFilesUpload(e.target.files));
+
+      function renderMediaCaptionModal() {
+        const items = mediaCapState.items || [];
+        if (!items.length) { closeMediaCaptionModal(); return; }
+        if (mediaCapState.activeIdx >= items.length) mediaCapState.activeIdx = items.length - 1;
+        const active = items[mediaCapState.activeIdx];
+
+        const hero = $('mcap-hero-box');
+        if (hero) {
+          if (active.kind === 'photo' || active.kind === 'gif' || active.kind === 'sticker') {
+            hero.innerHTML = `<img src="${active.previewUrl}" alt="${esc(active.name)}" />`;
+          } else if (active.kind === 'video') {
+            hero.innerHTML = `<video src="${active.previewUrl}" controls playsinline muted></video>`;
+          } else {
+            const ext = getFileExt(active.name, active.mime);
+            hero.innerHTML = `
+              <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;text-align:center;">
+                <div class="media-doc-badge" style="width:54px;height:58px;font-size:13px;">${esc(ext)}</div>
+                <div style="font-size:13.5px;font-weight:800;word-break:break-word;max-width:280px;">${esc(active.name)}</div>
+                <div class="mono" style="font-size:11px;color:var(--text-secondary);">${esc(fmtBytes(active.size || 0))}</div>
+              </div>`;
+          }
+        }
+
+        const strip = $('mcap-strip');
+        if (strip) {
+          const thumbsHtml = items.map((it, idx) => {
+            const isAct = idx === mediaCapState.activeIdx;
+            const inner = (it.kind === 'photo' || it.kind === 'gif' || it.kind === 'sticker')
+              ? `<img src="${it.previewUrl}" alt="" />`
+              : `<span class="mono" style="font-size:10px;font-weight:900;color:#7dd3fc;">${esc(it.kind === 'video' ? 'MP4' : getFileExt(it.name, it.mime))}</span>`;
+            return `
+              <div class="mcap-thumb${isAct ? ' active' : ''}" data-mcap-idx="${idx}" title="${esc(it.name)}">
+                ${inner}
+                <button type="button" class="mcap-remove" data-mcap-del="${idx}" title="Remove">×</button>
+              </div>`;
+          }).join('');
+          const addBtnHtml = !active.isRemoteGif
+            ? `<button type="button" id="btn-mcap-add-more" class="mcap-thumb" style="border-style:dashed;color:#38bdf8;font-size:20px;font-weight:800;" title="Add more files">+</button>`
+            : '';
+          strip.innerHTML = thumbsHtml + addBtnHtml;
+        }
+
+        const sendBtn = $('btn-mcap-send');
+        if (sendBtn) {
+          sendBtn.textContent = items.length > 1 ? `Send ${items.length} Items (E2EE)` : 'Send (E2EE)';
+        }
+      }
+
+      function openMediaCaptionModal(rawItems, explicitTargetId = '') {
+        const tid = cleanId(explicitTargetId || state.activeChatId || '');
+        if (!tid || !rawItems || !rawItems.length) return;
+        $('attach-tray')?.classList.add('hidden');
+        $('composer-emoji-drawer')?.classList.add('hidden');
+
+        const staged = rawItems.map((entry) => {
+          if (entry && entry.isRemoteGif) {
+            return {
+              isRemoteGif: true,
+              url: entry.url,
+              previewUrl: entry.url,
+              kind: entry.kind || 'gif',
+              name: entry.name || 'reaction.gif',
+              mime: entry.mime || 'image/gif',
+              size: 0
+            };
+          }
+          const f = entry?.file || entry;
+          const kind = entry?.kind || classifyFileMediaKind(f);
+          const previewUrl = (kind === 'photo' || kind === 'gif' || kind === 'video' || kind === 'sticker')
+            ? URL.createObjectURL(f)
+            : '';
+          return {
+            file: f,
+            kind,
+            name: entry?.name || f.name || (kind + '_' + Date.now()),
+            mime: entry?.mime || f.type || 'application/octet-stream',
+            size: entry?.size || f.size || 0,
+            previewUrl
+          };
+        });
+
+        // If modal is already open for the same chat, append newly added files
+        if (!$('media-caption-modal')?.classList.contains('hidden') && mediaCapState.targetId === tid) {
+          mediaCapState.items.push(...staged);
+          mediaCapState.activeIdx = mediaCapState.items.length - 1;
+          renderMediaCaptionModal();
+          return;
+        }
+
+        closeMediaCaptionModal();
+        mediaCapState.targetId = tid;
+        mediaCapState.items = staged;
+        mediaCapState.activeIdx = 0;
+
+        const cv = getContactView(tid);
+        if ($('mcap-modal-title')) $('mcap-modal-title').textContent = staged.length > 1 ? `Preview ${staged.length} Items` : 'Preview & Add Caption';
+        if ($('mcap-modal-sub')) $('mcap-modal-sub').textContent = `To ${cv.name} • End-to-End Encrypted`;
+
+        const capEl = $('input-media-caption');
+        const mainInp = $('input-chat-msg');
+        if (capEl) {
+          capEl.value = (mainInp && mainInp.value.trim()) ? mainInp.value : '';
+          capEl.placeholder = isAiChat(tid)
+            ? 'Optional question for Gemini about this item...'
+            : 'Add an optional caption... (preserves line breaks & lists)';
+        }
+        renderMediaCaptionModal();
+        $('media-caption-modal')?.classList.remove('hidden');
+        setTimeout(() => capEl?.focus(), 80);
+      }
+
+      on('btn-mcap-close', 'click', closeMediaCaptionModal);
+      on('btn-mcap-cancel', 'click', closeMediaCaptionModal);
+      on('mcap-strip', 'click', (e) => {
+        const delBtn = e.target.closest('[data-mcap-del]');
+        if (delBtn) {
+          const idx = parseInt(delBtn.dataset.mcapDel, 10);
+          if (idx >= 0 && idx < mediaCapState.items.length) {
+            const rem = mediaCapState.items.splice(idx, 1)[0];
+            if (rem?.previewUrl && String(rem.previewUrl).startsWith('blob:')) {
+              try { URL.revokeObjectURL(rem.previewUrl); } catch (err) {}
+            }
+            renderMediaCaptionModal();
+          }
+          return;
+        }
+        if (e.target.closest('#btn-mcap-add-more')) {
+          $('media-caption-add-picker').value = '';
+          $('media-caption-add-picker').click();
+          return;
+        }
+        const th = e.target.closest('[data-mcap-idx]');
+        if (th) {
+          mediaCapState.activeIdx = parseInt(th.dataset.mcapIdx, 10) || 0;
+          renderMediaCaptionModal();
+        }
+      });
+      on('media-caption-add-picker', 'change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length && mediaCapState.targetId) openMediaCaptionModal(files, mediaCapState.targetId);
+      });
+      on('input-media-caption', 'paste', (e) => {
+        const cd = e.clipboardData;
+        if (!cd) return;
+        const formatted = extractFormattedClipboardText(cd);
+        if (!formatted) return;
+        e.preventDefault();
+        const el = $('input-media-caption');
+        if (!el) return;
+        const start = el.selectionStart ?? el.value.length;
+        const end = el.selectionEnd ?? el.value.length;
+        el.value = el.value.slice(0, start) + formatted + el.value.slice(end);
+        el.selectionStart = el.selectionEnd = start + formatted.length;
+      });
+      on('input-media-caption', 'keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && window.innerWidth < 900);
+          if (!isTouch) {
+            e.preventDefault();
+            $('btn-mcap-send')?.click();
+          }
+        }
+      });
+      on('btn-mcap-send', 'click', async () => {
+        if (mediaCapState.sending || !mediaCapState.items.length || !mediaCapState.targetId) return;
+        mediaCapState.sending = true;
+        const tid = mediaCapState.targetId;
+        const itemsCopy = [...mediaCapState.items];
+        const caption = String($('input-media-caption')?.value || '').trim();
+        // Clear draft in main composer if it was transferred into the caption box
+        const mainInp = $('input-chat-msg');
+        if (mainInp && state.activeChatId === tid && mainInp.value.trim() && caption === mainInp.value.trim()) {
+          mainInp.value = '';
+          autoResizeChatInput();
+          saveChatDraft(tid, '');
+        }
+        const btn = $('btn-mcap-send');
+        if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+        closeMediaCaptionModal();
+        try {
+          if (itemsCopy.length > 1) toast(`Encrypting & sending ${itemsCopy.length} items...`, 'info');
+          await sendFilesBatchToChat(tid, itemsCopy, '', caption);
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send (E2EE)'; }
+        }
+      });
+
+      // Route ALL Attachment Tray File Pickers through Preview & Optional Caption Modal (No Direct Send!)
+      on('chat-photo-picker', 'change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length && state.activeChatId) openMediaCaptionModal(files.map((f) => ({ file: f, kind: classifyFileMediaKind(f) === 'gif' ? 'gif' : 'photo' })), state.activeChatId);
+      });
+      on('chat-video-picker', 'change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length && state.activeChatId) openMediaCaptionModal(files.map((f) => ({ file: f, kind: 'video' })), state.activeChatId);
+      });
+      on('chat-doc-picker', 'change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length && state.activeChatId) openMediaCaptionModal(files.map((f) => ({ file: f, kind: 'doc' })), state.activeChatId);
+      });
+      on('chat-file-picker', 'change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length && state.activeChatId) openMediaCaptionModal(files.map((f) => ({ file: f, kind: classifyFileMediaKind(f) })), state.activeChatId);
+      });
+
+      // Full Composer Emoji, GIF & Sticker Drawer Controller (v3.9.1)
+      const emojiDrawer = {
+        tab: 'emojis',
+        emojiCat: 'smileys',
+        gifMood: 'Trending',
+        stickerPack: 'family',
+        gifResults: [],
+        liveStickerResults: [],
+        searchTimer: null
+      };
+      const GIF_MOODS = ['Trending', 'Haha', 'Love', 'Salam', 'Congrats', 'Party', 'Fire', 'Thumbs Up', 'Thank You'];
+
+      function insertAtChatCursor(str) {
+        const el = $('input-chat-msg');
+        if (!el || !str) return;
+        const start = el.selectionStart ?? el.value.length;
+        const end = el.selectionEnd ?? el.value.length;
+        el.value = el.value.slice(0, start) + str + el.value.slice(end);
+        const pos = start + str.length;
+        el.selectionStart = el.selectionEnd = pos;
+        autoResizeChatInput();
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      async function fetchLiveGifsOrStickers(queryStr, kind = 'gif') {
+        const cfg = window.FAMCALL_GIF_CONFIG || {};
+        const klipyKey = String(cfg.klipyApiKey || '').trim();
+        const giphyKey = String(cfg.giphyApiKey || '').trim();
+        const prov = String(cfg.provider || 'auto').toLowerCase();
+        const q = String(queryStr || '').trim();
+        const useKlipy = klipyKey && (prov === 'klipy' || prov === 'auto');
+        const useGiphy = giphyKey && (prov === 'giphy' || prov === 'auto');
+
+        if (useKlipy) {
+          try {
+            const ep = kind === 'sticker' ? 'stickers' : 'gifs';
+            const url = (q && q.toLowerCase() !== 'trending')
+              ? `https://api.klipy.com/api/v1/${encodeURIComponent(klipyKey)}/${ep}/search?q=${encodeURIComponent(q)}&per_page=16`
+              : `https://api.klipy.com/api/v1/${encodeURIComponent(klipyKey)}/${ep}/trending?per_page=16`;
+            const res = await fetchWithTimeout(url, { method: 'GET' }, 6500);
+            if (res.ok) {
+              const j = await res.json().catch(() => null);
+              const list = Array.isArray(j?.data?.data) ? j.data.data : (Array.isArray(j?.data) ? j.data : []);
+              const mapped = list.map((it, i) => {
+                const fileObj = it?.file?.sm || it?.file?.md || it?.file?.hd || {};
+                const u = fileObj?.gif?.url || fileObj?.webp?.url || it?.url || '';
+                return u ? { id: 'klipy_' + (it.id || i), label: it.title || q || 'GIF', url: u } : null;
+              }).filter(Boolean);
+              if (mapped.length) return mapped;
+            }
+          } catch (e) {}
+        }
+
+        if (useGiphy) {
+          try {
+            const ep = kind === 'sticker' ? 'stickers' : 'gifs';
+            const rating = encodeURIComponent(cfg.rating || 'g');
+            const url = (q && q.toLowerCase() !== 'trending')
+              ? `https://api.giphy.com/v1/${ep}/search?api_key=${encodeURIComponent(giphyKey)}&q=${encodeURIComponent(q)}&limit=16&rating=${rating}`
+              : `https://api.giphy.com/v1/${ep}/trending?api_key=${encodeURIComponent(giphyKey)}&limit=16&rating=${rating}`;
+            const res = await fetchWithTimeout(url, { method: 'GET' }, 6500);
+            if (res.ok) {
+              const j = await res.json().catch(() => null);
+              const list = Array.isArray(j?.data) ? j.data : [];
+              const mapped = list.map((it, i) => {
+                const u = it?.images?.fixed_width?.url || it?.images?.downsized_medium?.url || '';
+                return u ? { id: 'giphy_' + (it.id || i), label: it.title || 'GIF', url: u } : null;
+              }).filter(Boolean);
+              if (mapped.length) return mapped;
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      async function renderComposerEmojiDrawer() {
+        const drawer = $('composer-emoji-drawer');
+        const subStrip = $('ed-sub-strip');
+        const grid = $('ed-body-grid');
+        const searchInp = $('input-ed-search');
+        const createBtn = $('btn-ed-create-sticker');
+        const bkBtn = $('btn-ed-backspace');
+        if (!drawer || !subStrip || !grid) return;
+
+        document.querySelectorAll('[data-ed-tab]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.edTab === emojiDrawer.tab);
+        });
+        const q = (searchInp?.value || '').trim().toLowerCase();
+        if (bkBtn) bkBtn.classList.toggle('hidden', emojiDrawer.tab !== 'emojis');
+        if (createBtn) createBtn.classList.toggle('hidden', emojiDrawer.tab !== 'stickers');
+
+        if (emojiDrawer.tab === 'emojis') {
+          if (searchInp) searchInp.placeholder = 'Search 450+ emojis (e.g. biryani, love, saudi)...';
+          grid.className = 'ed-emoji-grid';
+          const recentList = loadRecentReactions();
+          if (emojiDrawer.emojiCat === 'recent' && !recentList.length) emojiDrawer.emojiCat = 'smileys';
+          subStrip.classList.toggle('hidden', !!q);
+          subStrip.innerHTML = EMOJI_CATALOG.map((cat) =>
+            `<button type="button" class="ed-mood-chip${cat.id === emojiDrawer.emojiCat ? ' active' : ''}" data-ed-ecat="${esc(cat.id)}" title="${esc(cat.label)}">${cat.icon} ${esc(cat.label.split(' ')[0])}</button>`
+          ).join('');
+
+          let items = [];
+          if (q) {
+            const seen = new Set();
+            EMOJI_CATALOG.forEach((cat) => {
+              if (cat.id === 'recent') return;
+              const catMatch = cat.label.toLowerCase().includes(q) || cat.keywords.includes(q);
+              cat.list.forEach((em) => {
+                const kw = EMOJI_KEYWORDS[em] || '';
+                if ((catMatch || kw.includes(q) || em === q) && !seen.has(em)) {
+                  seen.add(em);
+                  items.push(em);
+                }
+              });
+            });
+          } else if (emojiDrawer.emojiCat === 'recent') {
+            items = recentList;
+          } else {
+            const found = EMOJI_CATALOG.find((c) => c.id === emojiDrawer.emojiCat) || EMOJI_CATALOG[1];
+            items = found.list;
+          }
+
+          if (!items.length) {
+            grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;font-size:11.5px;color:var(--text-secondary);padding:18px 8px;">No matching emojis found</div>`;
+            return;
+          }
+          grid.innerHTML = items.map((em) =>
+            `<button type="button" class="ed-emoji-btn" data-ed-insert="${esc(em)}">${esc(em)}</button>`
+          ).join('');
+          return;
+        }
+
+        if (emojiDrawer.tab === 'gifs') {
+          if (searchInp) searchInp.placeholder = 'Search GIFs (add free KLIPY/GIPHY key for live web)...';
+          grid.className = 'ed-gif-grid';
+          subStrip.classList.remove('hidden');
+          subStrip.innerHTML = GIF_MOODS.map((m) =>
+            `<button type="button" class="ed-mood-chip${(!q && emojiDrawer.gifMood === m) ? ' active' : ''}" data-ed-gif-mood="${esc(m)}">${esc(m)}</button>`
+          ).join('');
+
+          const activeQuery = q || (emojiDrawer.gifMood === 'Trending' ? '' : emojiDrawer.gifMood);
+          const liveGifs = await fetchLiveGifsOrStickers(activeQuery || 'trending', 'gif');
+          let list = liveGifs;
+          if (!list) {
+            list = activeQuery
+              ? BUILTIN_GIFS.filter((g) => (g.label + ' ' + g.tag).toLowerCase().includes(activeQuery.toLowerCase()))
+              : BUILTIN_GIFS;
+            if (!list.length) list = BUILTIN_GIFS;
+          }
+          emojiDrawer.gifResults = list;
+          grid.innerHTML = list.map((g, idx) => `
+            <button type="button" class="ed-gif-card" data-ed-gif-idx="${idx}" title="${esc(g.label)}">
+              <img src="${g.url}" loading="lazy" alt="${esc(g.label)}" />
+              <span class="ed-gif-label">${esc(g.label.slice(0, 22))}</span>
+            </button>
+          `).join('');
+          return;
+        }
+
+        // Stickers Tab (Built-in Packs + Custom Photo Stickers + Live KLIPY Stickers)
+        if (searchInp) searchInp.placeholder = 'Search stickers or tap + Create from photo...';
+        grid.className = 'ed-sticker-grid';
+        subStrip.classList.remove('hidden');
+        const customStickers = loadCustomStickers();
+        const packTabs = [
+          ...STICKER_PACKS.map((p) => ({ id: p.id, label: p.label })),
+          { id: 'custom', label: `My Stickers (${customStickers.length})` }
+        ];
+        subStrip.innerHTML = packTabs.map((p) =>
+          `<button type="button" class="ed-mood-chip${(!q && emojiDrawer.stickerPack === p.id) ? ' active' : ''}" data-ed-spack="${esc(p.id)}">${esc(p.label)}</button>`
+        ).join('');
+
+        if (q) {
+          const liveSt = await fetchLiveGifsOrStickers(q, 'sticker');
+          if (liveSt && liveSt.length) {
+            emojiDrawer.liveStickerResults = liveSt;
+            grid.innerHTML = liveSt.map((s, idx) => `
+              <button type="button" class="ed-sticker-card" data-ed-live-sticker="${idx}" title="${esc(s.label)}">
+                <img src="${s.url}" loading="lazy" alt="${esc(s.label)}" />
+              </button>`).join('');
+            return;
+          }
+          const allLocal = [
+            ...customStickers.map((c) => ({ id: c.id, label: c.label || 'Custom', url: c.dataUrl, isCustom: true })),
+            ...STICKER_PACKS.flatMap((p) => p.items)
+          ].filter((s) => (s.label || '').toLowerCase().includes(q));
+          if (!allLocal.length) {
+            grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;font-size:11.5px;color:var(--text-secondary);padding:18px 8px;">No stickers found — tap <strong>+ Create</strong> to turn any photo into a sticker!</div>`;
+            return;
+          }
+          grid.innerHTML = allLocal.map((s) => `
+            <button type="button" class="ed-sticker-card" data-ed-sticker-url="${esc(s.url)}" data-ed-sticker-lbl="${esc(s.label)}" title="${esc(s.label)}">
+              <img src="${s.url}" loading="lazy" alt="${esc(s.label)}" />
+            </button>`).join('');
+          return;
+        }
+
+        if (emojiDrawer.stickerPack === 'custom') {
+          const cards = customStickers.map((c) => `
+            <div class="ed-sticker-card" style="cursor:pointer;" data-ed-sticker-url="${esc(c.dataUrl)}" data-ed-sticker-lbl="${esc(c.label || 'My Sticker')}">
+              <img src="${c.dataUrl}" alt="Custom Sticker" />
+              <button type="button" class="ed-sticker-del" data-del-custom-sticker="${esc(c.id)}" title="Delete">×</button>
+            </div>`).join('');
+          const addTile = `
+            <button type="button" class="ed-sticker-card" id="btn-ed-tile-create-sticker" style="border-style:dashed;color:#38bdf8;gap:3px;">
+              <span style="font-size:22px;font-weight:900;line-height:1;">+</span>
+              <span style="font-size:9.5px;font-weight:800;">From Photo</span>
+            </button>`;
+          grid.innerHTML = addTile + cards;
+          return;
+        }
+
+        const pack = STICKER_PACKS.find((p) => p.id === emojiDrawer.stickerPack) || STICKER_PACKS[0];
+        grid.innerHTML = pack.items.map((s) => `
+          <button type="button" class="ed-sticker-card" data-ed-sticker-url="${esc(s.url)}" data-ed-sticker-lbl="${esc(s.label)}" title="${esc(s.label)}">
+            <img src="${s.url}" loading="lazy" alt="${esc(s.label)}" />
+          </button>`).join('');
+      }
+
+      async function createCustomStickerFromFile(file) {
+        if (!file) return;
+        const dataUrl = await readFileAsDataUrl(file);
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const size = 384;
+            const c = document.createElement('canvas');
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext('2d');
+            // Circular die-cut sticker with crisp white + cyan Spatial Glass border
+            const pad = 12;
+            const rad = (size / 2) - pad;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, rad, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, pad, pad, rad * 2, rad * 2);
+            ctx.restore();
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, rad, 0, Math.PI * 2);
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, rad + 4, 0, Math.PI * 2);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.stroke();
+            resolve(c.toDataURL('image/png'));
+          };
+          img.src = dataUrl;
+        });
+      }
+
+      on('btn-toggle-emoji', 'click', () => {
+        $('attach-tray')?.classList.add('hidden');
+        const dr = $('composer-emoji-drawer');
+        if (!dr) return;
+        const willOpen = dr.classList.contains('hidden');
+        dr.classList.toggle('hidden', !willOpen);
+        if (willOpen) renderComposerEmojiDrawer();
+      });
+      document.querySelectorAll('[data-ed-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          emojiDrawer.tab = btn.dataset.edTab;
+          if ($('input-ed-search')) $('input-ed-search').value = '';
+          renderComposerEmojiDrawer();
+        });
+      });
+      on('btn-ed-backspace', 'click', () => {
+        const el = $('input-chat-msg');
+        if (!el || !el.value) return;
+        const start = el.selectionStart ?? el.value.length;
+        const end = el.selectionEnd ?? el.value.length;
+        if (start !== end) {
+          el.value = el.value.slice(0, start) + el.value.slice(end);
+          el.selectionStart = el.selectionEnd = start;
+        } else if (start > 0) {
+          const chars = Array.from(el.value.slice(0, start));
+          chars.pop();
+          const head = chars.join('');
+          el.value = head + el.value.slice(start);
+          el.selectionStart = el.selectionEnd = head.length;
+        }
+        autoResizeChatInput();
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      on('input-ed-search', 'input', () => {
+        if (emojiDrawer.searchTimer) clearTimeout(emojiDrawer.searchTimer);
+        emojiDrawer.searchTimer = setTimeout(() => renderComposerEmojiDrawer(), 220);
+      });
+      on('btn-ed-create-sticker', 'click', () => {
+        $('sticker-maker-picker').value = '';
+        $('sticker-maker-picker').click();
+      });
+      on('sticker-maker-picker', 'change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          toast('Creating custom sticker...', 'info');
+          const pngUrl = await createCustomStickerFromFile(f);
+          const list = loadCustomStickers();
+          list.unshift({ id: 'cst_' + Date.now(), label: (f.name || 'Sticker').replace(/\.[^.]+$/, '').slice(0, 20), dataUrl: pngUrl });
+          saveCustomStickers(list);
+          emojiDrawer.tab = 'stickers';
+          emojiDrawer.stickerPack = 'custom';
+          renderComposerEmojiDrawer();
+          toast('Sticker saved to My Stickers!', 'success');
+        } catch (err) {
+          toast('Could not create sticker from that image', 'error');
+        }
+      });
+      on('ed-sub-strip', 'click', (e) => {
+        const ecat = e.target.closest('[data-ed-ecat]');
+        if (ecat) { emojiDrawer.emojiCat = ecat.dataset.edEcat; renderComposerEmojiDrawer(); return; }
+        const gm = e.target.closest('[data-ed-gif-mood]');
+        if (gm) {
+          emojiDrawer.gifMood = gm.dataset.edGifMood;
+          if ($('input-ed-search')) $('input-ed-search').value = '';
+          renderComposerEmojiDrawer();
+          return;
+        }
+        const sp = e.target.closest('[data-ed-spack]');
+        if (sp) {
+          emojiDrawer.stickerPack = sp.dataset.edSpack;
+          if ($('input-ed-search')) $('input-ed-search').value = '';
+          renderComposerEmojiDrawer();
+        }
+      });
+      on('ed-body-grid', 'click', async (e) => {
+        const delSt = e.target.closest('[data-del-custom-sticker]');
+        if (delSt) {
+          e.stopPropagation();
+          const next = loadCustomStickers().filter((c) => c.id !== delSt.dataset.delCustomSticker);
+          saveCustomStickers(next);
+          renderComposerEmojiDrawer();
+          toast('Sticker removed', 'info');
+          return;
+        }
+        if (e.target.closest('#btn-ed-tile-create-sticker')) {
+          $('sticker-maker-picker').value = '';
+          $('sticker-maker-picker').click();
+          return;
+        }
+        const emBtn = e.target.closest('[data-ed-insert]');
+        if (emBtn) {
+          const em = emBtn.dataset.edInsert;
+          recordRecentReaction(em);
+          insertAtChatCursor(em);
+          return;
+        }
+        const gifBtn = e.target.closest('[data-ed-gif-idx]');
+        if (gifBtn && state.activeChatId) {
+          const g = emojiDrawer.gifResults[parseInt(gifBtn.dataset.edGifIdx, 10)];
+          if (g && g.url) {
+            openMediaCaptionModal([{ isRemoteGif: true, url: g.url, kind: 'gif', name: (g.label || 'reaction') + '.gif', mime: g.url.startsWith('data:image/svg') ? 'image/svg+xml' : 'image/gif' }], state.activeChatId);
+          }
+          return;
+        }
+        const liveStBtn = e.target.closest('[data-ed-live-sticker]');
+        if (liveStBtn && state.activeChatId) {
+          const s = emojiDrawer.liveStickerResults[parseInt(liveStBtn.dataset.edLiveSticker, 10)];
+          if (s && s.url) {
+            $('composer-emoji-drawer')?.classList.add('hidden');
+            await sendSparkMedia(state.activeChatId, 'sticker', '', { mediaUrl: s.url, name: s.label || 'sticker.webp', mime: 'image/webp' });
+          }
+          return;
+        }
+        const stBtn = e.target.closest('[data-ed-sticker-url]');
+        if (stBtn && state.activeChatId) {
+          const u = stBtn.dataset.edStickerUrl;
+          const lbl = stBtn.dataset.edStickerLbl || 'Sticker';
+          $('composer-emoji-drawer')?.classList.add('hidden');
+          if (u.startsWith('data:image/png')) {
+            const blob = dataUrlToBlob(u, 'image/png');
+            if (isSupabaseConfigured()) {
+              await sendCloudEncryptedMedia(state.activeChatId, 'sticker', blob, { name: lbl + '.png', mime: 'image/png', size: blob.size });
+            } else {
+              await sendSparkMedia(state.activeChatId, 'sticker', u, { name: lbl + '.png', mime: 'image/png', size: blob.size });
+            }
+          } else {
+            await sendSparkMedia(state.activeChatId, 'sticker', '', { mediaUrl: u, name: lbl + '.svg', mime: 'image/svg+xml' });
+          }
+        }
+      });
 
       // Native Android Share Target & Multi-Chat Share Picker (WhatsApp Style)
       function closeIncomingShareModal(clearNative = false) {
@@ -21419,15 +22669,14 @@
         if (!files.length) return;
 
         if (state.activeChatId && !$('chat-view').classList.contains('hidden')) {
-          toast(`Encrypting & sending ${files.length} dropped item${files.length === 1 ? '' : 's'}...`, 'info');
-          await sendFilesBatchToChat(state.activeChatId, files);
+          openMediaCaptionModal(files, state.activeChatId);
         } else {
           openIncomingShareModal(files, '', droppedOnCardId, false);
         }
       });
 
-      // Clipboard Paste Image / File directly inside an open chat (WhatsApp Web style)
-      window.addEventListener('paste', async (e) => {
+      // Clipboard Paste Image / File inside an open chat -> Preview & Optional Caption Modal (WhatsApp Style, No Direct Send)
+      window.addEventListener('paste', (e) => {
         if (!state.myProfile || !state.activeChatId || $('chat-view').classList.contains('hidden')) return;
         const items = Array.from(e.clipboardData?.items || []);
         const pastedFiles = items
@@ -21436,8 +22685,7 @@
           .filter(Boolean);
         if (!pastedFiles.length) return;
         e.preventDefault();
-        toast(`Sending ${pastedFiles.length} pasted item${pastedFiles.length === 1 ? '' : 's'}...`, 'info');
-        await sendFilesBatchToChat(state.activeChatId, pastedFiles);
+        openMediaCaptionModal(pastedFiles, state.activeChatId);
       });
 
       on('btn-start-voice', 'click', startVoiceRecording);
