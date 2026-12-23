@@ -17,7 +17,7 @@
        ===================================================================== -->
   <script>
     window.FAMCALL_FIREBASE_CONFIG = {
-     apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
+      apiKey: "AIzaSyBOu8aseoFgGdP7xW9C4MYE1e1HFhvpTTM",
       authDomain: "miv-reservation-system.firebaseapp.com",
       projectId: "miv-reservation-system",
       storageBucket: "miv-reservation-system.firebasestorage.app",
@@ -68,7 +68,6 @@
       apiKey: "", // Legacy fallback key slot
       zoom: 14,
       modalZoom: 14
-
     };
 
     // GEMINI AI ASSISTANT (FREE TIER + LIVE FEEDS + MULTIMODAL VIA "gemini-chat"):
@@ -85,7 +84,6 @@
       childSafetyUrl: "https://mfneyaz.github.io/FamCall-Test/child-safety.html",
       deleteAccountUrl: "https://mfneyaz.github.io/FamCall-Test/delete-account.html",
       supportEmail: "famcallsupport@gmail.com"
-
     };
 
     // GIF & STICKER SEARCH (BUILT-IN ANIMATED PACKS WORK OFFLINE; OPTIONAL FREE KLIPY OR GIPHY KEY FOR LIVE SEARCH):
@@ -1846,10 +1844,83 @@
       pointer-events: none;
     }
     #call-overlay.hud-hidden .call-hud-layer,
-    #call-overlay.hud-hidden #btn-call-minimize {
+    #call-overlay.hud-hidden #btn-call-minimize,
+    #call-overlay.hud-hidden #call-top-tools {
       opacity: 0;
       transform: translateY(-14px);
       pointer-events: none;
+    }
+    /* v3.9.8 Video Call Top-Left Utility Pills (Enhance Video + Picture-in-Picture) */
+    #call-top-tools {
+      position: absolute;
+      top: calc(16px + var(--safe-top));
+      left: 62px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .call-top-tool-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(7, 15, 30, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #e0f2fe;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .call-top-tool-btn:active { transform: scale(0.93); }
+    .call-top-tool-btn.active {
+      background: rgba(14, 96, 152, 0.84);
+      border-color: rgba(125, 211, 252, 0.92);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.50);
+    }
+    /* Real-time GPU Video Enhancement Presets (Web & Android APK) */
+    #call-overlay.vid-enh-lowlight #remote-video,
+    #call-overlay.vid-enh-lowlight #local-video,
+    #call-overlay.vid-enh-lowlight #group-call-grid video {
+      filter: brightness(1.24) contrast(1.08) saturate(1.10);
+    }
+    #call-overlay.vid-enh-crisp #remote-video,
+    #call-overlay.vid-enh-crisp #local-video,
+    #call-overlay.vid-enh-crisp #group-call-grid video {
+      filter: brightness(1.08) contrast(1.18) saturate(1.16);
+    }
+    #call-overlay.vid-enh-warm #remote-video,
+    #call-overlay.vid-enh-warm #local-video,
+    #call-overlay.vid-enh-warm #group-call-grid video {
+      filter: brightness(1.14) contrast(1.06) saturate(1.12) sepia(0.10);
+    }
+    /* Clean Full-Bleed Android System PiP Mode (hides controls when shrunk into floating PiP window) */
+    body.native-pip-mode #call-overlay {
+      padding: 0 !important;
+    }
+    body.native-pip-mode #btn-call-minimize,
+    body.native-pip-mode #call-top-tools,
+    body.native-pip-mode .call-hud-layer,
+    body.native-pip-mode .call-controls,
+    body.native-pip-mode #local-video,
+    body.native-pip-mode #call-video-vignette,
+    body.native-pip-mode #call-minimized-bar {
+      display: none !important;
+    }
+    body.native-pip-mode #remote-video {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0 !important;
+      border: none !important;
     }
     .call-ctrl-item {
       display: flex;
@@ -5071,7 +5142,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.6 • Personal Email Allowlist, No Temp Mail & Alias Guard</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.8 • Secure Sign-Out Wipe, Chat Sync Fix, Video Enhance & PiP</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -5325,7 +5396,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.6 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.8 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -5336,7 +5407,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.9.6</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.9.8</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -5369,7 +5440,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.6</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.8</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -5911,6 +5982,16 @@
     <button id="btn-call-minimize" type="button" class="icon-btn" style="position:absolute;top:calc(16px + var(--safe-top));left:14px;z-index:12;width:40px;height:40px;background:rgba(7,15,30,0.85);border-color:rgba(56,189,248,0.45);" title="Minimize Call to Chat">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
+    <div id="call-top-tools" class="hidden">
+      <button id="btn-call-enhance" type="button" class="call-top-tool-btn" title="Enhance Video Lighting &amp; Clarity">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4-6.4-2.1 6.4-2.1z"/></svg>
+        <span id="lbl-call-enhance">Enhance</span>
+      </button>
+      <button id="btn-call-pip" type="button" class="call-top-tool-btn" title="Picture-in-Picture Floating Window">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="12" y="9" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.28"/></svg>
+        <span>PiP</span>
+      </button>
+    </div>
     <video id="remote-video" autoplay playsinline muted class="hidden"></video>
     <div id="group-call-grid" class="hidden"></div>
     <div id="call-video-vignette" class="call-video-vignette hidden"></div>
@@ -6994,7 +7075,26 @@
       }
       return null;
     }
-    const APP_WEB_VERSION = '3.9.6';
+    function getNativePipPlugin() {
+      const cap = getCap();
+      if (!cap) return null;
+      if (cap.Plugins && cap.Plugins.CallPip) return cap.Plugins.CallPip;
+      if (typeof cap.registerPlugin === 'function') {
+        try {
+          const p = cap.registerPlugin('CallPip');
+          if (p) { cap.Plugins = cap.Plugins || {}; cap.Plugins.CallPip = p; return p; }
+        } catch (e) {}
+      }
+      return null;
+    }
+    window.__onNativePipChanged = function(isPip) {
+      document.body.classList.toggle('native-pip-mode', !!isPip);
+      if (isPip && state.call && state.call.minimized) {
+        state.call.minimized = false;
+        if (typeof updateCallUI === 'function') updateCallUI();
+      }
+    };
+    const APP_WEB_VERSION = '3.9.8';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -7307,6 +7407,91 @@
         canonicalEmail: `${canonLocal}@${canonDomain}`,
         domain
       };
+    }
+    /* Authoritative 1-Email-Per-Account Uniqueness Engine (v3.9.7: emailRegistry Lock + Legacy recoveryEmail Check) */
+    async function findEmailOwnerOnServer(email, canonicalEmail, emailHash, excludeProfileId = '') {
+      const exId = cleanId(excludeProfileId);
+      const rawLow = String(email || '').trim().toLowerCase();
+      const canonLow = String(canonicalEmail || rawLow).trim().toLowerCase();
+
+      const queryColServer = async (colName, fieldPath, val) => {
+        try {
+          return await firestoreRestRunQuery(colName, fieldPath, 'EQUAL', val, false);
+        } catch (e1) {
+          return await getDocsFromServer(query(pubCol(colName), where(fieldPath, '==', val)));
+        }
+      };
+
+      // 1. Check dedicated atomic lock collection emailRegistry/{emailHash}
+      if (emailHash) {
+        try {
+          const regBatch = await firestoreRestBatchGetDocs('emailRegistry', [emailHash]);
+          let regOwner = '';
+          regBatch.forEach((d) => { const o = cleanId(d.data()?.ownerId || ''); if (o) regOwner = o; });
+          if (regOwner && regOwner !== exId) return { taken: true, ownerId: regOwner };
+        } catch (e) {
+          try {
+            const regSnap = await getDoc(pubDoc('emailRegistry', emailHash));
+            if (regSnap.exists()) {
+              const regOwner = cleanId(regSnap.data()?.ownerId || '');
+              if (regOwner && regOwner !== exId) return { taken: true, ownerId: regOwner };
+            }
+          } catch (e2) {}
+        }
+
+        // 2. Check profiles by emailHash (catches v3.9.5+ accounts)
+        try {
+          const hashSnap = await queryColServer('profiles', 'emailHash', emailHash);
+          let foundId = '';
+          hashSnap.forEach((d) => { const pid = cleanId(d.id); if (pid && pid !== exId) foundId = pid; });
+          if (foundId) return { taken: true, ownerId: foundId };
+        } catch (e) {}
+      }
+
+      // 3. Check legacy profiles by recoveryEmail (catches pre-v3.9.5 accounts that lack emailHash!)
+      const rawCandidates = Array.from(new Set([rawLow, canonLow].filter(Boolean)));
+      for (const candidate of rawCandidates) {
+        try {
+          const recSnap = await queryColServer('profiles', 'recoveryEmail', candidate);
+          let foundId = '';
+          recSnap.forEach((d) => { const pid = cleanId(d.id); if (pid && pid !== exId) foundId = pid; });
+          if (foundId) return { taken: true, ownerId: foundId };
+        } catch (e) {}
+      }
+
+      // 4. For Gmail dot-trick safety against legacy profiles: if canonicalEmail is Gmail, check canonicalEmail field too
+      if (canonLow) {
+        try {
+          const cSnap = await queryColServer('profiles', 'canonicalEmail', canonLow);
+          let foundId = '';
+          cSnap.forEach((d) => { const pid = cleanId(d.id); if (pid && pid !== exId) foundId = pid; });
+          if (foundId) return { taken: true, ownerId: foundId };
+        } catch (e) {}
+      }
+
+      return { taken: false, ownerId: '' };
+    }
+
+    async function backfillLegacyEmailRegistry(prof) {
+      if (!prof || !prof.id || !prof.recoveryEmail || !db || !state.fbUser) return;
+      const myId = cleanId(prof.id);
+      const chk = validateAndCanonicalizePersonalEmail(prof.recoveryEmail);
+      if (!chk.ok) return;
+      const eHash = await sha256Hex('fc-email::' + chk.canonicalEmail);
+      if (!eHash) return;
+      try {
+        const regRef = pubDoc('emailRegistry', eHash);
+        const regSnap = await getDoc(regRef).catch(() => null);
+        if (!regSnap || !regSnap.exists()) {
+          await setDoc(regRef, { ownerId: myId, createdAt: Date.now(), backfilled: true }).catch(() => {});
+        }
+        if (prof.emailHash !== eHash || prof.canonicalEmail !== chk.canonicalEmail) {
+          prof.emailHash = eHash;
+          prof.canonicalEmail = chk.canonicalEmail;
+          saveRememberedProfile(prof);
+          await updateDoc(pubDoc('profiles', myId), { emailHash: eHash, canonicalEmail: chk.canonicalEmail }).catch(() => {});
+        }
+      } catch (e) {}
     }
 
     function normalizeFamilyIdInput(raw) {
@@ -7881,6 +8066,8 @@
       renderedChatId: null,
       chatRenderLimit: 50,
       draftsMap: {},
+      chatViewedAtMap: {},
+      videoEnhanceMode: localStorage.getItem('famcall_video_enhance_v1') || 'off',
       voiceSpeed: Number(localStorage.getItem('famcall_voice_speed_v1') || 1) || 1,
       chatSearch: { open: false, query: '', matches: [], idx: -1 },
       firstUnreadMsgId: null,
@@ -10361,19 +10548,19 @@
           const isMyGroup = isGroupId(toId) && !!state.groupsMap[toId];
           if (!isMyGroup && fromId !== myId && toId !== myId) return;
           const peerId = isMyGroup ? toId : (fromId === myId ? toId : fromId);
-          touchedPeers.add(peerId);
           if (chg.type === 'removed') {
             const stillElsewhere = Object.entries(state.liveMsgIdsBySource).some(([k, set]) => k !== sourceKey && set && set.has(d.id));
             if (!stillElsewhere) {
               state.rawMsgById.delete(d.id);
               state.decryptedCache.delete(d.id);
+              touchedPeers.add(peerId);
             }
           } else {
             const prevRaw = state.rawMsgById.get(d.id);
             if (prevRaw && (prevRaw.ct !== data.ct || prevRaw.editedAt !== data.editedAt || prevRaw.text !== data.text || prevRaw.deleted !== data.deleted)) {
               state.decryptedCache.delete(d.id);
             }
-            if (fromRest && prevRaw &&
+            const unchangedRestDoc = !!(fromRest && prevRaw &&
                 prevRaw.ct === data.ct &&
                 prevRaw.text === data.text &&
                 prevRaw.editedAt === data.editedAt &&
@@ -10382,9 +10569,10 @@
                 prevRaw.delivered === data.delivered &&
                 (prevRaw.readBy?.length || 0) === (data.readBy?.length || 0) &&
                 JSON.stringify(prevRaw.reactions || {}) === JSON.stringify(data.reactions || {}) &&
-                JSON.stringify(prevRaw.poll?.votes || {}) === JSON.stringify(data.poll?.votes || {})) {
-              // Unchanged doc during periodic REST poll -> don't force unnecessary rebuild
-              touchedPeers.delete(peerId);
+                JSON.stringify(prevRaw.lastReaction || null) === JSON.stringify(data.lastReaction || null) &&
+                JSON.stringify(prevRaw.poll?.votes || {}) === JSON.stringify(data.poll?.votes || {}));
+            if (!unchangedRestDoc || !state.messagesByPeer[peerId] || state.messagesByPeer[peerId].length === 0) {
+              touchedPeers.add(peerId);
             }
             state.rawMsgById.set(d.id, data);
             if (canAckDelivery && fromId !== myId) {
@@ -11297,31 +11485,26 @@
           if (unread > 0) unreadChatsCount += 1;
         }
 
-        // Detect most recent emoji reaction (either on latest message or a newer reaction on a recent message)
+        // Detect most recent emoji reaction ONLY when strictly newer than the latest message & not already viewed
+        const lastMsgTs = Number(last?.ts || 0);
+        const viewedAt = Number(state.chatViewedAtMap?.[fid] || 0);
         let latestReactInfo = null;
         const recentSlice = msgs.slice(-25);
         for (let i = recentSlice.length - 1; i >= 0; i--) {
           const m = recentSlice[i];
           if (!m || m.deleted) continue;
           const lr = m.lastReaction;
-          if (lr && lr.emoji && lr.ts) {
-            if (!latestReactInfo || lr.ts > latestReactInfo.ts) {
-              latestReactInfo = { emoji: lr.emoji, by: cleanId(lr.by), ts: lr.ts, msg: m };
-            }
-          } else if (m === last && m.reactions && typeof m.reactions === 'object') {
-            const entries = Object.entries(m.reactions).filter(([, em]) => !!em);
-            if (entries.length) {
-              const [uid, em] = entries[entries.length - 1];
-              const fallbackTs = (m.ts || 0) + 1;
-              if (!latestReactInfo || fallbackTs > latestReactInfo.ts) {
-                latestReactInfo = { emoji: em, by: cleanId(uid), ts: fallbackTs, msg: m };
-              }
+          const lrTs = Number(lr?.ts || 0);
+          if (lr && lr.emoji && lrTs > lastMsgTs) {
+            if (!latestReactInfo || lrTs > latestReactInfo.ts) {
+              latestReactInfo = { emoji: lr.emoji, by: cleanId(lr.by), ts: lrTs, msg: m };
             }
           }
         }
 
-        const lastMsgTs = last?.ts || 0;
-        const useReactionPreview = !!(latestReactInfo && latestReactInfo.ts >= lastMsgTs);
+        // Only show "reacted X to: ..." if the reaction is genuinely newer than the last message AND hasn't been viewed yet (or is on the latest message itself)
+        const reactOnOlderMsgAlreadySeen = !!(latestReactInfo && latestReactInfo.msg !== last && viewedAt >= latestReactInfo.ts);
+        const useReactionPreview = !!(latestReactInfo && latestReactInfo.ts > lastMsgTs && !reactOnOlderMsgAlreadySeen);
         const effectiveTs = Math.max(lastMsgTs, useReactionPreview ? latestReactInfo.ts : 0, cv.isGroup ? (cv.lastSeen || 0) : 0);
 
         const senderPrefix = (cv.isGroup && last && cleanId(last.fromId) !== myId)
@@ -11970,6 +12153,7 @@
       state.selectedMsgIds.clear();
       if ($('chat-select-bar')) $('chat-select-bar').classList.add('hidden');
       state.activeChatId = cleanId(fid);
+      if (state.activeChatId) state.chatViewedAtMap[state.activeChatId] = Date.now();
       state.renderedChatId = null;
       state.chatRenderLimit = 50;
       $('chat-menu-dropdown').classList.add('hidden');
@@ -13499,6 +13683,10 @@
       const provider = String(cfg.provider || 'auto').trim().toLowerCase();
       const legacyKey = cleanMapApiKey(cfg.apiKey);
       const tomtomApiKey = cleanMapApiKey(cfg.tomtomApiKey) || (provider === 'tomtom' ? legacyKey : '');
+      const proxyFn = String(cfg.proxyEdgeFunction || '').trim();
+      const proxyBaseUrl = (proxyFn && isSupabaseConfigured())
+        ? `${getSupabaseConfig().url}/functions/v1/${encodeURIComponent(proxyFn)}`
+        : '';
       const tomtomLanguage = String(cfg.tomtomLanguage || 'NGT-Latn').trim() || 'NGT-Latn';
       const nearbyEnabled = cfg.nearbyEnabled !== false;
       const nearbyRadiusMeters = Math.min(5000, Math.max(200, parseInt(cfg.nearbyRadiusMeters, 10) || 1500));
@@ -13512,6 +13700,7 @@
       const modalZoom = Math.min(18, Math.max(11, parseInt(cfg.modalZoom, 10) || zoom));
       return {
         provider,
+        proxyBaseUrl,
         tomtomApiKey,
         tomtomLanguage,
         nearbyEnabled,
@@ -13662,14 +13851,16 @@
         </div>
       ` : '';
 
-      // Provider 1: TomTom Static Image API (Native night/main styles + English/Latin labels + CARTO failover)
-      const useTomTom = !!cfg.tomtomApiKey && (provider === 'tomtom' || provider === 'auto');
+      // Provider 1: Secure Supabase map-proxy (Zero API key in HTML!) OR direct TomTom Static Image API
+      const useTomTom = (!!cfg.proxyBaseUrl || !!cfg.tomtomApiKey) && (provider === 'tomtom' || provider === 'auto');
       if (useTomTom) {
         const style = isDay ? 'main' : 'night';
         const w = isWideModal ? 640 : 480;
         const h = isWideModal ? 640 : 240;
         const lang = encodeURIComponent(cfg.tomtomLanguage || 'NGT-Latn');
-        const ttUrl = `https://api.tomtom.com/map/1/staticimage?key=${encodeURIComponent(cfg.tomtomApiKey)}&zoom=${z}&center=${normLng.toFixed(6)},${clampedLat.toFixed(6)}&width=${w}&height=${h}&format=jpg&layer=basic&style=${style}&language=${lang}`;
+        const ttUrl = cfg.proxyBaseUrl
+          ? `${cfg.proxyBaseUrl}?action=static&zoom=${z}&lat=${clampedLat.toFixed(6)}&lng=${normLng.toFixed(6)}&w=${w}&h=${h}&style=${style}&lang=${lang}`
+          : `https://api.tomtom.com/map/1/staticimage?key=${encodeURIComponent(cfg.tomtomApiKey)}&zoom=${z}&center=${normLng.toFixed(6)},${clampedLat.toFixed(6)}&width=${w}&height=${h}&format=jpg&layer=basic&style=${style}&language=${lang}`;
         return `
           <div class="loc-zoom-stage">
             <img class="loc-static-img" src="${ttUrl}" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" alt="Map preview" onerror="window.__famcallMapFallbackToCarto(this, ${clampedLat}, ${normLng}, ${isWideModal ? 'true' : 'false'}, ${z})" />
@@ -13791,7 +13982,7 @@
       const cfg = getMapPreviewConfig();
       const wrap = $('loc-nearby-wrap');
       const sub = $('loc-nearby-sub');
-      if (!cfg.nearbyEnabled || !cfg.tomtomApiKey || lat == null || lng == null) {
+      if (!cfg.nearbyEnabled || (!cfg.proxyBaseUrl && !cfg.tomtomApiKey) || lat == null || lng == null) {
         locModalState.nearbyItems = [];
         renderNearbyPlacesList();
         return;
@@ -13812,50 +14003,74 @@
       const lang = encodeURIComponent(cfg.tomtomLanguage || 'NGT-Latn');
       const items = [];
 
-      try {
-        const url = `https://api.tomtom.com/search/2/nearbySearch/.json?key=${encodeURIComponent(cfg.tomtomApiKey)}&lat=${Number(lat).toFixed(6)}&lon=${Number(lng).toFixed(6)}&radius=${cfg.nearbyRadiusMeters}&limit=8&language=${lang}`;
-        const res = await fetchWithTimeout(url, { method: 'GET' }, 9000);
-        if (res.ok) {
-          const data = await res.json().catch(() => null);
-          const results = Array.isArray(data?.results) ? data.results : [];
-          results.forEach((r) => {
-            const name = r?.poi?.name || r?.address?.freeformAddress || '';
-            const rLat = Number(r?.position?.lat);
-            const rLng = Number(r?.position?.lon);
-            if (!name || !Number.isFinite(rLat) || !Number.isFinite(rLng)) return;
-            const cat = Array.isArray(r?.poi?.categories) && r.poi.categories.length ? r.poi.categories[0] : '';
-            const addr = r?.address?.streetName || r?.address?.municipalitySubdivision || r?.address?.freeformAddress || '';
-            items.push({
-              name,
-              sub: [cat, addr].filter(Boolean).join(' • ') || `${rLat.toFixed(5)}, ${rLng.toFixed(5)}`,
-              lat: rLat,
-              lng: rLng,
-              dist: Number(r?.dist || 0)
-            });
-          });
-        }
-      } catch (e) {}
-
-      // Fallback: TomTom Reverse Geocode if no POIs found nearby (e.g. quiet residential/industrial block)
-      if (!items.length) {
+      if (cfg.proxyBaseUrl) {
         try {
-          const revUrl = `https://api.tomtom.com/search/2/reverseGeocode/${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}.json?key=${encodeURIComponent(cfg.tomtomApiKey)}&language=${lang}`;
-          const revRes = await fetchWithTimeout(revUrl, { method: 'GET' }, 8000);
-          if (revRes.ok) {
-            const revData = await revRes.json().catch(() => null);
-            const addrObj = revData?.addresses?.[0]?.address;
-            const fullAddr = addrObj?.freeformAddress || [addrObj?.streetName, addrObj?.municipalitySubdivision, addrObj?.municipality].filter(Boolean).join(', ');
-            if (fullAddr) {
-              items.push({
-                name: addrObj?.streetName || addrObj?.municipalitySubdivision || fullAddr,
-                sub: fullAddr,
-                lat: Number(lat),
-                lng: Number(lng),
-                dist: 0
+          const pUrl = `${cfg.proxyBaseUrl}?action=nearby&lat=${Number(lat).toFixed(6)}&lng=${Number(lng).toFixed(6)}&radius=${cfg.nearbyRadiusMeters}&lang=${lang}`;
+          const headers = await getSupabaseEdgeHeaders();
+          const res = await fetchWithTimeout(pUrl, { method: 'GET', headers }, 9500);
+          if (res.ok) {
+            const data = await res.json().catch(() => null);
+            if (Array.isArray(data?.items)) {
+              data.items.forEach((it) => {
+                if (it && it.name && Number.isFinite(Number(it.lat)) && Number.isFinite(Number(it.lng))) {
+                  items.push({
+                    name: String(it.name),
+                    sub: String(it.sub || ''),
+                    lat: Number(it.lat),
+                    lng: Number(it.lng),
+                    dist: Number(it.dist || 0)
+                  });
+                }
               });
             }
           }
         } catch (e) {}
+      } else if (cfg.tomtomApiKey) {
+        try {
+          const url = `https://api.tomtom.com/search/2/nearbySearch/.json?key=${encodeURIComponent(cfg.tomtomApiKey)}&lat=${Number(lat).toFixed(6)}&lon=${Number(lng).toFixed(6)}&radius=${cfg.nearbyRadiusMeters}&limit=8&language=${lang}`;
+          const res = await fetchWithTimeout(url, { method: 'GET' }, 9000);
+          if (res.ok) {
+            const data = await res.json().catch(() => null);
+            const results = Array.isArray(data?.results) ? data.results : [];
+            results.forEach((r) => {
+              const name = r?.poi?.name || r?.address?.freeformAddress || '';
+              const rLat = Number(r?.position?.lat);
+              const rLng = Number(r?.position?.lon);
+              if (!name || !Number.isFinite(rLat) || !Number.isFinite(rLng)) return;
+              const cat = Array.isArray(r?.poi?.categories) && r.poi.categories.length ? r.poi.categories[0] : '';
+              const addr = r?.address?.streetName || r?.address?.municipalitySubdivision || r?.address?.freeformAddress || '';
+              items.push({
+                name,
+                sub: [cat, addr].filter(Boolean).join(' • ') || `${rLat.toFixed(5)}, ${rLng.toFixed(5)}`,
+                lat: rLat,
+                lng: rLng,
+                dist: Number(r?.dist || 0)
+              });
+            });
+          }
+        } catch (e) {}
+
+        // Fallback: TomTom Reverse Geocode if no POIs found nearby (e.g. quiet residential/industrial block)
+        if (!items.length) {
+          try {
+            const revUrl = `https://api.tomtom.com/search/2/reverseGeocode/${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}.json?key=${encodeURIComponent(cfg.tomtomApiKey)}&language=${lang}`;
+            const revRes = await fetchWithTimeout(revUrl, { method: 'GET' }, 8000);
+            if (revRes.ok) {
+              const revData = await revRes.json().catch(() => null);
+              const addrObj = revData?.addresses?.[0]?.address;
+              const fullAddr = addrObj?.freeformAddress || [addrObj?.streetName, addrObj?.municipalitySubdivision, addrObj?.municipality].filter(Boolean).join(', ');
+              if (fullAddr) {
+                items.push({
+                  name: addrObj?.streetName || addrObj?.municipalitySubdivision || fullAddr,
+                  sub: fullAddr,
+                  lat: Number(lat),
+                  lng: Number(lng),
+                  dist: 0
+                });
+              }
+            }
+          } catch (e) {}
+        }
       }
 
       if (items.length) {
@@ -15425,6 +15640,96 @@
       updateCallUI();
     }
 
+    /* v3.9.8 Real-Time Video Enhancement & Picture-in-Picture (Web + Native Android APK Bridge) */
+    const VIDEO_ENHANCE_PRESETS = [
+      { id: 'off', label: 'Enhance', toast: 'Video Enhance: Off (Natural)' },
+      { id: 'lowlight', label: 'Low-Light', toast: 'Video Enhance: Low-Light Boost ON' },
+      { id: 'crisp', label: 'HD Crisp', toast: 'Video Enhance: HD Crisp ON' },
+      { id: 'warm', label: 'Warm', toast: 'Video Enhance: Warm Studio ON' }
+    ];
+
+    function applyVideoEnhancePreset(modeId = 'off', showToast = false) {
+      const preset = VIDEO_ENHANCE_PRESETS.find((p) => p.id === modeId) || VIDEO_ENHANCE_PRESETS[0];
+      state.videoEnhanceMode = preset.id;
+      try { localStorage.setItem('famcall_video_enhance_v1', preset.id); } catch (e) {}
+      const ov = $('call-overlay');
+      if (ov) {
+        ov.classList.remove('vid-enh-lowlight', 'vid-enh-crisp', 'vid-enh-warm');
+        if (preset.id !== 'off') ov.classList.add('vid-enh-' + preset.id);
+      }
+      const btn = $('btn-call-enhance');
+      const lbl = $('lbl-call-enhance');
+      if (btn) btn.classList.toggle('active', preset.id !== 'off');
+      if (lbl) lbl.textContent = preset.label;
+      if (showToast) toast(preset.toast, 'info');
+    }
+
+    function cycleVideoEnhancePreset() {
+      const idx = VIDEO_ENHANCE_PRESETS.findIndex((p) => p.id === state.videoEnhanceMode);
+      const next = VIDEO_ENHANCE_PRESETS[(idx + 1) % VIDEO_ENHANCE_PRESETS.length];
+      applyVideoEnhancePreset(next.id, true);
+    }
+
+    let _lastPipEligible = null;
+    function syncNativePipEligibility(eligible) {
+      const flag = !!eligible;
+      if (_lastPipEligible === flag) return;
+      _lastPipEligible = flag;
+      if (!isNativeAndroid()) return;
+      const pip = getNativePipPlugin();
+      if (pip && typeof pip.setPipEligible === 'function') {
+        pip.setPipEligible({ enabled: flag, aspectW: 9, aspectH: 16 }).catch(() => {});
+      }
+    }
+
+    async function triggerCallPictureInPicture() {
+      const c = state.call;
+      if (!c || c.status !== 'CONNECTED') return;
+
+      // 1. Native Android APK Path (Capacitor CallPipPlugin -> Activity.enterPictureInPictureMode)
+      if (isNativeAndroid()) {
+        const pip = getNativePipPlugin();
+        if (pip && typeof pip.enterPip === 'function') {
+          try {
+            const res = await pip.enterPip({ aspectW: 9, aspectH: 16 });
+            if (res && res.entered) return;
+          } catch (err) {
+            console.warn('Native CallPip error:', err);
+          }
+        }
+        // Fallback inside older APK builds before CallPipPlugin is compiled in: minimize to floating in-app call pill
+        c.minimized = true;
+        updateCallUI();
+        toast('In-app mini pill active • Add CallPipPlugin to APK for system floating PiP', 'info');
+        return;
+      }
+
+      // 2. Web / PWA Path (Chrome / Edge / Safari requestPictureInPicture)
+      try {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+          return;
+        }
+        const rv = $('remote-video');
+        const lv = $('local-video');
+        const targetVid = (rv && !rv.classList.contains('hidden') && rv.srcObject && rv.readyState >= 1)
+          ? rv
+          : (lv && !lv.classList.contains('hidden') && lv.srcObject ? lv : null);
+        if (targetVid && typeof targetVid.requestPictureInPicture === 'function') {
+          await targetVid.requestPictureInPicture();
+          toast('Picture-in-Picture active', 'success');
+        } else {
+          c.minimized = true;
+          updateCallUI();
+          toast('Browser PiP unavailable — minimized inside app', 'info');
+        }
+      } catch (err) {
+        c.minimized = true;
+        updateCallUI();
+        toast('Minimized call inside app', 'info');
+      }
+    }
+
     function updateCallUI() {
       const c = state.call;
       const ov = $('call-overlay');
@@ -15449,6 +15754,9 @@
         ov.classList.add('hidden');
         ov.style.display = 'none';
         ov.classList.remove('video-connected');
+        if ($('call-top-tools')) $('call-top-tools').classList.add('hidden');
+        syncNativePipEligibility(false);
+        document.body.classList.remove('native-pip-mode');
         if (minBar) { minBar.classList.add('hidden'); minBar.style.display = 'none'; }
         if ($('group-call-grid')) $('group-call-grid').classList.add('hidden');
         return;
@@ -15519,6 +15827,10 @@
       if ($('btn-call-screen')) $('btn-call-screen').classList.toggle('active', !!c.screenSharing);
       if ($('lbl-call-screen')) $('lbl-call-screen').textContent = c.screenSharing ? 'Cam' : 'Screen';
       $('ctrl-wrap-flip').classList.toggle('hidden', !(isConn && c.isVideo && !c.screenSharing));
+      const showVideoTools = !!(isConn && (hasRemoteVideo || showGroupGrid || c.isVideo));
+      if ($('call-top-tools')) $('call-top-tools').classList.toggle('hidden', !showVideoTools);
+      applyVideoEnhancePreset(state.videoEnhanceMode || 'off', false);
+      syncNativePipEligibility(showVideoTools && !c.minimized);
 
       // Mute button state
       $('btn-call-mute').classList.toggle('active', c.muted);
@@ -16371,6 +16683,9 @@
       stopRing();
       releaseCallKeepAlive();
       resetNativeAudioRouting();
+      syncNativePipEligibility(false);
+      document.body.classList.remove('native-pip-mode');
+      try { if (document.pictureInPictureElement && document.exitPictureInPicture) document.exitPictureInPicture().catch(() => {}); } catch (e) {}
       const c = state.call;
       if (c.timerId) { clearInterval(c.timerId); c.timerId = null; }
       if ($('call-timer')) $('call-timer').textContent = '00:00:00';
@@ -17289,6 +17604,7 @@
       }
       setTimeout(() => { if (typeof window._checkPendingNativeShare === 'function') window._checkPendingNativeShare(); }, 450);
       setTimeout(() => { if (typeof OtaManager !== 'undefined') OtaManager.checkForUpdate(false); }, 3500);
+      setTimeout(() => { if (state.myProfile && db && state.fbUser) backfillLegacyEmailRegistry(state.myProfile); }, 2500);
     }
 
     async function signOutToAuth(msg) {
@@ -17339,6 +17655,8 @@
       if ($('badge-calls')) { $('badge-calls').textContent = '0'; $('badge-calls').classList.add('hidden'); }
       if ($('desk-badge-calls')) { $('desk-badge-calls').textContent = '0'; $('desk-badge-calls').classList.add('hidden'); }
       state.activeChatId = null;
+      state.chatViewedAtMap = {};
+      if (typeof window._resetAuthForms === 'function') window._resetAuthForms(true);
       showAuthScreen();
       if (msg) toast(msg, 'info');
     }
@@ -19261,6 +19579,16 @@
           for (const r of [...state.incomingRequests, ...state.sentRequests]) {
             if (r._docId) await deleteDoc(pubDoc('requests', r._docId)).catch(() => {});
           }
+          // Release emailRegistry lock if owned by this profile
+          const delHash = state.myProfile?.emailHash || (state.myProfile?.recoveryEmail
+            ? await sha256Hex('fc-email::' + (validateAndCanonicalizePersonalEmail(state.myProfile.recoveryEmail).canonicalEmail || state.myProfile.recoveryEmail.toLowerCase()))
+            : '');
+          if (delHash) {
+            const regS = await getDoc(pubDoc('emailRegistry', delHash)).catch(() => null);
+            if (regS && regS.exists() && cleanId(regS.data()?.ownerId) === myId) {
+              await deleteDoc(pubDoc('emailRegistry', delHash)).catch(() => {});
+            }
+          }
           // Delete profile document
           await deleteDoc(pubDoc('profiles', myId)).catch(() => {});
           $('delete-account-modal').classList.add('hidden');
@@ -19642,6 +19970,60 @@
         if (modeEl) modeEl.textContent = 'Tap image to refresh';
       }
 
+      window._resetAuthForms = function(switchToSignIn = true) {
+        if (signupSec.resendTimer) { clearInterval(signupSec.resendTimer); signupSec.resendTimer = null; }
+        signupSec.resendLeft = 0;
+        signupSec.openedAt = Date.now();
+        signupSec.captchaToken = '';
+        signupSec.captchaAnswerHash = '';
+        signupSec.captchaExp = 0;
+        signupSec.captchaServerBacked = false;
+        signupSec.emailOtpEmail = '';
+        signupSec.emailOtpExp = 0;
+        signupSec.otpServerBacked = false;
+        resetSignupEmailVerification();
+
+        ['form-signin', 'form-create', 'form-forgot-pin'].forEach((fid) => {
+          try { $(fid)?.reset(); } catch (e) {}
+        });
+        [
+          'signin-id', 'signin-pin', 'setup-name', 'setup-id-digits', 'setup-pin',
+          'setup-email', 'setup-email-otp', 'setup-captcha-input', 'setup-recovery',
+          'forgot-id', 'forgot-word', 'forgot-guardian-code', 'forgot-email-otp',
+          'forgot-backup-code', 'forgot-new-pin'
+        ].forEach((id) => {
+          const el = $(id);
+          if (el) el.value = '';
+        });
+        ['signin-pin', 'setup-pin', 'input-edit-pin', 'forgot-new-pin', 'input-delete-pin'].forEach((id) => {
+          const el = $(id);
+          if (el) el.type = 'password';
+        });
+        document.querySelectorAll('[data-toggle-pass]').forEach((b) => { b.style.color = ''; });
+        [
+          ['setup-pin-strength-fill', 'setup-pin-strength-lbl'],
+          ['edit-pin-strength-fill', 'edit-pin-strength-lbl'],
+          ['forgot-pin-strength-fill', 'forgot-pin-strength-lbl']
+        ].forEach(([fId, lId]) => {
+          if ($(fId)) $(fId).style.width = '0%';
+          if ($(lId)) { $(lId).textContent = 'Min 6 chars'; $(lId).style.color = '#64748b'; }
+        });
+        if ($('setup-id-preview')) $('setup-id-preview').textContent = 'FAM-••••';
+        if ($('signin-throttle-msg')) { $('signin-throttle-msg').textContent = ''; $('signin-throttle-msg').classList.add('hidden'); }
+        $('setup-otp-row')?.classList.add('hidden');
+        const sendOtpBtn = $('btn-setup-send-otp');
+        if (sendOtpBtn) { sendOtpBtn.disabled = false; sendOtpBtn.textContent = 'Send OTP'; }
+        state.setupPhotoData = '';
+        if ($('setup-avatar-preview')) $('setup-avatar-preview').textContent = 'FC';
+        $('btn-setup-photo-remove')?.classList.add('hidden');
+        if (switchToSignIn) {
+          $('tab-auth-signin')?.classList.add('active');
+          $('tab-auth-create')?.classList.remove('active');
+          $('form-signin')?.classList.remove('hidden');
+          $('form-create')?.classList.add('hidden');
+        }
+      };
+
       function resetSignupEmailVerification() {
         signupSec.emailVerified = false;
         signupSec.verifiedEmail = '';
@@ -19706,21 +20088,19 @@
         const btn = $('btn-setup-send-otp');
         if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
 
-        // Pre-check duplicate canonical email before sending OTP
-        if (await waitForFirebase()) {
-          try {
-            const preHash = await sha256Hex('fc-email::' + canonicalEmail);
-            if (preHash) {
-              const dupSnap = await getDocs(query(pubCol('profiles'), where('emailHash', '==', preHash)));
-              if (!dupSnap.empty) {
-                if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
-                const dupMsg = 'This email is already linked to a Family ID — Sign In or use Forgot Passcode.';
-                if ($('setup-email-hint')) { $('setup-email-hint').textContent = dupMsg; $('setup-email-hint').style.color = '#fda4af'; }
-                toast(dupMsg, 'error');
-                return;
-              }
-            }
-          } catch (e) {}
+        // Authoritative duplicate check (emailRegistry + emailHash + legacy recoveryEmail) BEFORE sending OTP
+        if (!(await waitForFirebase())) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+          return;
+        }
+        const preHash = await sha256Hex('fc-email::' + canonicalEmail);
+        const dupRes = await findEmailOwnerOnServer(email, canonicalEmail, preHash, '');
+        if (dupRes.taken) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+          const dupMsg = `This email is already linked to ${dupRes.ownerId || 'an existing Family ID'} — Sign In or use Forgot Passcode.`;
+          if ($('setup-email-hint')) { $('setup-email-hint').textContent = dupMsg; $('setup-email-hint').style.color = '#fda4af'; }
+          toast(dupMsg, 'error');
+          return;
         }
 
         if (btn) btn.textContent = 'Sending...';
@@ -19909,6 +20289,7 @@
           state.sessionPlainPin = pin;
           saveRememberedProfile(state.myProfile);
           await ensureUserE2EEKeys(state.myProfile, pin);
+          if (typeof window._resetAuthForms === 'function') window._resetAuthForms(true);
           toast('Welcome back, ' + prof.name + '!', 'success');
           LocalCache.hydrate(prof.id).catch(() => {});
           unlockAndEnterApp();
@@ -19993,16 +20374,15 @@
           const canonicalEmail = emailCheck.ok ? emailCheck.canonicalEmail : '';
           const emailHash = canonicalEmail ? await sha256Hex('fc-email::' + canonicalEmail) : '';
           if (emailHash) {
-            try {
-              const dupEmail = await getDocs(query(pubCol('profiles'), where('emailHash', '==', emailHash)));
-              if (!dupEmail.empty) {
-                toast('This email is already linked to an existing Family ID — Sign In or use Forgot Passcode', 'error');
-                return;
-              }
-            } catch (e) {}
+            const dupRes = await findEmailOwnerOnServer(emailCheck.email, canonicalEmail, emailHash, '');
+            if (dupRes.taken) {
+              toast(`This email is already linked to ${dupRes.ownerId || 'an existing Family ID'} — Sign In or use Forgot Passcode`, 'error');
+              return;
+            }
           }
           const recHash = hashRecovery($('setup-recovery')?.value || '');
           const pbk = await hashPasscodePBKDF2(pin);
+          const nowTs = Date.now();
           const profile = {
             id,
             name,
@@ -20012,17 +20392,23 @@
             canonicalEmail: signupSec.emailVerified ? canonicalEmail : '',
             emailHash: signupSec.emailVerified ? emailHash : '',
             emailVerified: !!signupSec.emailVerified,
-            emailVerifiedAt: signupSec.emailVerified ? Date.now() : 0,
+            emailVerifiedAt: signupSec.emailVerified ? nowTs : 0,
             avatar: state.setupPhotoData || '',
             online: true,
-            lastSeen: Date.now(),
-            createdAt: Date.now()
+            lastSeen: nowTs,
+            createdAt: nowTs
           };
-          await setDoc(pubDoc('profiles', id), profile);
+          const createBatch = writeBatch(db);
+          createBatch.set(pubDoc('profiles', id), profile);
+          if (signupSec.emailVerified && emailHash) {
+            createBatch.set(pubDoc('emailRegistry', emailHash), { ownerId: id, createdAt: nowTs });
+          }
+          await createBatch.commit();
           state.myProfile = { ...profile };
           state.sessionPlainPin = pin;
           saveRememberedProfile(state.myProfile);
           await ensureUserE2EEKeys(state.myProfile, pin);
+          if (typeof window._resetAuthForms === 'function') window._resetAuthForms(true);
           toast(`Verified profile ${id} created!`, 'success');
           unlockAndEnterApp();
         } catch (err) {
@@ -20528,26 +20914,42 @@
           toast(chk.error, 'error');
           return;
         }
+        const myId = cleanId(state.myProfile.id);
         const emailHash = await sha256Hex('fc-email::' + chk.canonicalEmail);
+        const dupRes = await findEmailOwnerOnServer(chk.email, chk.canonicalEmail, emailHash, myId);
+        if (dupRes.taken) {
+          toast(`That personal email is already bound to ${dupRes.ownerId || 'another Family ID'}`, 'error');
+          return;
+        }
+        const prevHash = state.myProfile.emailHash || (state.myProfile.recoveryEmail
+          ? await sha256Hex('fc-email::' + (validateAndCanonicalizePersonalEmail(state.myProfile.recoveryEmail).canonicalEmail || state.myProfile.recoveryEmail.toLowerCase()))
+          : '');
         try {
-          const dup = await getDocs(query(pubCol('profiles'), where('emailHash', '==', emailHash)));
-          const takenByOther = dup.docs.some((d) => cleanId(d.id) !== state.myProfile.id);
-          if (takenByOther) {
-            toast('That personal email is already bound to another Family ID', 'error');
-            return;
+          const b = writeBatch(db);
+          b.update(pubDoc('profiles', myId), {
+            recoveryEmail: chk.email,
+            canonicalEmail: chk.canonicalEmail,
+            emailHash
+          });
+          if (emailHash && emailHash !== prevHash) {
+            b.set(pubDoc('emailRegistry', emailHash), { ownerId: myId, createdAt: Date.now() });
           }
-        } catch (err) {}
-        state.myProfile.recoveryEmail = chk.email;
-        state.myProfile.canonicalEmail = chk.canonicalEmail;
-        state.myProfile.emailHash = emailHash;
-        saveRememberedProfile(state.myProfile);
-        await updateDoc(pubDoc('profiles', state.myProfile.id), {
-          recoveryEmail: chk.email,
-          canonicalEmail: chk.canonicalEmail,
-          emailHash
-        });
-        renderProfile();
-        toast('Personal recovery email bound!', 'success');
+          await b.commit();
+          if (prevHash && prevHash !== emailHash) {
+            const oldReg = await getDoc(pubDoc('emailRegistry', prevHash)).catch(() => null);
+            if (oldReg && oldReg.exists() && cleanId(oldReg.data()?.ownerId) === myId) {
+              await deleteDoc(pubDoc('emailRegistry', prevHash)).catch(() => {});
+            }
+          }
+          state.myProfile.recoveryEmail = chk.email;
+          state.myProfile.canonicalEmail = chk.canonicalEmail;
+          state.myProfile.emailHash = emailHash;
+          saveRememberedProfile(state.myProfile);
+          renderProfile();
+          toast('Personal recovery email bound & locked!', 'success');
+        } catch (err) {
+          toast('Could not bind email — it may already be registered to another Family ID', 'error');
+        }
       });
 
       on('btn-gen-backup-code', 'click', async () => {
@@ -24284,6 +24686,8 @@
         if (c.status !== 'CONNECTED' && c.status !== 'CALLING') return;
         toggleMyCallCamera(!c.isVideo);
       });
+      on('btn-call-enhance', 'click', () => cycleVideoEnhancePreset());
+      on('btn-call-pip', 'click', () => triggerCallPictureInPicture());
       on('btn-call-flip', 'click', async () => {
         const c = state.call;
         if (!c.localStream || !c.isVideo) return;
