@@ -3,6 +3,6 @@
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "releasedAt": "2026-12-22",
-  "notes": "Play Store Compliance & Security Sprint: Firebase ID Token verification on Edge Functions, Tavily Bearer auth fix, in-app Report AI / Report User & Message flow, AI disclaimer banner, Privacy/CSAE/Account Deletion links, and Missed Call count badge on Calls tab."
+  "releasedAt": "2026-12-23",
+  "notes": "WhatsApp-style media preview & optional captions (clipboard paste, attachment tray, camera, drag-and-drop), multi-line auto-expanding composer preserving pasted numbered lists & formatting, full Emoji (450+), GIF & Sticker drawer with Photo-to-Sticker Maker, automatic APK legal-link domain fallback, and TomTom Nearby cache fix."
 }
