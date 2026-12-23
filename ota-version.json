@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.9.1",
+  "webVersion": "3.9.2",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "releasedAt": "2026-12-23",
-  "notes": "WhatsApp-style media preview & optional captions (clipboard paste, attachment tray, camera, drag-and-drop), multi-line auto-expanding composer preserving pasted numbered lists & formatting, full Emoji (450+), GIF & Sticker drawer with Photo-to-Sticker Maker, automatic APK legal-link domain fallback, and TomTom Nearby cache fix."
+  "notes": "Fixed intermittent missing chats on launch/resume (self-healing Firestore listeners, IndexedDB cache overwrite protection, 3.5s getDocs safety sync, tap-Online manual resync), formatted call timers & call logs as hh:mm:ss, and cleaned markdown asterisks in chat list previews."
 }
