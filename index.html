@@ -70,6 +70,7 @@
       apiKey: "", // Legacy fallback key slot
       zoom: 14,
       modalZoom: 14
+
     };
 
     // GEMINI AI ASSISTANT (FREE TIER + LIVE FEEDS + MULTIMODAL VIA "gemini-chat"):
@@ -4819,7 +4820,10 @@
           <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">RECOVERY SECRET WORD (OPTIONAL EXTRA BACKUP)</label>
           <input id="setup-recovery" type="text" class="field" placeholder="e.g. Childhood city or pet name" style="padding:10px 12px;font-size:13px;" autocomplete="off" />
         </div>
-        <button id="btn-create-submit" type="submit" class="btn btn-cyan" style="width:100%;margin-top:2px;">Create Verified Profile &amp; Enter</button>
+        <div style="display:flex;gap:8px;margin-top:2px;">
+          <button id="btn-create-cancel" type="button" class="btn btn-ghost" style="flex-shrink:0;padding:11px 16px;">Cancel</button>
+          <button id="btn-create-submit" type="submit" class="btn btn-cyan" style="flex:1;">Create Verified Profile &amp; Enter</button>
+        </div>
       </form>
 
       <div class="legal-links-bar">
@@ -5155,7 +5159,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.9 • Sleek Video Tools, Resilient Map Proxy & Famous Nearby POIs</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.10 • Verified Email Change OTP, Privacy-Safe Checks & Registration Cancel</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -5273,15 +5277,21 @@
                   <button id="btn-save-guardian" type="button" class="btn btn-ghost" style="flex-shrink:0;">Bind</button>
                 </div>
               </div>
-              <form id="form-edit-email" style="display:flex;flex-direction:column;gap:6px;">
+              <form id="form-edit-email" style="display:flex;flex-direction:column;gap:7px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;">
                   <span style="font-size:10.5px;font-weight:700;color:#94a3b8;">3. BOUND RECOVERY EMAIL (OTP)</span>
                   <span id="email-status-pill" style="font-size:10.5px;font-weight:700;color:#94a3b8;">Not Bound</span>
                 </div>
                 <div style="display:flex;gap:8px;">
                   <input id="input-edit-email" type="email" class="field" placeholder="yourname@gmail.com" required />
-                  <button type="submit" class="btn btn-ghost" style="flex-shrink:0;">Bind</button>
+                  <button id="btn-edit-email-send-otp" type="submit" class="btn btn-ghost" style="flex-shrink:0;white-space:nowrap;">Send OTP</button>
                 </div>
+                <div id="edit-email-otp-row" class="hidden" style="display:flex;gap:6px;">
+                  <input id="input-edit-email-otp" type="text" inputmode="numeric" maxlength="6" class="field mono" placeholder="6-digit email code" style="padding:9px 11px;font-size:13px;" autocomplete="one-time-code" />
+                  <button id="btn-edit-email-verify" type="button" class="btn btn-emerald" style="padding:0 12px;font-size:11.5px;flex-shrink:0;white-space:nowrap;">Verify &amp; Bind</button>
+                  <button id="btn-edit-email-cancel" type="button" class="btn btn-ghost" style="padding:0 10px;font-size:11px;flex-shrink:0;">Cancel</button>
+                </div>
+                <div id="edit-email-hint" style="font-size:10.5px;color:#94a3b8;line-height:1.35;">Changing your recovery email requires a 6-digit OTP confirmation sent to the new inbox.</div>
               </form>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px;">
                 <div>
@@ -5409,7 +5419,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.9 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.10 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -5420,7 +5430,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.9.9</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.9.10</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -5453,7 +5463,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.9</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.10</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
@@ -7106,7 +7116,7 @@
         if (typeof updateCallUI === 'function') updateCallUI();
       }
     };
-    const APP_WEB_VERSION = '3.9.9';
+    const APP_WEB_VERSION = '3.9.10';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -12041,7 +12051,8 @@
         const isLegacyShort = !p.pinHashV2 || (Number(p.pinLen || 0) > 0 && Number(p.pinLen) < 6);
         $('legacy-pin-upgrade-banner').classList.toggle('hidden', !isLegacyShort);
       }
-      if ($('input-edit-email') && document.activeElement !== $('input-edit-email') && p.recoveryEmail) {
+      const editOtpOpen = $('edit-email-otp-row') && !$('edit-email-otp-row').classList.contains('hidden');
+      if ($('input-edit-email') && document.activeElement !== $('input-edit-email') && !editOtpOpen && p.recoveryEmail) {
         $('input-edit-email').value = p.recoveryEmail;
       }
       if ($('backup-code-display') && p.backupCodeHash && $('backup-code-display').textContent === 'Tap Generate to create') {
@@ -19827,6 +19838,11 @@
       });
 
       // Auth Tabs
+      on('btn-create-cancel', 'click', () => {
+        if (typeof window._resetAuthForms === 'function') window._resetAuthForms(true);
+        toast('Registration cancelled', 'info');
+      });
+
       on('tab-auth-signin', 'click', () => {
         $('tab-auth-signin').classList.add('active');
         $('tab-auth-create').classList.remove('active');
@@ -19908,11 +19924,11 @@
             method: 'POST',
             headers,
             body: JSON.stringify(payload)
-          }, 8000);
+          }, 15000);
           const data = await res.json().catch(() => null);
           if (res.ok) return data;
-          // Preserve explicit 400/429 security rejections so client never silently falls back to EmailJS on a blocked domain
-          if ((res.status === 400 || res.status === 429) && data && data.error) {
+          // Preserve explicit 400/429/502 rejections so client surfaces clear security/mailer errors
+          if ((res.status === 400 || res.status === 429 || res.status === 502) && data && data.error) {
             return { ok: false, rejected: true, status: res.status, error: data.error };
           }
           return null;
@@ -20041,6 +20057,8 @@
         state.setupPhotoData = '';
         if ($('setup-avatar-preview')) $('setup-avatar-preview').textContent = 'FC';
         $('btn-setup-photo-remove')?.classList.add('hidden');
+        $('edit-email-otp-row')?.classList.add('hidden');
+        if ($('input-edit-email-otp')) $('input-edit-email-otp').value = '';
         if (switchToSignIn) {
           $('tab-auth-signin')?.classList.add('active');
           $('tab-auth-create')?.classList.remove('active');
@@ -20122,7 +20140,7 @@
         const dupRes = await findEmailOwnerOnServer(email, canonicalEmail, preHash, '');
         if (dupRes.taken) {
           if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
-          const dupMsg = `This email is already linked to ${dupRes.ownerId || 'an existing Family ID'} — Sign In or use Forgot Passcode.`;
+          const dupMsg = 'This email is already associated with an existing account. Please Sign In or use Forgot Passcode.';
           if ($('setup-email-hint')) { $('setup-email-hint').textContent = dupMsg; $('setup-email-hint').style.color = '#fda4af'; }
           toast(dupMsg, 'error');
           return;
@@ -20131,7 +20149,7 @@
         if (btn) btn.textContent = 'Sending...';
 
         // 1. Try Server-Side Supabase Edge Function (auth-security) first
-        const edgeRes = await callAuthSecurityEdge({ action: 'send-otp', email, familyId: famId, name });
+        const edgeRes = await callAuthSecurityEdge({ action: 'send-otp', purpose: 'signup', email, familyId: famId, name });
         if (edgeRes && edgeRes.rejected) {
           if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
           if ($('setup-email-hint')) { $('setup-email-hint').textContent = edgeRes.error; $('setup-email-hint').style.color = '#fda4af'; }
@@ -20401,7 +20419,7 @@
           if (emailHash) {
             const dupRes = await findEmailOwnerOnServer(emailCheck.email, canonicalEmail, emailHash, '');
             if (dupRes.taken) {
-              toast(`This email is already linked to ${dupRes.ownerId || 'an existing Family ID'} — Sign In or use Forgot Passcode`, 'error');
+              toast('This email is already associated with an existing account. Please Sign In or use Forgot Passcode.', 'error');
               return;
             }
           }
@@ -20492,22 +20510,63 @@
         toast(`6-digit code sent to Guardian (${prof.guardianId}) Requests tab!`, 'success');
       });
 
+      function maskEmailForUi(raw) {
+        const s = String(raw || '').trim();
+        const at = s.indexOf('@');
+        if (at <= 1) return s ? '***@***' : '';
+        const local = s.slice(0, at);
+        const dom = s.slice(at);
+        const show = local.length <= 2 ? local[0] : (local[0] + '***' + local[local.length - 1]);
+        return show + dom;
+      }
+
       on('btn-send-email-otp', 'click', async () => {
         const id = normalizeFamilyIdInput($('forgot-id').value);
         if (!id || !(await waitForFirebase())) { toast('Enter your Family ID first', 'error'); return; }
-        const cfg = window.FAMCALL_EMAILJS_CONFIG || {};
-        if (!cfg.serviceId || String(cfg.serviceId).includes('PASTE_')) {
-          toast('EmailJS keys not configured in index.html', 'error');
-          return;
-        }
-        const snap = await getDoc(pubDoc('profiles', id)).catch(() => null);
-        if (!snap || !snap.exists()) { toast('Family ID not found', 'error'); return; }
-        const prof = snap.data();
-        if (!prof.recoveryEmail) { toast('No recovery email bound to this ID', 'error'); return; }
-        const otp = String(Math.floor(100000 + Math.random() * 900000));
-        state.pendingEmailOtp = { id, otp, exp: Date.now() + 600000 };
+        const btn = $('btn-send-email-otp');
+        if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
         try {
-          const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+          const snap = await getDoc(pubDoc('profiles', id)).catch(() => null);
+          if (!snap || !snap.exists()) { toast('Family ID not found', 'error'); return; }
+          const prof = snap.data();
+          if (!prof.recoveryEmail) { toast('No recovery email bound to this ID', 'error'); return; }
+
+          // 1. Primary: Server-side auth-security Edge Function (Apps Script Gmail Relay)
+          const edgeRes = await callAuthSecurityEdge({
+            action: 'send-otp',
+            purpose: 'reset-pin',
+            email: prof.recoveryEmail,
+            familyId: id,
+            name: prof.name || id
+          });
+          if (edgeRes && edgeRes.rejected) {
+            toast(edgeRes.error || 'Could not send verification code', 'error');
+            return;
+          }
+          if (edgeRes && edgeRes.ok && edgeRes.token) {
+            state.pendingEmailOtp = {
+              id,
+              email: prof.recoveryEmail,
+              serverBacked: true,
+              token: edgeRes.token,
+              exp: Date.now() + 600000
+            };
+            toast('6-digit OTP sent to ' + maskEmailForUi(prof.recoveryEmail), 'success');
+            $('forgot-email-otp')?.focus();
+            return;
+          }
+
+          // 2. Fallback: EmailJS (only if auth-security is not deployed)
+          const cfg = window.FAMCALL_EMAILJS_CONFIG || {};
+          if (!cfg.serviceId || String(cfg.serviceId).includes('PASTE_') || cfg.serviceId === 'xxxx') {
+            toast('Email OTP service unavailable — deploy auth-security Edge Function', 'error');
+            return;
+          }
+          const rndArr = new Uint32Array(1);
+          if (window.crypto?.getRandomValues) crypto.getRandomValues(rndArr);
+          const otp = String(100000 + ((rndArr[0] || Math.floor(Math.random() * 900000)) % 900000));
+          state.pendingEmailOtp = { id, email: prof.recoveryEmail, serverBacked: false, otp, exp: Date.now() + 600000 };
+          const res = await fetchWithTimeout('https://api.emailjs.com/api/v1.0/email/send', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -20521,11 +20580,14 @@
                 otp_code: otp
               }
             })
-          });
+          }, 12000);
           if (!res.ok) throw new Error('EmailJS ' + res.status);
-          toast('6-digit OTP sent to ' + prof.recoveryEmail, 'success');
+          toast('6-digit OTP sent to ' + maskEmailForUi(prof.recoveryEmail), 'success');
+          $('forgot-email-otp')?.focus();
         } catch (err) {
-          toast('Could not send OTP email — check EmailJS keys', 'error');
+          toast('Could not send OTP email — check Apps Script / Edge Function settings', 'error');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send 6-Digit OTP to Bound Email'; }
         }
       });
 
@@ -20564,7 +20626,17 @@
           } else if (state.activeRecTab === 'email') {
             const otp = $('forgot-email-otp').value.trim();
             const p = state.pendingEmailOtp;
-            if (!p || p.id !== id || Date.now() > p.exp || p.otp !== otp) {
+            if (!p || p.id !== id || Date.now() > p.exp || !/^\d{6}$/.test(otp)) {
+              toast('Invalid or expired Email OTP', 'error');
+              return;
+            }
+            if (p.serverBacked && p.token) {
+              const vRes = await callAuthSecurityEdge({ action: 'verify-otp', email: p.email, code: otp, token: p.token });
+              if (!vRes || !vRes.ok) {
+                toast(vRes?.error || 'Incorrect or expired Email OTP', 'error');
+                return;
+              }
+            } else if (p.otp !== otp) {
               toast('Invalid or expired Email OTP', 'error');
               return;
             }
@@ -20931,49 +21003,279 @@
         toast(gid ? 'Guardian bound: ' + gid : 'Guardian removed', 'success');
       });
 
+      const editEmailSec = {
+        pending: false,
+        email: '',
+        canonicalEmail: '',
+        emailHash: '',
+        serverBacked: false,
+        token: '',
+        localHash: '',
+        localNonce: '',
+        exp: 0,
+        attempts: 0,
+        resendLeft: 0,
+        resendTimer: null
+      };
+
+      function resetEditEmailVerification(restoreCurrent = false) {
+        if (editEmailSec.resendTimer) { clearInterval(editEmailSec.resendTimer); editEmailSec.resendTimer = null; }
+        editEmailSec.pending = false;
+        editEmailSec.email = '';
+        editEmailSec.canonicalEmail = '';
+        editEmailSec.emailHash = '';
+        editEmailSec.serverBacked = false;
+        editEmailSec.token = '';
+        editEmailSec.localHash = '';
+        editEmailSec.localNonce = '';
+        editEmailSec.exp = 0;
+        editEmailSec.attempts = 0;
+        editEmailSec.resendLeft = 0;
+        $('edit-email-otp-row')?.classList.add('hidden');
+        if ($('input-edit-email-otp')) $('input-edit-email-otp').value = '';
+        const sendBtn = $('btn-edit-email-send-otp');
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Send OTP'; }
+        const hint = $('edit-email-hint');
+        if (hint) {
+          hint.textContent = 'Changing your recovery email requires a 6-digit OTP confirmation sent to the new inbox.';
+          hint.style.color = '#94a3b8';
+        }
+        if (restoreCurrent && $('input-edit-email') && state.myProfile) {
+          $('input-edit-email').value = state.myProfile.recoveryEmail || '';
+        }
+      }
+
+      function startEditEmailResendCountdown(sec = 45) {
+        if (editEmailSec.resendTimer) clearInterval(editEmailSec.resendTimer);
+        editEmailSec.resendLeft = sec;
+        const btn = $('btn-edit-email-send-otp');
+        const tick = () => {
+          if (!btn) return;
+          if (editEmailSec.resendLeft <= 0) {
+            clearInterval(editEmailSec.resendTimer);
+            editEmailSec.resendTimer = null;
+            btn.disabled = false;
+            btn.textContent = 'Resend OTP';
+          } else {
+            btn.disabled = true;
+            btn.textContent = `Resend (${editEmailSec.resendLeft}s)`;
+            editEmailSec.resendLeft -= 1;
+          }
+        };
+        tick();
+        editEmailSec.resendTimer = setInterval(tick, 1000);
+      }
+
+      on('input-edit-email', 'input', () => {
+        if (editEmailSec.pending) {
+          const typed = String($('input-edit-email')?.value || '').trim().toLowerCase();
+          if (typed !== editEmailSec.email) resetEditEmailVerification(false);
+        }
+      });
+
+      on('btn-edit-email-cancel', 'click', () => {
+        resetEditEmailVerification(true);
+        toast('Email change cancelled', 'info');
+      });
+
       on('form-edit-email', 'submit', async (e) => {
         e.preventDefault();
         if (!state.myProfile || !(await waitForFirebase())) return;
         const chk = validateAndCanonicalizePersonalEmail($('input-edit-email').value);
         if (!chk.ok) {
+          if ($('edit-email-hint')) { $('edit-email-hint').textContent = chk.error; $('edit-email-hint').style.color = '#fda4af'; }
           toast(chk.error, 'error');
           return;
         }
         const myId = cleanId(state.myProfile.id);
+        const curCanon = state.myProfile.canonicalEmail || (state.myProfile.recoveryEmail
+          ? (validateAndCanonicalizePersonalEmail(state.myProfile.recoveryEmail).canonicalEmail || state.myProfile.recoveryEmail.toLowerCase())
+          : '');
+        if (state.myProfile.emailVerified && curCanon && curCanon === chk.canonicalEmail && String(state.myProfile.recoveryEmail || '').toLowerCase() === chk.email) {
+          toast('This email is already verified & bound to your account', 'info');
+          return;
+        }
+
+        const btn = $('btn-edit-email-send-otp');
+        if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
+
         const emailHash = await sha256Hex('fc-email::' + chk.canonicalEmail);
         const dupRes = await findEmailOwnerOnServer(chk.email, chk.canonicalEmail, emailHash, myId);
         if (dupRes.taken) {
-          toast(`That personal email is already bound to ${dupRes.ownerId || 'another Family ID'}`, 'error');
+          if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+          const dupMsg = 'This email is already associated with another account. Please use a different personal email.';
+          if ($('edit-email-hint')) { $('edit-email-hint').textContent = dupMsg; $('edit-email-hint').style.color = '#fda4af'; }
+          toast(dupMsg, 'error');
           return;
         }
-        const prevHash = state.myProfile.emailHash || (state.myProfile.recoveryEmail
-          ? await sha256Hex('fc-email::' + (validateAndCanonicalizePersonalEmail(state.myProfile.recoveryEmail).canonicalEmail || state.myProfile.recoveryEmail.toLowerCase()))
-          : '');
+
+        if (btn) btn.textContent = 'Sending...';
+
+        // 1. Primary: Server-side auth-security Edge Function (Apps Script Gmail Relay)
+        const edgeRes = await callAuthSecurityEdge({
+          action: 'send-otp',
+          purpose: 'change-email',
+          email: chk.email,
+          familyId: myId,
+          name: state.myProfile.name || myId
+        });
+        if (edgeRes && edgeRes.rejected) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+          if ($('edit-email-hint')) { $('edit-email-hint').textContent = edgeRes.error; $('edit-email-hint').style.color = '#fda4af'; }
+          toast(edgeRes.error, 'error');
+          return;
+        }
+        if (edgeRes && edgeRes.ok && edgeRes.token) {
+          editEmailSec.pending = true;
+          editEmailSec.email = chk.email;
+          editEmailSec.canonicalEmail = chk.canonicalEmail;
+          editEmailSec.emailHash = emailHash;
+          editEmailSec.serverBacked = true;
+          editEmailSec.token = edgeRes.token;
+          editEmailSec.exp = Date.now() + 600000;
+          editEmailSec.attempts = 0;
+          $('edit-email-otp-row')?.classList.remove('hidden');
+          if ($('edit-email-hint')) {
+            $('edit-email-hint').textContent = `6-digit confirmation code sent to ${chk.email} (valid 10 min). Enter it above to complete binding.`;
+            $('edit-email-hint').style.color = '#7dd3fc';
+          }
+          startEditEmailResendCountdown(45);
+          toast('Verification OTP sent to ' + chk.email, 'success');
+          $('input-edit-email-otp')?.focus();
+          return;
+        }
+
+        // 2. Fallback: EmailJS (only if auth-security is not deployed)
+        const cfg = window.FAMCALL_EMAILJS_CONFIG || {};
+        if (!cfg.serviceId || String(cfg.serviceId).includes('PASTE_') || cfg.serviceId === 'xxxx') {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+          toast('Email OTP service unavailable — deploy auth-security Edge Function', 'error');
+          return;
+        }
+        const rndArr = new Uint32Array(1);
+        if (window.crypto?.getRandomValues) crypto.getRandomValues(rndArr);
+        const otp = String(100000 + ((rndArr[0] || Math.floor(Math.random() * 900000)) % 900000));
+        const nonce = Math.random().toString(36).slice(2, 10);
         try {
+          const res = await fetchWithTimeout('https://api.emailjs.com/api/v1.0/email/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              service_id: cfg.serviceId,
+              template_id: cfg.templateId,
+              user_id: cfg.publicKey,
+              template_params: {
+                to_email: chk.email,
+                to_name: state.myProfile.name || myId,
+                family_id: myId,
+                otp_code: otp
+              }
+            })
+          }, 12000);
+          if (!res.ok) throw new Error('EmailJS ' + res.status);
+          editEmailSec.pending = true;
+          editEmailSec.email = chk.email;
+          editEmailSec.canonicalEmail = chk.canonicalEmail;
+          editEmailSec.emailHash = emailHash;
+          editEmailSec.serverBacked = false;
+          editEmailSec.localNonce = nonce;
+          editEmailSec.localHash = await sha256Hex(`fc-edit-otp|${nonce}|${chk.canonicalEmail}|${otp}`);
+          editEmailSec.exp = Date.now() + 600000;
+          editEmailSec.attempts = 0;
+          $('edit-email-otp-row')?.classList.remove('hidden');
+          if ($('edit-email-hint')) {
+            $('edit-email-hint').textContent = `6-digit confirmation code sent to ${chk.email} (valid 10 min). Enter it above to complete binding.`;
+            $('edit-email-hint').style.color = '#7dd3fc';
+          }
+          startEditEmailResendCountdown(45);
+          toast('Verification OTP sent to ' + chk.email, 'success');
+          $('input-edit-email-otp')?.focus();
+        } catch (err) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send OTP'; }
+          toast('Could not send verification email — check Apps Script / Edge Function', 'error');
+        }
+      });
+
+      on('btn-edit-email-verify', 'click', async () => {
+        if (!state.myProfile || !editEmailSec.pending) return;
+        const code = String($('input-edit-email-otp')?.value || '').trim();
+        if (!/^\d{6}$/.test(code)) { toast('Enter the 6-digit code sent to your new email', 'error'); return; }
+        if (Date.now() > editEmailSec.exp) { toast('Verification code expired — tap Resend OTP', 'error'); return; }
+        if (editEmailSec.attempts >= 5) { toast('Too many incorrect tries — request a new OTP', 'error'); return; }
+        editEmailSec.attempts += 1;
+
+        const vBtn = $('btn-edit-email-verify');
+        if (vBtn) { vBtn.disabled = true; vBtn.textContent = 'Verifying...'; }
+
+        try {
+          let verified = false;
+          if (editEmailSec.serverBacked && editEmailSec.token) {
+            const vRes = await callAuthSecurityEdge({
+              action: 'verify-otp',
+              email: editEmailSec.email,
+              code,
+              token: editEmailSec.token
+            });
+            verified = !!(vRes && vRes.ok);
+          } else {
+            const calc = await sha256Hex(`fc-edit-otp|${editEmailSec.localNonce}|${editEmailSec.canonicalEmail}|${code}`);
+            verified = safeStrEqual(calc, editEmailSec.localHash);
+          }
+
+          if (!verified) {
+            toast('Incorrect verification code — check your inbox and try again', 'error');
+            return;
+          }
+
+          if (!(await waitForFirebase())) return;
+          const myId = cleanId(state.myProfile.id);
+          const emailHash = editEmailSec.emailHash;
+
+          // Final race-condition check before committing
+          const dupRes = await findEmailOwnerOnServer(editEmailSec.email, editEmailSec.canonicalEmail, emailHash, myId);
+          if (dupRes.taken) {
+            toast('This email is already associated with another account.', 'error');
+            resetEditEmailVerification(true);
+            return;
+          }
+
+          const prevHash = state.myProfile.emailHash || (state.myProfile.recoveryEmail
+            ? await sha256Hex('fc-email::' + (validateAndCanonicalizePersonalEmail(state.myProfile.recoveryEmail).canonicalEmail || state.myProfile.recoveryEmail.toLowerCase()))
+            : '');
+          const nowTs = Date.now();
           const b = writeBatch(db);
           b.update(pubDoc('profiles', myId), {
-            recoveryEmail: chk.email,
-            canonicalEmail: chk.canonicalEmail,
-            emailHash
+            recoveryEmail: editEmailSec.email,
+            canonicalEmail: editEmailSec.canonicalEmail,
+            emailHash,
+            emailVerified: true,
+            emailVerifiedAt: nowTs
           });
           if (emailHash && emailHash !== prevHash) {
-            b.set(pubDoc('emailRegistry', emailHash), { ownerId: myId, createdAt: Date.now() });
+            b.set(pubDoc('emailRegistry', emailHash), { ownerId: myId, createdAt: nowTs });
           }
           await b.commit();
+
           if (prevHash && prevHash !== emailHash) {
             const oldReg = await getDoc(pubDoc('emailRegistry', prevHash)).catch(() => null);
             if (oldReg && oldReg.exists() && cleanId(oldReg.data()?.ownerId) === myId) {
               await deleteDoc(pubDoc('emailRegistry', prevHash)).catch(() => {});
             }
           }
-          state.myProfile.recoveryEmail = chk.email;
-          state.myProfile.canonicalEmail = chk.canonicalEmail;
+
+          state.myProfile.recoveryEmail = editEmailSec.email;
+          state.myProfile.canonicalEmail = editEmailSec.canonicalEmail;
           state.myProfile.emailHash = emailHash;
+          state.myProfile.emailVerified = true;
+          state.myProfile.emailVerifiedAt = nowTs;
           saveRememberedProfile(state.myProfile);
+          resetEditEmailVerification(false);
           renderProfile();
-          toast('Personal recovery email bound & locked!', 'success');
+          toast('New recovery email verified & bound!', 'success');
         } catch (err) {
-          toast('Could not bind email — it may already be registered to another Family ID', 'error');
+          toast('Could not update recovery email — please try again', 'error');
+        } finally {
+          if (vBtn) { vBtn.disabled = false; vBtn.textContent = 'Verify & Bind'; }
         }
       });
 
