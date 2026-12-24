@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.9.14",
+  "webVersion": "3.9.15",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "releasedAt": "2026-12-24",
-  "notes": "v3.9.14: Fixed encrypted chat key sync after passcode resets, added multi-key history, one-tap passcode unlock banner, and cross-device Key Code sync."
+  "notes": "v3.9.15: Eliminated Android app startup freeze & dropped clicks, added caller self-view inside video call Picture-in-Picture, and fixed default call audio routing to Earpiece (or Bluetooth/Headset if connected)."
 }
