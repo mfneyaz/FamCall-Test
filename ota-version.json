@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.9.9",
+  "webVersion": "3.9.10",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "releasedAt": "2026-12-23",
-  "notes": "v3.9.9: Moved Enhance & PiP into sleek translucent icon buttons stacked below Minimize (zero overlap with caller name or video), reduced Share Location map height for comfortable viewing, added keyless CARTO failover + proxy diagnostics, and upgraded map-proxy to prioritize 8 nearest famous landmarks (Banks, ATMs, Food Courts, Restaurants, Cafes, Malls, Supermarkets, Hospitals, Pharmacies, Mosques, Fuel)."
+  "releasedAt": "2026-12-24",
+  "notes": "v3.9.10: Enforced 6-digit OTP verification via Apps Script Gmail before changing/binding recovery email, routed Forgot Passcode Email OTP through Apps Script Gmail with masked email privacy, removed Family ID disclosure on duplicate emails, and added Cancel button to Create Profile."
 }
