@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.9.10",
+  "webVersion": "3.9.13",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "releasedAt": "2026-12-24",
-  "notes": "v3.9.10: Enforced 6-digit OTP verification via Apps Script Gmail before changing/binding recovery email, routed Forgot Passcode Email OTP through Apps Script Gmail with masked email privacy, removed Family ID disclosure on duplicate emails, and added Cancel button to Create Profile."
+  "notes": "v3.9.13: Added a dedicated About FamCall HUD page accessible before and after onboarding, plus Account Deletion confirmation emails and What's New highlights."
 }
