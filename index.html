@@ -86,7 +86,8 @@
       privacyPolicyUrl: "https://mfneyaz.github.io/FamCall-Test/privacy-policy.html",
       childSafetyUrl: "https://mfneyaz.github.io/FamCall-Test/child-safety.html",
       deleteAccountUrl: "https://mfneyaz.github.io/FamCall-Test/delete-account.html",
-      supportEmail: "famcallsupport@gmail.com"
+      supportEmail: "famcallsupport@gmail.com",
+      logoUrl: "https://mfneyaz.github.io/FamCall-Test/icon-512.png" // Optional direct HTTPS URL to icon-512.png for emails (auto-detected from OTA host or live HTTPS URL if blank)
     };
 
     // GIF & STICKER SEARCH (BUILT-IN ANIMATED PACKS WORK OFFLINE; OPTIONAL FREE KLIPY OR GIPHY KEY FOR LIVE SEARCH):
@@ -4649,6 +4650,86 @@
       position: absolute;
       inset: 0;
     }
+    /* v3.9.12 What's New Upgrade Modal */
+    .wn-hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(14, 58, 98, 0.52), rgba(6, 95, 70, 0.30));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+    body.theme-day .wn-hero {
+      background: linear-gradient(135deg, #e0f2fe, #d1fae5);
+      border-color: #bae6fd;
+    }
+    .wn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 48dvh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .wn-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    body.theme-day .wn-item {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+    .wn-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .wn-icon.new {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #38bdf8;
+    }
+    .wn-icon.improved {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #34d399;
+    }
+    .wn-icon.fixed {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.40);
+      color: #fbbf24;
+    }
+    body.theme-day .wn-icon.new { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+    body.theme-day .wn-icon.improved { background: #d1fae5; border-color: #6ee7b7; color: #047857; }
+    body.theme-day .wn-icon.fixed { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+    .wn-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-left: 6px;
+      vertical-align: 1px;
+    }
+    .wn-tag.new { background: rgba(56, 189, 248, 0.20); color: #7dd3fc; }
+    .wn-tag.improved { background: rgba(16, 185, 129, 0.20); color: #6ee7b7; }
+    .wn-tag.fixed { background: rgba(251, 191, 36, 0.20); color: #fde68a; }
+    body.theme-day .wn-tag.new { background: #e0f2fe; color: #0369a1; }
+    body.theme-day .wn-tag.improved { background: #d1fae5; color: #047857; }
+    body.theme-day .wn-tag.fixed { background: #fef3c7; color: #b45309; }
   </style>
 </head>
 <body>
@@ -4827,6 +4908,8 @@
       </form>
 
       <div class="legal-links-bar">
+        <a data-legal-link="aboutUrl" href="./about.html" target="_blank" rel="noopener noreferrer">About</a>
+        <span>•</span>
         <a data-legal-link="privacyPolicyUrl" href="./privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
         <span>•</span>
         <a data-legal-link="childSafetyUrl" href="./child-safety.html" target="_blank" rel="noopener noreferrer">Child Safety (CSAE)</a>
@@ -5159,7 +5242,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.10 • Verified Email Change OTP, Privacy-Safe Checks & Registration Cancel</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.13 • Dedicated About Page, Video Enhance & PiP</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -5357,6 +5440,8 @@
             <div class="glass" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
               <div style="font-size:11px;font-weight:800;color:#38bdf8;letter-spacing:0.05em;">LEGAL &amp; SAFETY POLICIES</div>
               <div class="legal-links-bar" style="justify-content:flex-start;">
+                <a data-legal-link="aboutUrl" href="./about.html" target="_blank" rel="noopener noreferrer">About</a>
+                <span>•</span>
                 <a data-legal-link="privacyPolicyUrl" href="./privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
                 <span>•</span>
                 <a data-legal-link="childSafetyUrl" href="./child-safety.html" target="_blank" rel="noopener noreferrer">Child Safety (CSAE)</a>
@@ -5419,7 +5504,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.10 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.13 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -5430,7 +5515,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.9.10</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.9.13</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -5463,10 +5548,20 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.10</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.13</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
-                Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>True ECDH P-256 + AES-256 End-to-End Encryption</strong> and stays accessible even offline.
+                Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>End-to-End Encryption</strong> and stays accessible even offline.
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btn-open-whats-new" type="button" class="btn btn-cyan" style="flex:1;padding:9px 10px;font-size:11.5px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4-6.4-2.1 6.4-2.1z"/></svg>
+                  <span>What's New</span>
+                </button>
+                <a data-legal-link="aboutUrl" href="./about.html" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="flex:1;padding:9px 10px;font-size:11.5px;text-decoration:none;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  <span>Full About Page</span>
+                </a>
               </div>
             </div>
 
@@ -5539,10 +5634,12 @@
                 <div style="font-size:10.5px;font-weight:700;color:#94a3b8;letter-spacing:0.05em;">DESIGNED &amp; DEVELOPED BY</div>
                 <div class="author-name" style="font-size:14.5px;margin-top:2px;">Mohammad Firoz Alam</div>
               </div>
-              <span style="font-size:10.5px;font-weight:800;color:#34d399;padding:4px 9px;border-radius:999px;background:rgba(16,185,129,0.14);">AES-256 E2EE</span>
+              <span style="font-size:10.5px;font-weight:800;color:#34d399;padding:4px 9px;border-radius:999px;background:rgba(16,185,129,0.14);">Private &amp; Encrypted</span>
             </div>
             <div class="glass" style="border-radius:18px;padding:12px 14px;">
               <div class="legal-links-bar">
+                <a data-legal-link="aboutUrl" href="./about.html" target="_blank" rel="noopener noreferrer">About</a>
+                <span>•</span>
                 <a data-legal-link="privacyPolicyUrl" href="./privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
                 <span>•</span>
                 <a data-legal-link="childSafetyUrl" href="./child-safety.html" target="_blank" rel="noopener noreferrer">Child Safety (CSAE)</a>
@@ -6928,6 +7025,28 @@
     </div>
   </div>
 
+  <!-- What's New in This Version Modal (User-Friendly Highlights, Zero Technical/Sensitive Details) -->
+  <div id="whats-new-modal" class="modal-backdrop hidden" style="z-index:840;">
+    <div class="glass-strong modal-card" style="width:min(100%, 400px);max-height:88dvh;gap:12px;padding:18px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16.5px;font-weight:900;">What's New</span>
+          <span id="wn-version-pill" class="mono" style="font-size:10.5px;font-weight:800;color:#38bdf8;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.36);">v3.9.13</span>
+        </div>
+        <button id="btn-wn-close" type="button" class="icon-btn" style="width:30px;height:30px;font-size:16px;" aria-label="Close">×</button>
+      </div>
+      <div class="wn-hero">
+        <div id="wn-brand-icon" style="width:42px;height:42px;flex-shrink:0;"></div>
+        <div style="min-width:0;">
+          <div id="wn-headline" style="font-size:14px;font-weight:800;">FamCall HUD Just Got Better</div>
+          <div id="wn-date" style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Updated • Highlights for you</div>
+        </div>
+      </div>
+      <div id="wn-items-list" class="wn-list"></div>
+      <button id="btn-wn-got-it" type="button" class="btn btn-cyan" style="width:100%;padding:11px 16px;font-size:13px;">Got It</button>
+    </div>
+  </div>
+
   <!-- 4-Method Forgot PIN Recovery Modal -->
   <div id="forgot-pin-modal" class="modal-backdrop hidden" style="z-index:770;">
     <div class="glass-strong modal-card">
@@ -7032,6 +7151,51 @@
     const LS_DRAFTS_PREFIX = 'famcall_drafts_v1_';
     const LS_CALLS_SEEN_PREFIX = 'famcall_calls_seen_v1_';
     const LS_VOICE_SPEED_KEY = 'famcall_voice_speed_v1';
+    const LS_LAST_SEEN_VER_KEY = 'famcall_last_seen_ver_v1';
+
+    // Consumer-friendly "What's New" highlights shown once after an upgrade (strictly no sensitive or technical details)
+    const WHATS_NEW_RELEASE = {
+      version: '3.9.13',
+      dateLabel: 'December 2026',
+      headline: 'Smarter Calls, Maps & Account Care',
+      items: [
+        {
+          kind: 'new',
+          tag: 'New',
+          icon: 'video',
+          title: 'Floating Video Calls & Lighting Boost',
+          desc: 'Keep your video call in a compact floating window while multitasking, and brighten low-light rooms with one tap.'
+        },
+        {
+          kind: 'new',
+          tag: 'New',
+          icon: 'mail',
+          title: 'Official Account Confirmation Emails',
+          desc: 'Receive clear, branded emails when creating a profile, updating your recovery email, resetting your passcode, or closing your account.'
+        },
+        {
+          kind: 'improved',
+          tag: 'Improved',
+          icon: 'pin',
+          title: 'Faster Location & Nearby Landmarks',
+          desc: 'Enjoy a cleaner map preview with nearby banks, ATMs, restaurants, and cafes ready to share in a single tap.'
+        },
+        {
+          kind: 'improved',
+          tag: 'Improved',
+          icon: 'shield',
+          title: 'Stronger Privacy & Clean Sign-Out',
+          desc: 'Changing your recovery email now confirms ownership first, and signing out clears all form fields cleanly.'
+        },
+        {
+          kind: 'fixed',
+          tag: 'Fixed',
+          icon: 'chat',
+          title: 'Accurate Latest Chat Previews',
+          desc: 'Your Chats list now stays smoothly synced to the newest message instead of showing older emoji reactions.'
+        }
+      ]
+    };
 
     const SVG = {
       lock: (c = '#34d399', s = 12) => `<svg class="ui-svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
@@ -7116,7 +7280,7 @@
         if (typeof updateCallUI === 'function') updateCallUI();
       }
     };
-    const APP_WEB_VERSION = '3.9.10';
+    const APP_WEB_VERSION = '3.9.13';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -7994,6 +8158,7 @@
       if ($('header-brand-icon')) $('header-brand-icon').innerHTML = imgHtml;
       if ($('desk-brand-icon')) $('desk-brand-icon').innerHTML = imgHtml;
       if ($('about-brand-icon')) $('about-brand-icon').innerHTML = imgHtml;
+      if ($('wn-brand-icon')) $('wn-brand-icon').innerHTML = imgHtml;
       if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !isNativeAndroid()) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
@@ -17623,6 +17788,55 @@
       $('auth-screen').classList.remove('hidden');
     }
 
+    function getWhatsNewIconSvg(kind) {
+      if (kind === 'video') return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2.5"/></svg>';
+      if (kind === 'mail') return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>';
+      if (kind === 'pin') return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+      if (kind === 'shield') return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+    }
+
+    function openWhatsNewModal(markSeen = true) {
+      const modal = $('whats-new-modal');
+      const list = $('wn-items-list');
+      if (!modal || !list) return;
+      const rel = WHATS_NEW_RELEASE;
+      if ($('wn-version-pill')) $('wn-version-pill').textContent = 'v' + rel.version;
+      if ($('wn-headline')) $('wn-headline').textContent = rel.headline;
+      if ($('wn-date')) $('wn-date').textContent = `${rel.dateLabel} • What's new in FamCall HUD`;
+      list.innerHTML = rel.items.map((it) => `
+        <div class="wn-item">
+          <span class="wn-icon ${esc(it.kind)}">${getWhatsNewIconSvg(it.icon)}</span>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:12.5px;font-weight:800;line-height:1.35;">${esc(it.title)}<span class="wn-tag ${esc(it.kind)}">${esc(it.tag)}</span></div>
+            <div style="font-size:11.5px;color:var(--text-secondary);line-height:1.45;margin-top:3px;">${esc(it.desc)}</div>
+          </div>
+        </div>
+      `).join('');
+      modal.classList.remove('hidden');
+      if (markSeen) {
+        try { localStorage.setItem(LS_LAST_SEEN_VER_KEY, APP_WEB_VERSION); } catch (e) {}
+      }
+    }
+
+    function closeWhatsNewModal() {
+      $('whats-new-modal')?.classList.add('hidden');
+      try { localStorage.setItem(LS_LAST_SEEN_VER_KEY, APP_WEB_VERSION); } catch (e) {}
+    }
+
+    function checkAndShowWhatsNewAfterUpgrade() {
+      if (!state.myProfile) return;
+      if ((state.call && state.call.status !== 'IDLE') || state.callStarting) return;
+      if ($('auth-screen') && !$('auth-screen').classList.contains('hidden')) return;
+      let lastSeen = '';
+      try { lastSeen = String(localStorage.getItem(LS_LAST_SEEN_VER_KEY) || '').trim(); } catch (e) {}
+      if (lastSeen && compareSemver(APP_WEB_VERSION, lastSeen) <= 0) return;
+      // Avoid interrupting if another modal is currently open
+      const anyOpenModal = Array.from(document.querySelectorAll('.modal-backdrop')).some((m) => !m.classList.contains('hidden'));
+      if (anyOpenModal) return;
+      openWhatsNewModal(true);
+    }
+
     function unlockAndEnterApp() {
       $('auth-screen').classList.add('hidden');
       $('app-shell').classList.remove('hidden');
@@ -17641,6 +17855,7 @@
       setTimeout(() => { if (typeof window._checkPendingNativeShare === 'function') window._checkPendingNativeShare(); }, 450);
       setTimeout(() => { if (typeof OtaManager !== 'undefined') OtaManager.checkForUpdate(false); }, 3500);
       setTimeout(() => { if (state.myProfile && db && state.fbUser) backfillLegacyEmailRegistry(state.myProfile); }, 2500);
+      setTimeout(() => checkAndShowWhatsNewAfterUpgrade(), 1200);
     }
 
     async function signOutToAuth(msg) {
@@ -19597,6 +19812,8 @@
           return;
         }
         const myId = state.myProfile.id;
+        const delEmail = String(state.myProfile.recoveryEmail || '').trim();
+        const delName = String(state.myProfile.name || myId).trim();
         toast('Deleting account permanently...', 'info');
         try {
           // Remove from groups
@@ -19627,11 +19844,29 @@
           }
           // Delete profile document
           await deleteDoc(pubDoc('profiles', myId)).catch(() => {});
+          // Fire official Account Deletion confirmation email (non-blocking)
+          if (delEmail) {
+            callAuthSecurityEdge({
+              action: 'send-confirmation',
+              type: 'account-deleted',
+              email: delEmail,
+              familyId: myId,
+              name: delName
+            }).catch(() => {});
+          }
           $('delete-account-modal').classList.add('hidden');
           await signOutToAuth('Account permanently deleted');
         } catch (err) {
           toast('Could not complete account deletion — try again', 'error');
         }
+      });
+
+      // What's New Modal Wiring (Accessible anytime from Profile -> About, auto-shown once after upgrade)
+      on('btn-open-whats-new', 'click', () => openWhatsNewModal(true));
+      on('btn-wn-close', 'click', () => closeWhatsNewModal());
+      on('btn-wn-got-it', 'click', () => closeWhatsNewModal());
+      on('whats-new-modal', 'click', (e) => {
+        if (e.target && e.target.id === 'whats-new-modal') closeWhatsNewModal();
       });
 
       // Feature 11: AES-256 E2EE Chat Backup Export & Restore (In-App Modal — Works on Android APK & Web)
@@ -19913,17 +20148,42 @@
         resendLeft: 0
       };
 
+      function resolvePublicEmailLogoUrl() {
+        const direct = String(window.FAMCALL_LEGAL_CONFIG?.logoUrl || '').trim();
+        if (direct.startsWith('https://')) return direct;
+        try {
+          const otaUrl = String(window.FAMCALL_OTA_CONFIG?.manifestUrl || '').trim();
+          if (otaUrl.startsWith('https://') && !otaUrl.includes('YOUR-') && !otaUrl.includes('PASTE_')) {
+            return new URL('icon-512.png', otaUrl).toString();
+          }
+        } catch (e) {}
+        try {
+          if (location.protocol === 'https:' && location.hostname !== 'localhost' && !location.hostname.startsWith('127.')) {
+            return new URL('icon-512.png', location.href).toString();
+          }
+        } catch (e) {}
+        return '';
+      }
+
       async function callAuthSecurityEdge(payload) {
         if (!isSupabaseConfigured()) return null;
         const { url } = getSupabaseConfig();
         const fnName = getSecurityConfig().edgeFunctionName;
         if (!fnName) return null;
+        let clientTz = '';
+        try { clientTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        const enriched = {
+          ...payload,
+          timezone: payload?.timezone || clientTz,
+          tzOffsetMin: typeof payload?.tzOffsetMin === 'number' ? payload.tzOffsetMin : -new Date().getTimezoneOffset(),
+          logoUrl: payload?.logoUrl || resolvePublicEmailLogoUrl()
+        };
         try {
           const headers = await getSupabaseEdgeHeaders({ 'Content-Type': 'application/json' });
           const res = await fetchWithTimeout(`${url}/functions/v1/${encodeURIComponent(fnName)}`, {
             method: 'POST',
             headers,
-            body: JSON.stringify(payload)
+            body: JSON.stringify(enriched)
           }, 15000);
           const data = await res.json().catch(() => null);
           if (res.ok) return data;
@@ -20451,6 +20711,16 @@
           state.sessionPlainPin = pin;
           saveRememberedProfile(state.myProfile);
           await ensureUserE2EEKeys(state.myProfile, pin);
+          if (profile.recoveryEmail) {
+            callAuthSecurityEdge({
+              action: 'send-confirmation',
+              type: 'onboarding',
+              email: profile.recoveryEmail,
+              familyId: id,
+              name
+            }).catch(() => {});
+          }
+          try { localStorage.setItem(LS_LAST_SEEN_VER_KEY, APP_WEB_VERSION); } catch (e) {}
           if (typeof window._resetAuthForms === 'function') window._resetAuthForms(true);
           toast(`Verified profile ${id} created!`, 'success');
           unlockAndEnterApp();
@@ -20666,6 +20936,22 @@
             } catch (e) {}
           }
           await updateDoc(pubDoc('profiles', id), patch);
+          if (prof.recoveryEmail) {
+            const methodMap = {
+              word: 'Recovery Secret Word',
+              guardian: 'Trusted Family Guardian',
+              email: 'Recovery Email OTP',
+              backup: 'One-Time Backup Code'
+            };
+            callAuthSecurityEdge({
+              action: 'send-confirmation',
+              type: 'password-reset',
+              email: prof.recoveryEmail,
+              familyId: id,
+              name: prof.name || id,
+              method: methodMap[state.activeRecTab] || 'Account Recovery'
+            }).catch(() => {});
+          }
           $('forgot-pin-modal').classList.add('hidden');
           clearLoginFailures(id);
           if (state.myProfile && state.myProfile.id === id) {
@@ -20971,6 +21257,16 @@
         }
         saveRememberedProfile(state.myProfile);
         await updateDoc(pubDoc('profiles', state.myProfile.id), patch);
+        if (state.myProfile.recoveryEmail) {
+          callAuthSecurityEdge({
+            action: 'send-confirmation',
+            type: 'password-reset',
+            email: state.myProfile.recoveryEmail,
+            familyId: state.myProfile.id,
+            name: state.myProfile.name || state.myProfile.id,
+            method: 'Account Settings'
+          }).catch(() => {});
+        }
         $('input-edit-pin').value = '';
         $('input-edit-pin').dispatchEvent(new Event('input'));
         renderProfile();
