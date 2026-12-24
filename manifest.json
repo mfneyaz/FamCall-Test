@@ -3,7 +3,7 @@
   "name": "FamCall HUD \u2014 Family Connect",
   "short_name": "FamCall HUD",
   "description": "Private End-to-End Encrypted Family Calls, Chats, Groups, AI & 24h Status Updates.",
-  "version": "3.9.13",
+  "version": "3.9.14",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
