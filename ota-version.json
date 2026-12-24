@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.9.15",
+  "webVersion": "3.9.16",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
   "releasedAt": "2026-12-24",
-  "notes": "v3.9.15: Eliminated Android app startup freeze & dropped clicks, added caller self-view inside video call Picture-in-Picture, and fixed default call audio routing to Earpiece (or Bluetooth/Headset if connected)."
+  "notes": "v3.9.16: Compact caller self-view inside video call Picture-in-Picture so it never blocks the callee video, plus group PiP fix."
 }
