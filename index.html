@@ -88,6 +88,7 @@
       deleteAccountUrl: "https://mfneyaz.github.io/FamCall-Test/delete-account.html",
       supportEmail: "famcallsupport@gmail.com",
       logoUrl: "https://mfneyaz.github.io/FamCall-Test/icon-512.png" // Optional direct HTTPS URL to icon-512.png for emails (auto-detected from OTA host or live HTTPS URL if blank)
+
     };
 
     // GIF & STICKER SEARCH (BUILT-IN ANIMATED PACKS WORK OFFLINE; OPTIONAL FREE KLIPY OR GIPHY KEY FOR LIVE SEARCH):
@@ -5067,6 +5068,17 @@
             <span id="filter-archived-cnt" class="filter-chip-cnt">0</span>
           </button>
         </div>
+        <div id="e2ee-unlock-banner" class="sec-upgrade-banner hidden" style="gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-weight:800;">Encrypted Chats Locked</span>
+            <span class="mono" style="font-size:10px;opacity:0.85;">E2EE Vault</span>
+          </div>
+          <div style="font-size:11.5px;line-height:1.4;">Enter your passcode (or previous passcode) to unlock your encryption key and decrypt your messages.</div>
+          <form id="form-quick-e2ee-unlock" style="display:flex;gap:6px;">
+            <input id="input-quick-e2ee-pin" type="password" maxlength="16" class="field mono" placeholder="Enter passcode..." style="padding:8px 10px;font-size:12.5px;" required />
+            <button type="submit" class="btn btn-cyan" style="padding:8px 13px;font-size:11.5px;flex-shrink:0;">Unlock</button>
+          </form>
+        </div>
         <div id="contacts-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
 
@@ -5242,7 +5254,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.13 • Dedicated About Page, Video Enhance & PiP</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.14 • Zero-Loss Encryption Sync, About Page & PiP</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -5385,6 +5397,28 @@
               </div>
             </div>
 
+            <div class="glass" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:11.5px;font-weight:800;color:#7dd3fc;letter-spacing:0.04em;">E2EE KEY VAULT &amp; DEVICE SYNC</span>
+                <span id="e2ee-vault-status-pill" class="mono" style="font-size:10px;font-weight:800;color:#34d399;">Checking...</span>
+              </div>
+              <div id="e2ee-vault-sub" style="font-size:11px;color:#94a3b8;line-height:1.45;">
+                If old chats say encrypted with an earlier key, enter a previous passcode or copy your Key Code from another signed-in device.
+              </div>
+              <form id="form-vault-unlock-pin" style="display:flex;gap:6px;">
+                <input id="input-vault-unlock-pin" type="password" maxlength="16" class="field mono" placeholder="Current or previous passcode..." style="padding:9px 11px;font-size:12.5px;" required />
+                <button type="submit" class="btn btn-cyan" style="padding:0 12px;font-size:11.5px;flex-shrink:0;white-space:nowrap;">Unlock Key</button>
+              </form>
+              <div style="display:flex;gap:6px;">
+                <button id="btn-vault-copy-key" type="button" class="btn btn-ghost" style="flex:1;padding:8px 10px;font-size:11px;">Copy Key Code</button>
+                <button id="btn-vault-toggle-import" type="button" class="btn btn-ghost" style="flex:1;padding:8px 10px;font-size:11px;">Import Key Code</button>
+              </div>
+              <form id="form-vault-import-key" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+                <input id="input-vault-import-key" type="text" class="field mono" placeholder="Paste FCKEY-... from another device" style="padding:8px 10px;font-size:11.5px;" autocomplete="off" required />
+                <button type="submit" class="btn btn-emerald" style="width:100%;padding:8px 12px;font-size:11.5px;">Restore Key &amp; Decrypt Chats</button>
+              </form>
+            </div>
+
             <button id="btn-profile-signout" type="button" class="btn btn-ghost" style="width:100%;color:#fda4af;border-color:rgba(244,63,94,0.38);">Sign Out / Switch Account</button>
             <button id="btn-profile-delete-account" type="button" class="btn btn-danger" style="width:100%;">Delete Account Permanently</button>
           </div>
@@ -5504,7 +5538,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.13 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.14 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -5515,7 +5549,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.9.13</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.9.14</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -5548,7 +5582,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.13</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.14</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>End-to-End Encryption</strong> and stays accessible even offline.
@@ -7031,7 +7065,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="font-size:16.5px;font-weight:900;">What's New</span>
-          <span id="wn-version-pill" class="mono" style="font-size:10.5px;font-weight:800;color:#38bdf8;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.36);">v3.9.13</span>
+          <span id="wn-version-pill" class="mono" style="font-size:10.5px;font-weight:800;color:#38bdf8;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.36);">v3.9.14</span>
         </div>
         <button id="btn-wn-close" type="button" class="icon-btn" style="width:30px;height:30px;font-size:16px;" aria-label="Close">×</button>
       </div>
@@ -7107,6 +7141,11 @@
         </div>
 
         <div>
+          <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">PREVIOUS PASSCODE (OPTIONAL — KEEPS OLD CHATS READABLE)</label>
+          <input id="forgot-old-pin" type="password" maxlength="16" class="field mono" placeholder="Leave blank if forgotten" autocomplete="off" style="padding:9px 12px;font-size:13px;" />
+        </div>
+
+        <div>
           <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:4px;">NEW PASSCODE (6–16 CHARS • DIGITS OR ALPHANUMERIC)</label>
           <div class="pass-wrap">
             <input id="forgot-new-pin" type="password" minlength="6" maxlength="16" class="field mono" placeholder="6+ chars (e.g. 849201 or Fam@26)" required />
@@ -7142,6 +7181,7 @@
     const APP_NAMESPACE = 'famcall-hud';
     const LS_PROFILE_KEY = 'famcall_remembered_profile_v4';
     const LS_E2EE_JWK_KEY = 'famcall_e2ee_jwk_v4';
+    const LS_E2EE_PREV_PREFIX = 'famcall_e2ee_prev_v1_';
     const LS_RING_KEY = 'famcall_ringtone_v4';
     const LS_TURN_KEY = 'famcall_custom_turn_v4';
     const LS_FCM_TOKEN_KEY = 'famcall_fcm_token_v1';
@@ -7155,7 +7195,7 @@
 
     // Consumer-friendly "What's New" highlights shown once after an upgrade (strictly no sensitive or technical details)
     const WHATS_NEW_RELEASE = {
-      version: '3.9.13',
+      version: '3.9.14',
       dateLabel: 'December 2026',
       headline: 'Smarter Calls, Maps & Account Care',
       items: [
@@ -7280,7 +7320,7 @@
         if (typeof updateCallUI === 'function') updateCallUI();
       }
     };
-    const APP_WEB_VERSION = '3.9.13';
+    const APP_WEB_VERSION = '3.9.14';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -8292,7 +8332,7 @@
       contactsRenderQueued: false,
       activeRecTab: 'word',
       pendingEmailOtp: null,
-      e2ee: { ready: false, privateKey: null, privateKeyJwk: null, sharedKeys: new Map(), pairKeys: new Map(), groupKeys: new Map(), groupRawKeys: new Map() },
+      e2ee: { ready: false, privateKey: null, privateKeyJwk: null, prevKeys: [], fetchedPeers: new Set(), sharedKeys: new Map(), pairKeys: new Map(), groupKeys: new Map(), groupRawKeys: new Map() },
       voice: { recorder: null, chunks: [], stream: null, startTs: 0, timerId: null },
       deviceSessionId: 'DEV-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36),
       callStarting: false,
@@ -8405,10 +8445,133 @@
       const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(wrapped.iv) }, key, b64Dec(wrapped.ct));
       return JSON.parse(textDec.decode(pt));
     }
+    function loadStoredPrevJwks(famId) {
+      const uid = cleanId(famId);
+      if (!uid) return [];
+      try {
+        const arr = JSON.parse(localStorage.getItem(LS_E2EE_PREV_PREFIX + uid) || '[]');
+        return Array.isArray(arr) ? arr.filter((j) => j && j.x && j.d) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveStoredPrevJwks(famId, jwks) {
+      const uid = cleanId(famId);
+      if (!uid) return;
+      try {
+        const dedup = [];
+        const seen = new Set();
+        (jwks || []).forEach((j) => {
+          if (j && j.x && j.d && !seen.has(j.x)) { seen.add(j.x); dedup.push(j); }
+        });
+        localStorage.setItem(LS_E2EE_PREV_PREFIX + uid, JSON.stringify(dedup.slice(-8)));
+      } catch (e) {}
+    }
+
+    async function addPrevPrivateJwk(jwk, famId) {
+      if (!hasWebCrypto || !jwk || !jwk.x || !jwk.d) return false;
+      const uid = cleanId(famId || state.myProfile?.id || '');
+      if (state.e2ee.privateKeyJwk && state.e2ee.privateKeyJwk.x === jwk.x) return false;
+      if ((state.e2ee.prevKeys || []).some((k) => k.x === jwk.x)) return false;
+      try {
+        const privateKey = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+        state.e2ee.prevKeys = [...(state.e2ee.prevKeys || []), { x: jwk.x, jwk, privateKey }];
+        if (uid) saveStoredPrevJwks(uid, state.e2ee.prevKeys.map((k) => k.jwk));
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function archiveProfileKeyIntoPatch(prof, patch) {
+      if (!prof || !prof.pubKeyJwk || !prof.pubKeyJwk.x) return;
+      const now = Date.now();
+      const prevPubs = Array.isArray(prof.prevPubKeys) ? prof.prevPubKeys.filter((k) => k && k.x && k.x !== prof.pubKeyJwk.x) : [];
+      prevPubs.push({ kty: prof.pubKeyJwk.kty || 'EC', crv: prof.pubKeyJwk.crv || 'P-256', x: prof.pubKeyJwk.x, y: prof.pubKeyJwk.y, ext: true, rotatedAt: now });
+      patch.prevPubKeys = prevPubs.slice(-6);
+
+      if (prof.encPrivKey && prof.encPrivKey.iv && prof.encPrivKey.ct) {
+        const prevEncs = Array.isArray(prof.prevEncKeys) ? prof.prevEncKeys.filter((e) => e && e.pubKeyJwk?.x !== prof.pubKeyJwk.x) : [];
+        prevEncs.push({ pubKeyJwk: prof.pubKeyJwk, encPrivKey: prof.encPrivKey, rotatedAt: now });
+        patch.prevEncKeys = prevEncs.slice(-6);
+      }
+    }
+
+    function redecryptAllV2Messages() {
+      if (!state.myProfile) return;
+      const myId = cleanId(state.myProfile.id);
+      const retryPeers = new Set();
+      state.decryptedCache.forEach((val, docId) => {
+        if (val && (val._pendingDecrypt || val._keyMismatch)) state.decryptedCache.delete(docId);
+      });
+      state.rawMsgById.forEach((raw) => {
+        if (raw && raw.e2eeVer === 2) {
+          const p = isGroupId(raw.toId) ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? cleanId(raw.toId) : cleanId(raw.fromId));
+          if (p) retryPeers.add(p);
+        }
+      });
+      if (retryPeers.size) rebuildMessagesForPeers(retryPeers);
+    }
+
+    function updateE2EEVaultUI() {
+      const prof = state.myProfile;
+      const banner = $('e2ee-unlock-banner');
+      if (banner) {
+        const needsUnlock = !!(prof && !state.e2ee.ready && (prof.encPrivKey || prof.pubKeyJwk));
+        banner.classList.toggle('hidden', !needsUnlock);
+      }
+      const pill = $('e2ee-vault-status-pill');
+      const sub = $('e2ee-vault-sub');
+      if (pill && prof) {
+        const histCnt = (state.e2ee.prevKeys || []).length;
+        if (state.e2ee.ready && state.e2ee.privateKeyJwk?.x) {
+          const tag = state.e2ee.privateKeyJwk.x.slice(0, 4).toUpperCase();
+          pill.textContent = histCnt > 0 ? `Active #${tag} (+${histCnt} old)` : `Active #${tag}`;
+          pill.style.color = '#34d399';
+        } else if (prof.pubKeyJwk || prof.encPrivKey) {
+          pill.textContent = 'Locked — Enter Passcode';
+          pill.style.color = '#fbbf24';
+        } else {
+          pill.textContent = 'Initializing...';
+          pill.style.color = '#94a3b8';
+        }
+      }
+      if (sub && prof) {
+        const archivedCnt = Array.isArray(prof.prevEncKeys) ? prof.prevEncKeys.length : 0;
+        sub.textContent = !state.e2ee.ready
+          ? 'Your encryption key is locked. Enter your current or previous passcode below to decrypt your chats.'
+          : (archivedCnt > 0
+            ? `Your active key is unlocked. ${archivedCnt} older key(s) archived — enter a previous passcode or import a Key Code from another device to read older chats.`
+            : 'Your encryption key is active. Copy your Key Code to sync old chats to another device, or import a Key Code from another signed-in device.');
+      }
+    }
+
+    async function syncPeerProfileForE2EE(peerId) {
+      const pid = cleanId(peerId);
+      if (!pid || isGroupId(pid) || isAiChat(pid) || !db || !state.fbUser) return;
+      if (state.e2ee.fetchedPeers?.has(pid)) return;
+      state.e2ee.fetchedPeers?.add(pid);
+      try {
+        const snap = await getDoc(pubDoc('profiles', pid));
+        if (snap.exists()) {
+          const data = snap.data() || {};
+          state.profilesMap[pid] = { ...(state.profilesMap[pid] || {}), ...data, id: pid };
+          if (data.pubKeyJwk) {
+            for (const k of Array.from(state.e2ee.sharedKeys.keys())) {
+              if (k.startsWith(pid + ':')) state.e2ee.sharedKeys.delete(k);
+            }
+            rebuildMessagesForPeers([pid]);
+          }
+        }
+      } catch (e) {}
+    }
+
     async function ensureUserE2EEKeys(prof, plainPin, allowRotate = false) {
       if (!hasWebCrypto || !prof || !prof.id) return;
       const myId = cleanId(prof.id);
       try {
+        const storedPrev = loadStoredPrevJwks(myId);
+        for (const pj of storedPrev) {
+          await addPrevPrivateJwk(pj, myId);
+        }
+
         let privJwk = null;
         if (plainPin && prof.encPrivKey && prof.encPrivKey.iv && prof.encPrivKey.ct) {
           privJwk = await unwrapPrivateJwk(prof.encPrivKey, plainPin, myId).catch(() => null);
@@ -8416,26 +8579,39 @@
         if (!privJwk) {
           try {
             const cached = JSON.parse(localStorage.getItem(LS_E2EE_JWK_KEY) || 'null');
-            if (cached && cleanId(cached.id) === myId && cached.jwk) privJwk = cached.jwk;
+            if (cached && cleanId(cached.id) === myId && cached.jwk) {
+              if (prof.pubKeyJwk && prof.pubKeyJwk.x && cached.jwk.x && prof.pubKeyJwk.x !== cached.jwk.x) {
+                await addPrevPrivateJwk(cached.jwk, myId);
+              } else {
+                privJwk = cached.jwk;
+              }
+            }
           } catch (e) {}
         }
 
-        // Generate a fresh ECDH P-256 keypair if account has no key yet (or explicitly rotated after PIN reset on new device)
+        if (plainPin && Array.isArray(prof.prevEncKeys) && prof.prevEncKeys.length) {
+          for (const entry of prof.prevEncKeys) {
+            if (entry?.encPrivKey?.iv && entry?.encPrivKey?.ct) {
+              const oldJwk = await unwrapPrivateJwk(entry.encPrivKey, plainPin, myId).catch(() => null);
+              if (oldJwk) await addPrevPrivateJwk(oldJwk, myId);
+            }
+          }
+        }
+
         if (!privJwk && (!prof.pubKeyJwk || allowRotate)) {
           const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
           privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
           const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
           const patch = { pubKeyJwk: pubJwk };
+          archiveProfileKeyIntoPatch(prof, patch);
           if (plainPin) patch.encPrivKey = await wrapPrivateJwk(privJwk, plainPin, myId);
-          prof.pubKeyJwk = pubJwk;
-          if (patch.encPrivKey) prof.encPrivKey = patch.encPrivKey;
+          Object.assign(prof, patch);
           if (state.profilesMap[myId]) state.profilesMap[myId] = { ...state.profilesMap[myId], ...patch };
           if (db && state.fbUser) await updateDoc(pubDoc('profiles', myId), patch).catch(() => {});
           saveRememberedProfile(prof);
         }
 
         if (privJwk) {
-          // Ensure pubKeyJwk & PIN-wrapped encPrivKey are synced to Firestore for multi-device login
           const syncPatch = {};
           if (!prof.pubKeyJwk && privJwk.x && privJwk.y) {
             const derivedPub = { kty: privJwk.kty || 'EC', crv: privJwk.crv || 'P-256', x: privJwk.x, y: privJwk.y, ext: true };
@@ -8462,21 +8638,11 @@
           state.e2ee.groupRawKeys.clear();
           try { localStorage.setItem(LS_E2EE_JWK_KEY, JSON.stringify({ id: myId, jwk: privJwk })); } catch (e) {}
 
-          // Clear any cached pending-decrypt entries and re-decrypt them now that ECDH private key is ready
-          const retryPeers = new Set();
-          state.decryptedCache.forEach((val, docId) => {
-            if (val && val._pendingDecrypt) state.decryptedCache.delete(docId);
-          });
-          state.rawMsgById.forEach((raw) => {
-            if (raw && raw.e2eeVer === 2) {
-              const p = isGroupId(raw.toId) ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? cleanId(raw.toId) : cleanId(raw.fromId));
-              if (p) retryPeers.add(p);
-            }
-          });
-          if (retryPeers.size) rebuildMessagesForPeers(retryPeers);
+          redecryptAllV2Messages();
           if (typeof renderProfile === 'function') renderProfile();
         }
-      } catch (e) {}
+        updateE2EEVaultUI();
+      } catch (e) { updateE2EEVaultUI(); }
     }
 
     async function getPairAesKey(peerId) {
@@ -8503,6 +8669,25 @@
       } catch (e) { return null; }
     }
 
+    async function deriveEcdhPairKey(privKeyObj, privX, pubJwk, peerTag) {
+      if (!hasWebCrypto || !privKeyObj || !pubJwk || !pubJwk.x) return null;
+      const cacheKey = `${peerTag}:${privX || 'cur'}:${pubJwk.x}:${pubJwk.y || ''}`;
+      if (state.e2ee.sharedKeys.has(cacheKey)) return state.e2ee.sharedKeys.get(cacheKey);
+      try {
+        const cleanPub = { kty: pubJwk.kty || 'EC', crv: pubJwk.crv || 'P-256', x: pubJwk.x, y: pubJwk.y, ext: true };
+        const peerPub = await crypto.subtle.importKey('jwk', cleanPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+        const aes = await crypto.subtle.deriveKey(
+          { name: 'ECDH', public: peerPub },
+          privKeyObj,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+        state.e2ee.sharedKeys.set(cacheKey, aes);
+        return aes;
+      } catch (e) { return null; }
+    }
+
     async function getEcdhAesKey(peerId) {
       if (!hasWebCrypto || !state.myProfile || !state.e2ee.ready || !state.e2ee.privateKey) return null;
       const pid = cleanId(peerId);
@@ -8511,20 +8696,48 @@
         ? (state.myProfile.pubKeyJwk ? state.myProfile : state.profilesMap[myId])
         : state.profilesMap[pid];
       if (!peerProf || !peerProf.pubKeyJwk) return null;
-      const cacheKey = pid + ':' + (peerProf.pubKeyJwk.x || '') + ':' + (peerProf.pubKeyJwk.y || '');
-      if (state.e2ee.sharedKeys.has(cacheKey)) return state.e2ee.sharedKeys.get(cacheKey);
-      try {
-        const peerPub = await crypto.subtle.importKey('jwk', peerProf.pubKeyJwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
-        const aes = await crypto.subtle.deriveKey(
-          { name: 'ECDH', public: peerPub },
-          state.e2ee.privateKey,
-          { name: 'AES-GCM', length: 256 },
-          false,
-          ['encrypt', 'decrypt']
-        );
-        state.e2ee.sharedKeys.set(cacheKey, aes);
-        return aes;
-      } catch (e) { return null; }
+      return deriveEcdhPairKey(state.e2ee.privateKey, state.e2ee.privateKeyJwk?.x || 'cur', peerProf.pubKeyJwk, pid);
+    }
+
+    async function getAllEcdhKeysForPeer(peerId) {
+      const out = [];
+      if (!hasWebCrypto || !state.myProfile) return out;
+      const pid = cleanId(peerId);
+      const myId = cleanId(state.myProfile.id);
+      const peerProf = (pid === myId)
+        ? { ...(state.profilesMap[myId] || {}), ...(state.myProfile || {}) }
+        : state.profilesMap[pid];
+
+      const myPrivs = [];
+      if (state.e2ee.ready && state.e2ee.privateKey) {
+        myPrivs.push({ key: state.e2ee.privateKey, x: state.e2ee.privateKeyJwk?.x || 'cur', jwk: state.e2ee.privateKeyJwk });
+      }
+      (state.e2ee.prevKeys || []).forEach((pk) => {
+        if (pk && pk.privateKey) myPrivs.push({ key: pk.privateKey, x: pk.x, jwk: pk.jwk });
+      });
+      if (!myPrivs.length) return out;
+
+      const peerPubs = [];
+      const seenPub = new Set();
+      const pushPub = (pub) => {
+        if (pub && pub.x && pub.y && !seenPub.has(pub.x)) {
+          seenPub.add(pub.x);
+          peerPubs.push(pub);
+        }
+      };
+      if (peerProf?.pubKeyJwk) pushPub(peerProf.pubKeyJwk);
+      if (Array.isArray(peerProf?.prevPubKeys)) peerProf.prevPubKeys.forEach(pushPub);
+      if (pid === myId) {
+        myPrivs.forEach((mp) => { if (mp.jwk?.x && mp.jwk?.y) pushPub(mp.jwk); });
+      }
+
+      for (const mp of myPrivs) {
+        for (const pub of peerPubs) {
+          const aes = await deriveEcdhPairKey(mp.key, mp.x, pub, pid);
+          if (aes) out.push(aes);
+        }
+      }
+      return out;
     }
 
     /* True Per-Group Random AES-256 Key Wrapped Per Member via ECDH P-256 (v3.8.0) */
@@ -8691,9 +8904,11 @@
       const myId = state.myProfile?.id;
       const isGrp = isGroupId(raw.toId);
       const peerId = isGrp ? cleanId(raw.toId) : (cleanId(raw.fromId) === myId ? cleanId(raw.toId) : cleanId(raw.fromId));
-      const v2Key = isGrp ? await ensureGroupAesKey(peerId, false) : await getEcdhAesKey(peerId);
+      const v2Keys = isGrp
+        ? [await ensureGroupAesKey(peerId, false)].filter(Boolean)
+        : await getAllEcdhKeysForPeer(peerId);
       const v1Key = await getPairAesKey(peerId);
-      const keysToTry = raw.e2eeVer === 2 ? [v2Key, v1Key] : [v1Key, v2Key];
+      const keysToTry = raw.e2eeVer === 2 ? [...v2Keys, v1Key] : [v1Key, ...v2Keys];
 
       for (const aes of keysToTry) {
         if (!aes) continue;
@@ -8704,7 +8919,17 @@
           return { ...raw, ...parsed, _docId: docId };
         } catch (e) {}
       }
-      return { ...raw, text: 'Waiting for secure ECDH key sync...', _pendingDecrypt: true, _docId: docId };
+
+      if (!state.e2ee.ready) {
+        updateE2EEVaultUI();
+        return { ...raw, text: 'Locked — enter passcode to unlock encrypted chat', _pendingDecrypt: true, _docId: docId };
+      }
+      const peerProf = isGrp ? null : (peerId === myId ? state.myProfile : state.profilesMap[peerId]);
+      if (!isGrp && !peerProf?.pubKeyJwk) {
+        syncPeerProfileForE2EE(peerId);
+        return { ...raw, text: 'Syncing encryption key...', _pendingDecrypt: true, _docId: docId };
+      }
+      return { ...raw, text: 'Encrypted with an earlier key (before passcode reset)', _pendingDecrypt: true, _keyMismatch: true, _docId: docId };
     }
 
     /* ---------- 4A. PER-USER INDEXEDDB LOCAL CACHE (SWIFT BOOT + OFFLINE CHATS & MEDIA) ---------- */
@@ -10873,13 +11098,20 @@
 
           if (pid === myId) {
             const callsSeenChanged = Number(prev?.callsSeenAt || 0) !== Number(next.callsSeenAt || 0);
+            const myKeyChanged = (prev?.pubKeyJwk?.x !== next.pubKeyJwk?.x) || (prev?.encPrivKey?.iv !== next.encPrivKey?.iv);
             state.myProfile = { ...state.myProfile, ...next, id: myId };
             if (callsSeenChanged && typeof updateMissedCallsBadge === 'function') updateMissedCallsBadge();
-            if (infoChanged) {
+            if ((!state.e2ee.ready && (next.encPrivKey || next.pubKeyJwk)) || myKeyChanged) {
+              ensureUserE2EEKeys(state.myProfile, state.sessionPlainPin || null).catch(() => {});
+            }
+            if (infoChanged || myKeyChanged) {
               saveRememberedProfile(state.myProfile);
               renderProfile();
             }
-          } else if (next.pubKeyJwk && (!prev || !prev.pubKeyJwk || prev.pubKeyJwk.x !== next.pubKeyJwk.x)) {
+          } else if (
+            (next.pubKeyJwk && (!prev || !prev.pubKeyJwk || prev.pubKeyJwk.x !== next.pubKeyJwk.x)) ||
+            ((next.prevPubKeys?.length || 0) !== (prev?.prevPubKeys?.length || 0))
+          ) {
             keyChangedPeers.push(pid);
             anyMeaningfulChange = true;
           }
@@ -12216,6 +12448,7 @@
         const isLegacyShort = !p.pinHashV2 || (Number(p.pinLen || 0) > 0 && Number(p.pinLen) < 6);
         $('legacy-pin-upgrade-banner').classList.toggle('hidden', !isLegacyShort);
       }
+      updateE2EEVaultUI();
       const editOtpOpen = $('edit-email-otp-row') && !$('edit-email-otp-row').classList.contains('hidden');
       if ($('input-edit-email') && document.activeElement !== $('input-edit-email') && !editOtpOpen && p.recoveryEmail) {
         $('input-edit-email').value = p.recoveryEmail;
@@ -17898,7 +18131,7 @@
       state.mediaBlobCache.clear();
       state.mediaFailedMap.clear();
       state.mediaFetchInFlight.clear();
-      state.e2ee = { ready: false, privateKey: null, privateKeyJwk: null, sharedKeys: new Map(), pairKeys: new Map(), groupKeys: new Map(), groupRawKeys: new Map() };
+      state.e2ee = { ready: false, privateKey: null, privateKeyJwk: null, prevKeys: [], fetchedPeers: new Set(), sharedKeys: new Map(), pairKeys: new Map(), groupKeys: new Map(), groupRawKeys: new Map() };
       state.lastContactsSig = '';
       state.renderedChatId = null;
       state.callHistory = [];
@@ -19861,6 +20094,156 @@
         }
       });
 
+      // E2EE Key Vault Unlock, Export & Cross-Device Import (v3.9.14)
+      async function unlockVaultWithPasscode(passInput) {
+        const pass = String(passInput || '').trim();
+        if (!pass || !state.myProfile || !hasWebCrypto) return false;
+        const myId = cleanId(state.myProfile.id);
+        const prof = state.myProfile;
+        let unlockedAny = false;
+
+        if (prof.encPrivKey?.iv && prof.encPrivKey?.ct) {
+          const jwk = await unwrapPrivateJwk(prof.encPrivKey, pass, myId).catch(() => null);
+          if (jwk && jwk.x && jwk.d) {
+            const pk = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+            state.e2ee.privateKey = pk;
+            state.e2ee.privateKeyJwk = jwk;
+            state.e2ee.ready = true;
+            try { localStorage.setItem(LS_E2EE_JWK_KEY, JSON.stringify({ id: myId, jwk })); } catch (e) {}
+            if (state.sessionPlainPin && state.sessionPlainPin !== pass && db && state.fbUser) {
+              const rewrapped = await wrapPrivateJwk(jwk, state.sessionPlainPin, myId).catch(() => null);
+              if (rewrapped) {
+                prof.encPrivKey = rewrapped;
+                saveRememberedProfile(prof);
+                updateDoc(pubDoc('profiles', myId), { encPrivKey: rewrapped }).catch(() => {});
+              }
+            }
+            unlockedAny = true;
+          }
+        }
+
+        if (Array.isArray(prof.prevEncKeys) && prof.prevEncKeys.length) {
+          for (const entry of prof.prevEncKeys) {
+            if (entry?.encPrivKey?.iv && entry?.encPrivKey?.ct) {
+              const oldJwk = await unwrapPrivateJwk(entry.encPrivKey, pass, myId).catch(() => null);
+              if (oldJwk && oldJwk.x && oldJwk.d) {
+                const added = await addPrevPrivateJwk(oldJwk, myId);
+                if (added || (state.e2ee.prevKeys || []).some((k) => k.x === oldJwk.x)) unlockedAny = true;
+              }
+            }
+          }
+        }
+
+        if (unlockedAny) {
+          state.e2ee.sharedKeys.clear();
+          state.e2ee.groupKeys.clear();
+          redecryptAllV2Messages();
+          updateE2EEVaultUI();
+          return true;
+        }
+        return false;
+      }
+
+      on('form-quick-e2ee-unlock', 'submit', async (e) => {
+        e.preventDefault();
+        const pass = ($('input-quick-e2ee-pin')?.value || '').trim();
+        if (!pass) return;
+        const ok = await unlockVaultWithPasscode(pass);
+        if (ok) {
+          if ($('input-quick-e2ee-pin')) $('input-quick-e2ee-pin').value = '';
+          toast('Encrypted chats unlocked!', 'success');
+        } else {
+          toast('That passcode did not match the encrypted key — try your previous passcode or import Key Code in Profile → Account & Security.', 'error');
+        }
+      });
+
+      on('form-vault-unlock-pin', 'submit', async (e) => {
+        e.preventDefault();
+        const pass = ($('input-vault-unlock-pin')?.value || '').trim();
+        if (!pass) return;
+        const ok = await unlockVaultWithPasscode(pass);
+        if (ok) {
+          if ($('input-vault-unlock-pin')) $('input-vault-unlock-pin').value = '';
+          toast('Key unlocked — decrypting matching chats now!', 'success');
+        } else {
+          toast('Passcode did not match current or archived encryption keys.', 'error');
+        }
+      });
+
+      on('btn-vault-copy-key', 'click', async () => {
+        if (!state.myProfile || !state.e2ee.privateKeyJwk) {
+          toast('No active encryption key on this device yet.', 'error');
+          return;
+        }
+        const payload = {
+          id: state.myProfile.id,
+          jwk: state.e2ee.privateKeyJwk,
+          prev: (state.e2ee.prevKeys || []).map((k) => k.jwk)
+        };
+        const code = 'FCKEY-' + b64Enc(textEnc.encode(JSON.stringify(payload)));
+        try {
+          await navigator.clipboard.writeText(code);
+          toast('Key Code copied! Paste it in Profile → Account & Security → Import Key Code on your other device.', 'success');
+        } catch (e) {
+          toast('Could not access clipboard — check browser permissions.', 'error');
+        }
+      });
+
+      on('btn-vault-toggle-import', 'click', () => {
+        const f = $('form-vault-import-key');
+        if (!f) return;
+        f.classList.toggle('hidden');
+        if (!f.classList.contains('hidden')) $('input-vault-import-key')?.focus();
+      });
+
+      on('form-vault-import-key', 'submit', async (e) => {
+        e.preventDefault();
+        if (!state.myProfile || !hasWebCrypto) return;
+        const raw = ($('input-vault-import-key')?.value || '').trim();
+        if (!raw.startsWith('FCKEY-')) {
+          toast('Paste a valid Key Code starting with FCKEY-', 'error');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(textDec.decode(b64Dec(raw.slice(6))));
+          const myId = cleanId(state.myProfile.id);
+          if (cleanId(parsed.id) !== myId || !parsed.jwk?.x || !parsed.jwk?.d) {
+            toast('This Key Code belongs to a different Family ID or is invalid.', 'error');
+            return;
+          }
+          if (!state.e2ee.ready || state.myProfile.pubKeyJwk?.x === parsed.jwk.x) {
+            const pk = await crypto.subtle.importKey('jwk', parsed.jwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+            state.e2ee.privateKey = pk;
+            state.e2ee.privateKeyJwk = parsed.jwk;
+            state.e2ee.ready = true;
+            try { localStorage.setItem(LS_E2EE_JWK_KEY, JSON.stringify({ id: myId, jwk: parsed.jwk })); } catch (e) {}
+          } else {
+            await addPrevPrivateJwk(parsed.jwk, myId);
+          }
+          if (Array.isArray(parsed.prev)) {
+            for (const pj of parsed.prev) await addPrevPrivateJwk(pj, myId);
+          }
+          if (db && state.fbUser && parsed.jwk.x !== state.myProfile.pubKeyJwk?.x) {
+            const existingPrevs = Array.isArray(state.myProfile.prevPubKeys) ? state.myProfile.prevPubKeys : [];
+            if (!existingPrevs.some((k) => k.x === parsed.jwk.x)) {
+              const nextPrevs = [...existingPrevs, { kty: 'EC', crv: 'P-256', x: parsed.jwk.x, y: parsed.jwk.y, ext: true, rotatedAt: Date.now() }].slice(-6);
+              state.myProfile.prevPubKeys = nextPrevs;
+              saveRememberedProfile(state.myProfile);
+              updateDoc(pubDoc('profiles', myId), { prevPubKeys: nextPrevs }).catch(() => {});
+            }
+          }
+          state.e2ee.sharedKeys.clear();
+          state.e2ee.groupKeys.clear();
+          redecryptAllV2Messages();
+          updateE2EEVaultUI();
+          if ($('input-vault-import-key')) $('input-vault-import-key').value = '';
+          $('form-vault-import-key')?.classList.add('hidden');
+          toast('Encryption key restored — decrypting your chats!', 'success');
+        } catch (err) {
+          toast('Invalid or corrupted Key Code.', 'error');
+        }
+      });
+
       // What's New Modal Wiring (Accessible anytime from Profile -> About, auto-shown once after upgrade)
       on('btn-open-whats-new', 'click', () => openWhatsNewModal(true));
       on('btn-wn-close', 'click', () => closeWhatsNewModal());
@@ -20922,10 +21305,32 @@
 
           if (hasWebCrypto) {
             try {
-              const cached = JSON.parse(localStorage.getItem(LS_E2EE_JWK_KEY) || 'null');
-              if (cached && cleanId(cached.id) === id && cached.jwk) {
-                patch.encPrivKey = await wrapPrivateJwk(cached.jwk, newPin, id);
+              let recoveredJwk = null;
+              try {
+                const cached = JSON.parse(localStorage.getItem(LS_E2EE_JWK_KEY) || 'null');
+                if (cached && cleanId(cached.id) === id && cached.jwk) recoveredJwk = cached.jwk;
+              } catch (e) {}
+              if (!recoveredJwk && state.activeRecTab === 'word' && prof.encPrivKeyByWord?.iv && prof.encPrivKeyByWord?.ct) {
+                const w = ($('forgot-word')?.value || '').trim().toLowerCase();
+                if (w) recoveredJwk = await unwrapPrivateJwk(prof.encPrivKeyByWord, 'word::' + w, id).catch(() => null);
+              }
+              if (!recoveredJwk && state.activeRecTab === 'backup' && prof.encPrivKeyByBackup?.iv && prof.encPrivKeyByBackup?.ct) {
+                const b = cleanId($('forgot-backup-code')?.value || '');
+                if (b) recoveredJwk = await unwrapPrivateJwk(prof.encPrivKeyByBackup, 'bak::' + b, id).catch(() => null);
+              }
+              if (!recoveredJwk && prof.encPrivKey?.iv && prof.encPrivKey?.ct) {
+                const oldPin = ($('forgot-old-pin')?.value || '').trim();
+                if (oldPin) recoveredJwk = await unwrapPrivateJwk(prof.encPrivKey, oldPin, id).catch(() => null);
+              }
+
+              if (recoveredJwk) {
+                patch.encPrivKey = await wrapPrivateJwk(recoveredJwk, newPin, id);
+                if (!prof.pubKeyJwk && recoveredJwk.x && recoveredJwk.y) {
+                  patch.pubKeyJwk = { kty: recoveredJwk.kty || 'EC', crv: recoveredJwk.crv || 'P-256', x: recoveredJwk.x, y: recoveredJwk.y, ext: true };
+                }
+                try { localStorage.setItem(LS_E2EE_JWK_KEY, JSON.stringify({ id, jwk: recoveredJwk })); } catch (e) {}
               } else {
+                archiveProfileKeyIntoPatch(prof, patch);
                 const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
                 const privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
                 const pubJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
@@ -20933,6 +21338,7 @@
                 patch.encPrivKey = await wrapPrivateJwk(privJwk, newPin, id);
                 try { localStorage.setItem(LS_E2EE_JWK_KEY, JSON.stringify({ id, jwk: privJwk })); } catch (e) {}
               }
+              if (state.activeRecTab === 'backup') patch.encPrivKeyByBackup = null;
             } catch (e) {}
           }
           await updateDoc(pubDoc('profiles', id), patch);
@@ -20952,6 +21358,7 @@
               method: methodMap[state.activeRecTab] || 'Account Recovery'
             }).catch(() => {});
           }
+          if ($('forgot-old-pin')) $('forgot-old-pin').value = '';
           $('forgot-pin-modal').classList.add('hidden');
           clearLoginFailures(id);
           if (state.myProfile && state.myProfile.id === id) {
@@ -21247,12 +21654,23 @@
           toast(`Passcode must be ${secCfg.minPasscodeLen}–${secCfg.maxPasscodeLen} chars (digits or alphanumeric, no spaces)`, 'error');
           return;
         }
+        let activeJwk = state.e2ee.privateKeyJwk;
+        if (!activeJwk) {
+          try {
+            const c = JSON.parse(localStorage.getItem(LS_E2EE_JWK_KEY) || 'null');
+            if (c && cleanId(c.id) === state.myProfile.id && c.jwk) activeJwk = c.jwk;
+          } catch (e) {}
+        }
+        if (hasWebCrypto && !activeJwk && state.myProfile.encPrivKey?.iv) {
+          toast('Unlock your E2EE Key Vault below with your current passcode before changing passcode.', 'error');
+          return;
+        }
         const pbk = await hashPasscodePBKDF2(p);
         Object.assign(state.myProfile, pbk);
         state.sessionPlainPin = p;
         const patch = { ...pbk };
-        if (hasWebCrypto && state.e2ee.privateKeyJwk) {
-          patch.encPrivKey = await wrapPrivateJwk(state.e2ee.privateKeyJwk, p, state.myProfile.id);
+        if (hasWebCrypto && activeJwk) {
+          patch.encPrivKey = await wrapPrivateJwk(activeJwk, p, state.myProfile.id);
           state.myProfile.encPrivKey = patch.encPrivKey;
         }
         saveRememberedProfile(state.myProfile);
@@ -21281,9 +21699,15 @@
           return;
         }
         const recHash = hashRecovery(word);
-        state.myProfile.recoveryHash = recHash;
+        const recPatch = { recoveryHash: recHash };
+        if (hasWebCrypto && state.e2ee.privateKeyJwk) {
+          try {
+            recPatch.encPrivKeyByWord = await wrapPrivateJwk(state.e2ee.privateKeyJwk, 'word::' + word.toLowerCase(), state.myProfile.id);
+          } catch (e) {}
+        }
+        Object.assign(state.myProfile, recPatch);
         saveRememberedProfile(state.myProfile);
-        await updateDoc(pubDoc('profiles', state.myProfile.id), { recoveryHash: recHash });
+        await updateDoc(pubDoc('profiles', state.myProfile.id), recPatch);
         $('input-edit-recovery').value = '';
         renderProfile();
         toast('PIN Recovery Secret Word saved!', 'success');
@@ -21580,9 +22004,15 @@
         const part = () => Math.random().toString(36).substring(2, 6).toUpperCase();
         const code = `FC-${part()}-${part()}`;
         const bHash = fnv1aHex('famcall-bak::' + code);
-        state.myProfile.backupCodeHash = bHash;
+        const bakPatch = { backupCodeHash: bHash };
+        if (hasWebCrypto && state.e2ee.privateKeyJwk) {
+          try {
+            bakPatch.encPrivKeyByBackup = await wrapPrivateJwk(state.e2ee.privateKeyJwk, 'bak::' + code, state.myProfile.id);
+          } catch (e) {}
+        }
+        Object.assign(state.myProfile, bakPatch);
         saveRememberedProfile(state.myProfile);
-        await updateDoc(pubDoc('profiles', state.myProfile.id), { backupCodeHash: bHash });
+        await updateDoc(pubDoc('profiles', state.myProfile.id), bakPatch);
         $('backup-code-display').textContent = code;
         await navigator.clipboard?.writeText(code).catch(() => {});
         renderProfile();
