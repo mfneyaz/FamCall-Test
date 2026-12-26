@@ -98,7 +98,6 @@
       giphyApiKey: "w8VWNjZ9ruqMVIEB4mx6QXF2BTLG2Tdf", // Optional free key at developers.giphy.com
       rating: "g"
 
-
     };
 
     // ACCOUNT SECURITY HARDENING (v3.9.6 — PERSONAL EMAIL ALLOWLIST, NO TEMP MAIL/ALIASES, PBKDF2-SHA256 & CAPTCHA):
@@ -5296,7 +5295,7 @@
               </span>
               <div style="min-width:0;">
                 <div style="font-size:13.5px;font-weight:800;">About FamCall HUD</div>
-                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.16 • Compact Caller PiP, Instant Launch & Smart Call Audio</div>
+                <div id="sub-row-about" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">v3.9.17 • Reliable Backup & Restore, Live Gemini Search & PiP</div>
               </div>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -5580,7 +5579,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div>
                   <div style="font-size:13px;font-weight:700;">App Updates (Self-Hosted OTA)</div>
-                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.16 • Checking status...</div>
+                  <div id="ota-status-sub" style="font-size:11px;color:#94a3b8;">Web v3.9.17 • Checking status...</div>
                 </div>
                 <span id="ota-status-pill" style="font-size:10.5px;font-weight:800;color:#34d399;flex-shrink:0;">Bundled</span>
               </div>
@@ -5591,7 +5590,7 @@
             </div>
 
             <div id="card-web-ota-note" class="glass" style="border-radius:18px;padding:14px;font-size:12px;color:var(--text-secondary);line-height:1.5;">
-              You are running the live web build of <strong>FamCall HUD v3.9.16</strong>. Updates load automatically when you refresh the browser.
+              You are running the live web build of <strong>FamCall HUD v3.9.17</strong>. Updates load automatically when you refresh the browser.
             </div>
 
             <form id="form-custom-turn" class="glass hidden" style="border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;">
@@ -5624,7 +5623,7 @@
                     <div style="font-size:11px;color:var(--text-secondary);">Private Encrypted Family Messenger &amp; HD Calls</div>
                   </div>
                 </div>
-                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.16</span>
+                <span id="about-version-label" class="mono" style="font-size:11px;font-weight:800;color:#38bdf8;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);flex-shrink:0;">v3.9.17</span>
               </div>
               <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
                 Designed for families who want fast, clutter-free communication with complete privacy. Every chat, voice note, photo, status, and HD call is protected with <strong>End-to-End Encryption</strong> and stays accessible even offline.
@@ -7107,7 +7106,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="font-size:16.5px;font-weight:900;">What's New</span>
-          <span id="wn-version-pill" class="mono" style="font-size:10.5px;font-weight:800;color:#38bdf8;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.36);">v3.9.16</span>
+          <span id="wn-version-pill" class="mono" style="font-size:10.5px;font-weight:800;color:#38bdf8;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.36);">v3.9.17</span>
         </div>
         <button id="btn-wn-close" type="button" class="icon-btn" style="width:30px;height:30px;font-size:16px;" aria-label="Close">×</button>
       </div>
@@ -7237,7 +7236,7 @@
 
     // Consumer-friendly "What's New" highlights shown once after an upgrade (strictly no sensitive or technical details)
     const WHATS_NEW_RELEASE = {
-      version: '3.9.16',
+      version: '3.9.17',
       dateLabel: 'December 2026',
       headline: 'Smarter Calls, Maps & Account Care',
       items: [
@@ -7370,7 +7369,7 @@
         if (lv && lv.srcObject) lv.play().catch(() => {});
       }
     };
-    const APP_WEB_VERSION = '3.9.16';
+    const APP_WEB_VERSION = '3.9.17';
 
     function getNativeOtaPlugin() {
       const cap = getCap();
@@ -9227,7 +9226,37 @@
         } catch (e) { return false; }
       }
 
-      return { openFor, getMediaBlob, putMediaBlob, deleteMediaKeys, wipeFor, scheduleSave, hydrate };
+      async function saveNow(maxMsgs = 1500) {
+        if (!state.myProfile || !state.myProfile.id) return;
+        if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+        const uid = state.myProfile.id;
+        const safeFriends = (state.friendIds.size > 0 || state.friendsServerSynced)
+          ? Array.from(state.friendIds)
+          : (state.cachedFriendIdsBackup || []);
+        const safeGroups = (Object.keys(state.groupsMap || {}).length > 0 || state.groupsServerSynced)
+          ? state.groupsMap
+          : (state.cachedGroupsBackup || {});
+        const safeMeta = (Object.keys(state.contactMeta || {}).length > 0 || state.metaServerSynced)
+          ? state.contactMeta
+          : (state.cachedContactMetaBackup || {});
+        const safeCalls = (state.callHistory.length > 0 || state.callsServerSynced)
+          ? state.callHistory.slice(0, 60)
+          : (state.cachedCallHistoryBackup || []).slice(0, 60);
+        const snapshot = {
+          ts: Date.now(),
+          profilesMap: state.profilesMap,
+          friendIds: safeFriends,
+          groupsMap: safeGroups,
+          contactMeta: safeMeta,
+          callHistory: safeCalls,
+          allStoriesDocs: (state.allStoriesDocs || []).slice(-80),
+          rawMsgs: Array.from(state.rawMsgById.entries()).slice(-maxMsgs),
+          decryptedEntries: Array.from(state.decryptedCache.entries()).slice(-maxMsgs)
+        };
+        await putKV(uid, 'appState', snapshot).catch(() => {});
+      }
+
+      return { openFor, getMediaBlob, putMediaBlob, deleteMediaKeys, wipeFor, scheduleSave, saveNow, hydrate };
     })();
 
     /* ---------- 4B. ENCRYPTED SUPABASE STORAGE & NATIVE WEB PUSH ---------- */
@@ -11103,7 +11132,7 @@
               if (s) s.forEach((id) => liveUnion.add(id));
             });
             state.rawMsgById.forEach((raw, docId) => {
-              if (!liveUnion.has(docId)) {
+              if (!liveUnion.has(docId) && !raw?._restoredFromBackup) {
                 const fId = cleanId(raw?.fromId);
                 const tId = cleanId(raw?.toId);
                 const pId = isGroupId(tId) ? tId : (fId === myId ? tId : fId);
@@ -20420,75 +20449,242 @@
 
         if (mode === 'export') {
           try {
-            toast('Encrypting chat backup...', 'info');
+            const myId = cleanId(state.myProfile.id);
+            toast('Preparing & decrypting chats for backup...', 'info');
+            const exportRawMsgs = [];
+            const exportDecrypted = [];
+            const exportPeers = new Set();
+            let ops = 0;
+
+            for (const [docId, raw] of state.rawMsgById.entries()) {
+              if (!raw) continue;
+              if (Array.isArray(raw.deletedFor) && raw.deletedFor.map(cleanId).includes(myId)) continue;
+              const cleanRaw = { ...raw };
+              delete cleanRaw._restoredFromBackup;
+              exportRawMsgs.push([docId, cleanRaw]);
+
+              const fromId = cleanId(raw.fromId);
+              const toId = cleanId(raw.toId);
+              const peerId = isGroupId(toId) ? toId : (fromId === myId ? toId : fromId);
+              if (peerId) exportPeers.add(peerId);
+
+              let cachedDec = state.decryptedCache.get(docId);
+              if ((!cachedDec || cachedDec._pendingDecrypt || cachedDec._keyMismatch) && !raw.deleted) {
+                const dec = await decryptMessageDoc(docId, raw);
+                if (dec && !dec._pendingDecrypt && !dec._keyMismatch) {
+                  cachedDec = state.decryptedCache.get(docId) || { text: dec.text || '' };
+                }
+                ops += 1;
+                if (ops % 25 === 0) await new Promise((r) => setTimeout(r, 10));
+              }
+              if (cachedDec && !cachedDec._pendingDecrypt && !cachedDec._keyMismatch) {
+                exportDecrypted.push([docId, cachedDec]);
+              }
+            }
+
             const payload = {
-              version: 33,
+              version: 34,
               exportedAt: Date.now(),
-              ownerId: state.myProfile.id,
+              ownerId: myId,
               ownerName: state.myProfile.name,
+              e2eeKeys: {
+                primary: state.e2ee.privateKeyJwk || null,
+                prev: (state.e2ee.prevKeys || []).map((k) => k.jwk).filter(Boolean)
+              },
               profilesMap: state.profilesMap,
               friendIds: Array.from(state.friendIds),
               groupsMap: state.groupsMap,
               contactMeta: state.contactMeta,
               callHistory: state.callHistory,
-              rawMsgs: Array.from(state.rawMsgById.entries()),
-              decryptedEntries: Array.from(state.decryptedCache.entries())
+              rawMsgs: exportRawMsgs,
+              decryptedEntries: exportDecrypted
             };
-            const key = await derivePinKey(pass, state.myProfile.id);
+            const key = await derivePinKey(pass, myId);
             const iv = crypto.getRandomValues(new Uint8Array(12));
             const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, textEnc.encode(JSON.stringify(payload)));
             const bundle = JSON.stringify({
               app: 'FamCallHUD-Backup',
               ver: 1,
-              ownerId: state.myProfile.id,
+              ownerId: myId,
               iv: b64Enc(iv),
               ct: b64Enc(ct)
             });
-            const fileName = `FamCall-Backup-${state.myProfile.id}-${new Date().toISOString().slice(0, 10)}.famcall.enc`;
+            const fileName = `FamCall-Backup-${myId}-${new Date().toISOString().slice(0, 10)}.famcall.enc`;
             const blob = new Blob([bundle], { type: 'application/octet-stream' });
             await saveOrOpenBlob(blob, fileName, 'application/octet-stream');
-            toast('Encrypted backup ready!', 'success');
+            toast(`Backup ready: ${exportRawMsgs.length} messages across ${exportPeers.size} chat(s)`, 'success');
           } catch (err) {
             toast('Backup export failed: ' + (err?.message || ''), 'error');
           }
         } else if (mode === 'import' && restoreFile) {
           try {
-            toast('Decrypting backup...', 'info');
+            toast('Decrypting & restoring backup...', 'info');
             const txt = await restoreFile.text();
             const parsed = JSON.parse(txt);
             if (parsed.app !== 'FamCallHUD-Backup' || !parsed.iv || !parsed.ct) {
               toast('Invalid backup file', 'error');
               return;
             }
-            const key = await derivePinKey(pass, parsed.ownerId || state.myProfile.id);
+            const myId = cleanId(state.myProfile.id);
+            const backupOwner = cleanId(parsed.ownerId || myId);
+            const key = await derivePinKey(pass, backupOwner);
             const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Dec(parsed.iv) }, key, b64Dec(parsed.ct));
             const data = JSON.parse(textDec.decode(pt));
 
+            // 1. Restore E2EE keys bundled inside v34+ backups so pre-reset messages decrypt automatically
+            if (data.e2eeKeys && backupOwner === myId) {
+              const allBackupJwks = [data.e2eeKeys.primary, ...(Array.isArray(data.e2eeKeys.prev) ? data.e2eeKeys.prev : [])]
+                .filter((j) => j && j.x && j.d);
+              for (const jwk of allBackupJwks) {
+                if (!state.e2ee.ready || state.myProfile.pubKeyJwk?.x === jwk.x) {
+                  try {
+                    const pk = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+                    state.e2ee.privateKey = pk;
+                    state.e2ee.privateKeyJwk = jwk;
+                    state.e2ee.ready = true;
+                    try { localStorage.setItem(LS_E2EE_JWK_KEY, JSON.stringify({ id: myId, jwk })); } catch (e) {}
+                  } catch (e) {}
+                } else {
+                  await addPrevPrivateJwk(jwk, myId);
+                }
+              }
+              if (allBackupJwks.length) {
+                state.e2ee.sharedKeys.clear();
+                state.e2ee.groupKeys.clear();
+                updateE2EEVaultUI();
+              }
+            }
+
+            // 2. Restore contacts, groups, profiles, metadata & call history
             if (data.profilesMap) state.profilesMap = { ...data.profilesMap, ...state.profilesMap };
-            if (Array.isArray(data.friendIds)) data.friendIds.forEach((id) => state.friendIds.add(cleanId(id)));
+            if (Array.isArray(data.friendIds)) {
+              data.friendIds.forEach((id) => {
+                const c = cleanId(id);
+                if (c && c !== myId) state.friendIds.add(c);
+              });
+              state.cachedFriendIdsBackup = Array.from(state.friendIds);
+            }
             if (data.groupsMap) state.groupsMap = { ...data.groupsMap, ...state.groupsMap };
             if (data.contactMeta) state.contactMeta = { ...data.contactMeta, ...state.contactMeta };
             if (Array.isArray(data.callHistory) && !state.callHistory.length) state.callHistory = data.callHistory;
+
+            // 3. Merge decrypted plaintext entries (skipping any failed placeholder entries)
+            const backupDecMap = new Map();
             if (Array.isArray(data.decryptedEntries)) {
-              data.decryptedEntries.forEach(([k, v]) => state.decryptedCache.set(k, v));
-            }
-            if (Array.isArray(data.rawMsgs)) {
-              const peers = new Set();
-              const myId = state.myProfile.id;
-              data.rawMsgs.forEach(([docId, raw]) => {
-                if (!state.rawMsgById.has(docId)) state.rawMsgById.set(docId, raw);
-                const fromId = cleanId(raw.fromId);
-                const toId = cleanId(raw.toId);
-                const peerId = isGroupId(toId) ? toId : (fromId === myId ? toId : fromId);
-                if (peerId) peers.add(peerId);
+              data.decryptedEntries.forEach(([k, v]) => {
+                if (k && v && !v._pendingDecrypt && !v._keyMismatch) {
+                  backupDecMap.set(k, v);
+                  state.decryptedCache.set(k, v);
+                }
               });
-              if (peers.size) await rebuildMessagesForPeers(peers);
             }
-            LocalCache.scheduleSave();
+
+            // 4. Restore missing messages AND un-hide cleared / deleted-for-me messages (both locally AND in Firestore!)
+            const peers = new Set();
+            const unhideOps = []; // docs that exist in Firestore with deletedFor containing myId
+            const recreateOps = []; // docs missing from Firestore that need re-creation
+            let restoredCount = 0;
+            let unhiddenCount = 0;
+            let decryptedRestoredCount = 0;
+
+            if (Array.isArray(data.rawMsgs)) {
+              for (const [docId, rawOrig] of data.rawMsgs) {
+                if (!docId || !rawOrig) continue;
+                const fromId = cleanId(rawOrig.fromId);
+                const toId = cleanId(rawOrig.toId);
+                const peerId = isGroupId(toId) ? toId : (fromId === myId ? toId : fromId);
+                if (!peerId) continue;
+
+                const cleanDeletedFor = Array.isArray(rawOrig.deletedFor)
+                  ? rawOrig.deletedFor.map(cleanId).filter((u) => u && u !== myId)
+                  : [];
+
+                const existing = state.rawMsgById.get(docId);
+                if (existing) {
+                  const exDelFor = Array.isArray(existing.deletedFor) ? existing.deletedFor.map(cleanId) : [];
+                  if (exDelFor.includes(myId)) {
+                    // Un-hide message that was cleared / deleted-for-me!
+                    const nextDelFor = exDelFor.filter((u) => u && u !== myId);
+                    existing.deletedFor = nextDelFor;
+                    unhideOps.push({ docId, deletedFor: nextDelFor });
+                    unhiddenCount += 1;
+                    peers.add(peerId);
+                  } else if (backupDecMap.has(docId)) {
+                    // Populate plaintext cache for existing message (rescues key-mismatch bubbles!)
+                    decryptedRestoredCount += 1;
+                    peers.add(peerId);
+                  }
+                } else {
+                  // Message is missing from current Firestore / local state -> restore it!
+                  const restoredRaw = {
+                    ...rawOrig,
+                    deletedFor: cleanDeletedFor,
+                    _restoredFromBackup: true
+                  };
+                  state.rawMsgById.set(docId, restoredRaw);
+                  const srcKey = isGroupId(toId) ? 'grp_0' : (fromId === myId ? 'sent' : 'recv');
+                  if (!state.liveMsgIdsBySource[srcKey]) state.liveMsgIdsBySource[srcKey] = new Set();
+                  state.liveMsgIdsBySource[srcKey].add(docId);
+
+                  // Prepare clean Firestore payload (re-encrypt with current active key if we have plaintext)
+                  const fsDoc = { ...rawOrig, deletedFor: cleanDeletedFor };
+                  delete fsDoc._restoredFromBackup;
+                  delete fsDoc._docId;
+                  delete fsDoc._lazyRaw;
+                  delete fsDoc._pendingDecrypt;
+                  delete fsDoc._keyMismatch;
+                  if (backupDecMap.has(docId) && state.e2ee.ready && !fsDoc.deleted) {
+                    const reEnc = await encryptMessagePayload(peerId, backupDecMap.get(docId)).catch(() => null);
+                    if (reEnc) {
+                      Object.assign(fsDoc, reEnc);
+                      delete fsDoc.text;
+                    }
+                  }
+                  recreateOps.push({ docId, fsDoc });
+                  restoredCount += 1;
+                  peers.add(peerId);
+                }
+              }
+            }
+
+            // 5. Commit un-hide & re-create writes to Firestore so chats stay restored permanently across reloads!
+            if (db && state.fbUser && (unhideOps.length || recreateOps.length)) {
+              try {
+                for (let i = 0; i < unhideOps.length; i += 350) {
+                  const batch = writeBatch(db);
+                  unhideOps.slice(i, i + 350).forEach((op) => {
+                    batch.update(pubDoc('messages', op.docId), { deletedFor: op.deletedFor });
+                  });
+                  await batch.commit();
+                }
+                for (let i = 0; i < recreateOps.length; i += 350) {
+                  const batch = writeBatch(db);
+                  recreateOps.slice(i, i + 350).forEach((op) => {
+                    batch.set(pubDoc('messages', op.docId), op.fsDoc, { merge: true });
+                  });
+                  await batch.commit();
+                }
+              } catch (fsErr) {
+                console.warn('Firestore backup sync partial:', fsErr);
+              }
+            }
+
+            if (peers.size) await rebuildMessagesForPeers(peers);
+            if (state.activeChatId && peers.has(state.activeChatId)) renderMessages(state.activeChatId);
+            await LocalCache.saveNow(1500);
             state.lastContactsSig = '';
             renderContacts();
             renderCalls();
-            toast('Encrypted backup restored!', 'success');
+
+            const totalRecovered = restoredCount + unhiddenCount;
+            if (totalRecovered > 0) {
+              toast(`Restored ${totalRecovered} message(s) across ${peers.size} chat(s)!`, 'success');
+            } else if (decryptedRestoredCount > 0) {
+              toast(`Unlocked ${decryptedRestoredCount} message(s) across ${peers.size} chat(s)!`, 'success');
+            } else {
+              const inFile = Array.isArray(data.rawMsgs) ? data.rawMsgs.length : 0;
+              toast(inFile > 0 ? `Backup verified — all ${inFile} messages already present` : 'Backup file contained 0 messages', 'info');
+            }
           } catch (err) {
             toast('Wrong backup password or corrupted file', 'error');
           }
