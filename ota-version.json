@@ -1,8 +1,8 @@
 {
-  "webVersion": "3.9.16",
+  "webVersion": "3.9.17",
   "minNativeVersion": "3.4",
   "url": "https://mfneyaz.github.io/FamCall-Test/index.html",
   "sha256": "",
-  "releasedAt": "2026-12-24",
-  "notes": "v3.9.16: Compact caller self-view inside video call Picture-in-Picture so it never blocks the callee video, plus group PiP fix."
+  "releasedAt": "2026-12-26",
+  "notes": "v3.9.17: Fixed encrypted chat Backup & Restore so cleared/deleted chats restore permanently with full history & keys, plus upgraded Gemini AI live Google Search grounding."
 }
